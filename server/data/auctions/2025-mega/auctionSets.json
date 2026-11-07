@@ -1,0 +1,22 @@
+[
+  {
+    "setName": "Marquee Set",
+    "players": [
+      "Virat Kohli",
+      "Jasprit Bumrah"
+    ]
+  },
+  {
+    "setName": "Batsmen Set",
+    "players": [
+      "Rohit Sharma",
+      "KL Rahul"
+    ]
+  },
+  {
+    "setName": "All Rounders Set",
+    "players": [
+      "Ravindra Jadeja"
+    ]
+  }
+]

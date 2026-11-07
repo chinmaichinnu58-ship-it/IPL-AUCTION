@@ -1,0 +1,186 @@
+/* IPL ARENA — FINAL STRUCTURAL REFINEMENT
+   Loaded after legacy styles so the real page layouts remain predictable. */
+:root{
+  --arena-bg:#07090e;--arena-panel:#111722;--arena-panel-2:#171f2c;
+  --arena-line:rgba(255,255,255,.09);--arena-muted:#94a3b8;
+  --arena-orange:#ff8a24;--arena-gold:#ffc15a;--arena-green:#13d889;
+}
+html,body,#root{min-height:100%;background:var(--arena-bg)}
+body{overflow-x:hidden!important}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+  outline:2px solid #ff9b43!important;outline-offset:2px!important
+}
+
+/* HOME */
+.pro-home-screen{min-height:100vh!important;overflow-x:clip!important}
+.pro-home-topbar{min-height:76px!important}
+.pro-home-main{width:min(1540px,calc(100% - 48px))!important;margin:0 auto!important;padding:28px 0 42px!important}
+.pro-home-hero{min-height:310px!important;display:grid!important;align-items:center!important}
+.pro-home-hero-copy{max-width:820px!important}
+.pro-home-hero-copy h1,.pro-home-hero h1{max-width:900px!important;line-height:.98!important;letter-spacing:-.055em!important;text-wrap:balance}
+.pro-home-dashboard{display:grid!important;grid-template-columns:minmax(0,1.25fr) minmax(360px,.9fr)!important;gap:20px!important;align-items:stretch!important}
+.pro-home-surface{min-width:0!important;border-radius:24px!important}
+.pro-home-team-grid{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:10px!important}
+.pro-home-team-grid>*{min-width:0!important}
+.pro-home-team-logo{object-fit:contain!important}
+.pro-name-input,.pro-code-input,.pro-invite-input,.pro-chat-input,.pro-feed-input{
+  min-width:0!important;max-width:100%!important;color:#f7f8fb!important
+}
+.pro-primary-orange-btn,.pro-start-btn,.pro-share-btn,.pro-join-purple-btn{
+  min-height:48px!important;border-radius:13px!important;font-weight:900!important;letter-spacing:.01em!important
+}
+
+/* LOBBY */
+.pro-lobby-screen{min-height:100vh!important;overflow-x:clip!important}
+.pro-lobby-main{width:min(1510px,calc(100% - 48px))!important;margin:0 auto!important;padding:26px 0 42px!important}
+.lobby-command-hero{min-height:205px!important;border-radius:24px!important}
+.pro-lobby-grid-layout{display:grid!important;grid-template-columns:minmax(0,1.08fr) minmax(380px,.92fr)!important;gap:18px!important;align-items:stretch!important}
+.pro-card{min-width:0!important;border-radius:22px!important}
+.pro-franchise-grid{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:10px!important}
+.pro-franchise-grid>*{min-width:0!important}
+.pro-franchise-circle{display:grid!important;place-items:center!important}
+.pro-invite-row{display:flex!important;gap:10px!important;min-width:0!important}
+.pro-invite-input{flex:1 1 auto!important}
+
+/* LIVE AUCTION — fix the broken player identity composition */
+.pro-auction-screen{min-height:100vh!important;height:auto!important;overflow-x:clip!important}
+.pro-top-toolbar{width:100%!important;min-width:0!important}
+.pro-auction-main{
+  width:min(1740px,100%)!important;max-width:1740px!important;
+  grid-template-columns:minmax(0,1.48fr) minmax(350px,.72fr)!important;
+  gap:18px!important;padding:20px clamp(14px,2vw,30px) 30px!important;
+  align-items:start!important
+}
+.pro-live-card{min-width:0!important;width:100%!important}
+.pro-player-top{
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;
+  gap:22px!important;padding:28px clamp(20px,2.8vw,42px) 22px!important;
+  min-height:0!important
+}
+.pro-identity-header{
+  display:grid!important;grid-template-columns:clamp(150px,17vw,220px) minmax(0,1fr)!important;
+  align-items:center!important;gap:clamp(18px,2.2vw,34px)!important;width:100%!important
+}
+.pro-player-crest{
+  width:100%!important;height:clamp(190px,22vw,285px)!important;min-width:0!important;
+  border-radius:22px!important
+}
+.pro-player-crest img{object-fit:contain!important;object-position:center bottom!important;padding:8px 4px 0!important}
+.pro-title-stack{width:100%!important;min-width:0!important;max-width:none!important;overflow:visible!important}
+.pro-badges-row{display:flex!important;flex-wrap:wrap!important;gap:8px!important;margin:0 0 16px!important}
+.pro-player-name{
+  display:block!important;width:100%!important;max-width:100%!important;
+  font-size:clamp(36px,4.2vw,68px)!important;line-height:1.02!important;
+  letter-spacing:-.045em!important;white-space:normal!important;
+  overflow-wrap:normal!important;word-break:normal!important;hyphens:none!important;
+  writing-mode:horizontal-tb!important
+}
+.pro-bid-status-cluster{
+  display:grid!important;grid-template-columns:minmax(0,1fr) auto auto!important;
+  align-items:center!important;gap:14px!important;width:100%!important;min-width:0!important
+}
+.pro-price-stack{
+  display:flex!important;align-items:baseline!important;justify-content:space-between!important;
+  gap:16px!important;min-width:0!important;min-height:90px!important;
+  padding:16px 22px!important;border:1px solid #ffffff12!important;border-radius:18px!important;
+  background:linear-gradient(120deg,#0b1018,#111722)!important
+}
+.pro-bid-Caption{display:block!important;flex:0 0 auto!important;color:#cbd5e1!important;font-size:12px!important;font-weight:850!important;letter-spacing:.08em!important}
+.pro-bid-amount{display:block!important;min-width:0!important;color:#ffbd60!important;font-size:clamp(30px,3.3vw,54px)!important;font-weight:950!important;letter-spacing:-.045em!important;white-space:nowrap!important}
+.pro-leader-square{width:62px!important;height:62px!important;border-radius:15px!important;display:grid!important;place-items:center!important;overflow:hidden!important}
+.pro-leader-logo-img{max-width:82%!important;max-height:82%!important;object-fit:contain!important}
+.pro-sec-box{width:68px!important;height:68px!important;flex:0 0 68px!important}
+.pro-player-stats-panel{margin:0 22px 20px!important;min-width:0!important}
+.pro-player-stats-panel [style*="grid-template-columns"]{grid-template-columns:repeat(auto-fit,minmax(115px,1fr))!important}
+.pro-bid-action-row{grid-template-columns:minmax(125px,.45fr) minmax(0,1.55fr) 52px!important}
+.pro-control-center{min-width:0!important;position:sticky!important;top:82px!important}
+.pro-cc-tabs{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+.pro-cc-tab{min-width:0!important;white-space:nowrap!important}
+.pro-feed-chatbox{min-width:0!important}
+.pro-feed-input{flex:1 1 auto!important;width:100%!important}
+.pro-auction-footer{width:min(1740px,100%)!important;margin:0 auto!important}
+.pro-team-row,.pro-feed-line{min-width:0!important}
+.pro-feed-scroll{overscroll-behavior:contain!important}
+
+/* Trade Centre */
+.trade-backdrop{padding:22px!important}
+.trade-panel{
+  width:min(1320px,100%)!important;max-height:min(92vh,920px)!important;
+  border-radius:24px!important;overflow:auto!important
+}
+.trade-header{position:sticky!important;top:0!important;z-index:3!important}
+.trade-layout{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:16px!important;padding:20px!important}
+.trade-card{min-width:0!important;border-radius:19px!important}
+.trade-player-list{max-height:320px!important;overflow:auto!important}
+.trade-player-picker{min-width:0!important}
+.trade-panel input,.trade-panel select,.trade-panel textarea{
+  min-width:0!important;max-width:100%!important;border-radius:11px!important;
+  background:#080e17!important;color:#f4f6fa!important;border:1px solid #344153!important;
+  padding:11px 13px!important
+}
+.trade-submit{min-height:48px!important;border-radius:12px!important;font-weight:900!important}
+
+/* Shared controls and tables */
+.pro-home-screen button,.pro-lobby-screen button,.pro-auction-screen button,.trade-panel button{
+  transition:background-color .18s ease,border-color .18s ease,transform .18s ease,filter .18s ease
+}
+.pro-home-screen input,.pro-lobby-screen input,.pro-auction-screen input,
+.pro-home-screen select,.pro-lobby-screen select,.pro-auction-screen select{
+  color:#f6f8fb!important
+}
+
+/* Responsive */
+@media(max-width:1120px){
+  .pro-home-main,.pro-lobby-main{width:min(100% - 32px,900px)!important}
+  .pro-home-dashboard,.pro-lobby-grid-layout{grid-template-columns:minmax(0,1fr)!important}
+  .pro-auction-main{grid-template-columns:minmax(0,1fr)!important}
+  .pro-control-center{position:static!important}
+  .pro-franchise-grid,.pro-home-team-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+}
+@media(max-width:700px){
+  .pro-home-main,.pro-lobby-main{width:calc(100% - 24px)!important;padding:18px 0 28px!important}
+  .pro-home-hero{min-height:0!important;padding:28px 20px!important}
+  .pro-home-hero h1,.pro-home-hero-copy h1{font-size:clamp(34px,10vw,54px)!important}
+  .pro-home-dashboard{gap:12px!important}
+  .pro-home-team-grid,.pro-franchise-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .pro-lobby-topbar{padding:0 12px!important}
+  .pro-lobby-grid-layout{gap:12px!important}
+  .pro-invite-row{flex-wrap:wrap!important}
+  .pro-invite-input{flex-basis:100%!important}
+  .pro-top-toolbar{height:auto!important;min-height:62px!important;gap:8px!important;flex-wrap:wrap!important;padding:9px 10px!important}
+  .pro-toolbar-left,.pro-toolbar-right{gap:6px!important;flex-wrap:wrap!important}
+  .pro-toolbar-room{font-size:11px!important}
+  .pro-tool-icon,.pro-timer-quick-btn,.pro-set-pill,.pro-trade-centre-chip,.pro-myteam-chip{height:34px!important;min-width:34px!important;padding:0 8px!important}
+  .pro-auction-main{padding:12px 10px 20px!important;gap:12px!important}
+  .pro-live-card{border-radius:18px!important}
+  .pro-player-top{padding:20px 15px 16px!important;gap:17px!important}
+  .pro-identity-header{grid-template-columns:112px minmax(0,1fr)!important;gap:13px!important}
+  .pro-player-crest{height:148px!important;border-radius:15px!important}
+  .pro-badges-row{gap:5px!important;margin-bottom:9px!important}
+  .pro-role-badge,.pro-os-badge,.pro-country-tag{font-size:9px!important;padding:6px 8px!important}
+  .pro-player-name{font-size:clamp(28px,8vw,42px)!important;line-height:1.04!important;letter-spacing:-.04em!important}
+  .pro-bid-status-cluster{grid-template-columns:minmax(0,1fr) auto!important;gap:9px!important}
+  .pro-price-stack{grid-column:1/-1;min-height:72px!important;padding:12px 14px!important}
+  .pro-bid-amount{font-size:clamp(27px,8vw,40px)!important}
+  .pro-leader-square{width:48px!important;height:48px!important}
+  .pro-sec-box{width:58px!important;height:58px!important;flex-basis:58px!important}
+  .pro-player-stats-panel{margin:0 12px 14px!important;padding:12px!important}
+  .pro-player-stats-panel [style*="grid-template-columns"]{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .pro-bid-action-row{grid-template-columns:1fr 52px!important;padding:0 12px!important;gap:9px!important}
+  .pro-purse-Readout{grid-column:1/-1;flex-direction:row!important;align-items:baseline!important;justify-content:space-between!important}
+  .pro-orange-bid-btn{min-height:54px!important;font-size:14px!important}
+  .pro-cc-tabs{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .pro-cc-body{padding:10px!important}
+  .trade-backdrop{padding:8px!important}
+  .trade-panel{max-height:96vh!important;border-radius:17px!important}
+  .trade-layout{grid-template-columns:minmax(0,1fr)!important;padding:12px!important;gap:12px!important}
+}
+@media(max-width:420px){
+  .pro-identity-header{grid-template-columns:92px minmax(0,1fr)!important;gap:10px!important}
+  .pro-player-crest{height:128px!important}
+  .pro-player-name{font-size:27px!important}
+  .pro-country-tag{max-width:100%!important}
+  .pro-toolbar-right .pro-trade-centre-chip .pro-trade-txt{display:none!important}
+}

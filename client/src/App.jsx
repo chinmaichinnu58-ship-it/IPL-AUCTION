@@ -1,0 +1,117 @@
+import { lazy, Suspense, useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { BrowserRouter, Link, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { ArrowLeftRight, Gavel, Shield, Users } from 'lucide-react';
+const AuctionPage = lazy(() => import('./pages/AuctionPage'));
+const HomePage = lazy(() => import('./pages/HomePage'));
+const LobbyEntryPage = lazy(() => import('./pages/LobbyEntryPage'));
+const LobbyPage = lazy(() => import('./pages/LobbyPage'));
+const RetentionPage = lazy(() => import('./pages/RetentionPage'));
+const TeamHQ = lazy(() => import('./pages/TeamHQ'));
+const TradeWindow = lazy(() => import('./pages/TradeWindow'));
+const AuctionRoom3D = lazy(() => import('./components/AuctionRoom3D'));
+import './App.css';
+import './VisualRefresh.css';
+import './ArenaProOverrides.css';
+import './ArenaFinal2026.css';
+
+function safeRead(key, fallback = '') {
+  try { return sessionStorage.getItem(key) || fallback; } catch { return fallback; }
+}
+
+function routeFor(screen, roomCode) {
+  if (screen === 'home' || !roomCode) return '/';
+  const paths = { lobby: 'lobby', retention: 'retention', auction: 'auction', team: 'team', trades: 'trades' };
+  return `/${paths[screen] || 'auction'}/${encodeURIComponent(roomCode)}`;
+}
+
+function RoomNav({ roomCode, active }) {
+  return <nav className="v2-room-nav" aria-label="Room pages">
+    <Link className={active === 'lobby' ? 'is-active' : ''} to={`/lobby/${roomCode}`} title="Lobby"><Users size={16}/><span>Lobby</span></Link>
+    <Link className={active === 'auction' ? 'is-active' : ''} to={`/auction/${roomCode}`} title="Auction"><Gavel size={16}/><span>Auction</span></Link>
+    <Link className={active === 'team' ? 'is-active' : ''} to={`/team/${roomCode}`} title="Team HQ"><Shield size={16}/><span>Team HQ</span></Link>
+    <Link className={active === 'trades' ? 'is-active' : ''} to={`/trades/${roomCode}`} title="Trade window"><ArrowLeftRight size={16}/><span>Trades</span></Link>
+  </nav>;
+}
+
+function RoomRoute({ type, userTeam, isHost, setRoomCode, setUserTeam, setIsHost, setScreen }) {
+  const { roomId = '' } = useParams();
+  const navigate = useNavigate();
+  const roomCode = roomId.toUpperCase();
+  const sameSession = safeRead('ipl_room_code').toUpperCase() === roomCode && Boolean(safeRead('ipl_session_token')) && Boolean(safeRead('ipl_user_team'));
+  const team = safeRead('ipl_user_team', userTeam);
+  const host = safeRead('ipl_is_host') === 'true' || isHost;
+
+  useEffect(() => { setRoomCode(roomCode); }, [roomCode, setRoomCode]);
+
+  const go = (next) => {
+    setScreen(next);
+    navigate(routeFor(next, roomCode));
+  };
+
+  if (!sameSession && type !== 'lobby') return <LobbyEntryPage roomCode={roomCode} onJoined={({ teamCode }) => { setRoomCode(roomCode); setUserTeam(teamCode); setIsHost(false); setScreen('lobby'); navigate(`/lobby/${roomCode}`); }} />;
+  if (!sameSession && type === 'lobby') return <LobbyEntryPage roomCode={roomCode} onJoined={({ teamCode }) => { setRoomCode(roomCode); setUserTeam(teamCode); setIsHost(false); setScreen('lobby'); }} />;
+
+  let page;
+  if (type === 'lobby') page = <LobbyPage roomCode={roomCode} userTeam={team} isHost={host} onGoToRetention={() => go('retention')} onStartAuction={() => go('auction')} />;
+  if (type === 'retention') page = <RetentionPage roomCode={roomCode} userTeam={team} isHost={host} onBackToLobby={() => go('lobby')} onStartAuction={() => go('auction')} />;
+  if (type === 'auction') page = <AuctionPage auctionType={safeRead('ipl_auction_type', 'mega')} userTeam={team} roomCode={roomCode} isHost={host} />;
+  if (type === 'team') page = <TeamHQ roomCode={roomCode} userTeam={team} />;
+  if (type === 'trades') page = <TradeWindow roomCode={roomCode} userTeam={team} isHost={host} />;
+
+  return <><RoomNav roomCode={roomCode} active={type}/>{page}</>;
+}
+
+function AppRoutes() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [screen, setScreen] = useState(() => safeRead('ipl_screen', 'home'));
+  const [auctionType, setAuctionType] = useState(() => safeRead('ipl_auction_type', 'mega'));
+  const [retentionMode, setRetentionMode] = useState(() => safeRead('ipl_retention_mode', 'OFFICIAL_2025'));
+  const [userTeam, setUserTeam] = useState(() => safeRead('ipl_user_team', 'RCB'));
+  const [roomCode, setRoomCode] = useState(() => safeRead('ipl_room_code'));
+  const [isHost, setIsHost] = useState(() => safeRead('ipl_is_host') === 'true');
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem('ipl_screen', screen);
+      sessionStorage.setItem('ipl_auction_type', auctionType);
+      sessionStorage.setItem('ipl_retention_mode', retentionMode);
+      sessionStorage.setItem('ipl_user_team', userTeam);
+      sessionStorage.setItem('ipl_room_code', roomCode);
+      sessionStorage.setItem('ipl_is_host', String(isHost));
+    } catch { /* session persistence can be disabled by the browser */ }
+  }, [screen, auctionType, retentionMode, userTeam, roomCode, isHost]);
+
+  useEffect(() => {
+    if (location.pathname === '/' && screen !== 'home' && roomCode) navigate(routeFor(screen, roomCode), { replace: true });
+  }, [location.pathname, navigate, roomCode, screen]);
+
+  const home = <HomePage
+    auctionType={auctionType} setAuctionType={setAuctionType}
+    retentionMode={retentionMode} setRetentionMode={setRetentionMode}
+    userTeam={userTeam} setUserTeam={setUserTeam} setRoomCode={setRoomCode}
+    setIsHost={setIsHost} setScreen={setScreen}
+  />;
+
+  return <AnimatePresence mode="wait" initial={false}>
+    <motion.div key={location.pathname} className="v2-page-transition" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.2, ease: 'easeOut' }}>
+      <Suspense fallback={<div className="v2-loading" role="status">Loading auction arena…</div>}>
+        <Routes location={location}>
+          <Route path="/" element={home} />
+          <Route path="/lobby/:roomId" element={<RoomRoute type="lobby" {...{ userTeam, isHost, setRoomCode, setUserTeam, setIsHost, setScreen }} />} />
+          <Route path="/retention/:roomId" element={<RoomRoute type="retention" {...{ userTeam, isHost, setRoomCode, setUserTeam, setIsHost, setScreen }} />} />
+          <Route path="/auction/:roomId" element={<RoomRoute type="auction" {...{ userTeam, isHost, setRoomCode, setUserTeam, setIsHost, setScreen }} />} />
+          <Route path="/team/:roomId" element={<RoomRoute type="team" {...{ userTeam, isHost, setRoomCode, setUserTeam, setIsHost, setScreen }} />} />
+          <Route path="/trades/:roomId" element={<RoomRoute type="trades" {...{ userTeam, isHost, setRoomCode, setUserTeam, setIsHost, setScreen }} />} />
+          <Route path="/3d-test" element={<AuctionRoom3D />} />
+          <Route path="*" element={home} />
+        </Routes>
+      </Suspense>
+    </motion.div>
+  </AnimatePresence>;
+}
+
+export default function App() {
+  return <BrowserRouter><AppRoutes /></BrowserRouter>;
+}

@@ -1,0 +1,3881 @@
+{
+  "title": "342 auction players - verified domestic and IPL research",
+  "created": "2026-10-31",
+  "totalRows": 342,
+  "uniqueNames": 341,
+  "verifiedNames": 21,
+  "notYetVerifiedRows": 321,
+  "methodology": "Only values visible in retrieved source pages/search excerpts were entered. Blank means not verified in this research pass, not zero. Duplicate auction records are retained.",
+  "sources": [
+    "CricketArchive",
+    "IPL.com",
+    "NDTV Sports",
+    "ICC"
+  ],
+  "players": [
+    {
+      "auctionName": "Aaqib Khan",
+      "country": "India",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "VERIFIED_STATS_FOUND",
+      "verifiedCareerData": {
+        "data_type": "domestic_career",
+        "formats": {
+          "first_class": {
+            "matches": 19,
+            "runs": 99,
+            "highest_score": "14*",
+            "average": 6.6,
+            "hundreds": 0,
+            "fifties": 0,
+            "wickets": 52,
+            "bowling_average": 26.09,
+            "economy": 3.22,
+            "bowling_strike_rate": 48.59
+          },
+          "list_a": {
+            "matches": 14,
+            "runs": 3,
+            "highest_score": "3",
+            "average": 1.5,
+            "wickets": 17,
+            "bowling_average": 35.0,
+            "economy": 5.31,
+            "bowling_strike_rate": 39.52
+          },
+          "t20": {
+            "matches": 6,
+            "runs": 2,
+            "highest_score": "2",
+            "strike_rate": 100.0,
+            "wickets": 7,
+            "bowling_average": 23.0,
+            "economy": 8.25,
+            "bowling_strike_rate": 16.71
+          }
+        },
+        "source": "CricketArchive",
+        "source_url": "https://cricketarchive.com/Archive/Players/2307/2307534/2307534.html",
+        "as_of": "2025/26"
+      },
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Aaron Hardie",
+      "country": "Australia",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "VERIFIED_STATS_FOUND",
+      "verifiedCareerData": {
+        "data_type": "international_career_only",
+        "formats": {
+          "odi": {
+            "matches": 15,
+            "runs": 180,
+            "highest_score": 44,
+            "average": 15.0,
+            "strike_rate": 80.0,
+            "wickets": 10,
+            "bowling_average": 39.2,
+            "economy": 5.52,
+            "bowling_strike_rate": 42.6
+          },
+          "t20i": {
+            "matches": 18,
+            "runs": 180,
+            "highest_score": "28*",
+            "average": 22.5,
+            "strike_rate": 126.76,
+            "wickets": 15,
+            "bowling_average": 26.0,
+            "economy": 8.66,
+            "bowling_strike_rate": 18.0
+          }
+        },
+        "source": "CricketArchive / ICC",
+        "source_url": "https://cricketarchive.com/Archive/Players/1795/1795909/1795909.html",
+        "as_of": "2026"
+      },
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Aarya Desai",
+      "country": "India",
+      "role": "BATTER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Abdul Bazith",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "VERIFIED_STATS_FOUND",
+      "verifiedCareerData": {
+        "data_type": "domestic_career_plus_ipl",
+        "formats": {
+          "list_a": {
+            "matches": 20,
+            "runs": 371,
+            "highest_score": 90,
+            "average": 26.5,
+            "fifties": 2,
+            "wickets": 3,
+            "bowling_average": 57.66,
+            "economy": 5.01,
+            "bowling_strike_rate": 69.0
+          },
+          "t20": {
+            "matches": 30,
+            "runs": 373,
+            "highest_score": 54,
+            "average": 23.31,
+            "strike_rate": 127.3,
+            "fifties": 1,
+            "wickets": 11,
+            "bowling_average": 32.9,
+            "economy": 7.38,
+            "bowling_strike_rate": 26.72
+          },
+          "ipl": {
+            "matches": 1,
+            "runs": 1,
+            "highest_score": "1*",
+            "wickets": 0
+          }
+        },
+        "source": "CricketArchive",
+        "source_url": "https://cricketarchive.com/Archive/Players/1953/1953477/1953477.html",
+        "identity_note": "Source spells the player Abdul Basith; auction CSV says Abdul Bazith. Match should be confirmed against country/role before import.",
+        "as_of": "2025/26"
+      },
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals.",
+      "identityReview": "Source uses Abdul Basith; confirm identity before import."
+    },
+    {
+      "auctionName": "Abhay Choudhary",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Abhilash Shetty",
+      "country": "India",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "VERIFIED_STATS_FOUND",
+      "verifiedCareerData": {
+        "data_type": "domestic_career",
+        "formats": {
+          "first_class": {
+            "matches": 5,
+            "runs": 21,
+            "highest_score": 12,
+            "average": 5.25,
+            "wickets": 10,
+            "bowling_average": 38.1,
+            "economy": 3.31,
+            "bowling_strike_rate": 69.0
+          },
+          "list_a": {
+            "matches": 14,
+            "runs": 24,
+            "highest_score": 11,
+            "average": 8.0,
+            "wickets": 34,
+            "bowling_average": 20.14,
+            "economy": 5.74,
+            "bowling_strike_rate": 21.05
+          },
+          "t20": {
+            "matches": 29,
+            "runs": 10,
+            "highest_score": "6*",
+            "average": 3.33,
+            "wickets": 37,
+            "bowling_average": 23.94,
+            "economy": 8.87,
+            "bowling_strike_rate": 16.18
+          }
+        },
+        "source": "CricketArchive / NDTV Sports",
+        "source_url": "https://cricketarchive.com/Archive/Players/2116/2116664/2116664.html",
+        "as_of": "2025/26"
+      },
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Abhimanyu Easwaran",
+      "country": "India",
+      "role": "BATTER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "VERIFIED_STATS_FOUND",
+      "verifiedCareerData": {
+        "data_type": "domestic_career",
+        "formats": {
+          "first_class": {
+            "matches": 113,
+            "runs": 8381,
+            "highest_score": 233,
+            "average": 47.61,
+            "hundreds": 27,
+            "fifties": 36,
+            "wickets": 2
+          },
+          "list_a": {
+            "matches": 96,
+            "runs": 4107,
+            "highest_score": 149,
+            "average": 46.14,
+            "hundreds": 10,
+            "fifties": 24
+          },
+          "t20": {
+            "matches": 42,
+            "runs": 1242,
+            "highest_score": "130*",
+            "average": 38.81,
+            "strike_rate": 132.97,
+            "hundreds": 2,
+            "fifties": 6
+          }
+        },
+        "source": "CricketArchive",
+        "source_url": "https://cricketarchive.com/Archive/Players/923/923621/923621.html",
+        "as_of": "2025/26"
+      },
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Abhinandan Singh",
+      "country": "India",
+      "role": "BOWLER",
+      "originalStatsStatus": "YEARLY_DATASET_MATCH",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Abhishek Nair",
+      "country": "India",
+      "role": "BATTER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "VERIFIED_STATS_FOUND",
+      "verifiedCareerData": {
+        "data_type": "domestic_career",
+        "formats": {
+          "first_class": {
+            "matches": 3,
+            "runs": 133,
+            "highest_score": 47,
+            "average": 26.6
+          },
+          "list_a": {
+            "matches": 2,
+            "runs": 28,
+            "highest_score": 21,
+            "average": 14.0
+          }
+        },
+        "source": "CricketArchive",
+        "source_url": "https://cricketarchive.com/Archive/Players/1724/1724552/1724552.html",
+        "identity_note": "Profile identifies Abhishek Jayaram Nair, born 2004, Kerala. Do not confuse with Abhishek Nayar.",
+        "as_of": "2025/26"
+      },
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Abhishek Saini",
+      "country": "India",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Abid Mushtaq",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "VERIFIED_STATS_FOUND",
+      "verifiedCareerData": {
+        "data_type": "domestic_career",
+        "formats": {
+          "first_class": {
+            "matches": 45,
+            "runs": 1483,
+            "highest_score": 177,
+            "average": 27.46,
+            "hundreds": 1,
+            "fifties": 6,
+            "wickets": 134,
+            "bowling_average": 22.14,
+            "economy": 2.85,
+            "bowling_strike_rate": 46.5
+          },
+          "list_a": {
+            "matches": 41,
+            "runs": 614,
+            "highest_score": 68,
+            "average": 25.58,
+            "fifties": 4,
+            "wickets": 38,
+            "bowling_average": 45.13,
+            "economy": 5.24,
+            "bowling_strike_rate": 51.6
+          },
+          "t20": {
+            "matches": 42,
+            "runs": 191,
+            "highest_score": 32,
+            "average": 10.61,
+            "wickets": 39,
+            "bowling_average": 23.23,
+            "economy": 6.52,
+            "bowling_strike_rate": 21.35
+          }
+        },
+        "source": "CricketArchive",
+        "source_url": "https://cricketarchive.com/Archive/Players/1061/1061456/1061456.html",
+        "as_of": "2025/26"
+      },
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Agni Chopra",
+      "country": "India",
+      "role": "BATTER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "VERIFIED_STATS_FOUND",
+      "verifiedCareerData": {
+        "data_type": "domestic_career",
+        "formats": {
+          "first_class": {
+            "matches": 11,
+            "runs": 1804,
+            "highest_score": "238*",
+            "average": 94.94,
+            "hundreds": 9,
+            "fifties": 5,
+            "wickets": 0
+          },
+          "list_a": {
+            "matches": 12,
+            "runs": 299,
+            "highest_score": 75,
+            "average": 24.91,
+            "fifties": 2
+          },
+          "t20": {
+            "matches": 16,
+            "runs": 452,
+            "highest_score": 94,
+            "average": 30.13,
+            "strike_rate": 135.32,
+            "fifties": 4
+          }
+        },
+        "source": "CricketArchive",
+        "source_url": "https://cricketarchive.com/Archive/Players/1390/1390932/1390932.html",
+        "as_of": "2025"
+      },
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Ajay Ahlawat",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Ajay Mandal",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "YEARLY_DATASET_MATCH",
+      "researchStatus": "VERIFIED_STATS_FOUND",
+      "verifiedCareerData": {
+        "data_type": "domestic_career",
+        "formats": {
+          "first_class": {
+            "matches": 45,
+            "runs": 2027,
+            "highest_score": "241*",
+            "average": 35.56,
+            "hundreds": 5,
+            "fifties": 9,
+            "wickets": 131,
+            "bowling_average": 29.43,
+            "economy": 2.77,
+            "bowling_strike_rate": 63.6
+          },
+          "list_a": {
+            "matches": 37,
+            "runs": 625,
+            "highest_score": "65*",
+            "average": 25.0,
+            "fifties": 1,
+            "wickets": 42,
+            "bowling_average": 33.9,
+            "economy": 4.7,
+            "bowling_strike_rate": 43.21
+          },
+          "t20": {
+            "matches": 52,
+            "runs": 490,
+            "highest_score": 49,
+            "average": 16.33,
+            "wickets": 52,
+            "bowling_average": 23.65,
+            "economy": 7.32,
+            "bowling_strike_rate": 19.36
+          }
+        },
+        "source": "CricketArchive",
+        "source_url": "https://www.cricketarchive.com/Archive/Players/1223/1223414/1223414.html",
+        "as_of": "2025/26"
+      },
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Ajitesh Guruswamy",
+      "country": "India",
+      "role": "WICKETKEEPER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Akash Parkar",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "VERIFIED_STATS_FOUND",
+      "verifiedCareerData": {
+        "data_type": "domestic_career",
+        "formats": {
+          "first_class": {
+            "matches": 13,
+            "runs": 292,
+            "highest_score": 65,
+            "average": 22.46,
+            "fifties": 1,
+            "wickets": 30,
+            "bowling_average": 25.96,
+            "economy": 3.17,
+            "bowling_strike_rate": 49.0
+          },
+          "list_a": {
+            "matches": 6,
+            "runs": 35,
+            "highest_score": "24*",
+            "average": 17.5,
+            "wickets": 2,
+            "bowling_average": 83.5,
+            "economy": 6.95,
+            "bowling_strike_rate": 72.0
+          },
+          "t20": {
+            "matches": 13,
+            "runs": 86,
+            "highest_score": 22,
+            "average": 17.2,
+            "wickets": 8,
+            "bowling_average": 26.12,
+            "economy": 9.5,
+            "bowling_strike_rate": 16.5
+          }
+        },
+        "source": "CricketArchive",
+        "source_url": "https://cricketarchive.com/Archive/Players/408/408545/408545.html",
+        "as_of": "2024/25"
+      },
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Akash Vashisht",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Akhil Chaudhary",
+      "country": "India",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Akhil Rawat",
+      "country": "India",
+      "role": "BATTER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Akshat Raghuwanshi",
+      "country": "India",
+      "role": "BATTER",
+      "originalStatsStatus": "YEARLY_DATASET_MATCH",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Ali Khan",
+      "country": "USA",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Alick Athanaze",
+      "country": "West Indies",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Allah Ghazanfar",
+      "country": "Afghanistan",
+      "role": "BOWLER",
+      "originalStatsStatus": "YEARLY_DATASET_MATCH",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Aman Khan",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "YEARLY_DATASET_MATCH",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Amandeep Khare",
+      "country": "India",
+      "role": "BATTER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Andre Fletcher",
+      "country": "West Indies",
+      "role": "WICKETKEEPER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "VERIFIED_STATS_FOUND",
+      "verifiedCareerData": {
+        "data_type": "domestic_career",
+        "formats": {
+          "first_class": {
+            "matches": 71,
+            "runs": 3678,
+            "highest_score": 123,
+            "average": 31.16,
+            "hundreds": 5,
+            "fifties": 22,
+            "wickets": 2,
+            "bowling_average": 71.0,
+            "economy": 3.72,
+            "bowling_strike_rate": 114.5
+          },
+          "list_a": {
+            "matches": 114,
+            "runs": 2431,
+            "highest_score": 132,
+            "average": 22.93,
+            "hundreds": 1,
+            "fifties": 13,
+            "wickets": 4,
+            "bowling_average": 27.25,
+            "economy": 6.16,
+            "bowling_strike_rate": 26.5
+          },
+          "t20": {
+            "matches": 342,
+            "runs": 8553,
+            "highest_score": 118,
+            "average": 28.6,
+            "strike_rate": 122.92,
+            "hundreds": 5,
+            "fifties": 46,
+            "wickets": 3,
+            "bowling_average": 26.33,
+            "economy": 8.03,
+            "bowling_strike_rate": 19.6
+          }
+        },
+        "source": "IPL.com",
+        "source_url": "https://www.ipl.com/player/andre-fletcher",
+        "as_of": "2026"
+      },
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Andre Siddarth",
+      "country": "India",
+      "role": "BATTER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Anirudh Chowdhary",
+      "country": "India",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Anirudh Kanwar",
+      "country": "India",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Ankit Singh Rajpoot",
+      "country": "India",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Anmol Malhotra",
+      "country": "India",
+      "role": "WICKETKEEPER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Anshuman Hooda",
+      "country": "India",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Apoorv Wankhade",
+      "country": "India",
+      "role": "BATTER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "VERIFIED_STATS_FOUND",
+      "verifiedCareerData": {
+        "data_type": "domestic_career",
+        "formats": {
+          "first_class": {
+            "matches": 20,
+            "runs": 838,
+            "highest_score": "157*",
+            "average": 34.91,
+            "hundreds": 2,
+            "fifties": 2,
+            "wickets": 0
+          },
+          "list_a": {
+            "matches": 43,
+            "runs": 925,
+            "highest_score": 79,
+            "average": 31.89,
+            "fifties": 8,
+            "wickets": 1,
+            "bowling_average": 51.0,
+            "economy": 4.25,
+            "bowling_strike_rate": 72.0
+          },
+          "t20": {
+            "matches": 76,
+            "runs": 1434,
+            "highest_score": 72,
+            "average": 29.87,
+            "strike_rate": 136.44,
+            "fifties": 4
+          }
+        },
+        "source": "CricketArchive",
+        "source_url": "https://cricketarchive.com/Archive/Players/900/900326/900326.html",
+        "as_of": "2024/25"
+      },
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Aradhya Shukla",
+      "country": "India",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Arjun Azad",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Arpit Guleria",
+      "country": "India",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "VERIFIED_STATS_FOUND",
+      "verifiedCareerData": {
+        "data_type": "domestic_career",
+        "formats": {
+          "first_class": {
+            "matches": 26,
+            "runs": 283,
+            "highest_score": 77,
+            "average": 13.47,
+            "fifties": 1,
+            "wickets": 65,
+            "bowling_average": 35.03,
+            "economy": 3.56,
+            "bowling_strike_rate": 58.9
+          },
+          "list_a": {
+            "matches": 20,
+            "runs": 37,
+            "highest_score": "16*",
+            "average": 7.4,
+            "wickets": 26,
+            "bowling_average": 33.26,
+            "economy": 6.02,
+            "bowling_strike_rate": 33.15
+          },
+          "t20": {
+            "matches": 11,
+            "runs": 0,
+            "wickets": 13,
+            "bowling_average": 19.53,
+            "economy": 7.69,
+            "bowling_strike_rate": 15.23
+          }
+        },
+        "source": "CricketArchive",
+        "source_url": "https://www.cricketarchive.com/Archive/Players/2255/2255423/2255423.html",
+        "as_of": "2025/26"
+      },
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Aryaman Singh Dhaliwal",
+      "country": "India",
+      "role": "WICKETKEEPER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Aryan Juyal",
+      "country": "India",
+      "role": "WICKETKEEPER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "VERIFIED_STATS_FOUND",
+      "verifiedCareerData": {
+        "data_type": "domestic_career",
+        "formats": {
+          "first_class": {
+            "matches": 35,
+            "runs": 2183,
+            "highest_score": 201,
+            "average": 47.45,
+            "hundreds": 8,
+            "fifties": 8
+          },
+          "list_a": {
+            "matches": 47,
+            "runs": 2003,
+            "highest_score": 159,
+            "average": 51.35,
+            "hundreds": 6,
+            "fifties": 11
+          },
+          "t20": {
+            "matches": 30,
+            "runs": 706,
+            "highest_score": "93*",
+            "average": 30.69,
+            "strike_rate": 130.98,
+            "fifties": 6
+          }
+        },
+        "source": "CricketArchive",
+        "source_url": "https://cricketarchive.com/Archive/Players/1947/1947103/1947103.html",
+        "as_of": "2025/26"
+      },
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Ashish Dahariya",
+      "country": "India",
+      "role": "BATTER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Ashok Sharma",
+      "country": "India",
+      "role": "BOWLER",
+      "originalStatsStatus": "YEARLY_DATASET_MATCH",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Ashton Agar",
+      "country": "Australia",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Ashwin Hebbar",
+      "country": "India",
+      "role": "BATTER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Atharva Ankolekar",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "YEARLY_DATASET_MATCH",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Atharva Kale",
+      "country": "India",
+      "role": "BATTER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Atif Mushtaq",
+      "country": "India",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Atit Sheth",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Auqib Dar",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "YEARLY_DATASET_MATCH",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Avanish Aravelly",
+      "country": "India",
+      "role": "WICKETKEEPER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Avinash Singh",
+      "country": "India",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Avneesh Sudha",
+      "country": "India",
+      "role": "BATTER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Ayaz Khan",
+      "country": "India",
+      "role": "BATTER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Ayush Pandey",
+      "country": "India",
+      "role": "BATTER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Ayush Vartak",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Baba Aparajith",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Baba Indrajith",
+      "country": "India",
+      "role": "WICKETKEEPER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "VERIFIED_STATS_FOUND",
+      "verifiedCareerData": {
+        "data_type": "domestic_career_plus_ipl",
+        "formats": {
+          "first_class": {
+            "matches": 88,
+            "runs": 6001,
+            "highest_score": 200,
+            "average": 52.64,
+            "hundreds": 17,
+            "fifties": 31,
+            "wickets": 0
+          },
+          "list_a": {
+            "matches": 73,
+            "runs": 2026,
+            "highest_score": "103*",
+            "average": 44.04,
+            "hundreds": 2,
+            "fifties": 13
+          },
+          "t20": {
+            "matches": 30,
+            "runs": 546,
+            "highest_score": 78,
+            "average": 21.0,
+            "strike_rate": 122.97,
+            "fifties": 1
+          },
+          "ipl": {
+            "matches": 3,
+            "runs": 21,
+            "highest_score": 15,
+            "average": 7.0,
+            "strike_rate": 70.0
+          }
+        },
+        "source": "CricketArchive",
+        "source_url": "https://cricketarchive.com/Archive/Players/235/235040/235040.html",
+        "as_of": "2025/26"
+      },
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Bailapudi Yeswanth",
+      "country": "India",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Baltej Dhanda",
+      "country": "India",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Ben Duckett",
+      "country": "England",
+      "role": "BATTER",
+      "originalStatsStatus": "YEARLY_DATASET_MATCH",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Ben Dwarshuis",
+      "country": "Australia",
+      "role": "BOWLER",
+      "originalStatsStatus": "YEARLY_DATASET_MATCH",
+      "researchStatus": "VERIFIED_STATS_FOUND",
+      "verifiedCareerData": {
+        "data_type": "domestic_career_plus_ipl",
+        "formats": {
+          "first_class": {
+            "matches": 10,
+            "runs": 327,
+            "highest_score": 60,
+            "average": 27.25,
+            "wickets": 27,
+            "bowling_average": 39.14,
+            "economy": 3.77,
+            "bowling_strike_rate": 62.2
+          },
+          "list_a": {
+            "matches": 29,
+            "runs": 310,
+            "highest_score": 44,
+            "average": 22.14,
+            "wickets": 49,
+            "bowling_average": 24.3,
+            "economy": 5.43,
+            "bowling_strike_rate": 26.8
+          },
+          "t20": {
+            "matches": 188,
+            "runs": 1192,
+            "highest_score": 66,
+            "average": 18.62,
+            "strike_rate": 139.74,
+            "wickets": 236,
+            "bowling_average": 23.22,
+            "economy": 8.33,
+            "bowling_strike_rate": 16.7
+          },
+          "ipl": {
+            "matches": 1,
+            "runs": 0,
+            "wickets": 1,
+            "economy": 12.75
+          }
+        },
+        "source": "CricketArchive / IPL.com",
+        "source_url": "https://www.ipl.com/player/ben-dwarshuis",
+        "as_of": "2026"
+      },
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Ben Howell",
+      "country": "England",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Ben McDermott",
+      "country": "Australia",
+      "role": "WICKETKEEPER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "VERIFIED_STATS_FOUND",
+      "verifiedCareerData": {
+        "data_type": "domestic_career",
+        "formats": {
+          "first_class": {
+            "matches": 70,
+            "runs": 3591,
+            "highest_score": "146*",
+            "average": 32.64,
+            "hundreds": 3,
+            "fifties": 24
+          },
+          "list_a": {
+            "matches": 59,
+            "runs": 2164,
+            "highest_score": 143,
+            "average": 38.64,
+            "hundreds": 6,
+            "fifties": 13
+          },
+          "t20": {
+            "matches": 215,
+            "runs": 5291,
+            "highest_score": 127,
+            "average": 29.89,
+            "strike_rate": 136.22,
+            "hundreds": 3,
+            "fifties": 33
+          }
+        },
+        "source": "IPL.com",
+        "source_url": "https://www.ipl.com/player/ben-mcdermott",
+        "as_of": "2025/26"
+      },
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Benjamin Sears",
+      "country": "New Zealand",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Bevan John Jacobs",
+      "country": "New Zealand",
+      "role": "BATTER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Bhagmender Lather",
+      "country": "India",
+      "role": "WICKETKEEPER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Bhanuka Rajapaksa",
+      "country": "Sri Lanka",
+      "role": "BATTER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Bharat Sharma",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Bipin Saurabh",
+      "country": "India",
+      "role": "WICKETKEEPER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Blessing Muzarabani",
+      "country": "Zimbabwe",
+      "role": "BOWLER",
+      "originalStatsStatus": "YEARLY_DATASET_MATCH",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Brandon King",
+      "country": "West Indies",
+      "role": "BATTER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Brandon McMullen",
+      "country": "Scotland",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Brydon Carse",
+      "country": "England",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "YEARLY_DATASET_MATCH",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Charith Asalanka",
+      "country": "Sri Lanka",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Chetan Sharma",
+      "country": "India",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Chintal Gandhi",
+      "country": "India",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Chris Green",
+      "country": "Australia",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "CAREER_DATASET_MATCH",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Cooper Connolly",
+      "country": "Australia",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "YEARLY_DATASET_MATCH",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Dan Lawrence",
+      "country": "England",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Daniel Mousley",
+      "country": "England",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Daniel Worrall",
+      "country": "England",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Darshan Nalkande",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "VERIFIED_STATS_FOUND",
+      "verifiedCareerData": {
+        "data_type": "domestic_career_plus_ipl",
+        "formats": {
+          "first_class": {
+            "matches": 12,
+            "runs": 261,
+            "highest_score": "66*",
+            "average": 18.64,
+            "fifties": 2,
+            "wickets": 22,
+            "bowling_average": 34.86,
+            "economy": 3.63,
+            "bowling_strike_rate": 57.54
+          },
+          "list_a": {
+            "matches": 38,
+            "runs": 338,
+            "highest_score": 57,
+            "average": 22.53,
+            "fifties": 2,
+            "wickets": 65,
+            "bowling_average": 26.93,
+            "economy": 5.63,
+            "bowling_strike_rate": 28.7
+          },
+          "t20": {
+            "matches": 57,
+            "runs": 179,
+            "highest_score": 21,
+            "average": 8.13,
+            "strike_rate": 97.28,
+            "wickets": 88,
+            "bowling_average": 18.45,
+            "economy": 8.56,
+            "bowling_strike_rate": 12.93
+          },
+          "ipl": {
+            "matches": 6,
+            "runs": 12,
+            "highest_score": 12,
+            "average": 6.0,
+            "strike_rate": 100.0,
+            "wickets": 6,
+            "bowling_average": 24.66,
+            "economy": 10.57,
+            "bowling_strike_rate": 14.0
+          }
+        },
+        "source": "CricketArchive",
+        "source_url": "https://cricketarchive.com/Archive/Players/1378/1378159/1378159.html",
+        "as_of": "2025/26"
+      },
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Daryn Dupavillon",
+      "country": "South Africa",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "David Payne",
+      "country": "England",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Deepak Devadiga",
+      "country": "India",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Deepak Hooda",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Dhruv Kaushik",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Digvijay Deshmukh",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Dilshan Madushanka",
+      "country": "Sri Lanka",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Dinesh Bana",
+      "country": "India",
+      "role": "WICKETKEEPER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Dipesh Parwani",
+      "country": "India",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Divesh Sharma",
+      "country": "India",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Dominic Drakes",
+      "country": "West Indies",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Duan Jansen",
+      "country": "South Africa",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Dumindu Sewmina",
+      "country": "Sri Lanka",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Dunith Wellalage",
+      "country": "Sri Lanka",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "VERIFIED_STATS_FOUND",
+      "verifiedCareerData": {
+        "data_type": "domestic_career",
+        "formats": {
+          "first_class": {
+            "matches": 38,
+            "runs": 1386,
+            "highest_score": 99,
+            "average": 31.5,
+            "fifties": 9,
+            "wickets": 111,
+            "bowling_average": 28.37,
+            "economy": 3.32,
+            "bowling_strike_rate": 51.2
+          },
+          "list_a": {
+            "matches": 78,
+            "runs": 1178,
+            "highest_score": 74,
+            "average": 22.22,
+            "hundreds": 0,
+            "fifties": 6,
+            "wickets": 103,
+            "bowling_average": 27.41,
+            "economy": 4.64,
+            "bowling_strike_rate": 35.3
+          },
+          "t20": {
+            "matches": 85,
+            "runs": 723,
+            "highest_score": 45,
+            "average": 18.07,
+            "strike_rate": 105.54,
+            "wickets": 83,
+            "bowling_average": 22.53,
+            "economy": 7.15,
+            "bowling_strike_rate": 18.9
+          }
+        },
+        "source": "IPL.com",
+        "source_url": "https://www.ipl.com/player/dunith-wellalage",
+        "as_of": "2026"
+      },
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Dushan Hemantha",
+      "country": "Sri Lanka",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Emanjot Chahal",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Evin Lewis",
+      "country": "West Indies",
+      "role": "BATTER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Faridoon Dawoodzai",
+      "country": "Afghanistan",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Finn Allen",
+      "country": "New Zealand",
+      "role": "BATTER",
+      "originalStatsStatus": "YEARLY_DATASET_MATCH",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Gaurav Gambhir",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Girinath Reddy",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Gudakesh Motie",
+      "country": "West Indies",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Gulbadin Naib",
+      "country": "Afghanistan",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Gurjapneet Singh",
+      "country": "India",
+      "role": "BOWLER",
+      "originalStatsStatus": "YEARLY_DATASET_MATCH",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Gurnoor Singh Brar",
+      "country": "India",
+      "role": "BOWLER",
+      "originalStatsStatus": "YEARLY_DATASET_MATCH",
+      "researchStatus": "VERIFIED_STATS_FOUND",
+      "verifiedCareerData": {
+        "data_type": "domestic_career_plus_ipl",
+        "formats": {
+          "first_class": {
+            "matches": 18,
+            "runs": 304,
+            "highest_score": 64,
+            "average": 15.2,
+            "fifties": 1,
+            "wickets": 52,
+            "bowling_average": 27.3,
+            "economy": 3.61,
+            "bowling_strike_rate": 45.3
+          },
+          "list_a": {
+            "matches": 9,
+            "runs": 26,
+            "highest_score": 25,
+            "average": 8.66,
+            "wickets": 12,
+            "bowling_average": 39.0,
+            "economy": 6.47,
+            "bowling_strike_rate": 36.1
+          },
+          "t20": {
+            "matches": 9,
+            "runs": 18,
+            "highest_score": 8,
+            "average": 6.0,
+            "strike_rate": 85.71,
+            "wickets": 10,
+            "bowling_average": 33.7,
+            "economy": 10.81,
+            "bowling_strike_rate": 18.7
+          },
+          "ipl": {
+            "matches": 1,
+            "runs": 0,
+            "wickets": 0
+          }
+        },
+        "source": "IPL.com",
+        "source_url": "https://www.ipl.com/player/gurnoor-brar",
+        "as_of": "2026"
+      },
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Gus Atkinson",
+      "country": "England",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Hardik Raj",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Harnoor Pannu",
+      "country": "India",
+      "role": "BATTER",
+      "originalStatsStatus": "YEARLY_DATASET_MATCH",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Harry Brook",
+      "country": "England",
+      "role": "BATTER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Harry Tector",
+      "country": "Ireland",
+      "role": "BATTER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Harsh Tyagi",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Harvik Desai",
+      "country": "India",
+      "role": "WICKETKEEPER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Hasan Mahmud",
+      "country": "Bangladesh",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Hemanth Kumar",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Hilton Cartwright",
+      "country": "Australia",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Himanshu Chauhan",
+      "country": "India",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Himanshu Sharma",
+      "country": "India",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Himanshu Singh",
+      "country": "India",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Himanshu Singh",
+      "country": "India",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Himmat Singh",
+      "country": "India",
+      "role": "BATTER",
+      "originalStatsStatus": "CAREER_DATASET_MATCH",
+      "researchStatus": "VERIFIED_STATS_FOUND",
+      "verifiedCareerData": {
+        "data_type": "domestic_career_plus_ipl",
+        "formats": {
+          "first_class": {
+            "matches": 33,
+            "runs": 1738,
+            "highest_score": 194,
+            "average": 36.97,
+            "hundreds": 2,
+            "fifties": 13,
+            "wickets": 5,
+            "bowling_average": 32.6,
+            "economy": 3.64,
+            "bowling_strike_rate": 53.6
+          },
+          "list_a": {
+            "matches": 57,
+            "runs": 1921,
+            "highest_score": "132*",
+            "average": 48.02,
+            "hundreds": 6,
+            "fifties": 10,
+            "wickets": 0
+          },
+          "t20": {
+            "matches": 69,
+            "runs": 1063,
+            "highest_score": "77*",
+            "average": 28.72,
+            "strike_rate": 133.87,
+            "fifties": 5,
+            "wickets": 1
+          },
+          "ipl": {
+            "matches": 9,
+            "runs": 92,
+            "highest_score": "40*",
+            "average": 30.66,
+            "strike_rate": 133.33
+          }
+        },
+        "source": "CricketArchive",
+        "source_url": "https://www.cricketarchive.com/Archive/Players/1196/1196832/1196832.html",
+        "as_of": "2026"
+      },
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Hritik Shokeen",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Ibrahim Zadran",
+      "country": "Afghanistan",
+      "role": "BATTER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Jafar Jamal",
+      "country": "India",
+      "role": "BATTER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Jagadeesha Suchith",
+      "country": "India",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Jalaj Saxena",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "James Anderson",
+      "country": "England",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "James Vince",
+      "country": "England",
+      "role": "BATTER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Jasmer Dhankhar",
+      "country": "India",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Jass Inder Baidwan",
+      "country": "India",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Jeffery Vandersay",
+      "country": "Sri Lanka",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Jhathavedh Subramanyan",
+      "country": "India",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Jimmy Neesham",
+      "country": "New Zealand",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "John Turner",
+      "country": "England",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Johnson Charles",
+      "country": "West Indies",
+      "role": "WICKETKEEPER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Jonty Sidhu",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Jordan Cox",
+      "country": "England",
+      "role": "WICKETKEEPER",
+      "originalStatsStatus": "YEARLY_DATASET_MATCH",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Josh Little",
+      "country": "Ireland",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Joshua Brown",
+      "country": "Australia",
+      "role": "BATTER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Junior Dala",
+      "country": "South Africa",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "CAREER_DATASET_MATCH",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "K.M Asif",
+      "country": "India",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Kamal Tripathi",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Karim Janat",
+      "country": "Afghanistan",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "CAREER_DATASET_MATCH",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Karn Sharma",
+      "country": "India",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Karteek Sharma",
+      "country": "India",
+      "role": "WICKETKEEPER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Kartik Chadha",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Kaushik Maity",
+      "country": "India",
+      "role": "BATTER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Khrievitso Kense",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Kiran Chormale",
+      "country": "India",
+      "role": "BATTER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Krish Bhagat",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Krishnappa Gowtham",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Kritagya Singh",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Kuldip Yadav",
+      "country": "India",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Kunal Rathore",
+      "country": "India",
+      "role": "WICKETKEEPER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Kunal Singh Chibb",
+      "country": "India",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Kyle Verreynne",
+      "country": "South Africa",
+      "role": "WICKETKEEPER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "L.R Chethan",
+      "country": "India",
+      "role": "WICKETKEEPER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Lahiru Kumara",
+      "country": "Sri Lanka",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Lakshay Jain",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Lance Morris",
+      "country": "Australia",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Leus Du Plooy",
+      "country": "England",
+      "role": "BATTER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Litton Das",
+      "country": "Bangladesh",
+      "role": "WICKETKEEPER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Lizaad Williams",
+      "country": "South Africa",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Luvnith Sisodia",
+      "country": "India",
+      "role": "WICKETKEEPER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "M. Ajnas",
+      "country": "India",
+      "role": "WICKETKEEPER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Madhav Kaushik",
+      "country": "India",
+      "role": "BATTER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Mahedi Hasan",
+      "country": "Bangladesh",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Maheesh Theekshana",
+      "country": "Sri Lanka",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Mahesh Pithiya",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Mahipal Lomror",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Manish Reddy",
+      "country": "India",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Manvanth Kumar L",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Maramreddy Reddy",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Mark Chapman",
+      "country": "New Zealand",
+      "role": "BATTER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Matthew Forde",
+      "country": "West Indies",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Matthew Potts",
+      "country": "England",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Matthew Short",
+      "country": "Australia",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Mayank Agarawal",
+      "country": "India",
+      "role": "BATTER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Mayank Gusain",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Mayank Rawat",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "YEARLY_DATASET_MATCH",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Mehidy Hasan Miraz",
+      "country": "Bangladesh",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Michael Bracewell",
+      "country": "New Zealand",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Michael Neser",
+      "country": "Australia",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "CAREER_DATASET_MATCH",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Michael Pepper",
+      "country": "England",
+      "role": "WICKETKEEPER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Mikyle Louis",
+      "country": "West Indies",
+      "role": "BATTER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Mohamed Ali",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Mohammad Siraj",
+      "country": "India",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Mohammed Azharuddeen",
+      "country": "India",
+      "role": "WICKETKEEPER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Mohit Avasthi",
+      "country": "India",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Money Grewal",
+      "country": "India",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Muhammed Khan",
+      "country": "India",
+      "role": "WICKETKEEPER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Mujtaba Yousuf",
+      "country": "India",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Mukhtar Hussain",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Murugan Ashwin",
+      "country": "India",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Musaif Ajaz",
+      "country": "India",
+      "role": "BATTER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Nahid Rana",
+      "country": "Bangladesh",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Najibullah Zadran",
+      "country": "Afghanistan",
+      "role": "BATTER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Naman Tiwari",
+      "country": "India",
+      "role": "BOWLER",
+      "originalStatsStatus": "YEARLY_DATASET_MATCH",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Nangeyalia Kharote",
+      "country": "Afghanistan",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Narayan Jagadeesan",
+      "country": "India",
+      "role": "WICKETKEEPER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Nasir Lone",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Nathan Smith",
+      "country": "New Zealand",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Ninad Rathva",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Nishant Sindhu",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "YEARLY_DATASET_MATCH",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Nishanth Saranu",
+      "country": "India",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Nishunk Birla",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Nqabayomzi Peter",
+      "country": "South Africa",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Obed McCoy",
+      "country": "West Indies",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Odean Smith",
+      "country": "West Indies",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Oliver Davies",
+      "country": "Australia",
+      "role": "BATTER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Ollie Pope",
+      "country": "England",
+      "role": "WICKETKEEPER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Olly Stone",
+      "country": "England",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Ottneil Baartman",
+      "country": "South Africa",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "P. Vignesh",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Pankaj Jaswal",
+      "country": "India",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Pathum Nissanka",
+      "country": "Sri Lanka",
+      "role": "BATTER",
+      "originalStatsStatus": "YEARLY_DATASET_MATCH",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Patrick Kruger",
+      "country": "South Africa",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Pradosh Paul",
+      "country": "India",
+      "role": "WICKETKEEPER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Pradyuman Kumar Singh",
+      "country": "India",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Praful Hinge",
+      "country": "India",
+      "role": "BOWLER",
+      "originalStatsStatus": "YEARLY_DATASET_MATCH",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Prashant Chauhan",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Prashant Sai Painkra",
+      "country": "India",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Prashant Solanki",
+      "country": "India",
+      "role": "BOWLER",
+      "originalStatsStatus": "YEARLY_DATASET_MATCH",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Prateek Yadav",
+      "country": "India",
+      "role": "BATTER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Pratham Singh",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Prerit Dutta",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Prince Choudhary",
+      "country": "India",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Pukhraj Mann",
+      "country": "India",
+      "role": "BATTER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Pulkit Narang",
+      "country": "India",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Pyla Avinash",
+      "country": "India",
+      "role": "BATTER",
+      "originalStatsStatus": "YEARLY_DATASET_MATCH",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Qais Ahmad",
+      "country": "Afghanistan",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Raghav Goyal",
+      "country": "India",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Raj Limbani",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Rajan Kumar",
+      "country": "India",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Rajneesh Gurbani",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Ramakrishna Ghosh",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "YEARLY_DATASET_MATCH",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Ramesh Prasad",
+      "country": "India",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Ravi Kumar",
+      "country": "India",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Ravi Yadav",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Ravichandaran Ashwin",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Reece Topley",
+      "country": "England",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Richard Ngarava",
+      "country": "Zimbabwe",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Rishad Hossain",
+      "country": "Bangladesh",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Rishi Dhawan",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Rituraj Sharma",
+      "country": "India",
+      "role": "BATTER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Rohan Kunnummal",
+      "country": "India",
+      "role": "BATTER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Rohan Rana",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Rohit Rayudu",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Roshan Waghsare",
+      "country": "India",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Roston Chase",
+      "country": "West Indies",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "S. Midhun",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "S. Rithik Easwaran",
+      "country": "India",
+      "role": "WICKETKEEPER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Sabhay Chadha",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Sachin Dhas",
+      "country": "India",
+      "role": "BATTER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Sairaj Patil",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Sakib Hussain",
+      "country": "India",
+      "role": "BOWLER",
+      "originalStatsStatus": "YEARLY_DATASET_MATCH",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Salil Arora",
+      "country": "India",
+      "role": "WICKETKEEPER",
+      "originalStatsStatus": "YEARLY_DATASET_MATCH",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Salman Nizar",
+      "country": "India",
+      "role": "BATTER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Samarth Nagraj",
+      "country": "India",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Samarth Vyas",
+      "country": "India",
+      "role": "BATTER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Sandeep Warrier",
+      "country": "India",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Sanjay Yadav",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Sanskar Rawat",
+      "country": "India",
+      "role": "WICKETKEEPER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Saransh Jain",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Sarthak Ranjan",
+      "country": "India",
+      "role": "BATTER",
+      "originalStatsStatus": "YEARLY_DATASET_MATCH",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Saumy Pandey",
+      "country": "India",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Saurabh Dubey",
+      "country": "India",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Sayed Irfan Aftab",
+      "country": "India",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Shaik Rasheed",
+      "country": "India",
+      "role": "BATTER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Shamar Joseph",
+      "country": "West Indies",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Shashwat Rawat",
+      "country": "India",
+      "role": "BATTER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Shiva Singh",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Shivalik Sharma",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Shivam Shukla",
+      "country": "India",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Shoriful Islam",
+      "country": "Bangladesh",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Shoun Roger",
+      "country": "India",
+      "role": "BATTER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Shreyas Chavan",
+      "country": "India",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Shrijith Krishnan",
+      "country": "India",
+      "role": "WICKETKEEPER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Shubham Garhwal",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Shubham Kapse",
+      "country": "India",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Shubham Khajuria",
+      "country": "India",
+      "role": "BATTER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Shubhang Hegde",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Siddharth Yadav",
+      "country": "India",
+      "role": "WICKETKEEPER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Smaran Ravichandran",
+      "country": "India",
+      "role": "BATTER",
+      "originalStatsStatus": "YEARLY_DATASET_MATCH",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Sohraab Dhaliwal",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Sonu Yadav",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Spencer Johnson",
+      "country": "Australia",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Steve Smith",
+      "country": "Australia",
+      "role": "BATTER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Sudip Gharami",
+      "country": "India",
+      "role": "BATTER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Sumeet Verma",
+      "country": "India",
+      "role": "BATTER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Sumit Ghadigaonkar",
+      "country": "India",
+      "role": "WICKETKEEPER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Sumit Kumar Beniwal",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Sushant Mishra",
+      "country": "India",
+      "role": "BOWLER",
+      "originalStatsStatus": "YEARLY_DATASET_MATCH",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Suyash Prabhudessai",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Swastik Chhikara",
+      "country": "India",
+      "role": "BATTER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Syed Khaleel Ahmed",
+      "country": "India",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Tanay Thyagarajann",
+      "country": "India",
+      "role": "WICKETKEEPER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Tanmay Agarwal",
+      "country": "India",
+      "role": "BATTER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Tanveer Sangha",
+      "country": "Australia",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Tanzim Hasan Sakib",
+      "country": "Bangladesh",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Taskin Ahmed",
+      "country": "Bangladesh",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Tejasvi Dahiya",
+      "country": "India",
+      "role": "WICKETKEEPER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Tejasvi Jaiswal",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Tejasvi Singh",
+      "country": "India",
+      "role": "WICKETKEEPER",
+      "originalStatsStatus": "YEARLY_DATASET_MATCH",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Tejpreet Singh",
+      "country": "India",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Tom Kohler-Cadmore",
+      "country": "England",
+      "role": "WICKETKEEPER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Tom Latham",
+      "country": "New Zealand",
+      "role": "WICKETKEEPER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Towhid Hridoy",
+      "country": "Bangladesh",
+      "role": "BATTER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Tripurana Vijay",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "YEARLY_DATASET_MATCH",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Tripuresh Singh",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Tushar Raheja",
+      "country": "India",
+      "role": "BATTER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Uday Saharan",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Umang Kumar",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Upendra Singh Yadav",
+      "country": "India",
+      "role": "WICKETKEEPER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Utkarsh Singh",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Vaisakh Chandran",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Vansh Bedi",
+      "country": "India",
+      "role": "WICKETKEEPER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Vasu Vats",
+      "country": "India",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Venkata Satyanarayana Penmetsa",
+      "country": "India",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Vicky Ostwal",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "YEARLY_DATASET_MATCH",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Vidwath Kaverappa",
+      "country": "India",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Vidyadhar Patil",
+      "country": "India",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Vijay Kumar",
+      "country": "India",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Vijay Yadav",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Vijayakanth Viyaskanth",
+      "country": "Sri Lanka",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Vineet Panwar",
+      "country": "India",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Vishal Godara",
+      "country": "India",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Vishnu Solanki",
+      "country": "India",
+      "role": "WICKETKEEPER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Vishwanath Pratap Singh",
+      "country": "India",
+      "role": "BATTER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Waqar Salamkheil",
+      "country": "Afghanistan",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Will Young",
+      "country": "New Zealand",
+      "role": "BATTER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "William O'Rourke",
+      "country": "New Zealand",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "William Sutherland",
+      "country": "Australia",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Writtick Chatterjee",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Yajas Sharma",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Yash Dabas",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Yash Dhull",
+      "country": "India",
+      "role": "BATTER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Yeddala Reddy",
+      "country": "India",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Yudhvir Charak",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Yuvraj Chaudhary",
+      "country": "India",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Yuvraj Chudasama",
+      "country": "India",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Zahir Khan Pakten",
+      "country": "Afghanistan",
+      "role": "BOWLER",
+      "originalStatsStatus": "NO_MATCH_FOUND",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    },
+    {
+      "auctionName": "Zak Foulkes",
+      "country": "New Zealand",
+      "role": "ALL-ROUNDER",
+      "originalStatsStatus": "YEARLY_DATASET_MATCH",
+      "researchStatus": "NOT_YET_VERIFIED",
+      "verifiedCareerData": null,
+      "note": "Figures are format-specific career totals; do not mix First-Class/List A/T20 with IPL totals."
+    }
+  ]
+}

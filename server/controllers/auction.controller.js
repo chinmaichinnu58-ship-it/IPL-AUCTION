@@ -1,0 +1,2211 @@
+const mongoose = require("mongoose");
+const Player = require("../models/Player");
+const UnsoldPlayer = require("../models/UnsoldPlayer");
+const AuctionState = require("../models/AuctionState");
+const Team = require("../models/Team");
+const PlayerStats = require("../models/PlayerStats");
+const CareerStats = require("../models/CareerStats");
+const cr1CareerStatsData = require("../data/career-stats/retained_players.json");
+const SoldPlayer = require("../models/SoldPlayer");
+const AuctionRoom = require("../models/AuctionRoom");
+const ReleasedPlayer = require("../models/ReleasedPlayer");
+const retainedPlayers = require("../retainedPlayers.json");
+const completeSquads = require("../retention/ipl2024/completeSquads.json");
+const { processRetentions } = require("../retention/RetentionEngine");
+const { RETENTION_RULES } = require("../retention/RetentionRules");
+const { createSessionToken, hashSessionToken } = require("../services/sessionAuth");
+const { validateAndPriceCustomRetentions } = require("../services/customRetention");
+const {
+  checkRTMEligibility,
+  executeRTMMatch,
+  executeRTMDecline,
+  getPreviousFranchise
+} = require("../retention/RTMEngine");
+
+const uncappedOfficialPlayers = new Set([
+  "MS Dhoni",
+  "Abhishek Porel",
+  "Rahul Tewatia",
+  "Shahrukh Khan",
+  "Harshit Rana",
+  "Ramandeep Singh",
+  "Mohsin Khan",
+  "Ayush Badoni",
+  "Shashank Singh",
+  "Prabhsimran Singh",
+  "Yash Dayal",
+  "Sandeep Sharma"
+]);
+
+// Normalize names so punctuation, accents and spacing cannot cause a retained player
+// to accidentally re-enter the auction pool.
+function normalizePlayerName(value) {
+  return String(value || "")
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim()
+    .replace(/\s+/g, " ");
+}
+
+
+// CR1-only career data and photographs. Other auction sets continue using
+// the existing MongoDB PlayerStats/CareerStats sources without modification.
+const cr1CareerStatsByName = new Map(
+  (cr1CareerStatsData.players || [])
+    .filter(player => player && player.name)
+    .map(player => [normalizePlayerName(player.name), player])
+);
+
+function getRetainedNameSet(auctionType = "mega") {
+  // The 2026 mini-auction squad source in this archive is empty.
+  // Never apply the 2025 mega-auction retentions to a mini auction.
+  if (String(auctionType).toLowerCase() !== "mega") return new Set();
+  return new Set(Object.values(retainedPlayers).flat()
+    .map(player => normalizePlayerName(player.playerName || player.name))
+    .filter(Boolean));
+}
+
+function removeRetainedPlayers(players, retainedNameSet) {
+  return players.filter(player =>
+    !retainedNameSet.has(normalizePlayerName(player.name || player.playerName))
+  );
+}
+
+function removeDuplicatePlayers(players) {
+  const seen = new Set();
+
+  return players.filter(player => {
+    const name = normalizePlayerName(player.name || player.playerName);
+
+    // Ignore records without a usable name and keep only the first copy.
+    if (!name || seen.has(name)) return false;
+
+    seen.add(name);
+    return true;
+  });
+}
+
+// Global photo lookup map for all official and 2024 players
+const playerPhotoMap = new Map();
+if (completeSquads && completeSquads.teams) {
+  Object.values(completeSquads.teams).flat().forEach(p => {
+    if (p && p.name && p.photoUrl) {
+      playerPhotoMap.set(normalizePlayerName(p.name), p.photoUrl);
+    }
+  });
+}
+playerPhotoMap.set("abhishek porel", "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/393400/393462.2.png");
+playerPhotoMap.set("matheesha pathirana", "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/355400/355402.1.png");
+playerPhotoMap.set("sai sudharsan", "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/390600/390648.2.png");
+playerPhotoMap.set("varun chakaravarthy", "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/331100/331167.1.png");
+playerPhotoMap.set("tilak verma", "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/423400/423434.1.png");
+playerPhotoMap.set("faf du plessis", "/player-headshots/faf-du-plessis.jpg");
+playerPhotoMap.set("ross taylor", "/player-headshots/ross-taylor.jpg");
+
+function getPlayerPhoto(name) {
+  const norm = normalizePlayerName(name);
+  if (playerPhotoMap.has(norm)) return playerPhotoMap.get(norm);
+  const slug = String(name || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  return slug ? `/player-headshots/${slug}.jpg` : "";
+}
+
+const roomStates = {};
+const playerStatsByName = new Map();
+let playerStatsCachePromise = null;
+
+async function ensurePlayerStatsCache() {
+  if (!playerStatsCachePromise) {
+    playerStatsCachePromise = Promise.all([PlayerStats.find().lean(), CareerStats.find().lean()])
+      .then(([legacyRows, careerRows]) => {
+        const merged = new Map();
+        for (const row of legacyRows) {
+          const key = normalizePlayerName(row.playerName);
+          if (key) merged.set(key, { ...(merged.get(key) || {}), ...row });
+        }
+        for (const row of careerRows) {
+          const key = normalizePlayerName(row.playerName);
+          if (key) merged.set(key, { ...(merged.get(key) || {}), careerStats: row });
+        }
+        for (const [key, row] of merged) playerStatsByName.set(key, row);
+      })
+      .catch(error => {
+        playerStatsCachePromise = null;
+        console.warn("Player statistics cache could not be loaded:", error.message);
+      });
+  }
+  await playerStatsCachePromise;
+}
+
+function shuffleArray(array) {
+  const result = [...array];
+
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+
+  return result;
+}
+
+function generateRoomId() {
+  return Math.random().toString(36).substring(2, 8).toUpperCase();
+}
+
+function getActiveIndex(room) {
+  return room.acceleratedMode
+    ? room.unsoldCurrentIndex
+    : room.currentIndex;
+}
+
+function getActivePlayer(room) {
+  return room.players[getActiveIndex(room)];
+}
+
+function formatActivePlayer(player) {
+  if (!player) return null;
+  const obj = player.toObject ? player.toObject() : (player._doc ? { ...player._doc } : { ...player });
+  const prev = getPreviousFranchise(obj.name || obj.playerName);
+  obj.previousFranchise = prev?.previousFranchise || null;
+  const stats = playerStatsByName.get(normalizePlayerName(obj.name || obj.playerName));
+  if (stats) {
+    obj.stats = { ...stats };
+    if (stats.careerStats) obj.careerStats = { ...stats.careerStats };
+  }
+
+  // Apply the dedicated JSON only to CR1. This also covers CR1 players that
+  // were already saved in MongoDB before the JSON file was added.
+  const setCode = String(obj.setName || "").split(":")[0].trim().toUpperCase();
+  if (setCode === "CR1") {
+    const cr1Record = cr1CareerStatsByName.get(
+      normalizePlayerName(obj.name || obj.playerName)
+    );
+
+    if (cr1Record) {
+      const existingStats = obj.stats || {};
+      obj.stats = {
+        ...existingStats,
+        matches: cr1Record.matches ?? existingStats.matches,
+        runs: cr1Record.runs ?? existingStats.runs,
+        average: cr1Record.battingAvg ?? existingStats.average,
+        strikeRate: cr1Record.strikeRate ?? existingStats.strikeRate,
+        wickets: cr1Record.wickets ?? existingStats.wickets,
+        economy: cr1Record.economy ?? existingStats.economy
+      };
+
+      // Keep both property names supported by the frontend photo resolver.
+      obj.photoUrl = cr1Record.imageUrl || obj.photoUrl || "";
+      obj.imageUrl = cr1Record.imageUrl || obj.imageUrl || "";
+    }
+  }
+
+  return obj;
+}
+
+async function loadPlayers(rawRoomId) {
+  const roomId = String(rawRoomId || "").trim().toUpperCase();
+  const auctionRoom = await AuctionRoom.findOne({ roomCode: roomId });
+
+if (!auctionRoom) {
+  throw new Error("Auction room not found.");
+}
+
+if (
+  auctionRoom.auctionType === "mega" &&
+  !auctionRoom.retentionFinalized
+) {
+  throw new Error("Retention must be finalized before loading the mega auction.");
+}
+  let state = await AuctionState.findOne({ roomId });
+
+  if (!state) {
+    state = await AuctionState.create({ roomId });
+  }
+
+  if (!roomStates[roomId]) {
+    roomStates[roomId] = {
+      players: [],
+      currentIndex: state.currentIndex || 0,
+      unsoldCurrentIndex: state.unsoldCurrentIndex || 0,
+      acceleratedMode: state.acceleratedMode || false,
+      claimedTeams: [],
+      timeLeft: 6,
+      timerLimit: [5, 6, 10].includes(Number(state.timerLimit)) ? Number(state.timerLimit) : 6,
+      nextTimerLimit: [5, 6, 10].includes(Number(state.nextTimerLimit)) ? Number(state.nextTimerLimit) : ([5, 6, 10].includes(Number(state.timerLimit)) ? Number(state.timerLimit) : 6),
+      isPaused: state.isPaused || false,
+      currentBid: 0,
+      leadingTeam: "None",
+      connectedManagers: [],
+      auctionStarted: state.auctionStarted || false,
+      auctionType: state.auctionType || "mega",
+      soldCount: Number(state.soldCount || 0),
+      unsoldCount: Number(state.unsoldCount || 0),
+      rtmState: state.rtmState || null
+    };
+  }
+
+  const room = roomStates[roomId];
+
+  room.currentIndex = state.currentIndex || 0;
+  room.unsoldCurrentIndex = state.unsoldCurrentIndex || 0;
+  room.acceleratedMode = state.acceleratedMode || false;
+  room.isPaused = state.isPaused || false;
+  room.auctionStarted = state.auctionStarted || false;
+  room.auctionType = state.auctionType || room.auctionType || "mega";
+  room.timerLimit = [5, 6, 10].includes(Number(state.timerLimit)) ? Number(state.timerLimit) : 6;
+  room.nextTimerLimit = [5, 6, 10].includes(Number(state.nextTimerLimit)) ? Number(state.nextTimerLimit) : room.timerLimit;
+  room.timeLeft = Math.min(Number(room.timeLeft || room.timerLimit), room.timerLimit);
+  room.soldCount = await SoldPlayer.countDocuments({ roomId });
+  room.unsoldCount = await UnsoldPlayer.distinct("name", { roomId, recalled: { $ne: true } }).then(names => names.filter(Boolean).length);
+  await AuctionState.updateOne({ roomId }, { $set: { soldCount: room.soldCount, unsoldCount: room.unsoldCount } });
+
+  await ensurePlayerStatsCache();
+  if (room.players.length > 0) return;
+
+  if (room.acceleratedMode) {
+    const ids = state.unsoldPlayerIds || [];
+
+    let unsoldPlayers;
+
+    if (ids.length > 0) {
+      const docs = await UnsoldPlayer.find({
+        _id: { $in: ids },
+        roomId,
+        recalled: { $ne: true }
+      });
+
+      const byId = new Map(docs.map(p => [String(p._id), p]));
+      unsoldPlayers = ids.map(id => byId.get(String(id))).filter(Boolean);
+    } else {
+      unsoldPlayers = await UnsoldPlayer.find({ roomId, recalled: { $ne: true } });
+    }
+
+    room.players = unsoldPlayers;
+    return;
+  }
+
+  const retentionTeams = await Team.find({ roomId });
+  const retainedNameSet = new Set(
+    retentionTeams.flatMap(team =>
+      (team.retentionSelection || []).map(player =>
+        normalizePlayerName(player.playerName)
+      )
+    )
+  );
+
+  // If mega auction: identify any officially retained players who were released in this room.
+  // In custom retention mode, released players who are absent from the 574 dataset enter the auction in Set CR1!
+  if (auctionRoom.auctionType === "mega") {
+    // Load existing released names once. Normalized matching prevents duplicate
+    // records caused by casing, punctuation, or spacing differences.
+    const existingReleasedDocs = await ReleasedPlayer.find({ roomId })
+      .select("name auctionNumber")
+      .lean();
+
+    const existingReleasedNames = new Set(
+      existingReleasedDocs
+        .map(player => normalizePlayerName(player.name))
+        .filter(Boolean)
+    );
+
+    const highestReleaseNumber = existingReleasedDocs.reduce(
+      (highest, player) => Math.max(highest, Number(player.auctionNumber) || 0),
+      0
+    );
+    let releaseIdx = highestReleaseNumber + 1;
+
+    for (const [teamCode, list] of Object.entries(retainedPlayers)) {
+      for (const officialPlayer of list) {
+        const norm = normalizePlayerName(officialPlayer.playerName);
+
+        if (!norm || retainedNameSet.has(norm) || existingReleasedNames.has(norm)) {
+          continue;
+        }
+
+        const isUncapped = uncappedOfficialPlayers.has(officialPlayer.playerName);
+
+        await ReleasedPlayer.create({
+          roomId,
+          name: officialPlayer.playerName,
+          country: officialPlayer.country || "India",
+          role: officialPlayer.role || "BATTER",
+          basePrice: isUncapped ? 40 : 200,
+          photoUrl: getPlayerPhoto(officialPlayer.playerName),
+          setName: "CR1",
+          setNumber: 0,
+          auctionNumber: releaseIdx++,
+          cappedStatus: isUncapped ? "Uncapped" : "Capped",
+          previousFranchise: teamCode,
+          isCustomReleased: true
+        });
+
+        // Prevent the same player appearing again in another franchise list
+        // during this same loadPlayers execution.
+        existingReleasedNames.add(norm);
+      }
+    }
+  }
+
+  if (state.playerQueue && state.playerQueue.length > 0) {
+    const [docs, releasedDocs] = await Promise.all([
+      Player.find({ _id: { $in: state.playerQueue } }),
+      ReleasedPlayer.find({ _id: { $in: state.playerQueue } })
+    ]);
+
+    const byId = new Map([
+      ...docs.map(p => [String(p._id), p]),
+      ...releasedDocs.map(p => [String(p._id), p])
+    ]);
+
+    const seenQueueNames = new Set();
+    const cleanedQueue = [];
+    let removedBeforeCurrentIndex = 0;
+    const savedCurrentIndex = Number(state.currentIndex || 0);
+
+    // Repair old saved queues too: skip missing, retained, unnamed and duplicate
+    // player entries while keeping the first occurrence and its original order.
+    state.playerQueue.forEach((id, index) => {
+      const player = byId.get(String(id));
+      const normalizedName = normalizePlayerName(player?.name || player?.playerName);
+
+      const shouldRemove =
+        !player ||
+        !normalizedName ||
+        retainedNameSet.has(normalizedName) ||
+        seenQueueNames.has(normalizedName);
+
+      if (shouldRemove) {
+        if (index < savedCurrentIndex) removedBeforeCurrentIndex++;
+        return;
+      }
+
+      seenQueueNames.add(normalizedName);
+      cleanedQueue.push(player);
+    });
+
+    room.players = cleanedQueue;
+    room.currentIndex = Math.max(0, savedCurrentIndex - removedBeforeCurrentIndex);
+
+    // Repair saved queues from older rooms and keep the current index aligned.
+    if (room.players.length !== state.playerQueue.length ||
+        room.currentIndex !== (state.currentIndex || 0)) {
+      await AuctionState.updateOne(
+        { roomId },
+        { $set: {
+          playerQueue: room.players.map(player => player._id),
+          currentIndex: room.currentIndex
+        } }
+      );
+    }
+  } else {
+    // Diagnostic: confirm the exact MongoDB database and collection used
+    // by the auction player loader. This does not modify auction data.
+    console.log("[AUCTION PLAYER DIAGNOSTIC]", {
+      roomId,
+      database: Player.db.name,
+      collection: Player.collection.name,
+      connectionState: Player.db.readyState,
+      host: Player.db.host
+    });
+
+    const [docs, releasedDocs] = await Promise.all([
+      Player.find(),
+      ReleasedPlayer.find({ roomId })
+    ]);
+
+    console.log("[AUCTION PLAYER DIAGNOSTIC] Player.find() result:", {
+      roomId,
+      count: docs.length,
+      customReleasedCount: releasedDocs.length
+    });
+
+    if (docs.length === 0 && releasedDocs.length === 0) {
+      throw new Error("No players found in the database.");
+    }
+
+    const auctionableDocs = removeRetainedPlayers(docs, retainedNameSet);
+    const auctionableReleased = removeDuplicatePlayers(
+  removeRetainedPlayers(releasedDocs, retainedNameSet)
+);
+
+    if (auctionableDocs.length === 0 && auctionableReleased.length === 0) {
+      throw new Error("No auctionable players found after excluding retained players.");
+    }
+
+    const grouped = {};
+
+    // Group 0: Custom Retention Released Players (set before M1!)
+    if (auctionableReleased.length > 0) {
+      grouped[0] = auctionableReleased;
+    }
+
+    for (const player of auctionableDocs) {
+      const setNumber = player.setNumber ?? 1;
+
+      if (!grouped[setNumber]) grouped[setNumber] = [];
+      grouped[setNumber].push(player);
+    }
+
+    const setNumbers = Object.keys(grouped)
+      .map(Number)
+      .sort((a, b) => a - b);
+
+    room.players = [];
+
+    for (const setNumber of setNumbers) {
+      room.players.push(...shuffleArray(grouped[setNumber]));
+    }
+
+    await AuctionState.updateOne(
+      { roomId },
+      {
+        $set: {
+          playerQueue: room.players.map(p => p._id)
+        }
+      }
+    );
+  }
+
+  if (room.players.length === 0) {
+    throw new Error("The saved player queue could not be loaded.");
+  }
+}
+
+async function saveState(roomId) {
+  const room = roomStates[roomId];
+
+  if (!room) {
+    throw new Error("Room state not initialized.");
+  }
+
+  const update = {
+    currentIndex: room.currentIndex,
+    unsoldCurrentIndex: room.unsoldCurrentIndex,
+    acceleratedMode: room.acceleratedMode,
+    auctionStarted: room.auctionStarted,
+    auctionType: room.auctionType || "mega",
+    isPaused: room.isPaused
+  };
+
+  // Preserve the original main-auction queue when in the
+  // accelerated unsold-player round.
+  if (!room.acceleratedMode) {
+    update.playerQueue = room.players.map(p => p._id);
+  }
+
+  await AuctionState.findOneAndUpdate(
+    { roomId },
+    { $set: update },
+    { upsert: true, new: true }
+  );
+}
+
+async function getUnsoldQueue(roomId) {
+  const state = await AuctionState.findOne({ roomId });
+
+  if (state?.unsoldPlayerIds?.length) {
+    const docs = await UnsoldPlayer.find({
+      _id: { $in: state.unsoldPlayerIds },
+      roomId,
+      recalled: { $ne: true }
+    });
+
+    const byId = new Map(docs.map(p => [String(p._id), p]));
+
+    return state.unsoldPlayerIds
+      .map(id => byId.get(String(id)))
+      .filter(Boolean);
+  }
+
+  return UnsoldPlayer.find({ roomId, recalled: { $ne: true } });
+}
+
+async function advancePlayer(roomId) {
+  const room = roomStates[roomId];
+
+  if (room.acceleratedMode) {
+    room.unsoldCurrentIndex++;
+  } else {
+    room.currentIndex++;
+  }
+
+  await saveState(roomId);
+}
+
+async function activateUnsoldRound(roomId) {
+  const room = roomStates[roomId];
+
+  const unsoldPlayers = await getUnsoldQueue(roomId);
+
+  if (unsoldPlayers.length === 0) {
+    return false;
+  }
+
+  room.players = unsoldPlayers;
+  room.acceleratedMode = true;
+  room.unsoldCurrentIndex = 0;
+
+  await saveState(roomId);
+  return true;
+}
+
+exports.getCurrentPlayer = async (req, res) => {
+  try {
+    const { roomId } = req.params;
+
+    if (!roomId) {
+      return res.status(400).json({ message: "Room ID is required." });
+    }
+
+    try {
+      await loadPlayers(roomId);
+    } catch (loadErr) {
+      if (/not found/i.test(loadErr.message)) {
+        return res.status(404).json({ message: loadErr.message });
+      }
+      throw loadErr;
+    }
+
+    const room = roomStates[roomId];
+
+    if (getActiveIndex(room) >= room.players.length) {
+      if (!room.acceleratedMode) {
+        const activated = await activateUnsoldRound(roomId);
+
+        if (!activated) {
+          return res.status(404).json({ message: "Auction Completed" });
+        }
+      } else {
+        return res.status(404).json({ message: "Auction Completed" });
+      }
+    }
+
+    const rawPlayer = getActivePlayer(room);
+
+    if (!rawPlayer) {
+      return res.status(404).json({ message: "Auction Completed" });
+    }
+
+    const currentPlayer = formatActivePlayer(rawPlayer);
+    const prevFranchise = getPreviousFranchise(currentPlayer.name);
+
+    return res.json({
+      ...currentPlayer,
+      previousFranchise: prevFranchise?.previousFranchise || null,
+      rtmState: room.rtmState || null,
+      stats: currentPlayer.stats || {},
+      careerStats: currentPlayer.careerStats || null
+    });
+  } catch (error) {
+    return res.status(500).json({ message: error.message });
+  }
+};
+
+exports.getAuctionCounts = async (req, res) => {
+  try {
+    const { roomId } = req.params;
+    if (!roomId) return res.status(400).json({ message: "Room ID is required." });
+    const [soldCount, unsoldCount, auctionState] = await Promise.all([
+      SoldPlayer.countDocuments({ roomId }),
+      UnsoldPlayer.distinct("name", { roomId, recalled: { $ne: true } }).then(names => names.filter(Boolean).length),
+      AuctionState.findOne({ roomId }).select("timerLimit nextTimerLimit")
+    ]);
+    const activeTimerLimit = [5, 6, 10].includes(Number(auctionState?.timerLimit)) ? Number(auctionState.timerLimit) : 6;
+    const timerLimit = [5, 6, 10].includes(Number(auctionState?.nextTimerLimit)) ? Number(auctionState.nextTimerLimit) : activeTimerLimit;
+    if (roomStates[roomId]) {
+      roomStates[roomId].soldCount = soldCount;
+      roomStates[roomId].unsoldCount = unsoldCount;
+      roomStates[roomId].timerLimit = activeTimerLimit;
+      roomStates[roomId].nextTimerLimit = timerLimit;
+    }
+    await AuctionState.updateOne({ roomId }, { $set: { soldCount, unsoldCount } }, { upsert: true });
+    return res.json({ soldCount, unsoldCount, timerLimit, activeTimerLimit });
+  } catch (error) {
+    return res.status(500).json({ message: error.message });
+  }
+};
+
+exports.getCurrentSet = async (req, res) => {
+  try {
+    const { roomId } = req.params;
+
+    try {
+      await loadPlayers(roomId);
+    } catch (loadErr) {
+      if (/not found/i.test(loadErr.message)) {
+        return res.status(404).json({ message: loadErr.message });
+      }
+      throw loadErr;
+    }
+
+    const room = roomStates[roomId];
+    const player = getActivePlayer(room);
+
+    return res.json({ setName: player?.setName });
+  } catch (error) {
+    return res.status(500).json({ message: error.message });
+  }
+};
+
+exports.nextSet = async (req, res) => {
+  try {
+    const { roomId } = req.body;
+
+    if (!roomId) {
+      return res.status(400).json({ message: "Room ID is required." });
+    }
+
+    try {
+      await loadPlayers(roomId);
+    } catch (loadErr) {
+      if (/not found/i.test(loadErr.message)) {
+        return res.status(404).json({ message: loadErr.message });
+      }
+      throw loadErr;
+    }
+
+    const room = roomStates[roomId];
+
+    if (room.acceleratedMode) {
+      return res.status(400).json({
+        message: "Set skipping is unavailable in the accelerated round."
+      });
+    }
+
+    const currentSet = getActivePlayer(room)?.setNumber;
+
+    if (currentSet === undefined) {
+      return res.status(404).json({ message: "No more sets." });
+    }
+
+    while (
+      room.currentIndex < room.players.length &&
+      room.players[room.currentIndex]?.setNumber === currentSet
+    ) {
+      room.currentIndex++;
+    }
+
+    await saveState(roomId);
+
+    if (room.currentIndex >= room.players.length) {
+      return res.status(404).json({ message: "No more sets" });
+    }
+
+    return res.json({
+      setName: room.players[room.currentIndex]?.setName
+    });
+  } catch (error) {
+    return res.status(500).json({ message: error.message });
+  }
+};
+
+  
+exports.startNewAuction = async (req, res) => {
+  let roomId;
+
+  try {
+    const { hostTeam, managerName } = req.body;
+    const roomName = String(req.body.roomName || '').trim().slice(0, 48);
+    const configuredTimer = [5, 6, 10].includes(Number(req.body.timerLimit)) ? Number(req.body.timerLimit) : 6;
+    const allowCashTrades = Boolean(req.body.allowCashTrades);
+
+    const auctionType =
+      String(req.body.auctionType || "mega").toLowerCase() === "mini"
+        ? "mini"
+        : "mega";
+
+    const retentionMode =
+      auctionType === "mega"
+        ? (req.body.retentionMode || "OFFICIAL_2025")
+        : null;
+
+    roomId = generateRoomId();
+
+    while (await AuctionState.exists({ roomId }) || await AuctionRoom.exists({ roomCode: roomId })) {
+      roomId = generateRoomId();
+    }
+
+    const franchiseNames = [
+      "RCB", "MI", "CSK", "KKR", "GT",
+      "RR", "SRH", "LSG", "PBKS", "DC"
+    ];
+
+    if (!franchiseNames.includes(hostTeam)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid host franchise."
+      });
+    }
+
+    const hostSessionToken = createSessionToken();
+
+    roomStates[roomId] = {
+      players: [],
+      currentIndex: 0,
+      unsoldCurrentIndex: 0,
+      acceleratedMode: false,
+      claimedTeams: [hostTeam],
+      timeLeft: configuredTimer,
+      timerLimit: configuredTimer,
+      nextTimerLimit: configuredTimer,
+      isPaused: false,
+      currentBid: 0,
+      leadingTeam: "None",
+      connectedManagers: [],
+      auctionStarted: false,
+      auctionType,
+      rtmState: null
+    };
+
+    await AuctionState.create({
+      roomId,
+      currentIndex: 0,
+      unsoldCurrentIndex: 0,
+      auctionStarted: false,
+      auctionType,
+      soldCount: 0,
+      unsoldCount: 0,
+      isPaused: false,
+      acceleratedMode: false,
+      timeLeft: configuredTimer,
+      timerLimit: configuredTimer,
+      nextTimerLimit: configuredTimer,
+      rtmState: null,
+      playerQueue: [],
+      unsoldPlayerIds: []
+    });
+
+    await AuctionRoom.create({
+      roomCode: roomId,
+      roomName: roomName || `IPL ${auctionType.toUpperCase()} Auction`,
+      auctionType,
+      host: managerName,
+      teams: franchiseNames.map(teamName => ({
+        teamName,
+        userType: teamName === hostTeam ? "HOST" : "MANAGER",
+        userId: teamName === hostTeam ? managerName : "",
+        sessionToken: teamName === hostTeam ? hashSessionToken(hostSessionToken) : ""
+      })),
+      retentionMode,
+      retentionStatus: retentionMode === "OFFICIAL_2025" ? "FINALIZED" : "NOT_STARTED",
+      retentionFinalized: retentionMode === "OFFICIAL_2025",
+      tradeWindowOpen: true,
+      allowCashTrades
+    });
+
+    
+    const uncappedOfficialPlayers = new Set([
+      "MS Dhoni",
+      "Abhishek Porel",
+      "Rahul Tewatia",
+      "Shahrukh Khan",
+      "Harshit Rana",
+      "Ramandeep Singh",
+      "Mohsin Khan",
+      "Ayush Badoni",
+      "Shashank Singh",
+      "Prabhsimran Singh",
+      "Yash Dayal",
+      "Sandeep Sharma"
+    ]);
+
+    for (const teamName of franchiseNames) {
+      const officialPlayers =
+        auctionType === "mega" && retentionMode === "OFFICIAL_2025"
+          ? (retainedPlayers[teamName] || [])
+          : [];
+
+      const enginePlayers = officialPlayers.map(player => ({
+        name: player.playerName,
+        country: player.country,
+        cappedStatus: uncappedOfficialPlayers.has(player.playerName)
+          ? "Uncapped"
+          : "Capped"
+      }));
+
+      const result = processRetentions(enginePlayers);
+
+      if (!result.success) {
+        throw new Error(
+          `Official retention validation failed for ${teamName}: ${result.message}`
+        );
+      }
+
+      let cappedIndex = 0;
+
+      const retentionSelection = officialPlayers.map((player, index) => {
+        const cappedStatus = enginePlayers[index].cappedStatus;
+
+        const simulatorPrice = cappedStatus === "Capped"
+          ? RETENTION_RULES.CAPPED_SLABS[cappedIndex++]
+          : RETENTION_RULES.UNCAPPED_INDIAN_PRICE;
+
+        const photoUrl = getPlayerPhoto(player.playerName);
+
+        return {
+          playerName: player.playerName,
+          country: player.country,
+          role: player.role,
+          cappedStatus,
+          photoUrl,
+          historicalRetentionPrice: player.price,
+          simulatorRetentionPrice: simulatorPrice,
+          retentionOrder: index + 1
+        };
+      });
+
+      const selectedNames = officialPlayers.map(
+        player => player.playerName
+      );
+
+      const indianCount = officialPlayers.filter(
+        player => player.country === "India"
+      ).length;
+
+      await Team.create({
+        roomId,
+        teamName,
+        purse: result.budget.remainingPurse,
+        squad: officialPlayers.map((player, idx) => ({
+          playerName: player.playerName,
+          role: player.role,
+          country: player.country,
+          price: retentionSelection[idx]?.simulatorRetentionPrice || player.price,
+          photoUrl: retentionSelection[idx]?.photoUrl || getPlayerPhoto(player.playerName)
+        })),
+        retainedPlayers: selectedNames,
+        retentionSelection,
+        retentionConfirmed: retentionMode === "OFFICIAL_2025",
+        retentionConfirmedAt: retentionMode === "OFFICIAL_2025" ? new Date() : null,
+        retentionCost: result.budget.totalDeduction,
+        rtmCardsRemaining: result.budget.remainingRtmCards,
+        indianCount,
+        overseasCount: officialPlayers.length - indianCount
+      });
+    }
+
+
+    // Mini auctions continue using the existing immediate loading flow.
+    if (auctionType === "mini") {
+      try {
+      await loadPlayers(roomId);
+    } catch (loadErr) {
+      if (/not found/i.test(loadErr.message)) {
+        return res.status(404).json({ message: loadErr.message });
+      }
+      throw loadErr;
+    }
+    }
+
+    return res.json({
+      success: true,
+      roomId,
+      sessionToken: hostSessionToken,
+      roomName: roomName || `IPL ${auctionType.toUpperCase()} Auction`,
+      timerLimit: configuredTimer,
+      allowCashTrades,
+      retentionMode,
+      message: `New Auction Room ${roomId} created successfully!`
+    });
+
+  } catch (error) {
+    if (roomId) {
+      delete roomStates[roomId];
+    }
+
+    console.error("START AUCTION ERROR:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: error.message
+    });
+  }
+};
+
+
+exports.markSold = async (req, res) => {
+  try {
+    const { teamName, amount, roomId, playerId } = req.body;
+
+    if (!roomId || !teamName) {
+      return res.status(400).json({
+        message: "Room ID and team name are required."
+      });
+    }
+
+    const bidValue = Number(amount);
+
+    if (!Number.isFinite(bidValue) || bidValue <= 0) {
+      return res.status(400).json({
+        message: "Sale amount must be greater than zero."
+      });
+    }
+
+    try {
+      await loadPlayers(roomId);
+    } catch (loadErr) {
+      if (/not found/i.test(loadErr.message)) {
+        return res.status(404).json({ message: loadErr.message });
+      }
+      throw loadErr;
+    }
+
+    const room = roomStates[roomId];
+    const currentPlayer = getActivePlayer(room);
+
+    if (!currentPlayer) {
+      return res.status(400).json({
+        message: "Auction is already complete."
+      });
+    }
+    if (playerId && String(currentPlayer._id) !== String(playerId)) {
+      return res.status(409).json({ message: "This auction action is stale. The current player has changed." });
+    }
+
+    // STRICT INTEGRITY CHECK: Player CANNOT be sold without an active accepted bid
+    if (!room || !room.currentBid || room.currentBid <= 0 || !room.leadingTeam || room.leadingTeam === "None") {
+      return res.status(400).json({
+        message: "Cannot mark player sold without an active accepted bid. Player must be marked unsold."
+      });
+    }
+
+    if (String(room.leadingTeam).trim().toUpperCase() !== String(teamName).trim().toUpperCase()) {
+      return res.status(400).json({
+        message: `Sale franchise mismatch: Expected ${room.leadingTeam}, got ${teamName}.`
+      });
+    }
+
+    if (Number(room.currentBid) !== bidValue) {
+      return res.status(400).json({
+        message: `Sale amount mismatch: Current bid is ₹${room.currentBid}, requested ₹${bidValue}.`
+      });
+    }
+
+    if (room.rtmState && room.rtmState.active) {
+      return res.status(409).json({ message: "RTM decision is currently pending for this player." });
+    }
+
+    const existingSale = await SoldPlayer.findOne({
+      roomId,
+      playerName: currentPlayer.name
+    });
+
+    if (existingSale) {
+      return res.status(409).json({
+        message: "This player has already been sold in this room."
+      });
+    }
+
+    let team = await Team.findOne({ roomId, teamName });
+
+    if (!team) {
+      return res.status(404).json({
+        message: "Team not found in this room."
+      });
+    }
+
+    if (team.purse < bidValue) {
+      return res.status(400).json({
+        message: "Insufficient purse balance."
+      });
+    }
+
+    const isIndian =
+      String(currentPlayer.country || "").toLowerCase() === "india";
+
+    if (!isIndian && (team.overseasCount || 0) >= 8) {
+      return res.status(400).json({
+        message: "Maximum 8 overseas players allowed."
+      });
+    }
+
+    if ((team.squad || []).length >= 25) {
+      return res.status(400).json({ message: "Squad is full." });
+    }
+
+    const session = await mongoose.startSession();
+    try {
+      await session.withTransaction(async () => {
+        const existingSale = await SoldPlayer.findOne({ roomId, playerName: currentPlayer.name }).session(session);
+        if (existingSale) throw Object.assign(new Error("This player has already been sold in this room."), { code: 11000 });
+        const saleTeam = await Team.findOne({ roomId, teamName }).session(session);
+        if (!saleTeam) throw new Error("Team not found in this room.");
+        if (Number(saleTeam.purse) < bidValue) throw new Error("Insufficient purse balance.");
+        if (!isIndian && Number(saleTeam.overseasCount || 0) >= 8) throw new Error("Maximum 8 overseas players allowed.");
+        if ((saleTeam.squad || []).length >= Number(saleTeam.maxSquadSize || 25)) throw new Error("Squad is full.");
+
+        await SoldPlayer.create([{
+          roomId,
+          playerName: currentPlayer.name,
+          teamName,
+          soldPrice: bidValue
+        }], { session });
+        saleTeam.purse -= bidValue;
+        saleTeam.squad.push({
+          playerName: currentPlayer.name,
+          role: currentPlayer.role,
+          country: currentPlayer.country,
+          price: bidValue
+        });
+        if (isIndian) saleTeam.indianCount = (saleTeam.indianCount || 0) + 1;
+        else saleTeam.overseasCount = (saleTeam.overseasCount || 0) + 1;
+        await saleTeam.save({ session });
+        team = saleTeam;
+
+        if (room.acceleratedMode) {
+          await UnsoldPlayer.updateOne(
+            { roomId, name: currentPlayer.name, recalled: { $ne: true } },
+            { $set: { recalled: true } },
+            { session }
+          );
+        }
+      });
+    } finally {
+      await session.endSession();
+    }
+
+    await advancePlayer(roomId);
+    room.rtmState = null;
+    room.soldCount = await SoldPlayer.countDocuments({ roomId });
+    room.unsoldCount = await UnsoldPlayer.distinct("name", { roomId, recalled: { $ne: true } }).then(names => names.filter(Boolean).length);
+    await AuctionState.updateOne({ roomId }, { $set: { rtmState: null, soldCount: room.soldCount, unsoldCount: room.unsoldCount } });
+
+    const nextPlayer = formatActivePlayer(getActivePlayer(room)) || null;
+    await req.app?.get("publishAuctionAdvance")?.(roomId, {
+      nextPlayer,
+      playerId: currentPlayer._id,
+      isSold: true,
+      winningTeam: teamName,
+      soldCount: room.soldCount,
+      unsoldCount: room.unsoldCount
+    });
+
+    return res.json({
+      message: `${currentPlayer.name} sold!`,
+      nextPlayer,
+      updatedTeam: team,
+      soldCount: room.soldCount,
+      unsoldCount: room.unsoldCount
+    });
+  } catch (error) {
+    if (error.code === 11000) {
+      return res.status(409).json({
+        message: "This player has already been sold in this room."
+      });
+    }
+
+    return res.status(500).json({ message: error.message });
+  }
+};
+
+exports.markUnsold = async (req, res) => {
+  try {
+    const { roomId, playerId } = req.body;
+
+    if (!roomId) {
+      return res.status(400).json({ message: "Room ID is required." });
+    }
+
+    try {
+      await loadPlayers(roomId);
+    } catch (loadErr) {
+      if (/not found/i.test(loadErr.message)) {
+        return res.status(404).json({ message: loadErr.message });
+      }
+      throw loadErr;
+    }
+
+    const room = roomStates[roomId];
+    const currentPlayer = getActivePlayer(room);
+
+    if (!currentPlayer) {
+      return res.status(400).json({
+        message: "Auction is already complete."
+      });
+    }
+    if (playerId && String(currentPlayer._id) !== String(playerId)) {
+      return res.status(409).json({ message: "This auction action is stale. The current player has changed." });
+    }
+
+    if (room.rtmState && room.rtmState.active) {
+      return res.status(409).json({ message: "RTM decision is currently pending for this player." });
+    }
+
+    if (!room.acceleratedMode) {
+      // Store a player once in the unsold queue during the main round.
+      const existing = await UnsoldPlayer.findOne({
+        roomId,
+        name: currentPlayer.name
+      });
+
+      if (existing) {
+        return res.status(409).json({ message: "This player has already been marked unsold in this round." });
+      }
+      if (!existing) {
+        const unsoldPlayer = await UnsoldPlayer.create({
+          roomId,
+          name: currentPlayer.name,
+          role: currentPlayer.role,
+          country: currentPlayer.country,
+          basePrice: currentPlayer.basePrice,
+          setName: currentPlayer.setName,
+          setNumber: currentPlayer.setNumber
+        });
+
+        await AuctionState.updateOne(
+          { roomId },
+          { $addToSet: { unsoldPlayerIds: unsoldPlayer._id } }
+        );
+      }
+    }
+
+    // In the accelerated round, marking the player unsold again simply
+    // advances the round; it must not create a duplicate queue entry.
+    await advancePlayer(roomId);
+    room.rtmState = null;
+    room.soldCount = await SoldPlayer.countDocuments({ roomId });
+    room.unsoldCount = await UnsoldPlayer.distinct("name", { roomId, recalled: { $ne: true } }).then(names => names.filter(Boolean).length);
+    await AuctionState.updateOne({ roomId }, { $set: { rtmState: null, soldCount: room.soldCount, unsoldCount: room.unsoldCount } });
+
+    const nextPlayer = formatActivePlayer(getActivePlayer(room)) || null;
+    await req.app?.get("publishAuctionAdvance")?.(roomId, {
+      nextPlayer,
+      playerId: currentPlayer._id,
+      isSold: false,
+      soldCount: room.soldCount,
+      unsoldCount: room.unsoldCount
+    });
+
+    return res.json({
+      message: "Player marked unsold.",
+      nextPlayer,
+      soldCount: room.soldCount,
+      unsoldCount: room.unsoldCount
+    });
+  } catch (error) {
+    return res.status(500).json({ message: error.message });
+  }
+};
+
+exports.getAuctionMode = async (req, res) => {
+  try {
+    const { roomId } = req.params;
+
+    if (!roomId) {
+      return res.status(400).json({ message: "Room ID is required." });
+    }
+
+    try {
+      await loadPlayers(roomId);
+    } catch (loadErr) {
+      if (/not found/i.test(loadErr.message)) {
+        return res.status(404).json({ message: loadErr.message });
+      }
+      throw loadErr;
+    }
+
+    return res.json({
+      acceleratedMode: roomStates[roomId].acceleratedMode
+    });
+  } catch (error) {
+    return res.status(500).json({ message: error.message });
+  }
+};
+
+exports.claimTeam = async (req, res) => {
+  try {
+    const rawRoomId = req.body.roomId || req.params.roomId;
+    const teamName = String(req.body.teamName || '').trim().toUpperCase();
+    const managerName = String(req.body.managerName || '').trim();
+
+    if (!rawRoomId || !teamName || !managerName) {
+      return res.status(400).json({
+        success: false,
+        message: "Room, team and manager name are required."
+      });
+    }
+
+    const roomId = String(rawRoomId).trim().toUpperCase();
+
+    const room = await AuctionRoom.findOne({ roomCode: roomId });
+
+    if (!room) {
+      return res.status(404).json({
+        success: false,
+        message: "Auction room not found."
+      });
+    }
+
+    const team = await Team.findOne({ roomId, teamName });
+
+    if (!team) {
+      return res.status(404).json({
+        success: false,
+        message: "Team not found."
+      });
+    }
+
+    if (!(room.teams || []).some(item => item.teamName === teamName)) {
+      return res.status(404).json({
+        success: false,
+        message: "Franchise not registered in this room."
+      });
+    }
+
+    const sessionToken = createSessionToken();
+    const claimedRoom = await AuctionRoom.findOneAndUpdate(
+      {
+        roomCode: roomId,
+        teams: { $elemMatch: { teamName, userId: { $in: ["", null] } } }
+      },
+      {
+        $set: {
+          "teams.$.userId": managerName,
+          "teams.$.userType": "MANAGER",
+          "teams.$.sessionToken": hashSessionToken(sessionToken)
+        }
+      },
+      { new: true }
+    );
+    if (!claimedRoom) {
+      return res.status(409).json({ success: false, message: "This franchise has already been claimed." });
+    }
+
+    return res.json({
+      success: true,
+      message: "Team claimed successfully.",
+      auctionType: claimedRoom.auctionType,
+      retentionMode: claimedRoom.retentionMode,
+      retentionFinalized: Boolean(claimedRoom.retentionFinalized),
+      sessionToken
+    });
+
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: error.message
+    });
+  }
+};
+
+exports.getRetentionLobby = async (req, res) => {
+  try {
+    const rawRoomId = req.params.roomId || req.query.roomId;
+
+    if (!rawRoomId) {
+      return res.status(400).json({
+        success: false,
+        message: "Room ID is required."
+      });
+    }
+
+    const roomId = String(rawRoomId).trim().toUpperCase();
+
+    const auctionRoom = await AuctionRoom.findOne({
+      roomCode: roomId
+    }).lean();
+
+    if (!auctionRoom) {
+      return res.status(404).json({
+        success: false,
+        message: "Auction room not found."
+      });
+    }
+
+    if (auctionRoom.auctionType !== "mega") {
+      return res.status(400).json({
+        success: false,
+        message: "Retention is only available for mega auctions."
+      });
+    }
+
+    const teams = await Team.find({ roomId }).lean();
+
+    const teamStatus = teams.map(team => {
+      const roomTeam = (auctionRoom.teams || []).find(t => t.teamName === team.teamName);
+      const isClaimed = Boolean(roomTeam && roomTeam.userId);
+      const isHost = Boolean(roomTeam && roomTeam.userType === "HOST");
+      const managerName = roomTeam?.userId || "";
+      const squad2024 = (completeSquads.teams && completeSquads.teams[team.teamName]) || [];
+
+      let retained = (team.retentionSelection && team.retentionSelection.length > 0)
+        ? team.retentionSelection
+        : [];
+
+      if ((!retained || retained.length === 0) && auctionRoom.retentionMode === "OFFICIAL_2025") {
+        const official = retainedPlayers[team.teamName] || [];
+        const uncappedSet = new Set([
+          "MS Dhoni", "Abhishek Porel", "Rahul Tewatia", "Shahrukh Khan",
+          "Harshit Rana", "Ramandeep Singh", "Mohsin Khan", "Ayush Badoni",
+          "Shashank Singh", "Prabhsimran Singh", "Yash Dayal", "Sandeep Sharma"
+        ]);
+        let cappedIdx = 0;
+        retained = official.map((p, idx) => {
+          const isUncapped = uncappedSet.has(p.playerName);
+          const cappedStatus = isUncapped ? "Uncapped" : "Capped";
+          const simPrice = cappedStatus === "Capped"
+            ? (RETENTION_RULES.CAPPED_SLABS[cappedIdx++] || 140000000)
+            : RETENTION_RULES.UNCAPPED_INDIAN_PRICE;
+          return {
+            playerName: p.playerName,
+            country: p.country,
+            role: p.role,
+            cappedStatus,
+            photoUrl: getPlayerPhoto(p.playerName),
+            historicalRetentionPrice: p.price,
+            simulatorRetentionPrice: simPrice,
+            retentionOrder: idx + 1
+          };
+        });
+      } else {
+        retained = retained.map(p => ({
+          ...p,
+          photoUrl: p.photoUrl || getPlayerPhoto(p.playerName || p.name)
+        }));
+      }
+
+      return {
+        teamName: team.teamName,
+        managerName,
+        isClaimed,
+        isHost,
+        retentionConfirmed: Boolean(team.retentionConfirmed),
+        retentionConfirmedAt: team.retentionConfirmedAt,
+        retentionCost: team.retentionCost || 0,
+        remainingPurse: team.purse,
+        rtmCardsRemaining: team.rtmCardsRemaining,
+        retainedPlayers: retained,
+        squad2024
+      };
+    });
+
+    return res.json({
+      success: true,
+      roomId,
+      host: auctionRoom.host,
+      retentionMode: auctionRoom.retentionMode,
+      retentionStatus: auctionRoom.retentionStatus,
+      retentionFinalized: Boolean(auctionRoom.retentionFinalized),
+      teams: teamStatus,
+      totalTeams: teams.length,
+      confirmedTeams: teams.filter(team => team.retentionConfirmed).length
+    });
+
+  } catch (error) {
+    console.error("GET RETENTION LOBBY ERROR:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: error.message
+    });
+  }
+};
+
+// SAVE CUSTOM 2024 RETENTIONS
+exports.saveCustomRetention = async (req, res) => {
+  try {
+    const rawRoomId = req.body.roomId || req.params.roomId;
+    const { teamName, playerNames } = req.body;
+
+    if (!rawRoomId || !teamName || !Array.isArray(playerNames)) {
+      return res.status(400).json({
+        success: false,
+        message: "Room ID, team name and player names are required."
+      });
+    }
+    if (!req.roomMembership || req.roomMembership.teamName !== String(teamName).trim().toUpperCase()) {
+      return res.status(403).json({ success: false, message: "You can only save retention choices for your selected team." });
+    }
+
+    const roomId = String(rawRoomId).trim().toUpperCase();
+
+    const auctionRoom = await AuctionRoom.findOne({
+      roomCode: roomId
+    });
+
+    if (!auctionRoom) {
+      return res.status(404).json({
+        success: false,
+        message: "Auction room not found."
+      });
+    }
+
+    if (auctionRoom.auctionType !== "mega") {
+      return res.status(400).json({
+        success: false,
+        message: "Retention is only available for mega auctions."
+      });
+    }
+
+    if (auctionRoom.retentionMode !== "CUSTOM_2024") {
+      return res.status(400).json({
+        success: false,
+        message: "Custom retention is not enabled for this room."
+      });
+    }
+
+    if (auctionRoom.retentionFinalized) {
+      return res.status(400).json({
+        success: false,
+        message: "Retention has already been finalized."
+      });
+    }
+
+    const team = await Team.findOne({
+      roomId,
+      teamName
+    });
+
+    if (!team) {
+      return res.status(404).json({
+        success: false,
+        message: "Team not found in this room."
+      });
+    }
+
+    if (playerNames.length > RETENTION_RULES.MAX_TOTAL_RETENTIONS) {
+      return res.status(400).json({
+        success: false,
+        message: "Maximum 6 direct retentions are allowed."
+      });
+    }
+
+    const squad = completeSquads.teams[teamName];
+
+    if (!Array.isArray(squad)) {
+      return res.status(400).json({
+        success: false,
+        message: "2024 squad data not found for this team."
+      });
+    }
+
+    const normalized = value =>
+      String(value || "").trim().toLowerCase();
+
+    const selectedPlayers = [];
+    const seenNames = new Set();
+
+    for (const requestedName of playerNames) {
+      const key = normalized(requestedName);
+
+      if (!key || seenNames.has(key)) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid or duplicate player selection."
+        });
+      }
+
+      seenNames.add(key);
+
+      const player = squad.find(
+        item => normalized(item.name) === key
+      );
+
+      if (!player) {
+        return res.status(400).json({
+          success: false,
+          message: `Player ${requestedName} is not in the ${teamName} 2024 squad.`
+        });
+      }
+
+      selectedPlayers.push(player);
+    }
+
+    const enginePlayers = selectedPlayers.map(player => ({
+      name: player.name,
+      country: player.country,
+      cappedStatus: player.cappedStatus
+    }));
+
+    const customResult = validateAndPriceCustomRetentions(enginePlayers, {
+      allowOverseasUncapped: process.env.ALLOW_UNCAPPED_OVERSEAS_RETENTION === "true",
+      overseasUncappedPrice: Number(process.env.UNCAPPED_RETENTION_PRICE || RETENTION_RULES.UNCAPPED_INDIAN_PRICE)
+    });
+
+    if (!customResult.valid) {
+      return res.status(400).json({
+        success: false,
+        message: customResult.message || "Retention validation failed."
+      });
+    }
+
+    const retentionSelection = selectedPlayers.map((player, index) => ({
+      playerName: player.name,
+      country: player.country,
+      role: player.role,
+      cappedStatus: player.cappedStatus,
+      photoUrl: player.photoUrl || "",
+      historicalRetentionPrice: player.historicalRetentionPrice || 0,
+      simulatorRetentionPrice: customResult.players[index].simulatorRetentionPrice,
+      retentionOrder: index + 1
+    }));
+
+    const selectedNames = retentionSelection.map(
+      player => player.playerName
+    );
+
+    const totalOverseas = retentionSelection.filter(
+      player => player.country !== "India"
+    ).length;
+
+    const totalIndian = retentionSelection.length - totalOverseas;
+
+    team.retentionSelection = retentionSelection;
+    team.retainedPlayers = selectedNames;
+    team.squad = retentionSelection.map(player => ({
+      playerName: player.playerName,
+      role: player.role,
+      country: player.country,
+      price: player.simulatorRetentionPrice
+    }));
+    team.retentionCost = customResult.budget.totalDeduction;
+    team.purse = customResult.budget.remainingPurse;
+    team.rtmCardsRemaining = customResult.budget.remainingRtmCards;
+    team.overseasCount = totalOverseas;
+    team.indianCount = totalIndian;
+    team.retentionConfirmed = false;
+    team.retentionConfirmedAt = null;
+
+    await team.save();
+
+    auctionRoom.retentionStatus = "IN_PROGRESS";
+    await auctionRoom.save();
+
+    const io = req.app?.get("io");
+    if (io) {
+      io.to(roomId).emit("retentionUpdated", {
+        roomId,
+        teamName,
+        retentionCost: customResult.budget.totalDeduction,
+        remainingPurse: customResult.budget.remainingPurse,
+        rtmCardsRemaining: customResult.budget.remainingRtmCards
+      });
+    }
+
+    return res.json({
+      success: true,
+      message: "Custom retention saved successfully.",
+      teamName,
+      retentionSelection,
+      retentionCost: customResult.budget.totalDeduction,
+      remainingPurse: customResult.budget.remainingPurse,
+      rtmCardsRemaining: customResult.budget.remainingRtmCards
+    });
+
+  } catch (error) {
+    console.error("SAVE CUSTOM RETENTION ERROR:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: error.message
+    });
+  }
+};
+
+exports.confirmRetention = async (req, res) => {
+  try {
+    const rawRoomId = req.body.roomId || req.params.roomId;
+    const { teamName, managerName, confirmAllUnclaimed } = req.body;
+
+    if (!rawRoomId || !managerName?.trim()) {
+      return res.status(400).json({
+        success: false,
+        message: "Room ID and manager name are required."
+      });
+    }
+    if (!req.roomMembership || (req.roomMembership.userType !== "HOST" && req.roomMembership.teamName !== String(teamName || "").trim().toUpperCase())) {
+      return res.status(403).json({ success: false, message: "You can only confirm retention for your selected team." });
+    }
+
+    const roomId = String(rawRoomId).trim().toUpperCase();
+
+    const room = await AuctionRoom.findOne({ roomCode: roomId });
+
+    if (!room || room.retentionFinalized) {
+      return res.status(400).json({
+        success: false,
+        message: "Room not found or retention already finalized."
+      });
+    }
+
+    const isHost = req.roomMembership.userType === "HOST";
+
+    // Host batch confirmation for unclaimed/AI franchises
+    if (confirmAllUnclaimed) {
+      if (!isHost) {
+        return res.status(403).json({
+          success: false,
+          message: "Only the host can confirm unclaimed franchises."
+        });
+      }
+
+      const unclaimedTeams = (room.teams || []).filter(t => !t.userId);
+      const unclaimedNames = unclaimedTeams.map(t => t.teamName);
+
+      if (unclaimedNames.length > 0) {
+        await Team.updateMany(
+          { roomId, teamName: { $in: unclaimedNames } },
+          { $set: { retentionConfirmed: true, retentionConfirmedAt: new Date() } }
+        );
+      }
+
+      const teams = await Team.find({ roomId });
+      const allConfirmed =
+        teams.length === 10 &&
+        teams.every(item => item.retentionConfirmed);
+
+      room.retentionStatus = allConfirmed
+        ? "ALL_CONFIRMED"
+        : "IN_PROGRESS";
+
+      await room.save();
+
+      const io = req.app?.get("io");
+      if (io) {
+        io.to(roomId).emit("retentionUpdated", {
+          roomId,
+          allConfirmed,
+          confirmedTeams: teams.filter(item => item.retentionConfirmed).length,
+          message: "Unclaimed teams confirmed by host."
+        });
+      }
+
+      return res.json({
+        success: true,
+        message: "All unclaimed franchises confirmed by host.",
+        allConfirmed,
+        confirmedTeams: teams.filter(item => item.retentionConfirmed).length
+      });
+    }
+
+    if (!teamName) {
+      return res.status(400).json({
+        success: false,
+        message: "Team name is required."
+      });
+    }
+
+    const roomTeam = room.teams.find(
+      item => item.teamName === teamName
+    );
+
+    const isOwner = roomTeam && roomTeam.userId === managerName.trim();
+    const isHostConfirmingUnclaimed = isHost && roomTeam && !roomTeam.userId;
+
+    if (!isOwner && !isHostConfirmingUnclaimed) {
+      return res.status(403).json({
+        success: false,
+        message: "You have not claimed this franchise."
+      });
+    }
+
+    const team = await Team.findOne({ roomId, teamName });
+
+    if (!team) {
+      return res.status(404).json({
+        success: false,
+        message: "Team not found."
+      });
+    }
+
+    team.retentionConfirmed = true;
+    team.retentionConfirmedAt = new Date();
+    await team.save();
+
+    const teams = await Team.find({ roomId });
+
+    const allConfirmed =
+      teams.length === 10 &&
+      teams.every(item => item.retentionConfirmed);
+
+    room.retentionStatus = allConfirmed
+      ? "ALL_CONFIRMED"
+      : "IN_PROGRESS";
+
+    await room.save();
+
+    const io = req.app?.get("io");
+    if (io) {
+      io.to(roomId).emit("retentionUpdated", {
+        roomId,
+        teamName,
+        allConfirmed,
+        confirmedTeams: teams.filter(item => item.retentionConfirmed).length
+      });
+    }
+
+    return res.json({
+      success: true,
+      message: `Retention confirmed successfully for ${teamName}.`,
+      allConfirmed,
+      confirmedTeams: teams.filter(
+        item => item.retentionConfirmed
+      ).length
+    });
+
+  } catch (error) {
+    console.error("CONFIRM RETENTION ERROR:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: error.message
+    });
+  }
+};
+
+exports.finalizeRetention = async (req, res) => {
+  try {
+    const rawRoomId = req.body.roomId || req.params.roomId;
+    const { managerName } = req.body;
+
+    if (!rawRoomId || !managerName?.trim()) {
+      return res.status(400).json({
+        success: false,
+        message: "Room ID and host name are required."
+      });
+    }
+    if (req.roomMembership?.userType !== "HOST") {
+      return res.status(403).json({ success: false, message: "Only the authenticated host can finalize retention." });
+    }
+
+    const roomId = String(rawRoomId).trim().toUpperCase();
+    if (req.roomMembership?.managerName !== String(managerName).trim()) {
+      return res.status(403).json({ success: false, message: "The submitted host identity does not match this room session." });
+    }
+
+    const room = await AuctionRoom.findOne({ roomCode: roomId });
+
+    if (!room) {
+      return res.status(404).json({
+        success: false,
+        message: "Auction room not found."
+      });
+    }
+
+    // Room creation stores the creator name in room.host. Compare a
+    // normalized identity so casing or accidental surrounding/repeated
+    // whitespace does not reject the actual creator.
+    const normalizeManagerIdentity = value =>
+      String(value || "").trim().replace(/\\s+/g, " ").toLocaleLowerCase();
+
+    const submittedHostIdentity = normalizeManagerIdentity(managerName);
+    const storedHostIdentity = normalizeManagerIdentity(room.host);
+    const designatedHostTeam = (room.teams || []).find(
+      item => String(item.userType || "").toUpperCase() === "HOST"
+    );
+    const designatedHostIdentity = normalizeManagerIdentity(designatedHostTeam?.userId);
+
+    const isStoredRoomHost =
+      submittedHostIdentity &&
+      (submittedHostIdentity === storedHostIdentity ||
+       (designatedHostIdentity && submittedHostIdentity === designatedHostIdentity));
+
+    if (!isStoredRoomHost) {
+      console.warn("[RETENTION FINALIZE] Host authorization rejected:", {
+        roomId,
+        submittedManagerName: String(managerName || "").trim(),
+        storedRoomHost: String(room.host || "").trim(),
+        designatedHostManager: String(designatedHostTeam?.userId || "").trim()
+      });
+      return res.status(403).json({
+        success: false,
+        message: "Only the host can finalize retention."
+      });
+    }
+
+    if (room.retentionFinalized) {
+      return res.status(400).json({
+        success: false,
+        message: "Retention is already finalized."
+      });
+    }
+
+    const teams = await Team.find({ roomId });
+
+    if (teams.length !== 10 || !teams.every(team => team.retentionConfirmed)) {
+      return res.status(400).json({
+        success: false,
+        message: "All 10 teams must confirm their retention first."
+      });
+    }
+
+    room.retentionStatus = "FINALIZED";
+    room.retentionFinalized = true;
+    room.retentionFinalizedAt = new Date();
+
+    await room.save();
+
+    const io = req.app?.get("io");
+    if (io) {
+      io.to(roomId).emit("retentionFinalizedGlobally", { roomId });
+    }
+
+    return res.json({
+      success: true,
+      message: "Retention finalized successfully.",
+      roomId
+    });
+  } catch (error) {
+    console.error("Finalize retention error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to finalize retention."
+    });
+  }
+};
+
+// -----------------------------------------------------------------------------
+// RTM (RIGHT TO MATCH) CONTROLLERS
+// -----------------------------------------------------------------------------
+exports.submitRTMDecision = async (req, res) => {
+  try {
+    const rawRoomId = req.body.roomId || req.params.roomId;
+    const { decision, teamName } = req.body;
+
+    if (!rawRoomId || !decision) {
+      return res.status(400).json({ success: false, message: "Room ID and decision are required." });
+    }
+
+    const roomId = String(rawRoomId).trim().toUpperCase();
+    if (!req.roomMembership || req.roomMembership.teamName !== String(teamName || "").trim().toUpperCase()) {
+      return res.status(403).json({ success: false, message: "This room session cannot decide for the selected franchise." });
+    }
+    if (!['MATCH', 'DECLINE'].includes(String(decision).trim().toUpperCase())) {
+      return res.status(400).json({ success: false, message: "Choose MATCH or DECLINE." });
+    }
+    const activeRtm = roomStates[roomId]?.rtmState;
+    if (!activeRtm?.active) return res.status(409).json({ success: false, message: "No active RTM opportunity in this room." });
+    if (activeRtm.phase !== "RTM_PENDING") return res.status(409).json({ success: false, message: "The initial RTM decision window has closed." });
+    if (req.roomMembership.teamName !== String(activeRtm.rtmTeam || "").trim().toUpperCase()) {
+      return res.status(403).json({ success: false, message: `Only the ${activeRtm.rtmTeam} manager can decide this RTM.` });
+    }
+
+    // Prefer the centralized server-level resolver to ensure unified Socket.IO & timer synchronization
+    const resolver = req.app?.get("resolveRTMDecision");
+    if (typeof resolver === "function") {
+      const outcome = await resolver(roomId, String(decision).trim().toUpperCase(), "MANUAL", req.roomMembership.managerName);
+      if (!outcome.success) {
+        return res.status(400).json(outcome);
+      }
+      return res.json(outcome);
+    }
+
+    try {
+      await loadPlayers(roomId);
+    } catch (loadErr) {
+      if (/not found/i.test(loadErr.message)) {
+        return res.status(404).json({ message: loadErr.message });
+      }
+      throw loadErr;
+    }
+    const room = roomStates[roomId];
+    if (!room || !room.rtmState || !room.rtmState.active) {
+      return res.status(409).json({ success: false, message: "No active RTM opportunity in this room." });
+    }
+
+    const { player, rtmTeam, highestBidder, highestBid } = room.rtmState;
+    const auctionRoom = await AuctionRoom.findOne({ roomCode: roomId }).lean();
+    const isHost = Boolean(auctionRoom && (auctionRoom.host === managerName));
+    const isRtmTeamManager = teamName === rtmTeam;
+
+    if (!isRtmTeamManager && !isHost) {
+      return res.status(403).json({ success: false, message: `Only ${rtmTeam} manager or host can respond to this RTM.` });
+    }
+
+    let result;
+    if (decision === "MATCH") {
+      result = await executeRTMMatch(roomId, player, rtmTeam, highestBidder, highestBid);
+    } else {
+      result = await executeRTMDecline(roomId, player, highestBidder, highestBid);
+    }
+
+    // Clear active RTM state
+    room.rtmState = null;
+    room.isPaused = false;
+    room.currentBid = 0;
+    room.leadingTeam = "None";
+    room.timerLimit = [5, 6, 10].includes(Number(room.nextTimerLimit)) ? Number(room.nextTimerLimit) : ([5, 6, 10].includes(Number(room.timerLimit)) ? Number(room.timerLimit) : 6);
+    room.timeLeft = room.timerLimit;
+
+    await AuctionState.updateOne({ roomId }, {
+      $set: {
+        rtmState: null,
+        isPaused: false
+      }
+    });
+
+    await advancePlayer(roomId);
+    const nextPlayer = formatActivePlayer(getActivePlayer(room));
+
+    const [soldCount, unsoldCount] = await Promise.all([
+      SoldPlayer.countDocuments({ roomId }),
+      UnsoldPlayer.distinct("name", { roomId, recalled: { $ne: true } }).then(names => names.filter(Boolean).length)
+    ]);
+    room.soldCount = soldCount;
+    room.unsoldCount = unsoldCount;
+
+    const io = req.app?.get("io");
+    if (io) {
+      io.to(roomId).emit("rtmDecisionResult", {
+        roomId,
+        decision: result.isRtm ? "MATCHED" : "DECLINED",
+        winningTeam: result.winningTeam,
+        originalBidder: highestBidder,
+        amount: result.amount,
+        player,
+        rtmCardsRemaining: result.rtmCardsRemaining,
+        nextPlayer
+      });
+
+      io.to(roomId).emit("triggerBanner", {
+        roomId,
+        soldInfo: {
+          player: player.name,
+          team: result.winningTeam,
+          amount: result.amount,
+          role: player.role,
+          country: player.country,
+          isRtm: result.isRtm,
+          matchedFrom: result.isRtm ? highestBidder : null
+        }
+      });
+
+      io.to(roomId).emit("playerSold", {
+        nextPlayer,
+        roomId,
+        playerId: player._id || player.id,
+        isSold: true,
+        winningTeam: result.winningTeam,
+        isRtm: result.isRtm
+      });
+    }
+
+    return res.json({
+      success: true,
+      decision: result.isRtm ? "MATCHED" : "DECLINED",
+      result,
+      nextPlayer
+    });
+
+  } catch (error) {
+    console.error("SUBMIT RTM DECISION ERROR:", error);
+    return res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+exports.getRTMStatus = async (req, res) => {
+  try {
+    const rawRoomId = req.params.roomId || req.query.roomId;
+    if (!rawRoomId) return res.status(400).json({ message: "Room ID is required." });
+    const roomId = String(rawRoomId).trim().toUpperCase();
+    try {
+      await loadPlayers(roomId);
+    } catch (loadErr) {
+      if (/not found/i.test(loadErr.message)) {
+        return res.status(404).json({ message: loadErr.message });
+      }
+      throw loadErr;
+    }
+    const room = roomStates[roomId];
+    return res.json({
+      rtmState: room?.rtmState || null
+    });
+  } catch (error) {
+    return res.status(500).json({ message: error.message });
+  }
+};
+
+exports.submitRTMCounterBid = async (req, res) => {
+  try {
+    const rawRoomId = req.body.roomId || req.params.roomId;
+    const { counterBidAmount, noIncrease, teamName } = req.body;
+    if (!rawRoomId) {
+      return res.status(400).json({ success: false, message: "Room ID is required." });
+    }
+    const roomId = String(rawRoomId).trim().toUpperCase();
+    if (!req.roomMembership || req.roomMembership.teamName !== String(teamName || "").trim().toUpperCase()) {
+      return res.status(403).json({ success: false, message: "This room session cannot submit the selected team's counter-bid." });
+    }
+    const activeRtm = roomStates[roomId]?.rtmState;
+    if (!activeRtm?.active || activeRtm.phase !== "RTM_COUNTER_BID_PENDING") {
+      return res.status(409).json({ success: false, message: "No active RTM counter-bid window in this room." });
+    }
+    if (req.roomMembership.teamName !== String(activeRtm.highestBidder || "").trim().toUpperCase()) {
+      return res.status(403).json({ success: false, message: `Only the ${activeRtm.highestBidder} manager can submit the counter-bid.` });
+    }
+    const handler = req.app?.get("handleRTMCounterBidSubmission");
+    if (typeof handler === "function") {
+      const outcome = await handler(roomId, counterBidAmount, noIncrease === true, req.roomMembership.teamName);
+      if (!outcome.success) {
+        return res.status(400).json(outcome);
+      }
+      return res.json(outcome);
+    }
+    return res.status(500).json({ success: false, message: "Handler not initialized." });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+exports.submitRTMFinalDecision = async (req, res) => {
+  try {
+    const rawRoomId = req.body.roomId || req.params.roomId;
+    const { decision, teamName } = req.body;
+    if (!rawRoomId || !decision) {
+      return res.status(400).json({ success: false, message: "Room ID and decision are required." });
+    }
+    const roomId = String(rawRoomId).trim().toUpperCase();
+    if (!req.roomMembership || req.roomMembership.teamName !== String(teamName || "").trim().toUpperCase()) {
+      return res.status(403).json({ success: false, message: "This room session cannot decide for the selected franchise." });
+    }
+    if (!['MATCH', 'DECLINE'].includes(String(decision).trim().toUpperCase())) {
+      return res.status(400).json({ success: false, message: "Choose MATCH or DECLINE." });
+    }
+    const activeRtm = roomStates[roomId]?.rtmState;
+    if (!activeRtm?.active || activeRtm.phase !== "RTM_FINAL_DECISION_PENDING") {
+      return res.status(409).json({ success: false, message: "No active final RTM decision in this room." });
+    }
+    if (req.roomMembership.teamName !== String(activeRtm.rtmTeam || "").trim().toUpperCase()) {
+      return res.status(403).json({ success: false, message: `Only the ${activeRtm.rtmTeam} manager can make the final RTM decision.` });
+    }
+    const resolver = req.app?.get("resolveRTMDecision");
+    if (typeof resolver === "function") {
+      const outcome = await resolver(roomId, String(decision).trim().toUpperCase(), "MANUAL", req.roomMembership.managerName);
+      if (!outcome.success) {
+        return res.status(400).json(outcome);
+      }
+      return res.json(outcome);
+    }
+    return res.status(500).json({ success: false, message: "Resolver not initialized." });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+exports.getRoomPlayerPool = async (req, res) => {
+  try {
+    const rawRoomId = req.params.roomId || req.query.roomId;
+
+    if (!rawRoomId) {
+      return res.status(400).json({ message: "Room ID is required." });
+    }
+
+    const roomId = String(rawRoomId).trim().toUpperCase();
+
+    // This endpoint must return the queue for this room only.
+    // Never replace a failed room queue with the global Player collection.
+    await loadPlayers(roomId);
+
+    const room = roomStates[roomId];
+
+    if (!room || !Array.isArray(room.players) || room.players.length === 0) {
+      return res.status(503).json({
+        message: "The auction player queue is not available for this room yet."
+      });
+    }
+
+    const [soldDocs, unsoldDocs] = await Promise.all([
+      SoldPlayer.find({ roomId }).lean(),
+      UnsoldPlayer.find({ roomId, recalled: { $ne: true } }).lean()
+    ]);
+
+    const soldMap = new Map();
+    soldDocs.forEach(sold => {
+      const norm = normalizePlayerName(sold.playerName || sold.name);
+      if (norm) {
+        soldMap.set(norm, {
+          teamName: sold.teamName,
+          soldPrice: sold.soldPrice
+        });
+      }
+    });
+
+    const unsoldSet = new Set();
+    unsoldDocs.forEach(player => {
+      const norm = normalizePlayerName(player.name || player.playerName);
+      if (norm) unsoldSet.add(norm);
+    });
+
+    const activeIdx = getActiveIndex(room);
+
+    const pool = room.players.map((player, idx) => {
+      const playerName = player.name || player.playerName;
+      const norm = normalizePlayerName(playerName);
+
+      let status = "UPCOMING";
+      let winningTeam = null;
+      let soldPrice = null;
+
+      if (soldMap.has(norm)) {
+        status = "SOLD";
+        winningTeam = soldMap.get(norm).teamName;
+        soldPrice = soldMap.get(norm).soldPrice;
+      } else if (unsoldSet.has(norm)) {
+        status = "UNSOLD";
+      } else if (idx === activeIdx && room.auctionStarted) {
+        status = "LIVE";
+      } else if (idx < activeIdx) {
+        status = "COMPLETED";
+      }
+
+      const previousFranchise =
+        player.previousFranchise ||
+        getPreviousFranchise(playerName)?.previousFranchise ||
+        null;
+
+      return {
+        _id: player._id,
+        name: playerName,
+        role: player.role,
+        country: player.country,
+        basePrice: player.basePrice,
+        setName: player.setName,
+        setNumber: player.setNumber,
+        auctionNumber: player.auctionNumber || (idx + 1),
+        photoUrl: player.photoUrl || getPlayerPhoto(playerName),
+        previousFranchise,
+        status,
+        winningTeam,
+        soldPrice
+      };
+    });
+
+    return res.json(pool);
+  } catch (error) {
+    console.error(`[getRoomPlayerPool] Error for room ${req.params.roomId || req.query.roomId}:`, error.message);
+    const statusCode = /not found/i.test(error.message) ? 404 : 500;
+    return res.status(statusCode).json({ message: error.message });
+  }
+};
+
+module.exports = {
+  roomStates,
+  getCurrentPlayer: exports.getCurrentPlayer,
+  getCurrentSet: exports.getCurrentSet,
+  getAuctionCounts: exports.getAuctionCounts,
+  getRoomPlayerPool: exports.getRoomPlayerPool,
+  nextSet: exports.nextSet,
+  startNewAuction: exports.startNewAuction,
+  markSold: exports.markSold,
+  markUnsold: exports.markUnsold,
+  getAuctionMode: exports.getAuctionMode,
+  claimTeam: exports.claimTeam,
+  getRetentionLobby: exports.getRetentionLobby,
+  saveCustomRetention: exports.saveCustomRetention,
+  confirmRetention: exports.confirmRetention,
+  finalizeRetention: exports.finalizeRetention,
+  submitRTMDecision: exports.submitRTMDecision,
+  submitRTMCounterBid: exports.submitRTMCounterBid,
+  submitRTMFinalDecision: exports.submitRTMFinalDecision,
+  getRTMStatus: exports.getRTMStatus,
+  checkRTMEligibility,
+  executeRTMMatch,
+  executeRTMDecline,
+  getPreviousFranchise,
+  getActivePlayer,
+  advancePlayer,
+  loadPlayers,
+  formatActivePlayer
+};

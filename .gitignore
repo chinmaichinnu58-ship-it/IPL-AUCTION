@@ -1,0 +1,27 @@
+
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+coverage/
+playwright-report/
+test-results/
+
+
+# Local backups and archived review files
+server/backups/
+server/_cleanup_review/
+
+# Accidental Node executable/file
+/client/node
+
+
+server/backups/
+server/_cleanup_review/
+/client/node
+

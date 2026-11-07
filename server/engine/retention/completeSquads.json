@@ -1,0 +1,2435 @@
+{
+  "season": 2024,
+  "teams": {
+    "CSK": [
+      {
+        "name": "MS Dhoni",
+        "country": "India",
+        "role": "WICKETKEEPER",
+        "cappedStatus": "Uncapped",
+        "basePrice": null,
+        "historicalRetentionPrice": 40000000,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/319900/319946.3.png",
+        "metadataSource": "OFFICIAL_2025_RETENTION"
+      },
+      {
+        "name": "Moeen Ali",
+        "country": "England",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Capped",
+        "basePrice": 20000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/383100/383142.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Deepak Chahar",
+        "country": "India",
+        "role": "BOWLER",
+        "cappedStatus": "Capped",
+        "basePrice": 20000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/322700/322704.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Tushar Deshpande",
+        "country": "India",
+        "role": "BOWLER",
+        "cappedStatus": "Capped",
+        "basePrice": 10000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/398600/398605.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Shivam Dube",
+        "country": "India",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Capped",
+        "basePrice": null,
+        "historicalRetentionPrice": 120000000,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/423400/423437.1.png",
+        "metadataSource": "OFFICIAL_2025_RETENTION"
+      },
+      {
+        "name": "Ruturaj Gaikwad",
+        "country": "India",
+        "role": "BATTER",
+        "cappedStatus": "Capped",
+        "basePrice": null,
+        "historicalRetentionPrice": 180000000,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/423000/423084.1.png",
+        "metadataSource": "OFFICIAL_2025_RETENTION"
+      },
+      {
+        "name": "Rajvardhan Hangargekar",
+        "country": "India",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Uncapped",
+        "basePrice": 3000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/408800/408836.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Ravindra Jadeja",
+        "country": "India",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Capped",
+        "basePrice": null,
+        "historicalRetentionPrice": 180000000,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/423000/423091.2.png",
+        "metadataSource": "OFFICIAL_2025_RETENTION"
+      },
+      {
+        "name": "Ajay Mandal",
+        "country": "India",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Uncapped",
+        "basePrice": 3000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/397400/397422.4.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Mukesh Choudhary",
+        "country": "India",
+        "role": "BOWLER",
+        "cappedStatus": "Uncapped",
+        "basePrice": 3000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/398600/398614.5.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Ajinkya Rahane",
+        "country": "India",
+        "role": "BATTER",
+        "cappedStatus": "Capped",
+        "basePrice": 15000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Shaik Rasheed",
+        "country": "India",
+        "role": "BATTER",
+        "cappedStatus": "Uncapped",
+        "basePrice": 3000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/345000/345086.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Mitchell Santner",
+        "country": "New Zealand",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Capped",
+        "basePrice": 20000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/383100/383180.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Simarjeet Singh",
+        "country": "India",
+        "role": "BOWLER",
+        "cappedStatus": "Uncapped",
+        "basePrice": 3000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/399200/399249.2.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Nishant Sindhu",
+        "country": "India",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Uncapped",
+        "basePrice": 3000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/345000/345097.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Prashant Solanki",
+        "country": "India",
+        "role": "BOWLER",
+        "cappedStatus": "Uncapped",
+        "basePrice": 3000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/409800/409817.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Maheesh Theekshana",
+        "country": "Sri Lanka",
+        "role": "BOWLER",
+        "cappedStatus": "Capped",
+        "basePrice": 20000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/347800/347825.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Rachin Ravindra",
+        "country": "New Zealand",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Capped",
+        "basePrice": 15000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/383100/383182.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Shardul Thakur",
+        "country": "India",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Capped",
+        "basePrice": 20000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/322600/322696.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Daryl Mitchell",
+        "country": "New Zealand",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Capped",
+        "basePrice": 20000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/383100/383147.2.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Sameer Rizvi",
+        "country": "India",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Uncapped",
+        "basePrice": 3000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/397400/397425.4.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Mustafizur Rahman",
+        "country": "Bangladesh",
+        "role": "BOWLER",
+        "cappedStatus": "Capped",
+        "basePrice": 20000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/319700/319734.3.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Avanish Rao Aravelly",
+        "country": "India",
+        "role": "WICKETKEEPER",
+        "cappedStatus": "Uncapped",
+        "basePrice": null,
+        "historicalRetentionPrice": null,
+        "photoUrl": "",
+        "metadataSource": "IPL_2024_EXTRA"
+      }
+    ],
+    "DC": [
+      {
+        "name": "Rishabh Pant",
+        "country": "India",
+        "role": "BATTER",
+        "cappedStatus": "Capped",
+        "basePrice": 20000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/323000/323036.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Pravin Dubey",
+        "country": "India",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Uncapped",
+        "basePrice": 3000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "David Warner",
+        "country": "Australia",
+        "role": "BATTER",
+        "cappedStatus": "Capped",
+        "basePrice": 20000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Vicky Ostwal",
+        "country": "India",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Uncapped",
+        "basePrice": 3000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/408800/408829.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Prithvi Shaw",
+        "country": "India",
+        "role": "BATTER",
+        "cappedStatus": "Capped",
+        "basePrice": 7500000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/322600/322622.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Anrich Nortje",
+        "country": "South Africa",
+        "role": "BOWLER",
+        "cappedStatus": "Capped",
+        "basePrice": 20000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/322000/322080.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Abishek Porel",
+        "country": "India",
+        "role": "WICKETKEEPER",
+        "cappedStatus": "Uncapped",
+        "basePrice": null,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/393400/393462.2.png",
+        "metadataSource": "IPL_2024_EXTRA"
+      },
+      {
+        "name": "Kuldeep Yadav",
+        "country": "India",
+        "role": "BOWLER",
+        "cappedStatus": "Capped",
+        "basePrice": null,
+        "historicalRetentionPrice": 132500000,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/423400/423435.1.png",
+        "metadataSource": "OFFICIAL_2025_RETENTION"
+      },
+      {
+        "name": "Axar Patel",
+        "country": "India",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Capped",
+        "basePrice": null,
+        "historicalRetentionPrice": 165000000,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/423400/423432.1.png",
+        "metadataSource": "OFFICIAL_2025_RETENTION"
+      },
+      {
+        "name": "Jake Fraser-McGurk",
+        "country": "Australia",
+        "role": "BATTER",
+        "cappedStatus": "Capped",
+        "basePrice": 20000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/387500/387523.6.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Lalit Yadav",
+        "country": "India",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Uncapped",
+        "basePrice": 3000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Khaleel Ahmed",
+        "country": "India",
+        "role": "BOWLER",
+        "cappedStatus": "Capped",
+        "basePrice": null,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/322200/322268.1.png",
+        "metadataSource": "IPL_2024_EXTRA"
+      },
+      {
+        "name": "Mitchell Marsh",
+        "country": "Australia",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Capped",
+        "basePrice": 20000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/385700/385798.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Ishant Sharma",
+        "country": "India",
+        "role": "BOWLER",
+        "cappedStatus": "Capped",
+        "basePrice": 7500000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Yash Dhull",
+        "country": "India",
+        "role": "BATTER",
+        "cappedStatus": "Uncapped",
+        "basePrice": 3000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/339100/339162.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Mukesh Kumar",
+        "country": "India",
+        "role": "BOWLER",
+        "cappedStatus": "Capped",
+        "basePrice": 20000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/373900/373907.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Tristan Stubbs",
+        "country": "South Africa",
+        "role": "BATTER",
+        "cappedStatus": "Capped",
+        "basePrice": null,
+        "historicalRetentionPrice": 100000000,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/348500/348577.1.png",
+        "metadataSource": "OFFICIAL_2025_RETENTION"
+      },
+      {
+        "name": "Ricky Bhui",
+        "country": "India",
+        "role": "BATTER",
+        "cappedStatus": "Uncapped",
+        "basePrice": 3000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/314800/314834.jpg",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Kumar Kushagra",
+        "country": "India",
+        "role": "WICKETKEEPER",
+        "cappedStatus": "Uncapped",
+        "basePrice": 3000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/398600/398618.5.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Rasikh Dar",
+        "country": "India",
+        "role": "BOWLER",
+        "cappedStatus": "Uncapped",
+        "basePrice": 3000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Jhye Richardson",
+        "country": "Australia",
+        "role": "BOWLER",
+        "cappedStatus": "Capped",
+        "basePrice": 15000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/321500/321591.3.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Sumit Kumar",
+        "country": "India",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Uncapped",
+        "basePrice": 3000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/380600/380669.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Shai Hope",
+        "country": "West Indies",
+        "role": "WICKETKEEPER",
+        "cappedStatus": "Capped",
+        "basePrice": 12500000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/423400/423419.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Swastik Chhikara",
+        "country": "India",
+        "role": "BATTER",
+        "cappedStatus": "Uncapped",
+        "basePrice": 3000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "",
+        "metadataSource": "PLAYER_BACKUP"
+      }
+    ],
+    "GT": [
+      {
+        "name": "Shubman Gill",
+        "country": "India",
+        "role": "BATTER",
+        "cappedStatus": "Capped",
+        "basePrice": null,
+        "historicalRetentionPrice": 165000000,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/423000/423077.1.png",
+        "metadataSource": "OFFICIAL_2025_RETENTION"
+      },
+      {
+        "name": "David Miller",
+        "country": "South Africa",
+        "role": "BATTER",
+        "cappedStatus": "Capped",
+        "basePrice": 15000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Matthew Wade",
+        "country": "Australia",
+        "role": "WICKETKEEPER",
+        "cappedStatus": "Capped",
+        "basePrice": null,
+        "historicalRetentionPrice": null,
+        "photoUrl": "",
+        "metadataSource": "IPL_2024_EXTRA"
+      },
+      {
+        "name": "Wriddhiman Saha",
+        "country": "India",
+        "role": "WICKETKEEPER",
+        "cappedStatus": "Capped",
+        "basePrice": null,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/323000/323033.1.png",
+        "metadataSource": "IPL_2024_EXTRA"
+      },
+      {
+        "name": "Kane Williamson",
+        "country": "New Zealand",
+        "role": "BATTER",
+        "cappedStatus": "Capped",
+        "basePrice": 20000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/383100/383172.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Abhinav Manohar",
+        "country": "India",
+        "role": "BATTER",
+        "cappedStatus": "Uncapped",
+        "basePrice": 3000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/399200/399248.2.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Sai Sudharsan",
+        "country": "India",
+        "role": "BATTER",
+        "cappedStatus": "Capped",
+        "basePrice": null,
+        "historicalRetentionPrice": 85000000,
+        "photoUrl": "",
+        "metadataSource": "OFFICIAL_2025_RETENTION"
+      },
+      {
+        "name": "Darshan Nalkande",
+        "country": "India",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Uncapped",
+        "basePrice": 3000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/357400/357411.3.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Vijay Shankar",
+        "country": "India",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Uncapped",
+        "basePrice": 3000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/322600/322613.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Jayant Yadav",
+        "country": "India",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Capped",
+        "basePrice": 7500000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/322500/322553.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Rahul Tewatia",
+        "country": "India",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Uncapped",
+        "basePrice": null,
+        "historicalRetentionPrice": 40000000,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/322200/322269.1.png",
+        "metadataSource": "OFFICIAL_2025_RETENTION"
+      },
+      {
+        "name": "Noor Ahmad",
+        "country": "Afghanistan",
+        "role": "BOWLER",
+        "cappedStatus": "Capped",
+        "basePrice": 20000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/383200/383239.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Sai Kishore",
+        "country": "India",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Capped",
+        "basePrice": null,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/362500/362558.6.png",
+        "metadataSource": "IPL_2024_EXTRA"
+      },
+      {
+        "name": "Rashid Khan",
+        "country": "Afghanistan",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Capped",
+        "basePrice": null,
+        "historicalRetentionPrice": 180000000,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/383200/383228.1.png",
+        "metadataSource": "OFFICIAL_2025_RETENTION"
+      },
+      {
+        "name": "Joshua Little",
+        "country": "Ireland",
+        "role": "BOWLER",
+        "cappedStatus": "Capped",
+        "basePrice": null,
+        "historicalRetentionPrice": null,
+        "photoUrl": "",
+        "metadataSource": "IPL_2024_EXTRA"
+      },
+      {
+        "name": "Mohit Sharma",
+        "country": "India",
+        "role": "BOWLER",
+        "cappedStatus": "Uncapped",
+        "basePrice": 5000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Azmatullah Omarzai",
+        "country": "Afghanistan",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Capped",
+        "basePrice": 15000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/383200/383229.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Umesh Yadav",
+        "country": "India",
+        "role": "BOWLER",
+        "cappedStatus": "Capped",
+        "basePrice": 20000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Shahrukh Khan",
+        "country": "India",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Uncapped",
+        "basePrice": null,
+        "historicalRetentionPrice": 40000000,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/359700/359756.1.png",
+        "metadataSource": "OFFICIAL_2025_RETENTION"
+      },
+      {
+        "name": "Sushant Mishra",
+        "country": "India",
+        "role": "BOWLER",
+        "cappedStatus": "Uncapped",
+        "basePrice": 3000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Kartik Tyagi",
+        "country": "India",
+        "role": "BOWLER",
+        "cappedStatus": "Uncapped",
+        "basePrice": 4000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/339100/339150.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Manav Suthar",
+        "country": "India",
+        "role": "BOWLER",
+        "cappedStatus": "Uncapped",
+        "basePrice": 3000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/398600/398616.5.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Spencer Johnson",
+        "country": "Australia",
+        "role": "BOWLER",
+        "cappedStatus": "Capped",
+        "basePrice": 20000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/390900/390920.2.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Sandeep Warrier",
+        "country": "India",
+        "role": "BOWLER",
+        "cappedStatus": "Capped",
+        "basePrice": 7500000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/359700/359763.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "BR Sharath",
+        "country": "India",
+        "role": "WICKETKEEPER",
+        "cappedStatus": "Uncapped",
+        "basePrice": 3000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "",
+        "metadataSource": "PLAYER_BACKUP"
+      }
+    ],
+    "KKR": [
+      {
+        "name": "Shreyas Iyer",
+        "country": "India",
+        "role": "BATTER",
+        "cappedStatus": "Capped",
+        "basePrice": 20000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/423400/423436.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Nitish Rana",
+        "country": "India",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Capped",
+        "basePrice": 15000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/323000/323054.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Rinku Singh",
+        "country": "India",
+        "role": "BATTER",
+        "cappedStatus": "Capped",
+        "basePrice": null,
+        "historicalRetentionPrice": 130000000,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/341000/341043.1.png",
+        "metadataSource": "OFFICIAL_2025_RETENTION"
+      },
+      {
+        "name": "Rahmanullah Gurbaz",
+        "country": "Afghanistan",
+        "role": "WICKETKEEPER",
+        "cappedStatus": "Capped",
+        "basePrice": 20000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/383200/383237.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Phil Salt",
+        "country": "England",
+        "role": "WICKETKEEPER",
+        "cappedStatus": "Capped",
+        "basePrice": 20000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Sunil Narine",
+        "country": "West Indies",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Capped",
+        "basePrice": null,
+        "historicalRetentionPrice": 120000000,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/320100/320119.1.png",
+        "metadataSource": "OFFICIAL_2025_RETENTION"
+      },
+      {
+        "name": "Suyash Sharma",
+        "country": "India",
+        "role": "BOWLER",
+        "cappedStatus": "Uncapped",
+        "basePrice": 3000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/358000/358041.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Anukul Roy",
+        "country": "India",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Uncapped",
+        "basePrice": 3000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/341000/341041.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Andre Russell",
+        "country": "West Indies",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Capped",
+        "basePrice": null,
+        "historicalRetentionPrice": 120000000,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/405300/405306.2.png",
+        "metadataSource": "OFFICIAL_2025_RETENTION"
+      },
+      {
+        "name": "Venkatesh Iyer",
+        "country": "India",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Capped",
+        "basePrice": 20000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/337100/337187.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Harshit Rana",
+        "country": "India",
+        "role": "BOWLER",
+        "cappedStatus": "Uncapped",
+        "basePrice": null,
+        "historicalRetentionPrice": 40000000,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/358000/358042.3.png",
+        "metadataSource": "OFFICIAL_2025_RETENTION"
+      },
+      {
+        "name": "Vaibhav Arora",
+        "country": "India",
+        "role": "BOWLER",
+        "cappedStatus": "Uncapped",
+        "basePrice": 3000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/389500/389547.5.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Varun Chakravarthy",
+        "country": "India",
+        "role": "BOWLER",
+        "cappedStatus": "Capped",
+        "basePrice": null,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/331100/331167.1.png",
+        "metadataSource": "IPL_2024_EXTRA"
+      },
+      {
+        "name": "KS Bharat",
+        "country": "India",
+        "role": "WICKETKEEPER",
+        "cappedStatus": "Capped",
+        "basePrice": 7500000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/390500/390536.2.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Chetan Sakariya",
+        "country": "India",
+        "role": "BOWLER",
+        "cappedStatus": "Capped",
+        "basePrice": 7500000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/380600/380674.6.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Mitchell Starc",
+        "country": "Australia",
+        "role": "BOWLER",
+        "cappedStatus": "Capped",
+        "basePrice": 20000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/390900/390978.5.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Angkrish Raghuvanshi",
+        "country": "India",
+        "role": "BATTER",
+        "cappedStatus": "Uncapped",
+        "basePrice": 3000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/345000/345093.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Ramandeep Singh",
+        "country": "India",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Uncapped",
+        "basePrice": null,
+        "historicalRetentionPrice": 40000000,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/380600/380670.5.png",
+        "metadataSource": "OFFICIAL_2025_RETENTION"
+      },
+      {
+        "name": "Sherfane Rutherford",
+        "country": "West Indies",
+        "role": "BATTER",
+        "cappedStatus": "Capped",
+        "basePrice": 15000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/423400/423416.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Manish Pandey",
+        "country": "India",
+        "role": "BATTER",
+        "cappedStatus": "Capped",
+        "basePrice": 7500000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/323000/323052.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Mujeeb Ur Rahman",
+        "country": "Afghanistan",
+        "role": "BOWLER",
+        "cappedStatus": "Capped",
+        "basePrice": 20000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Dushmantha Chameera",
+        "country": "Sri Lanka",
+        "role": "BOWLER",
+        "cappedStatus": "Capped",
+        "basePrice": 7500000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/319800/319862.2.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Sakib Hussain",
+        "country": "India",
+        "role": "BOWLER",
+        "cappedStatus": "Uncapped",
+        "basePrice": 3000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/387600/387604.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      }
+    ],
+    "LSG": [
+      {
+        "name": "KL Rahul",
+        "country": "India",
+        "role": "WICKETKEEPER",
+        "cappedStatus": "Capped",
+        "basePrice": 20000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/423000/423079.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Quinton de Kock",
+        "country": "South Africa",
+        "role": "WICKETKEEPER",
+        "cappedStatus": "Capped",
+        "basePrice": 20000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Nicholas Pooran",
+        "country": "West Indies",
+        "role": "WICKETKEEPER",
+        "cappedStatus": "Capped",
+        "basePrice": null,
+        "historicalRetentionPrice": 210000000,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/320100/320109.2.png",
+        "metadataSource": "OFFICIAL_2025_RETENTION"
+      },
+      {
+        "name": "Ayush Badoni",
+        "country": "India",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Uncapped",
+        "basePrice": null,
+        "historicalRetentionPrice": 40000000,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/411800/411842.png",
+        "metadataSource": "OFFICIAL_2025_RETENTION"
+      },
+      {
+        "name": "Kyle Mayers",
+        "country": "West Indies",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Capped",
+        "basePrice": 15000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/322000/322024.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Marcus Stoinis",
+        "country": "Australia",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Capped",
+        "basePrice": 20000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/321500/321596.2.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Deepak Hooda",
+        "country": "India",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Capped",
+        "basePrice": 7500000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/345000/345083.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Devdutt Padikkal",
+        "country": "India",
+        "role": "BATTER",
+        "cappedStatus": "Capped",
+        "basePrice": 20000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/322200/322229.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Ravi Bishnoi",
+        "country": "India",
+        "role": "BOWLER",
+        "cappedStatus": "Capped",
+        "basePrice": null,
+        "historicalRetentionPrice": 110000000,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/423400/423439.1.png",
+        "metadataSource": "OFFICIAL_2025_RETENTION"
+      },
+      {
+        "name": "Naveen-ul-Haq",
+        "country": "Afghanistan",
+        "role": "BOWLER",
+        "cappedStatus": "Capped",
+        "basePrice": 20000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/383200/383238.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Krunal Pandya",
+        "country": "India",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Capped",
+        "basePrice": 20000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/322600/322614.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Yudhvir Singh",
+        "country": "India",
+        "role": "BOWLER",
+        "cappedStatus": "Uncapped",
+        "basePrice": null,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/415300/415390.5.png",
+        "metadataSource": "IPL_2024_EXTRA"
+      },
+      {
+        "name": "Prerak Mankad",
+        "country": "India",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Uncapped",
+        "basePrice": 3000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Yash Thakur",
+        "country": "India",
+        "role": "BOWLER",
+        "cappedStatus": "Uncapped",
+        "basePrice": 3000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/392800/392812.2.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Amit Mishra",
+        "country": "India",
+        "role": "BOWLER",
+        "cappedStatus": "Capped",
+        "basePrice": null,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/323000/323053.1.png",
+        "metadataSource": "IPL_2024_EXTRA"
+      },
+      {
+        "name": "Shamar Joseph",
+        "country": "West Indies",
+        "role": "BOWLER",
+        "cappedStatus": "Capped",
+        "basePrice": 7500000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/423400/423418.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Mayank Yadav",
+        "country": "India",
+        "role": "BOWLER",
+        "cappedStatus": "Capped",
+        "basePrice": null,
+        "historicalRetentionPrice": 110000000,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/423400/423443.1.png",
+        "metadataSource": "OFFICIAL_2025_RETENTION"
+      },
+      {
+        "name": "Mohsin Khan",
+        "country": "India",
+        "role": "BOWLER",
+        "cappedStatus": "Uncapped",
+        "basePrice": null,
+        "historicalRetentionPrice": 40000000,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/397200/397280.4.png",
+        "metadataSource": "OFFICIAL_2025_RETENTION"
+      },
+      {
+        "name": "K Gowtham",
+        "country": "India",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Capped",
+        "basePrice": null,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/392800/392891.5.png",
+        "metadataSource": "IPL_2024_EXTRA"
+      },
+      {
+        "name": "Shivam Mavi",
+        "country": "India",
+        "role": "BOWLER",
+        "cappedStatus": "Capped",
+        "basePrice": 7500000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/341000/341042.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Arshin Kulkarni",
+        "country": "India",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Uncapped",
+        "basePrice": 3000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/409100/409181.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "M Siddharth",
+        "country": "India",
+        "role": "BOWLER",
+        "cappedStatus": "Uncapped",
+        "basePrice": 3000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/330900/330975.5.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Ashton Turner",
+        "country": "Australia",
+        "role": "BATTER",
+        "cappedStatus": "Capped",
+        "basePrice": 10000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/321500/321560.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "David Willey",
+        "country": "England",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Capped",
+        "basePrice": null,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/322900/322904.1.png",
+        "metadataSource": "IPL_2024_EXTRA"
+      },
+      {
+        "name": "Mohd Arshad Khan",
+        "country": "India",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Uncapped",
+        "basePrice": 3000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "",
+        "metadataSource": "PLAYER_BACKUP"
+      }
+    ],
+    "MI": [
+      {
+        "name": "Hardik Pandya",
+        "country": "India",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Capped",
+        "basePrice": null,
+        "historicalRetentionPrice": 163500000,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/388300/388343.5.png",
+        "metadataSource": "OFFICIAL_2025_RETENTION"
+      },
+      {
+        "name": "Rohit Sharma",
+        "country": "India",
+        "role": "BATTER",
+        "cappedStatus": "Capped",
+        "basePrice": null,
+        "historicalRetentionPrice": 163000000,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/423000/423085.1.png",
+        "metadataSource": "OFFICIAL_2025_RETENTION"
+      },
+      {
+        "name": "Dewald Brevis",
+        "country": "South Africa",
+        "role": "BATTER",
+        "cappedStatus": "Capped",
+        "basePrice": 7500000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/335100/335134.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Suryakumar Yadav",
+        "country": "India",
+        "role": "BATTER",
+        "cappedStatus": "Capped",
+        "basePrice": null,
+        "historicalRetentionPrice": 163500000,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/331100/331163.1.png",
+        "metadataSource": "OFFICIAL_2025_RETENTION"
+      },
+      {
+        "name": "Ishan Kishan",
+        "country": "India",
+        "role": "WICKETKEEPER",
+        "cappedStatus": "Capped",
+        "basePrice": 20000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/423400/423433.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Tilak Varma",
+        "country": "India",
+        "role": "BATTER",
+        "cappedStatus": "Capped",
+        "basePrice": null,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/423400/423434.1.png",
+        "metadataSource": "IPL_2024_EXTRA"
+      },
+      {
+        "name": "Tim David",
+        "country": "Australia",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Capped",
+        "basePrice": 20000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/340300/340305.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Vishnu Vinod",
+        "country": "India",
+        "role": "WICKETKEEPER",
+        "cappedStatus": "Uncapped",
+        "basePrice": 3000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/359700/359774.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Arjun Tendulkar",
+        "country": "India",
+        "role": "BOWLER",
+        "cappedStatus": "Uncapped",
+        "basePrice": 3000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/359700/359770.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Shams Mulani",
+        "country": "India",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Uncapped",
+        "basePrice": 3000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/381300/381390.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Nehal Wadhera",
+        "country": "India",
+        "role": "BATTER",
+        "cappedStatus": "Uncapped",
+        "basePrice": 3000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/381300/381388.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Jasprit Bumrah",
+        "country": "India",
+        "role": "BOWLER",
+        "cappedStatus": "Capped",
+        "basePrice": null,
+        "historicalRetentionPrice": 180000000,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/319900/319940.2.png",
+        "metadataSource": "OFFICIAL_2025_RETENTION"
+      },
+      {
+        "name": "Kumar Kartikeya",
+        "country": "India",
+        "role": "BOWLER",
+        "cappedStatus": "Uncapped",
+        "basePrice": null,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/359700/359773.1.png",
+        "metadataSource": "IPL_2024_EXTRA"
+      },
+      {
+        "name": "Piyush Chawla",
+        "country": "India",
+        "role": "BOWLER",
+        "cappedStatus": "Uncapped",
+        "basePrice": 5000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/322200/322272.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Akash Madhwal",
+        "country": "India",
+        "role": "BOWLER",
+        "cappedStatus": "Uncapped",
+        "basePrice": 3000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/381300/381394.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Luke Wood",
+        "country": "England",
+        "role": "BOWLER",
+        "cappedStatus": "Capped",
+        "basePrice": 7500000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/324300/324367.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Romario Shepherd",
+        "country": "West Indies",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Capped",
+        "basePrice": 15000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/423400/423421.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Gerald Coetzee",
+        "country": "South Africa",
+        "role": "BOWLER",
+        "cappedStatus": "Capped",
+        "basePrice": 12500000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/348500/348579.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Shreyas Gopal",
+        "country": "India",
+        "role": "BOWLER",
+        "cappedStatus": "Uncapped",
+        "basePrice": 3000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/322200/322275.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Nuwan Thushara",
+        "country": "Sri Lanka",
+        "role": "BOWLER",
+        "cappedStatus": "Capped",
+        "basePrice": 7500000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/381300/381395.7.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Naman Dhir",
+        "country": "India",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Uncapped",
+        "basePrice": 3000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/423400/423442.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Anshul Kamboj",
+        "country": "India",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Uncapped",
+        "basePrice": 3000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/423200/423299.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Mohammad Nabi",
+        "country": "Afghanistan",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Capped",
+        "basePrice": 15000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/381900/381920.2.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Shivalik Sharma",
+        "country": "India",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Uncapped",
+        "basePrice": 3000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/381300/381385.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Kwena Maphaka",
+        "country": "South Africa",
+        "role": "BOWLER",
+        "cappedStatus": "Capped",
+        "basePrice": 7500000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/339500/339569.6.png",
+        "metadataSource": "PLAYER_BACKUP"
+      }
+    ],
+    "RCB": [
+      {
+        "name": "Faf du Plessis",
+        "country": "South Africa",
+        "role": "BATTER",
+        "cappedStatus": "Capped",
+        "basePrice": 20000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "/player-headshots/faf-du-plessis.jpg",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Glenn Maxwell",
+        "country": "Australia",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Capped",
+        "basePrice": 20000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/389500/389563.5.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Virat Kohli",
+        "country": "India",
+        "role": "BATTER",
+        "cappedStatus": "Capped",
+        "basePrice": null,
+        "historicalRetentionPrice": 210000000,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/423000/423082.1.png",
+        "metadataSource": "OFFICIAL_2025_RETENTION"
+      },
+      {
+        "name": "Rajat Patidar",
+        "country": "India",
+        "role": "BATTER",
+        "cappedStatus": "Capped",
+        "basePrice": null,
+        "historicalRetentionPrice": 110000000,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/390500/390563.2.png",
+        "metadataSource": "OFFICIAL_2025_RETENTION"
+      },
+      {
+        "name": "Anuj Rawat",
+        "country": "India",
+        "role": "WICKETKEEPER",
+        "cappedStatus": "Uncapped",
+        "basePrice": 3000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/359700/359757.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Dinesh Karthik",
+        "country": "India",
+        "role": "WICKETKEEPER",
+        "cappedStatus": "Capped",
+        "basePrice": null,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/319900/319934.2.png",
+        "metadataSource": "IPL_2024_EXTRA"
+      },
+      {
+        "name": "Suyash Prabhudessai",
+        "country": "India",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Uncapped",
+        "basePrice": 3000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/359700/359758.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Will Jacks",
+        "country": "England",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Capped",
+        "basePrice": 20000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/383100/383155.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Mahipal Lomror",
+        "country": "India",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Uncapped",
+        "basePrice": 5000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/393200/393298.2.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Karn Sharma",
+        "country": "India",
+        "role": "BOWLER",
+        "cappedStatus": "Uncapped",
+        "basePrice": 5000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/399200/399232.2.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Manoj Bhandage",
+        "country": "India",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Uncapped",
+        "basePrice": 3000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/359700/359766.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Mayank Dagar",
+        "country": "India",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Uncapped",
+        "basePrice": 3000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/356800/356822.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Vijaykumar Vyshak",
+        "country": "India",
+        "role": "BOWLER",
+        "cappedStatus": "Uncapped",
+        "basePrice": null,
+        "historicalRetentionPrice": null,
+        "photoUrl": "",
+        "metadataSource": "IPL_2024_EXTRA"
+      },
+      {
+        "name": "Akash Deep",
+        "country": "India",
+        "role": "BOWLER",
+        "cappedStatus": "Capped",
+        "basePrice": 10000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/403300/403361.2.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Mohammed Siraj",
+        "country": "India",
+        "role": "BOWLER",
+        "cappedStatus": "Capped",
+        "basePrice": null,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/423000/423086.1.png",
+        "metadataSource": "IPL_2024_EXTRA"
+      },
+      {
+        "name": "Reece Topley",
+        "country": "England",
+        "role": "BOWLER",
+        "cappedStatus": "Capped",
+        "basePrice": 7500000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/383100/383150.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Himanshu Sharma",
+        "country": "India",
+        "role": "BOWLER",
+        "cappedStatus": "Uncapped",
+        "basePrice": 3000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/357600/357624.4.jpg",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Rajan Kumar",
+        "country": "India",
+        "role": "BOWLER",
+        "cappedStatus": "Uncapped",
+        "basePrice": 3000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/359700/359762.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Cameron Green",
+        "country": "Australia",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Capped",
+        "basePrice": null,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/321500/321569.2.png",
+        "metadataSource": "IPL_2024_EXTRA"
+      },
+      {
+        "name": "Alzarri Joseph",
+        "country": "West Indies",
+        "role": "BOWLER",
+        "cappedStatus": "Capped",
+        "basePrice": 20000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/423000/423048.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Yash Dayal",
+        "country": "India",
+        "role": "BOWLER",
+        "cappedStatus": "Uncapped",
+        "basePrice": null,
+        "historicalRetentionPrice": 50000000,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/387500/387586.4.png",
+        "metadataSource": "OFFICIAL_2025_RETENTION"
+      },
+      {
+        "name": "Tom Curran",
+        "country": "England",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Capped",
+        "basePrice": 20000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/397100/397153.5.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Lockie Ferguson",
+        "country": "New Zealand",
+        "role": "BOWLER",
+        "cappedStatus": "Capped",
+        "basePrice": 20000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/383100/383174.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Swapnil Singh",
+        "country": "India",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Uncapped",
+        "basePrice": 3000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/384200/384254.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Saurav Chauhan",
+        "country": "India",
+        "role": "WICKETKEEPER",
+        "cappedStatus": "Uncapped",
+        "basePrice": 3000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/380600/380688.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      }
+    ],
+    "RR": [
+      {
+        "name": "Sanju Samson",
+        "country": "India",
+        "role": "WICKETKEEPER",
+        "cappedStatus": "Capped",
+        "basePrice": null,
+        "historicalRetentionPrice": 180000000,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/423400/423438.1.png",
+        "metadataSource": "OFFICIAL_2025_RETENTION"
+      },
+      {
+        "name": "Jos Buttler",
+        "country": "England",
+        "role": "WICKETKEEPER",
+        "cappedStatus": "Capped",
+        "basePrice": 20000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/383100/383143.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Shimron Hetmyer",
+        "country": "West Indies",
+        "role": "BATTER",
+        "cappedStatus": "Capped",
+        "basePrice": null,
+        "historicalRetentionPrice": 110000000,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/423400/423413.2.png",
+        "metadataSource": "OFFICIAL_2025_RETENTION"
+      },
+      {
+        "name": "Yashasvi Jaiswal",
+        "country": "India",
+        "role": "BATTER",
+        "cappedStatus": "Capped",
+        "basePrice": null,
+        "historicalRetentionPrice": 180000000,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/423000/423081.1.png",
+        "metadataSource": "OFFICIAL_2025_RETENTION"
+      },
+      {
+        "name": "Dhruv Jurel",
+        "country": "India",
+        "role": "WICKETKEEPER",
+        "cappedStatus": "Capped",
+        "basePrice": null,
+        "historicalRetentionPrice": 140000000,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/423000/423076.1.png",
+        "metadataSource": "OFFICIAL_2025_RETENTION"
+      },
+      {
+        "name": "Riyan Parag",
+        "country": "India",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Capped",
+        "basePrice": null,
+        "historicalRetentionPrice": 140000000,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/370900/370935.1.png",
+        "metadataSource": "OFFICIAL_2025_RETENTION"
+      },
+      {
+        "name": "Donovan Ferreira",
+        "country": "South Africa",
+        "role": "WICKETKEEPER",
+        "cappedStatus": "Capped",
+        "basePrice": 7500000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/406000/406033.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Kunal Rathore",
+        "country": "India",
+        "role": "WICKETKEEPER",
+        "cappedStatus": "Uncapped",
+        "basePrice": 3000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Ravichandran Ashwin",
+        "country": "India",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Capped",
+        "basePrice": null,
+        "historicalRetentionPrice": null,
+        "photoUrl": "",
+        "metadataSource": "IPL_2024_EXTRA"
+      },
+      {
+        "name": "Kuldeep Sen",
+        "country": "India",
+        "role": "BOWLER",
+        "cappedStatus": "Capped",
+        "basePrice": 7500000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/398600/398620.4.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Navdeep Saini",
+        "country": "India",
+        "role": "BOWLER",
+        "cappedStatus": "Capped",
+        "basePrice": 7500000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/322700/322702.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Sandeep Sharma",
+        "country": "India",
+        "role": "BOWLER",
+        "cappedStatus": "Uncapped",
+        "basePrice": null,
+        "historicalRetentionPrice": 40000000,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/323000/323055.1.png",
+        "metadataSource": "OFFICIAL_2025_RETENTION"
+      },
+      {
+        "name": "Trent Boult",
+        "country": "New Zealand",
+        "role": "BOWLER",
+        "cappedStatus": "Capped",
+        "basePrice": 20000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/383100/383185.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Yuzvendra Chahal",
+        "country": "India",
+        "role": "BOWLER",
+        "cappedStatus": "Capped",
+        "basePrice": 20000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/319900/319955.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Tanush Kotian",
+        "country": "India",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Uncapped",
+        "basePrice": 3000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/390300/390330.2.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Avesh Khan",
+        "country": "India",
+        "role": "BOWLER",
+        "cappedStatus": "Capped",
+        "basePrice": 20000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/322200/322244.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Rovman Powell",
+        "country": "West Indies",
+        "role": "BATTER",
+        "cappedStatus": "Capped",
+        "basePrice": 15000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/423400/423420.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Shubham Dubey",
+        "country": "India",
+        "role": "BATTER",
+        "cappedStatus": "Uncapped",
+        "basePrice": 3000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/398200/398224.5.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Tom Kohler-Cadmore",
+        "country": "England",
+        "role": "WICKETKEEPER",
+        "cappedStatus": "Uncapped",
+        "basePrice": 5000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/325900/325917.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Abid Mushtaq",
+        "country": "India",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Uncapped",
+        "basePrice": 3000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Nandre Burger",
+        "country": "South Africa",
+        "role": "BOWLER",
+        "cappedStatus": "Capped",
+        "basePrice": 12500000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/388400/388421.5.png",
+        "metadataSource": "PLAYER_BACKUP"
+      }
+    ],
+    "PBKS": [
+      {
+        "name": "Shikhar Dhawan",
+        "country": "India",
+        "role": "BATTER",
+        "cappedStatus": "Capped",
+        "basePrice": null,
+        "historicalRetentionPrice": null,
+        "photoUrl": "",
+        "metadataSource": "IPL_2024_EXTRA"
+      },
+      {
+        "name": "Matthew Short",
+        "country": "Australia",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Capped",
+        "basePrice": 7500000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Prabhsimran Singh",
+        "country": "India",
+        "role": "WICKETKEEPER",
+        "cappedStatus": "Uncapped",
+        "basePrice": null,
+        "historicalRetentionPrice": 40000000,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/358000/358040.1.png",
+        "metadataSource": "OFFICIAL_2025_RETENTION"
+      },
+      {
+        "name": "Jitesh Sharma",
+        "country": "India",
+        "role": "WICKETKEEPER",
+        "cappedStatus": "Capped",
+        "basePrice": 10000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/380600/380690.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Sikandar Raza",
+        "country": "Zimbabwe",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Capped",
+        "basePrice": 12500000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/392200/392219.2.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Rishi Dhawan",
+        "country": "India",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Uncapped",
+        "basePrice": 3000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/380600/380692.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Liam Livingstone",
+        "country": "England",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Capped",
+        "basePrice": 20000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/383100/383152.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Atharva Taide",
+        "country": "India",
+        "role": "BATTER",
+        "cappedStatus": "Uncapped",
+        "basePrice": 3000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/358000/358044.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Arshdeep Singh",
+        "country": "India",
+        "role": "BOWLER",
+        "cappedStatus": "Capped",
+        "basePrice": 20000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/423400/423430.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Nathan Ellis",
+        "country": "Australia",
+        "role": "BOWLER",
+        "cappedStatus": "Capped",
+        "basePrice": 12500000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/329700/329711.2.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Sam Curran",
+        "country": "England",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Capped",
+        "basePrice": 20000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/383100/383153.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Kagiso Rabada",
+        "country": "South Africa",
+        "role": "BOWLER",
+        "cappedStatus": "Capped",
+        "basePrice": 20000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/320300/320376.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Harpreet Brar",
+        "country": "India",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Uncapped",
+        "basePrice": 3000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/381300/381368.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Rahul Chahar",
+        "country": "India",
+        "role": "BOWLER",
+        "cappedStatus": "Capped",
+        "basePrice": 10000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/331100/331166.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Harpreet Bhatia",
+        "country": "India",
+        "role": "BATTER",
+        "cappedStatus": "Uncapped",
+        "basePrice": null,
+        "historicalRetentionPrice": null,
+        "photoUrl": "",
+        "metadataSource": "IPL_2024_EXTRA"
+      },
+      {
+        "name": "Vidwath Kaverappa",
+        "country": "India",
+        "role": "BOWLER",
+        "cappedStatus": "Uncapped",
+        "basePrice": 3000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/381300/381371.3.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Shivam Singh",
+        "country": "India",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Uncapped",
+        "basePrice": 3000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/381300/381366.3.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Harshal Patel",
+        "country": "India",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Capped",
+        "basePrice": 20000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/381300/381372.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Chris Woakes",
+        "country": "England",
+        "role": "BOWLER",
+        "cappedStatus": "Capped",
+        "basePrice": null,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/397100/397150.5.png",
+        "metadataSource": "IPL_2024_EXTRA"
+      },
+      {
+        "name": "Ashutosh Sharma",
+        "country": "India",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Uncapped",
+        "basePrice": 3000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/380600/380694.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Vishwanath Pratap Singh",
+        "country": "India",
+        "role": "BATTER",
+        "cappedStatus": "Uncapped",
+        "basePrice": 3000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Shashank Singh",
+        "country": "India",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Uncapped",
+        "basePrice": null,
+        "historicalRetentionPrice": 55000000,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/380600/380696.1.png",
+        "metadataSource": "OFFICIAL_2025_RETENTION"
+      },
+      {
+        "name": "Tanay Thyagarajan",
+        "country": "India",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Uncapped",
+        "basePrice": null,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/381300/381375.1.png",
+        "metadataSource": "IPL_2024_EXTRA"
+      },
+      {
+        "name": "Prince Choudhary",
+        "country": "India",
+        "role": "BOWLER",
+        "cappedStatus": "Uncapped",
+        "basePrice": 3000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/381300/381376.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Rilee Rossouw",
+        "country": "South Africa",
+        "role": "BATTER",
+        "cappedStatus": "Capped",
+        "basePrice": 20000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "",
+        "metadataSource": "PLAYER_BACKUP"
+      }
+    ],
+    "SRH": [
+      {
+        "name": "Abdul Samad",
+        "country": "India",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Uncapped",
+        "basePrice": 3000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/339100/339145.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Abhishek Sharma",
+        "country": "India",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Capped",
+        "basePrice": null,
+        "historicalRetentionPrice": 140000000,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/423400/423429.1.png",
+        "metadataSource": "OFFICIAL_2025_RETENTION"
+      },
+      {
+        "name": "Aiden Markram",
+        "country": "South Africa",
+        "role": "BATTER",
+        "cappedStatus": "Capped",
+        "basePrice": 20000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/322000/322067.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Marco Jansen",
+        "country": "South Africa",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Capped",
+        "basePrice": 12500000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/337100/337189.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Rahul Tripathi",
+        "country": "India",
+        "role": "BATTER",
+        "cappedStatus": "Capped",
+        "basePrice": 7500000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/356800/356821.5.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Washington Sundar",
+        "country": "India",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Capped",
+        "basePrice": 20000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/322600/322619.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Glenn Phillips",
+        "country": "New Zealand",
+        "role": "BATTER",
+        "cappedStatus": "Capped",
+        "basePrice": 20000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/383100/383167.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Sanvir Singh",
+        "country": "India",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Uncapped",
+        "basePrice": 3000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/359700/359765.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Heinrich Klaasen",
+        "country": "South Africa",
+        "role": "WICKETKEEPER",
+        "cappedStatus": "Capped",
+        "basePrice": null,
+        "historicalRetentionPrice": 230000000,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/322000/322073.1.png",
+        "metadataSource": "OFFICIAL_2025_RETENTION"
+      },
+      {
+        "name": "Bhuvneshwar Kumar",
+        "country": "India",
+        "role": "BOWLER",
+        "cappedStatus": "Capped",
+        "basePrice": 20000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/423800/423869.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Mayank Agarwal",
+        "country": "India",
+        "role": "BATTER",
+        "cappedStatus": "Capped",
+        "basePrice": null,
+        "historicalRetentionPrice": null,
+        "photoUrl": "",
+        "metadataSource": "IPL_2024_EXTRA"
+      },
+      {
+        "name": "T Natarajan",
+        "country": "India",
+        "role": "BOWLER",
+        "cappedStatus": "Capped",
+        "basePrice": 20000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/322600/322699.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Anmolpreet Singh",
+        "country": "India",
+        "role": "BATTER",
+        "cappedStatus": "Uncapped",
+        "basePrice": 3000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/358000/358038.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Mayank Markande",
+        "country": "India",
+        "role": "BOWLER",
+        "cappedStatus": "Uncapped",
+        "basePrice": 3000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/355400/355403.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Upendra Singh Yadav",
+        "country": "India",
+        "role": "WICKETKEEPER",
+        "cappedStatus": "Uncapped",
+        "basePrice": 3000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Umran Malik",
+        "country": "India",
+        "role": "BOWLER",
+        "cappedStatus": "Capped",
+        "basePrice": 7500000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/343200/343263.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Nitish Kumar Reddy",
+        "country": "India",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Capped",
+        "basePrice": null,
+        "historicalRetentionPrice": 60000000,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/423400/423441.1.png",
+        "metadataSource": "OFFICIAL_2025_RETENTION"
+      },
+      {
+        "name": "Fazalhaq Farooqi",
+        "country": "Afghanistan",
+        "role": "BOWLER",
+        "cappedStatus": "Capped",
+        "basePrice": 20000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/383200/383236.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Shahbaz Ahmed",
+        "country": "India",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Capped",
+        "basePrice": null,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/340300/340313.1.png",
+        "metadataSource": "IPL_2024_EXTRA"
+      },
+      {
+        "name": "Travis Head",
+        "country": "Australia",
+        "role": "BATTER",
+        "cappedStatus": "Capped",
+        "basePrice": null,
+        "historicalRetentionPrice": 140000000,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/321500/321584.2.png",
+        "metadataSource": "OFFICIAL_2025_RETENTION"
+      },
+      {
+        "name": "Wanindu Hasaranga",
+        "country": "Sri Lanka",
+        "role": "BOWLER",
+        "cappedStatus": "Capped",
+        "basePrice": 20000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/322900/322946.1.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Pat Cummins",
+        "country": "Australia",
+        "role": "ALL-ROUNDER",
+        "cappedStatus": "Capped",
+        "basePrice": null,
+        "historicalRetentionPrice": 180000000,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/390900/390954.5.png",
+        "metadataSource": "OFFICIAL_2025_RETENTION"
+      },
+      {
+        "name": "Jaydev Unadkat",
+        "country": "India",
+        "role": "BOWLER",
+        "cappedStatus": "Capped",
+        "basePrice": 10000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/399700/399715.2.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Akash Singh",
+        "country": "India",
+        "role": "WICKETKEEPER",
+        "cappedStatus": "Uncapped",
+        "basePrice": 3000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/299000/299091.5.png",
+        "metadataSource": "PLAYER_BACKUP"
+      },
+      {
+        "name": "Jhathavedh Subramanyan",
+        "country": "India",
+        "role": "BOWLER",
+        "cappedStatus": "Uncapped",
+        "basePrice": 3000000,
+        "historicalRetentionPrice": null,
+        "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/361800/361882.6.png",
+        "metadataSource": "PLAYER_BACKUP"
+      }
+    ]
+  }
+}

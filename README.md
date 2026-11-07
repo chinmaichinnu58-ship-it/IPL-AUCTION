@@ -1,0 +1,52 @@
+# IPL Auction Simulator V2
+
+React/Vite client and Express/Mongoose/Socket.IO server for an IPL auction workspace. Application code lives in `client/`, `server/`, and `shared/`; imported source data and assets are retained in `server/data/` and `client/public/`.
+
+## Run locally
+
+Requirements: Node.js 20.19+ or 22.12+, npm, and access to the configured MongoDB database.
+
+```powershell
+npm install
+npm run dev
+```
+
+Open <http://localhost:5173>. `npm run dev` starts the API/socket server on port 5000 and Vite on port 5173. To start either separately, use `npm run dev:server` or `npm run dev:client`.
+
+The local `.env` was copied from the Simulator reference project and is private. Keep it out of source control and logs. `.env.example` contains placeholders only. Only `VITE_` variables are exposed to the browser; never put database credentials in them.
+
+## Application areas
+
+- Home with separate official and custom retention entry points and animated cricket equipment artwork.
+- Room lobby with invite URLs, team claims, participant sessions, and Socket.IO presence.
+- Official retention records and backend-validated custom retention limits (up to six: four capped and two uncapped; overseas uncapped retention is configurable and disabled by default).
+- Player reconciliation and auction room flows, including backend bid/timer rules and RTM state handling.
+- Team HQ with squad and playing XI/Impact Player validation, plus trade requests and history.
+- Mongo-backed room state, session authentication, and server-side validation for protected operations.
+
+The API does not seed or overwrite existing collections on startup. Do not use destructive database commands against the configured database.
+
+## Data provenance
+
+The richer `IPL-AUCTION-SIMULATOR` project supplied the active client/server baseline, logos, available player images, team data, player records, auction lists, stats, and retention material. `IPL-AUCTION-ANTIGRAVITY` was recursively inspected and compared; its overlapping implementation was older and did not replace the more complete baseline. Both reference projects remain unchanged.
+
+The supplied 574-player dataset is `server/data/career-stats/ipl_2025_auction_sets_574.json`; the source CSV, season squads, official retention records, player statistics, team logos, and related assets are also included. The read-only data endpoint returned 574 official auction players, 46 official retentions, 27 previous-squad players missing from the auction pool, and one ambiguous name match. Ambiguous reconciliation matches are reported instead of silently duplicating a player.
+
+## Build and verification
+
+```powershell
+npm run build
+npm test
+npm run test:integration
+npm run test:e2e
+```
+
+`npm test` runs the deterministic core rules suite. `npm run test:integration` checks the live API and configured database read-only; start the backend and ensure MongoDB is reachable first. `npm run test:e2e` runs the Playwright Chromium home navigation tests and starts a temporary Vite server. Integration tests intentionally avoid creating or changing persistent database records.
+
+The currently exercised test coverage includes retention limits, RTM allocation and timer gating, player reconciliation, bid increments, lineup/Impact Player validation, official/custom home navigation, and read-only live player/room endpoints. The full multiplayer auction lifecycle (including live bid/RTM decisions, trade settlement, reconnect under concurrent clients, and persisted lineup edits) has not been exercised end to end yet.
+
+## Known development caveats
+
+- `npm audit --omit=dev` reported no production dependency vulnerabilities in the completed audit. The full development dependency audit reported seven findings in test/lint tooling; automatic fixes require breaking major-version upgrades and were not applied.
+- Vite reports the optional 3D auction-room chunk as large; the regular route bundles are split and lazy loaded.
+- No mutating integration tests were run against the supplied database, to preserve its existing records.

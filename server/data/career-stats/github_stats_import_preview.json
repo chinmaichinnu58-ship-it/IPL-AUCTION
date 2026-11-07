@@ -1,0 +1,2330 @@
+{
+  "sourcePlayers": 273,
+  "auctionPlayers": 574,
+  "confirmedCandidates": 180,
+  "newRecords": [
+    {
+      "playerName": "Syed Khaleel Ahmed",
+      "auctionNumber": 33,
+      "country": "India",
+      "matchType": "Alias",
+      "stats": {
+        "matches": 76,
+        "wickets": 91,
+        "economy": 8.96,
+        "bowlingAverage": 27.19
+      }
+    },
+    {
+      "playerName": "Maheesh Theekshana",
+      "auctionNumber": 44,
+      "country": "Sri Lanka",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 38,
+        "wickets": 36,
+        "economy": 8.27,
+        "bowlingAverage": 33.53
+      }
+    },
+    {
+      "playerName": "Gerald Coetzee",
+      "auctionNumber": 105,
+      "country": "South Africa",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 14,
+        "wickets": 15,
+        "economy": 10.37,
+        "bowlingAverage": 31.47
+      }
+    },
+    {
+      "playerName": "Spencer Johnson",
+      "auctionNumber": 179,
+      "country": "Australia",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 12,
+        "wickets": 7,
+        "economy": 10.33,
+        "bowlingAverage": 56.57
+      }
+    },
+    {
+      "playerName": "Yash Dhull",
+      "auctionNumber": 46,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 4,
+        "runs": 16,
+        "highestScore": 13,
+        "strikeRate": 69.57,
+        "average": 5.33
+      }
+    },
+    {
+      "playerName": "Mahipal Lomror",
+      "auctionNumber": 55,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 40,
+        "runs": 527,
+        "strikeRate": 141.29,
+        "wickets": 1,
+        "economy": 8.47
+      }
+    },
+    {
+      "playerName": "Vijay Shankar",
+      "auctionNumber": 58,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 78,
+        "runs": 1233,
+        "strikeRate": 129.79,
+        "wickets": 9,
+        "economy": 8.67
+      }
+    },
+    {
+      "playerName": "Karn Sharma",
+      "auctionNumber": 81,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 0,
+        "wickets": 0,
+        "economy": 0,
+        "bowlingAverage": 0
+      }
+    },
+    {
+      "playerName": "Kumar Kartikeya Singh",
+      "auctionNumber": 82,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 0,
+        "wickets": 0,
+        "economy": 0,
+        "bowlingAverage": 0
+      }
+    },
+    {
+      "playerName": "Daryl Mitchell",
+      "auctionNumber": 93,
+      "country": "New Zealand",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 15,
+        "runs": 351,
+        "strikeRate": 131.46,
+        "wickets": 1,
+        "economy": 12.12
+      }
+    },
+    {
+      "playerName": "Dasun Shanaka",
+      "auctionNumber": 443,
+      "country": "Sri Lanka",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 0,
+        "runs": 0,
+        "strikeRate": 0,
+        "wickets": 0,
+        "economy": 0
+      }
+    },
+    {
+      "playerName": "Kunal Rathore",
+      "auctionNumber": 138,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 1,
+        "runs": 0,
+        "highestScore": 0,
+        "strikeRate": 0,
+        "average": 0
+      }
+    },
+    {
+      "playerName": "Vijay Kumar",
+      "auctionNumber": 469,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 0,
+        "wickets": 0,
+        "economy": 0,
+        "bowlingAverage": 0
+      }
+    },
+    {
+      "playerName": "Kuldip Yadav",
+      "auctionNumber": 289,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 3,
+        "wickets": 2,
+        "economy": 9.33,
+        "bowlingAverage": 42
+      }
+    },
+    {
+      "playerName": "Kulwant Khejroliya",
+      "auctionNumber": 346,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 9,
+        "wickets": 6,
+        "economy": 11.01,
+        "bowlingAverage": 46.17
+      }
+    },
+    {
+      "playerName": "Saurabh Dubey",
+      "auctionNumber": 344,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 0,
+        "wickets": 0,
+        "economy": 0,
+        "bowlingAverage": 0
+      }
+    },
+    {
+      "playerName": "Luvnith Sisodia",
+      "auctionNumber": 66,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 0,
+        "runs": 0,
+        "strikeRate": 0,
+        "average": 0
+      }
+    }
+  ],
+  "existingRecords": [
+    {
+      "playerName": "Arshdeep Singh",
+      "auctionNumber": 5,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 97,
+        "wickets": 111,
+        "economy": 9.19,
+        "bowlingAverage": 28.03
+      }
+    },
+    {
+      "playerName": "Bhuvneshwar Kumar",
+      "auctionNumber": 109,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 206,
+        "wickets": 226,
+        "economy": 7.71,
+        "bowlingAverage": 26.16
+      }
+    },
+    {
+      "playerName": "Ishan Kishan",
+      "auctionNumber": 30,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 134,
+        "runs": 3600,
+        "strikeRate": 143.54,
+        "average": 30.51
+      }
+    },
+    {
+      "playerName": "Jos Buttler",
+      "auctionNumber": 1,
+      "country": "England",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 138,
+        "runs": 4646,
+        "strikeRate": 149.73,
+        "average": 39.71
+      }
+    },
+    {
+      "playerName": "Josh Hazlewood",
+      "auctionNumber": 35,
+      "country": "Australia",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 52,
+        "wickets": 72,
+        "economy": 8.62,
+        "bowlingAverage": 23.47
+      }
+    },
+    {
+      "playerName": "Kagiso Rabada",
+      "auctionNumber": 4,
+      "country": "South Africa",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 101,
+        "wickets": 148,
+        "economy": 8.8,
+        "bowlingAverage": 22.69
+      }
+    },
+    {
+      "playerName": "KL Rahul",
+      "auctionNumber": 10,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 160,
+        "runs": 5815,
+        "strikeRate": 139.15,
+        "average": 46.15
+      }
+    },
+    {
+      "playerName": "Marco Jansen",
+      "auctionNumber": 92,
+      "country": "South Africa",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 49,
+        "runs": 192,
+        "strikeRate": 110.34,
+        "wickets": 45,
+        "economy": 9.63
+      }
+    },
+    {
+      "playerName": "Mitchell Marsh",
+      "auctionNumber": 22,
+      "country": "Australia",
+      "matchType": "Alias",
+      "stats": {
+        "matches": 68,
+        "runs": 1855,
+        "strikeRate": 148.52,
+        "wickets": 37,
+        "economy": 8.52
+      }
+    },
+    {
+      "playerName": "Mitchell Starc",
+      "auctionNumber": 6,
+      "country": "Australia",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 58,
+        "wickets": 76,
+        "economy": 8.82,
+        "bowlingAverage": 23.03
+      }
+    },
+    {
+      "playerName": "Mohammad Shami",
+      "auctionNumber": 11,
+      "country": "India",
+      "matchType": "Alias",
+      "stats": {
+        "matches": 132,
+        "wickets": 145,
+        "economy": 8.67,
+        "bowlingAverage": 29.02
+      }
+    },
+    {
+      "playerName": "Mohammad Siraj",
+      "auctionNumber": 12,
+      "country": "India",
+      "matchType": "Alias",
+      "stats": {
+        "matches": 125,
+        "wickets": 128,
+        "economy": 8.78,
+        "bowlingAverage": 30.55
+      }
+    },
+    {
+      "playerName": "Noor Ahmad",
+      "auctionNumber": 40,
+      "country": "Afghanistan",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 51,
+        "wickets": 61,
+        "economy": 8.17,
+        "bowlingAverage": 24.51
+      }
+    },
+    {
+      "playerName": "Phil Salt",
+      "auctionNumber": 31,
+      "country": "England",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 40,
+        "runs": 1258,
+        "strikeRate": 174.48,
+        "average": 34
+      }
+    },
+    {
+      "playerName": "Rishabh Pant",
+      "auctionNumber": 3,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 139,
+        "runs": 3865,
+        "strikeRate": 146.79,
+        "average": 33.61
+      }
+    },
+    {
+      "playerName": "Shreyas Iyer",
+      "auctionNumber": 2,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 147,
+        "runs": 4229,
+        "strikeRate": 136.73,
+        "average": 35.84
+      }
+    },
+    {
+      "playerName": "Tim David",
+      "auctionNumber": 164,
+      "country": "Australia",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 66,
+        "runs": 1151,
+        "strikeRate": 177.08,
+        "average": 32.89
+      }
+    },
+    {
+      "playerName": "Trent Boult",
+      "auctionNumber": 34,
+      "country": "New Zealand",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 124,
+        "wickets": 145,
+        "economy": 8.49,
+        "bowlingAverage": 27.14
+      }
+    },
+    {
+      "playerName": "Yuzvendra Chahal",
+      "auctionNumber": 7,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 189,
+        "wickets": 233,
+        "economy": 8.05,
+        "bowlingAverage": 23.25
+      }
+    },
+    {
+      "playerName": "Aiden Markram",
+      "auctionNumber": 16,
+      "country": "South Africa",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 69,
+        "runs": 1671,
+        "strikeRate": 135.52,
+        "average": 30.38
+      }
+    },
+    {
+      "playerName": "Lockie Ferguson",
+      "auctionNumber": 108,
+      "country": "New Zealand",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 52,
+        "wickets": 52,
+        "economy": 9.21,
+        "bowlingAverage": 32.13
+      }
+    },
+    {
+      "playerName": "Marcus Stoinis",
+      "auctionNumber": 26,
+      "country": "Australia",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 123,
+        "runs": 2242,
+        "strikeRate": 147.5,
+        "wickets": 46,
+        "economy": 9.93
+      }
+    },
+    {
+      "playerName": "Sam Curran",
+      "auctionNumber": 91,
+      "country": "England",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 64,
+        "runs": 997,
+        "strikeRate": 136.39,
+        "wickets": 59,
+        "economy": 9.74
+      }
+    },
+    {
+      "playerName": "Will Jacks",
+      "auctionNumber": 166,
+      "country": "England",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 28,
+        "runs": 602,
+        "strikeRate": 158.84,
+        "wickets": 10,
+        "economy": 9.86
+      }
+    },
+    {
+      "playerName": "David Miller",
+      "auctionNumber": 9,
+      "country": "South Africa",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 152,
+        "runs": 3288,
+        "strikeRate": 139.5,
+        "average": 35.74
+      }
+    },
+    {
+      "playerName": "Liam Livingstone",
+      "auctionNumber": 8,
+      "country": "England",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 51,
+        "runs": 1066,
+        "strikeRate": 155.17,
+        "wickets": 13,
+        "economy": 9.02
+      }
+    },
+    {
+      "playerName": "Wanindu Hasaranga",
+      "auctionNumber": 42,
+      "country": "Sri Lanka",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 37,
+        "runs": 81,
+        "strikeRate": 92.05,
+        "wickets": 46,
+        "economy": 8.41
+      }
+    },
+    {
+      "playerName": "Quinton De Kock",
+      "auctionNumber": 28,
+      "country": "South Africa",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 118,
+        "runs": 3441,
+        "strikeRate": 134.94,
+        "average": 31.28
+      }
+    },
+    {
+      "playerName": "Dewald Brevis",
+      "auctionNumber": 155,
+      "country": "South Africa",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 27,
+        "runs": 606,
+        "highestScore": 57,
+        "strikeRate": 146.02,
+        "average": 25.25
+      }
+    },
+    {
+      "playerName": "Ashutosh Sharma",
+      "auctionNumber": 59,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 32,
+        "runs": 564,
+        "strikeRate": 168.86,
+        "wickets": 0,
+        "economy": 0
+      }
+    },
+    {
+      "playerName": "Jitesh Sharma",
+      "auctionNumber": 32,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 71,
+        "runs": 1107,
+        "strikeRate": 152.48,
+        "average": 23.06
+      }
+    },
+    {
+      "playerName": "Naman Dhir",
+      "auctionNumber": 54,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 37,
+        "runs": 710,
+        "strikeRate": 163.97,
+        "average": 27.31
+      }
+    },
+    {
+      "playerName": "Venkatesh Iyer",
+      "auctionNumber": 21,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 68,
+        "runs": 1677,
+        "strikeRate": 142,
+        "wickets": 3,
+        "economy": 10.59
+      }
+    },
+    {
+      "playerName": "Finn Allen",
+      "auctionNumber": 154,
+      "country": "New Zealand",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 11,
+        "runs": 349,
+        "strikeRate": 214.11,
+        "average": 34.9
+      }
+    },
+    {
+      "playerName": "Avesh Khan",
+      "auctionNumber": 36,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 82,
+        "wickets": 93,
+        "economy": 9.28,
+        "bowlingAverage": 29.4
+      }
+    },
+    {
+      "playerName": "Azmatullah Omarzai",
+      "auctionNumber": 167,
+      "country": "Afghanistan",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 20,
+        "runs": 151,
+        "strikeRate": 149.5,
+        "wickets": 15,
+        "economy": 9.63
+      }
+    },
+    {
+      "playerName": "Deepak Chahar",
+      "auctionNumber": 104,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 103,
+        "wickets": 96,
+        "economy": 8.3,
+        "bowlingAverage": 29.81
+      }
+    },
+    {
+      "playerName": "Glenn Phillips",
+      "auctionNumber": 86,
+      "country": "New Zealand",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 14,
+        "runs": 132,
+        "strikeRate": 121.1,
+        "average": 12
+      }
+    },
+    {
+      "playerName": "Harshal Patel",
+      "auctionNumber": 24,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 123,
+        "wickets": 151,
+        "economy": 8.92,
+        "bowlingAverage": 24.68
+      }
+    },
+    {
+      "playerName": "Krunal Pandya",
+      "auctionNumber": 94,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 158,
+        "runs": 1982,
+        "strikeRate": 133.83,
+        "wickets": 107,
+        "economy": 7.57
+      }
+    },
+    {
+      "playerName": "Mitchell Santner",
+      "auctionNumber": 244,
+      "country": "New Zealand",
+      "matchType": "Alias",
+      "stats": {
+        "matches": 35,
+        "runs": 136,
+        "strikeRate": 110.57,
+        "wickets": 30,
+        "economy": 7.51
+      }
+    },
+    {
+      "playerName": "Prasidh Krishna",
+      "auctionNumber": 37,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 78,
+        "wickets": 90,
+        "economy": 8.99,
+        "bowlingAverage": 28.87
+      }
+    },
+    {
+      "playerName": "Romario Shepherd",
+      "auctionNumber": 169,
+      "country": "West Indies",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 33,
+        "runs": 268,
+        "strikeRate": 175.16,
+        "wickets": 17,
+        "economy": 11.77
+      }
+    },
+    {
+      "playerName": "Rovman Powell",
+      "auctionNumber": 87,
+      "country": "West Indies",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 39,
+        "runs": 555,
+        "strikeRate": 142.31,
+        "average": 22.2
+      }
+    },
+    {
+      "playerName": "Sherfane Rutherford",
+      "auctionNumber": 159,
+      "country": "West Indies",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 31,
+        "runs": 520,
+        "strikeRate": 142.86,
+        "average": 24.76
+      }
+    },
+    {
+      "playerName": "T. Natarajan",
+      "auctionNumber": 38,
+      "country": "India",
+      "matchType": "Alias",
+      "stats": {
+        "matches": 74,
+        "wickets": 73,
+        "economy": 9.19,
+        "bowlingAverage": 32.58
+      }
+    },
+    {
+      "playerName": "Washington Sundar",
+      "auctionNumber": 96,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 83,
+        "runs": 888,
+        "strikeRate": 135.37,
+        "wickets": 40,
+        "economy": 7.77
+      }
+    },
+    {
+      "playerName": "Anrich Nortje",
+      "auctionNumber": 39,
+      "country": "South Africa",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 49,
+        "wickets": 61,
+        "economy": 9.09,
+        "bowlingAverage": 27.8
+      }
+    },
+    {
+      "playerName": "Akeal Hosein",
+      "auctionNumber": 112,
+      "country": "West Indies",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 8,
+        "wickets": 9,
+        "economy": 8.3,
+        "bowlingAverage": 26.44
+      }
+    },
+    {
+      "playerName": "Rahul Chahar",
+      "auctionNumber": 41,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 80,
+        "wickets": 75,
+        "economy": 7.78,
+        "bowlingAverage": 29.28
+      }
+    },
+    {
+      "playerName": "Jacob Bethell",
+      "auctionNumber": 306,
+      "country": "England",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 9,
+        "runs": 163,
+        "strikeRate": 140.52,
+        "wickets": 0,
+        "economy": 0
+      }
+    },
+    {
+      "playerName": "Mukesh Kumar",
+      "auctionNumber": 110,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 42,
+        "wickets": 42,
+        "economy": 10.59,
+        "bowlingAverage": 34.64
+      }
+    },
+    {
+      "playerName": "Nitish Rana",
+      "auctionNumber": 95,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 127,
+        "runs": 3078,
+        "strikeRate": 137.72,
+        "average": 27.73
+      }
+    },
+    {
+      "playerName": "Ryan Rickelton",
+      "auctionNumber": 103,
+      "country": "South Africa",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 26,
+        "runs": 836,
+        "strikeRate": 168.21,
+        "average": 34.83
+      }
+    },
+    {
+      "playerName": "Nehal Wadhera",
+      "auctionNumber": 52,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 45,
+        "runs": 784,
+        "strikeRate": 140,
+        "average": 23.76
+      }
+    },
+    {
+      "playerName": "Priyansh Arya",
+      "auctionNumber": 269,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 31,
+        "runs": 909,
+        "highestScore": 103,
+        "strikeRate": 192.99,
+        "average": 29.32
+      }
+    },
+    {
+      "playerName": "Ajinkya Rahane",
+      "auctionNumber": 88,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 212,
+        "runs": 5367,
+        "strikeRate": 125.6,
+        "average": 30.15
+      }
+    },
+    {
+      "playerName": "Devdutt Padikkal",
+      "auctionNumber": 17,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 90,
+        "runs": 2270,
+        "strikeRate": 133.14,
+        "average": 26.71
+      }
+    },
+    {
+      "playerName": "Ayush Mhatre",
+      "auctionNumber": 323,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 13,
+        "runs": 441,
+        "highestScore": 94,
+        "strikeRate": 183.75,
+        "average": 33.92
+      }
+    },
+    {
+      "playerName": "Sameer Rizvi",
+      "auctionNumber": 56,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 25,
+        "runs": 424,
+        "strikeRate": 144.71,
+        "wickets": 0,
+        "economy": 0
+      }
+    },
+    {
+      "playerName": "Prithvi Shaw",
+      "auctionNumber": 89,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 79,
+        "runs": 1892,
+        "highestScore": 99,
+        "strikeRate": 147.47,
+        "average": 23.95
+      }
+    },
+    {
+      "playerName": "Sarfaraz Khan",
+      "auctionNumber": 309,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 58,
+        "runs": 746,
+        "strikeRate": 137.38,
+        "average": 22.61
+      }
+    },
+    {
+      "playerName": "Rachin Ravindra",
+      "auctionNumber": 25,
+      "country": "New Zealand",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 18,
+        "runs": 413,
+        "strikeRate": 143.9,
+        "wickets": 0,
+        "economy": 3.5
+      }
+    },
+    {
+      "playerName": "Shardul Thakur",
+      "auctionNumber": 97,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 114,
+        "runs": 349,
+        "strikeRate": 132.7,
+        "wickets": 119,
+        "economy": 9.57
+      }
+    },
+    {
+      "playerName": "Akash Deep",
+      "auctionNumber": 106,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 14,
+        "wickets": 10,
+        "economy": 11.83,
+        "bowlingAverage": 54.8
+      }
+    },
+    {
+      "playerName": "Nandre Burger",
+      "auctionNumber": 178,
+      "country": "South Africa",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 18,
+        "wickets": 21,
+        "economy": 9.67,
+        "bowlingAverage": 27.86
+      }
+    },
+    {
+      "playerName": "Manish Pandey",
+      "auctionNumber": 157,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 180,
+        "runs": 4012,
+        "strikeRate": 121.83,
+        "average": 29.5
+      }
+    },
+    {
+      "playerName": "Tushar Deshpande",
+      "auctionNumber": 107,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 53,
+        "wickets": 55,
+        "economy": 10.11,
+        "bowlingAverage": 33.78
+      }
+    },
+    {
+      "playerName": "Umran Malik",
+      "auctionNumber": 180,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 26,
+        "wickets": 29,
+        "economy": 9.4,
+        "bowlingAverage": 26.62
+      }
+    },
+    {
+      "playerName": "Harpreet Brar",
+      "auctionNumber": 53,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 51,
+        "runs": 249,
+        "strikeRate": 120.87,
+        "wickets": 37,
+        "economy": 8
+      }
+    },
+    {
+      "playerName": "Yash Thakur",
+      "auctionNumber": 74,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 22,
+        "wickets": 27,
+        "economy": 10.6,
+        "bowlingAverage": 30.56
+      }
+    },
+    {
+      "playerName": "Angkrish Raghuvanshi",
+      "auctionNumber": 49,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 35,
+        "runs": 885,
+        "strikeRate": 145.56,
+        "average": 34.04
+      }
+    },
+    {
+      "playerName": "Mayank Markande",
+      "auctionNumber": 79,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 40,
+        "wickets": 37,
+        "economy": 9.16,
+        "bowlingAverage": 30.95
+      }
+    },
+    {
+      "playerName": "Suyash Sharma",
+      "auctionNumber": 80,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 39,
+        "wickets": 27,
+        "economy": 8.89,
+        "bowlingAverage": 44.07
+      }
+    },
+    {
+      "playerName": "Swapnil Singh",
+      "auctionNumber": 131,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 14,
+        "runs": 51,
+        "strikeRate": 113.33,
+        "wickets": 7,
+        "economy": 8.93
+      }
+    },
+    {
+      "playerName": "Urvil Patel",
+      "auctionNumber": 212,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 10,
+        "runs": 197,
+        "highestScore": 65,
+        "strikeRate": 205.21,
+        "average": 19.7
+      }
+    },
+    {
+      "playerName": "Matt Henry",
+      "auctionNumber": 254,
+      "country": "New Zealand",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 9,
+        "wickets": 4,
+        "economy": 11.52,
+        "bowlingAverage": 77.75
+      }
+    },
+    {
+      "playerName": "Allah Ghazanfar",
+      "auctionNumber": 111,
+      "country": "Afghanistan",
+      "matchType": "Alias",
+      "stats": {
+        "matches": 11,
+        "wickets": 15,
+        "economy": 10.02,
+        "bowlingAverage": 25.93
+      }
+    },
+    {
+      "playerName": "Brydon Carse",
+      "auctionNumber": 307,
+      "country": "England",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 0,
+        "wickets": 0,
+        "economy": 0,
+        "bowlingAverage": 0
+      }
+    },
+    {
+      "playerName": "Corbin Bosch",
+      "auctionNumber": 521,
+      "country": "South Africa",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 9,
+        "runs": 97,
+        "strikeRate": 153.97,
+        "wickets": 13,
+        "economy": 9.2
+      }
+    },
+    {
+      "playerName": "Dushmantha Chameera",
+      "auctionNumber": 314,
+      "country": "Sri Lanka",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 20,
+        "wickets": 13,
+        "economy": 9.7,
+        "bowlingAverage": 47.77
+      }
+    },
+    {
+      "playerName": "Jamie Overton",
+      "auctionNumber": 363,
+      "country": "England",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 13,
+        "runs": 151,
+        "strikeRate": 162.37,
+        "wickets": 14,
+        "economy": 9.76
+      }
+    },
+    {
+      "playerName": "Jaydev Unadkat",
+      "auctionNumber": 185,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 116,
+        "wickets": 114,
+        "economy": 8.94,
+        "bowlingAverage": 30.74
+      }
+    },
+    {
+      "playerName": "Kamindu Mendis",
+      "auctionNumber": 311,
+      "country": "Sri Lanka",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 6,
+        "runs": 92,
+        "strikeRate": 133.3,
+        "wickets": 2,
+        "economy": 8.6
+      }
+    },
+    {
+      "playerName": "Matthew Breetzke",
+      "auctionNumber": 231,
+      "country": "South Africa",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 1,
+        "runs": 14,
+        "highestScore": 14,
+        "strikeRate": 116.67,
+        "average": 14
+      }
+    },
+    {
+      "playerName": "Nathan Ellis",
+      "auctionNumber": 315,
+      "country": "Australia",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 17,
+        "wickets": 19,
+        "economy": 8.67,
+        "bowlingAverage": 28.74
+      }
+    },
+    {
+      "playerName": "Nuwan Thushara",
+      "auctionNumber": 183,
+      "country": "Sri Lanka",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 8,
+        "wickets": 9,
+        "economy": 9.43,
+        "bowlingAverage": 31.44
+      }
+    },
+    {
+      "playerName": "Xavier Bartlett",
+      "auctionNumber": 366,
+      "country": "Australia",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 13,
+        "wickets": 7,
+        "economy": 11.13,
+        "bowlingAverage": 69.14
+      }
+    },
+    {
+      "playerName": "Ishant Sharma",
+      "auctionNumber": 182,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 117,
+        "wickets": 96,
+        "economy": 8.38,
+        "bowlingAverage": 35.18
+      }
+    },
+    {
+      "playerName": "Jayant Yadav",
+      "auctionNumber": 245,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 20,
+        "runs": 40,
+        "strikeRate": 111.11,
+        "wickets": 8,
+        "economy": 6.85
+      }
+    },
+    {
+      "playerName": "Karun Nair",
+      "auctionNumber": 48,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 86,
+        "runs": 1712,
+        "strikeRate": 131.29,
+        "average": 23.45
+      }
+    },
+    {
+      "playerName": "Abdul Samad",
+      "auctionNumber": 57,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 71,
+        "runs": 857,
+        "strikeRate": 148.78,
+        "wickets": 2,
+        "economy": 13.16
+      }
+    },
+    {
+      "playerName": "Abhinandan Singh",
+      "auctionNumber": 401,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 3,
+        "wickets": 3,
+        "economy": 12.62,
+        "bowlingAverage": 40.67
+      }
+    },
+    {
+      "playerName": "Ajay Mandal",
+      "auctionNumber": 272,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 0,
+        "runs": 0,
+        "strikeRate": 0,
+        "wickets": 0,
+        "economy": 0
+      }
+    },
+    {
+      "playerName": "Aniket Verma",
+      "auctionNumber": 325,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 24,
+        "runs": 315,
+        "strikeRate": 160.71,
+        "average": 21
+      }
+    },
+    {
+      "playerName": "Anshul Kamboj",
+      "auctionNumber": 126,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 25,
+        "wickets": 31,
+        "economy": 9.97,
+        "bowlingAverage": 26.32
+      }
+    },
+    {
+      "playerName": "Anuj Rawat",
+      "auctionNumber": 65,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 24,
+        "runs": 318,
+        "strikeRate": 119.1,
+        "average": 19.88
+      }
+    },
+    {
+      "playerName": "Anukul Roy",
+      "auctionNumber": 130,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 25,
+        "runs": 78,
+        "strikeRate": 121.88,
+        "wickets": 15,
+        "economy": 8.9
+      }
+    },
+    {
+      "playerName": "Arjun Tendulkar",
+      "auctionNumber": 146,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 6,
+        "runs": 18,
+        "strikeRate": 128.57,
+        "wickets": 4,
+        "economy": 9.28
+      }
+    },
+    {
+      "playerName": "Arshin Kulkarni",
+      "auctionNumber": 205,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 4,
+        "runs": 26,
+        "strikeRate": 78.79,
+        "wickets": 0,
+        "economy": 0
+      }
+    },
+    {
+      "playerName": "Ashwani Kumar",
+      "auctionNumber": 217,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 10,
+        "wickets": 17,
+        "economy": 10.95,
+        "bowlingAverage": 19.65
+      }
+    },
+    {
+      "playerName": "Donovan Ferreira",
+      "auctionNumber": 100,
+      "country": "South Africa",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 18,
+        "runs": 326,
+        "strikeRate": 170.68,
+        "wickets": 1,
+        "economy": 13.67
+      }
+    },
+    {
+      "playerName": "Eshan Malinga",
+      "auctionNumber": 529,
+      "country": "Sri Lanka",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 22,
+        "wickets": 33,
+        "economy": 9.2,
+        "bowlingAverage": 22.58
+      }
+    },
+    {
+      "playerName": "Gurjapneet Singh",
+      "auctionNumber": 221,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 8,
+        "wickets": 4,
+        "economy": 9.26,
+        "bowlingAverage": 58.25
+      }
+    },
+    {
+      "playerName": "Gurnoor Singh Brar",
+      "auctionNumber": 140,
+      "country": "India",
+      "matchType": "Alias",
+      "stats": {
+        "matches": 1,
+        "wickets": 0,
+        "economy": 14,
+        "bowlingAverage": 0
+      }
+    },
+    {
+      "playerName": "Harsh Dubey",
+      "auctionNumber": 424,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 11,
+        "wickets": 13,
+        "economy": 10.19,
+        "bowlingAverage": 25.08
+      }
+    },
+    {
+      "playerName": "Himmat Singh",
+      "auctionNumber": 124,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 9,
+        "runs": 92,
+        "strikeRate": 133.33,
+        "average": 30.67
+      }
+    },
+    {
+      "playerName": "Kumar Kushagra",
+      "auctionNumber": 63,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 5,
+        "runs": 21,
+        "highestScore": 18,
+        "strikeRate": 100,
+        "average": 5.25
+      }
+    },
+    {
+      "playerName": "Kwena Maphaka",
+      "auctionNumber": 256,
+      "country": "South Africa",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 4,
+        "wickets": 2,
+        "economy": 13,
+        "bowlingAverage": 71.5
+      }
+    },
+    {
+      "playerName": "Madhav Tiwari",
+      "auctionNumber": 565,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 5,
+        "runs": 21,
+        "strikeRate": 175,
+        "average": 21
+      }
+    },
+    {
+      "playerName": "Manav Suthar",
+      "auctionNumber": 83,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 5,
+        "wickets": 2,
+        "economy": 11.75,
+        "bowlingAverage": 47
+      }
+    },
+    {
+      "playerName": "Mukesh Choudhary",
+      "auctionNumber": 141,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 24,
+        "wickets": 25,
+        "economy": 9.58,
+        "bowlingAverage": 30.84
+      }
+    },
+    {
+      "playerName": "Musheer Khan",
+      "auctionNumber": 331,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 1,
+        "runs": 0,
+        "strikeRate": 0,
+        "wickets": 1,
+        "economy": 13.5
+      }
+    },
+    {
+      "playerName": "Nishant Sindhu",
+      "auctionNumber": 60,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 8,
+        "runs": 63,
+        "strikeRate": 126,
+        "wickets": 0,
+        "economy": 0
+      }
+    },
+    {
+      "playerName": "Prince Yadav",
+      "auctionNumber": 350,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 20,
+        "wickets": 19,
+        "economy": 9.14,
+        "bowlingAverage": 36
+      }
+    },
+    {
+      "playerName": "Pyla Avinash",
+      "auctionNumber": 416,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 0,
+        "runs": 0,
+        "highestScore": 0,
+        "strikeRate": 0,
+        "average": 0
+      }
+    },
+    {
+      "playerName": "Ramakrishna Ghosh",
+      "auctionNumber": 425,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 1,
+        "runs": 0,
+        "strikeRate": 0,
+        "wickets": 1,
+        "economy": 8
+      }
+    },
+    {
+      "playerName": "Rasikh Dar",
+      "auctionNumber": 70,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 25,
+        "wickets": 29,
+        "economy": 10.01,
+        "bowlingAverage": 28.07
+      }
+    },
+    {
+      "playerName": "Robin Minz",
+      "auctionNumber": 64,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 4,
+        "runs": 12,
+        "strikeRate": 63.16,
+        "average": 4
+      }
+    },
+    {
+      "playerName": "Shreyas Gopal",
+      "auctionNumber": 78,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 52,
+        "wickets": 52,
+        "economy": 8.17,
+        "bowlingAverage": 25.94
+      }
+    },
+    {
+      "playerName": "Shubham Dubey",
+      "auctionNumber": 120,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 19,
+        "runs": 220,
+        "strikeRate": 153.85,
+        "average": 22
+      }
+    },
+    {
+      "playerName": "Smaran Ravichandran",
+      "auctionNumber": 196,
+      "country": "India",
+      "matchType": "Alias",
+      "stats": {
+        "matches": 6,
+        "runs": 19,
+        "strikeRate": 76,
+        "average": 6.33
+      }
+    },
+    {
+      "playerName": "Suryansh Shedge",
+      "auctionNumber": 334,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 12,
+        "runs": 165,
+        "strikeRate": 163.37,
+        "wickets": 0,
+        "economy": 13.33
+      }
+    },
+    {
+      "playerName": "Tripurana Vijay",
+      "auctionNumber": 557,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 1,
+        "runs": 0,
+        "highestScore": 0,
+        "strikeRate": 0,
+        "average": 0
+      }
+    },
+    {
+      "playerName": "Vaibhav Arora",
+      "auctionNumber": 69,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 43,
+        "wickets": 47,
+        "economy": 9.74,
+        "bowlingAverage": 29.91
+      }
+    },
+    {
+      "playerName": "Vipraj Nigam",
+      "auctionNumber": 274,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 19,
+        "runs": 157,
+        "strikeRate": 176.4,
+        "wickets": 13,
+        "economy": 9.77
+      }
+    },
+    {
+      "playerName": "Vishnu Vinod",
+      "auctionNumber": 67,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 7,
+        "runs": 71,
+        "strikeRate": 109.23,
+        "average": 11.83
+      }
+    },
+    {
+      "playerName": "Zeeshan Ansari",
+      "auctionNumber": 147,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 10,
+        "wickets": 6,
+        "economy": 9.84,
+        "bowlingAverage": 55.5
+      }
+    },
+    {
+      "playerName": "Ben Duckett",
+      "auctionNumber": 156,
+      "country": "England",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 0,
+        "runs": 0,
+        "highestScore": 0,
+        "strikeRate": 0,
+        "average": 0
+      }
+    },
+    {
+      "playerName": "Shivam Mavi",
+      "auctionNumber": 318,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 32,
+        "wickets": 30,
+        "economy": 8.71,
+        "bowlingAverage": 31.4
+      }
+    },
+    {
+      "playerName": "Anmolpreet Singh",
+      "auctionNumber": 50,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 9,
+        "runs": 139,
+        "highestScore": 36,
+        "strikeRate": 120.87,
+        "average": 15.44
+      }
+    },
+    {
+      "playerName": "Atharva Taide",
+      "auctionNumber": 51,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 10,
+        "runs": 260,
+        "highestScore": 66,
+        "strikeRate": 146.89,
+        "average": 26
+      }
+    },
+    {
+      "playerName": "Sanvir Singh",
+      "auctionNumber": 132,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 6,
+        "runs": 25,
+        "strikeRate": 119.05,
+        "wickets": 0,
+        "economy": 0
+      }
+    },
+    {
+      "playerName": "Tejasvi Singh",
+      "auctionNumber": 342,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 0,
+        "runs": 0,
+        "strikeRate": 0,
+        "average": 0
+      }
+    },
+    {
+      "playerName": "Akash Madhwal",
+      "auctionNumber": 71,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 17,
+        "wickets": 23,
+        "economy": 10.06,
+        "bowlingAverage": 25.65
+      }
+    },
+    {
+      "playerName": "Ashok Sharma",
+      "auctionNumber": 470,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 6,
+        "wickets": 6,
+        "economy": 10.86,
+        "bowlingAverage": 38
+      }
+    },
+    {
+      "playerName": "Kartik Tyagi",
+      "auctionNumber": 75,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 34,
+        "wickets": 33,
+        "economy": 9.98,
+        "bowlingAverage": 36.7
+      }
+    },
+    {
+      "playerName": "Naman Tiwari",
+      "auctionNumber": 349,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 0,
+        "wickets": 0,
+        "economy": 0,
+        "bowlingAverage": 0
+      }
+    },
+    {
+      "playerName": "Simarjeet Singh",
+      "auctionNumber": 73,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 14,
+        "wickets": 11,
+        "economy": 10,
+        "bowlingAverage": 36.36
+      }
+    },
+    {
+      "playerName": "Sushant Mishra",
+      "auctionNumber": 145,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 2,
+        "wickets": 2,
+        "economy": 10.58,
+        "bowlingAverage": 33.5
+      }
+    },
+    {
+      "playerName": "Prashant Solanki",
+      "auctionNumber": 152,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 2,
+        "wickets": 2,
+        "economy": 6.33,
+        "bowlingAverage": 19
+      }
+    },
+    {
+      "playerName": "Vignesh Puthur",
+      "auctionNumber": 572,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 5,
+        "wickets": 6,
+        "economy": 9.08,
+        "bowlingAverage": 18.17
+      }
+    },
+    {
+      "playerName": "Pathum Nissanka",
+      "auctionNumber": 235,
+      "country": "Sri Lanka",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 10,
+        "runs": 278,
+        "highestScore": 62,
+        "strikeRate": 158.86,
+        "average": 27.8
+      }
+    },
+    {
+      "playerName": "Rahul Tripathi",
+      "auctionNumber": 18,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 100,
+        "runs": 2291,
+        "strikeRate": 137.85,
+        "average": 26.33
+      }
+    },
+    {
+      "playerName": "Ben Dwarshuis",
+      "auctionNumber": 410,
+      "country": "Australia",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 1,
+        "runs": 0,
+        "strikeRate": 0,
+        "wickets": 1,
+        "economy": 12.75
+      }
+    },
+    {
+      "playerName": "Jason Holder",
+      "auctionNumber": 404,
+      "country": "West Indies",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 57,
+        "runs": 324,
+        "strikeRate": 123.19,
+        "wickets": 70,
+        "economy": 8.58
+      }
+    },
+    {
+      "playerName": "Zak Foulkes",
+      "auctionNumber": 437,
+      "country": "New Zealand",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 0,
+        "runs": 0,
+        "strikeRate": 0,
+        "wickets": 0,
+        "economy": 0
+      }
+    },
+    {
+      "playerName": "Jordan Cox",
+      "auctionNumber": 172,
+      "country": "England",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 0,
+        "runs": 0,
+        "strikeRate": 0,
+        "average": 0
+      }
+    },
+    {
+      "playerName": "Josh Inglis",
+      "auctionNumber": 102,
+      "country": "Australia",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 17,
+        "runs": 544,
+        "strikeRate": 173.25,
+        "average": 38.86
+      }
+    },
+    {
+      "playerName": "Tim Seifert",
+      "auctionNumber": 177,
+      "country": "New Zealand",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 6,
+        "runs": 45,
+        "highestScore": 21,
+        "strikeRate": 109.76,
+        "average": 7.5
+      }
+    },
+    {
+      "playerName": "Tom Banton",
+      "auctionNumber": 170,
+      "country": "England",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 2,
+        "runs": 18,
+        "highestScore": 10,
+        "strikeRate": 90,
+        "average": 9
+      }
+    },
+    {
+      "playerName": "Adam Milne",
+      "auctionNumber": 368,
+      "country": "New Zealand",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 11,
+        "wickets": 7,
+        "economy": 9.73,
+        "bowlingAverage": 52.57
+      }
+    },
+    {
+      "playerName": "Kuldeep Sen",
+      "auctionNumber": 257,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 12,
+        "wickets": 14,
+        "economy": 9.63,
+        "bowlingAverage": 27.64
+      }
+    },
+    {
+      "playerName": "Kyle Jamieson",
+      "auctionNumber": 480,
+      "country": "New Zealand",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 15,
+        "wickets": 16,
+        "economy": 10.12,
+        "bowlingAverage": 31.62
+      }
+    },
+    {
+      "playerName": "Mustafizur Rahman",
+      "auctionNumber": 181,
+      "country": "Bangladesh",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 60,
+        "wickets": 65,
+        "economy": 8.13,
+        "bowlingAverage": 28.45
+      }
+    },
+    {
+      "playerName": "Umesh Yadav",
+      "auctionNumber": 186,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 148,
+        "wickets": 144,
+        "economy": 8.49,
+        "bowlingAverage": 29.98
+      }
+    },
+    {
+      "playerName": "Aman Khan",
+      "auctionNumber": 383,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 0,
+        "runs": 0,
+        "strikeRate": 0,
+        "wickets": 0,
+        "economy": 0
+      }
+    },
+    {
+      "playerName": "Mayank Rawat",
+      "auctionNumber": 333,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 1,
+        "runs": 0,
+        "strikeRate": 0,
+        "wickets": 0,
+        "economy": 0
+      }
+    },
+    {
+      "playerName": "Vicky Ostwal",
+      "auctionNumber": 275,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 0,
+        "runs": 0,
+        "strikeRate": 0,
+        "wickets": 0,
+        "economy": 0
+      }
+    },
+    {
+      "playerName": "Salil Arora",
+      "auctionNumber": 277,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 14,
+        "runs": 156,
+        "strikeRate": 159.18,
+        "average": 22.29
+      }
+    },
+    {
+      "playerName": "Sakib Hussain",
+      "auctionNumber": 142,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 11,
+        "wickets": 15,
+        "economy": 9.45,
+        "bowlingAverage": 26.47
+      }
+    },
+    {
+      "playerName": "Navdeep Saini",
+      "auctionNumber": 320,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 34,
+        "wickets": 23,
+        "economy": 8.97,
+        "bowlingAverage": 43.96
+      }
+    },
+    {
+      "playerName": "Praful Hinge",
+      "auctionNumber": 467,
+      "country": "India",
+      "matchType": "Exact",
+      "stats": {
+        "matches": 7,
+        "wickets": 14,
+        "economy": 11.73,
+        "bowlingAverage": 21.79
+      }
+    }
+  ],
+  "ambiguous": [
+    "Akash Singh",
+    "Blessing Muzarabani",
+    "Keshav Maharaj",
+    "Cooper Connolly",
+    "Richard Gleeson",
+    "David Payne"
+  ],
+  "unmatched": [
+    "Jasprit Bumrah",
+    "Suryakumar Yadav",
+    "Axar Patel",
+    "Hardik Pandya",
+    "Heinrich Klaasen",
+    "Jofra Archer",
+    "Kuldeep Yadav",
+    "Mahendra Singh Dhoni",
+    "Nicholas Pooran",
+    "Pat Cummins",
+    "Rashid Khan",
+    "Ravindra Jadeja",
+    "Rinku Singh",
+    "Rohit Sharma",
+    "Ruturaj Gaikwad",
+    "Sanju Samson",
+    "Shivam Dube",
+    "Shubman Gill",
+    "Sunil Narine",
+    "Travis Head",
+    "Varun Chakaravarthy",
+    "Virat Kohli",
+    "Yashasvi Jaiswal",
+    "Shimron Hetmyer",
+    "Cameron Green",
+    "Abhishek Sharma",
+    "Dhruv Jurel",
+    "Rajat Patidar",
+    "Riyan Parag",
+    "Sai Sudharsan",
+    "Tilak Varma",
+    "Tristan Stubbs",
+    "Matheesha Pathirana",
+    "Ravi Bishnoi",
+    "Shashank Singh",
+    "Vaibhav Sooryavanshi",
+    "Nitish Kumar Reddy",
+    "Mayank Yadav",
+    "Rahul Tewatia",
+    "Digvesh Singh Rathi",
+    "Harshit Rana",
+    "Sandeep Sharma",
+    "Shahbaz Ahmed",
+    "Yash Dayal",
+    "Ayush Badoni",
+    "Prabhsimran Singh",
+    "Sai Kishore",
+    "Shahrukh Khan",
+    "Abishek Porel",
+    "Mohsin Khan",
+    "Ramandeep Singh",
+    "Jacob Duffy",
+    "Mitch Owen",
+    "Harnoor Singh",
+    "Lhuan-dré Pretorius",
+    "Manimaran Siddharth",
+    "Arshad Khan",
+    "Raghu Sharma",
+    "Raj Bawa",
+    "Vijaykumar Vyshak",
+    "Yudhvir Singh Charak",
+    "Auqib Nabi",
+    "Prashant Veer",
+    "Shivang Kumar",
+    "Kartik Sharma",
+    "Mukul Choudhary",
+    "Yash Punja",
+    "Matt Short",
+    "Lungi Ngidi",
+    "Danish Malewar",
+    "Mangesh Yadav",
+    "Satvik Deswal",
+    "Ravi Singh",
+    "Saurav Chuahan",
+    "Yashvardhan Dalal",
+    "Mohammed Izhar",
+    "Onkar Tarmale",
+    "Yarra Prithviraj",
+    "Dian Forrester",
+    "Rehan Ahmed",
+    "Sahil Parakh",
+    "George Linde",
+    "Praveen Dubey",
+    "Brijesh Sharma",
+    "Vihaan Malhotra",
+    "Kanishk Chouhan",
+    "Jack Edwards"
+  ],
+  "warning": "Preview only. Existing records are not overwritten. The source average is skipped when batting and bowling statistics are both present."
+}

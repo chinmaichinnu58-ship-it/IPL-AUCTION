@@ -1,0 +1,346 @@
+[
+  {
+    "team": "CSK",
+    "name": "Ruturaj Gaikwad",
+    "country": "India",
+    "role": "BATTER",
+    "historicalRetentionPrice": 180000000,
+    "cappedStatus": "Capped"
+  },
+  {
+    "team": "CSK",
+    "name": "Shivam Dube",
+    "country": "India",
+    "role": "ALL-ROUNDER",
+    "historicalRetentionPrice": 120000000,
+    "cappedStatus": "Capped"
+  },
+  {
+    "team": "CSK",
+    "name": "Ravindra Jadeja",
+    "country": "India",
+    "role": "ALL-ROUNDER",
+    "historicalRetentionPrice": 180000000,
+    "cappedStatus": "Capped"
+  },
+  {
+    "team": "CSK",
+    "name": "MS Dhoni",
+    "country": "India",
+    "role": "WICKETKEEPER",
+    "historicalRetentionPrice": 40000000,
+    "cappedStatus": "Uncapped"
+  },
+  {
+    "team": "DC",
+    "name": "Axar Patel",
+    "country": "India",
+    "role": "ALL-ROUNDER",
+    "historicalRetentionPrice": 165000000,
+    "cappedStatus": "Capped"
+  },
+  {
+    "team": "DC",
+    "name": "Kuldeep Yadav",
+    "country": "India",
+    "role": "BOWLER",
+    "historicalRetentionPrice": 132500000,
+    "cappedStatus": "Capped"
+  },
+  {
+    "team": "DC",
+    "name": "Tristan Stubbs",
+    "country": "South Africa",
+    "role": "BATTER",
+    "historicalRetentionPrice": 100000000,
+    "cappedStatus": "Capped"
+  },
+  {
+    "team": "GT",
+    "name": "Rashid Khan",
+    "country": "Afghanistan",
+    "role": "ALL-ROUNDER",
+    "historicalRetentionPrice": 180000000,
+    "cappedStatus": "Capped"
+  },
+  {
+    "team": "GT",
+    "name": "Shubman Gill",
+    "country": "India",
+    "role": "BATTER",
+    "historicalRetentionPrice": 165000000,
+    "cappedStatus": "Capped"
+  },
+  {
+    "team": "GT",
+    "name": "Sai Sudharsan",
+    "country": "India",
+    "role": "BATTER",
+    "historicalRetentionPrice": 85000000,
+    "cappedStatus": "Capped"
+  },
+  {
+    "team": "GT",
+    "name": "Rahul Tewatia",
+    "country": "India",
+    "role": "ALL-ROUNDER",
+    "historicalRetentionPrice": 40000000,
+    "cappedStatus": "Uncapped"
+  },
+  {
+    "team": "GT",
+    "name": "Shahrukh Khan",
+    "country": "India",
+    "role": "ALL-ROUNDER",
+    "historicalRetentionPrice": 40000000,
+    "cappedStatus": "Uncapped"
+  },
+  {
+    "team": "KKR",
+    "name": "Rinku Singh",
+    "country": "India",
+    "role": "BATTER",
+    "historicalRetentionPrice": 130000000,
+    "cappedStatus": "Capped"
+  },
+  {
+    "team": "KKR",
+    "name": "Sunil Narine",
+    "country": "West Indies",
+    "role": "ALL-ROUNDER",
+    "historicalRetentionPrice": 120000000,
+    "cappedStatus": "Capped"
+  },
+  {
+    "team": "KKR",
+    "name": "Andre Russell",
+    "country": "West Indies",
+    "role": "ALL-ROUNDER",
+    "historicalRetentionPrice": 120000000,
+    "cappedStatus": "Capped"
+  },
+  {
+    "team": "KKR",
+    "name": "Harshit Rana",
+    "country": "India",
+    "role": "BOWLER",
+    "historicalRetentionPrice": 40000000,
+    "cappedStatus": "Uncapped"
+  },
+  {
+    "team": "KKR",
+    "name": "Ramandeep Singh",
+    "country": "India",
+    "role": "ALL-ROUNDER",
+    "historicalRetentionPrice": 40000000,
+    "cappedStatus": "Uncapped"
+  },
+  {
+    "team": "LSG",
+    "name": "Nicholas Pooran",
+    "country": "West Indies",
+    "role": "WICKETKEEPER",
+    "historicalRetentionPrice": 210000000,
+    "cappedStatus": "Capped"
+  },
+  {
+    "team": "LSG",
+    "name": "Ravi Bishnoi",
+    "country": "India",
+    "role": "BOWLER",
+    "historicalRetentionPrice": 110000000,
+    "cappedStatus": "Capped"
+  },
+  {
+    "team": "LSG",
+    "name": "Mayank Yadav",
+    "country": "India",
+    "role": "BOWLER",
+    "historicalRetentionPrice": 110000000,
+    "cappedStatus": "Capped"
+  },
+  {
+    "team": "LSG",
+    "name": "Mohsin Khan",
+    "country": "India",
+    "role": "BOWLER",
+    "historicalRetentionPrice": 40000000,
+    "cappedStatus": "Uncapped"
+  },
+  {
+    "team": "LSG",
+    "name": "Ayush Badoni",
+    "country": "India",
+    "role": "ALL-ROUNDER",
+    "historicalRetentionPrice": 40000000,
+    "cappedStatus": "Uncapped"
+  },
+  {
+    "team": "MI",
+    "name": "Jasprit Bumrah",
+    "country": "India",
+    "role": "BOWLER",
+    "historicalRetentionPrice": 180000000,
+    "cappedStatus": "Capped"
+  },
+  {
+    "team": "MI",
+    "name": "Suryakumar Yadav",
+    "country": "India",
+    "role": "BATTER",
+    "historicalRetentionPrice": 163500000,
+    "cappedStatus": "Capped"
+  },
+  {
+    "team": "MI",
+    "name": "Hardik Pandya",
+    "country": "India",
+    "role": "ALL-ROUNDER",
+    "historicalRetentionPrice": 163500000,
+    "cappedStatus": "Capped"
+  },
+  {
+    "team": "MI",
+    "name": "Rohit Sharma",
+    "country": "India",
+    "role": "BATTER",
+    "historicalRetentionPrice": 163000000,
+    "cappedStatus": "Capped"
+  },
+  {
+    "team": "PBKS",
+    "name": "Shashank Singh",
+    "country": "India",
+    "role": "ALL-ROUNDER",
+    "historicalRetentionPrice": 55000000,
+    "cappedStatus": "Uncapped"
+  },
+  {
+    "team": "PBKS",
+    "name": "Prabhsimran Singh",
+    "country": "India",
+    "role": "WICKETKEEPER",
+    "historicalRetentionPrice": 40000000,
+    "cappedStatus": "Uncapped"
+  },
+  {
+    "team": "RR",
+    "name": "Sanju Samson",
+    "country": "India",
+    "role": "WICKETKEEPER",
+    "historicalRetentionPrice": 180000000,
+    "cappedStatus": "Capped"
+  },
+  {
+    "team": "RR",
+    "name": "Yashasvi Jaiswal",
+    "country": "India",
+    "role": "BATTER",
+    "historicalRetentionPrice": 180000000,
+    "cappedStatus": "Capped"
+  },
+  {
+    "team": "RR",
+    "name": "Riyan Parag",
+    "country": "India",
+    "role": "ALL-ROUNDER",
+    "historicalRetentionPrice": 140000000,
+    "cappedStatus": "Capped"
+  },
+  {
+    "team": "RR",
+    "name": "Dhruv Jurel",
+    "country": "India",
+    "role": "WICKETKEEPER",
+    "historicalRetentionPrice": 140000000,
+    "cappedStatus": "Capped"
+  },
+  {
+    "team": "RR",
+    "name": "Shimron Hetmyer",
+    "country": "West Indies",
+    "role": "BATTER",
+    "historicalRetentionPrice": 110000000,
+    "cappedStatus": "Capped"
+  },
+  {
+    "team": "RR",
+    "name": "Sandeep Sharma",
+    "country": "India",
+    "role": "BOWLER",
+    "historicalRetentionPrice": 40000000,
+    "cappedStatus": "Uncapped"
+  },
+  {
+    "team": "RCB",
+    "name": "Virat Kohli",
+    "country": "India",
+    "role": "BATTER",
+    "historicalRetentionPrice": 210000000,
+    "cappedStatus": "Capped"
+  },
+  {
+    "team": "RCB",
+    "name": "Rajat Patidar",
+    "country": "India",
+    "role": "BATTER",
+    "historicalRetentionPrice": 110000000,
+    "cappedStatus": "Capped"
+  },
+  {
+    "team": "RCB",
+    "name": "Yash Dayal",
+    "country": "India",
+    "role": "BOWLER",
+    "historicalRetentionPrice": 50000000,
+    "cappedStatus": "Uncapped"
+  },
+  {
+    "team": "SRH",
+    "name": "Pat Cummins",
+    "country": "Australia",
+    "role": "ALL-ROUNDER",
+    "historicalRetentionPrice": 180000000,
+    "cappedStatus": "Capped"
+  },
+  {
+    "team": "SRH",
+    "name": "Abhishek Sharma",
+    "country": "India",
+    "role": "ALL-ROUNDER",
+    "historicalRetentionPrice": 140000000,
+    "cappedStatus": "Capped"
+  },
+  {
+    "team": "SRH",
+    "name": "Nitish Kumar Reddy",
+    "country": "India",
+    "role": "ALL-ROUNDER",
+    "historicalRetentionPrice": 60000000,
+    "cappedStatus": "Capped"
+  },
+  {
+    "team": "SRH",
+    "name": "Heinrich Klaasen",
+    "country": "South Africa",
+    "role": "WICKETKEEPER",
+    "historicalRetentionPrice": 230000000,
+    "cappedStatus": "Capped"
+  },
+  {
+    "team": "SRH",
+    "name": "Travis Head",
+    "country": "Australia",
+    "role": "BATTER",
+    "historicalRetentionPrice": 140000000,
+    "cappedStatus": "Capped"
+  },
+  {
+    "team": "DC",
+    "name": "Abishek Porel",
+    "country": "India",
+    "role": "WICKETKEEPER",
+    "historicalRetentionPrice": 40000000,
+    "cappedStatus": "Uncapped"
+  }
+]

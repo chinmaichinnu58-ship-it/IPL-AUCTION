@@ -1,0 +1,47 @@
+const mongoose = require("mongoose");
+
+const SoldPlayerSchema = new mongoose.Schema({
+  roomId: {
+    type: String,
+    required: true,
+    index: true
+  },
+
+  playerName: {
+    type: String,
+    required: true
+  },
+
+  teamName: {
+    type: String,
+    required: true
+  },
+
+  soldPrice: {
+    type: Number,
+    required: true,
+    min: 0
+  },
+
+  soldAt: {
+    type: Date,
+    default: Date.now
+  },
+
+  isRtm: {
+    type: Boolean,
+    default: false
+  },
+
+  matchedFromTeam: {
+    type: String,
+    default: null
+  }
+});
+
+SoldPlayerSchema.index(
+  { roomId: 1, playerName: 1 },
+  { unique: true }
+);
+
+module.exports = mongoose.model("SoldPlayer", SoldPlayerSchema);

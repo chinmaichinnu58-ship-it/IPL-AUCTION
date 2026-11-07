@@ -1,0 +1,77 @@
+{
+  "CSK": [
+    { "playerName": "Ruturaj Gaikwad", "role": "BATTER", "country": "India", "price": 180000000 },
+    { "playerName": "Matheesha Pathirana", "role": "BOWLER", "country": "Sri Lanka", "price": 130000000 },
+    { "playerName": "Shivam Dube", "role": "ALL-ROUNDER", "country": "India", "price": 120000000 },
+    { "playerName": "Ravindra Jadeja", "role": "ALL-ROUNDER", "country": "India", "price": 180000000 },
+    { "playerName": "MS Dhoni", "role": "WICKETKEEPER", "country": "India", "price": 40000000 }
+  ],
+
+  "DC": [
+    { "playerName": "Axar Patel", "role": "ALL-ROUNDER", "country": "India", "price": 165000000 },
+    { "playerName": "Kuldeep Yadav", "role": "BOWLER", "country": "India", "price": 132500000 },
+    { "playerName": "Tristan Stubbs", "role": "BATTER", "country": "South Africa", "price": 100000000 },
+    { "playerName": "Abhishek Porel", "role": "WICKETKEEPER", "country": "India", "price": 40000000 }
+  ],
+
+  "GT": [
+    { "playerName": "Rashid Khan", "role": "ALL-ROUNDER", "country": "Afghanistan", "price": 180000000 },
+    { "playerName": "Shubman Gill", "role": "BATTER", "country": "India", "price": 165000000 },
+    { "playerName": "Sai Sudharsan", "role": "BATTER", "country": "India", "price": 85000000 },
+    { "playerName": "Rahul Tewatia", "role": "ALL-ROUNDER", "country": "India", "price": 40000000 },
+    { "playerName": "Shahrukh Khan", "role": "ALL-ROUNDER", "country": "India", "price": 40000000 }
+  ],
+
+  "KKR": [
+    { "playerName": "Rinku Singh", "role": "BATTER", "country": "India", "price": 130000000 },
+    { "playerName": "Varun Chakaravarthy", "role": "BOWLER", "country": "India", "price": 120000000 },
+    { "playerName": "Sunil Narine", "role": "ALL-ROUNDER", "country": "West Indies", "price": 120000000 },
+    { "playerName": "Andre Russell", "role": "ALL-ROUNDER", "country": "West Indies", "price": 120000000 },
+    { "playerName": "Harshit Rana", "role": "BOWLER", "country": "India", "price": 40000000 },
+    { "playerName": "Ramandeep Singh", "role": "ALL-ROUNDER", "country": "India", "price": 40000000 }
+  ],
+
+  "LSG": [
+    { "playerName": "Nicholas Pooran", "role": "WICKETKEEPER", "country": "West Indies", "price": 210000000 },
+    { "playerName": "Ravi Bishnoi", "role": "BOWLER", "country": "India", "price": 110000000 },
+    { "playerName": "Mayank Yadav", "role": "BOWLER", "country": "India", "price": 110000000 },
+    { "playerName": "Mohsin Khan", "role": "BOWLER", "country": "India", "price": 40000000 },
+    { "playerName": "Ayush Badoni", "role": "ALL-ROUNDER", "country": "India", "price": 40000000 }
+  ],
+
+  "MI": [
+    { "playerName": "Jasprit Bumrah", "role": "BOWLER", "country": "India", "price": 180000000 },
+    { "playerName": "Suryakumar Yadav", "role": "BATTER", "country": "India", "price": 163500000 },
+    { "playerName": "Hardik Pandya", "role": "ALL-ROUNDER", "country": "India", "price": 163500000 },
+    { "playerName": "Rohit Sharma", "role": "BATTER", "country": "India", "price": 163000000 },
+    { "playerName": "Tilak Verma", "role": "BATTER", "country": "India", "price": 80000000 }
+  ],
+
+  "PBKS": [
+    { "playerName": "Shashank Singh", "role": "ALL-ROUNDER", "country": "India", "price": 55000000 },
+    { "playerName": "Prabhsimran Singh", "role": "WICKETKEEPER", "country": "India", "price": 40000000 }
+  ],
+
+  "RR": [
+    { "playerName": "Sanju Samson", "role": "WICKETKEEPER", "country": "India", "price": 180000000 },
+    { "playerName": "Yashasvi Jaiswal", "role": "BATTER", "country": "India", "price": 180000000 },
+    { "playerName": "Riyan Parag", "role": "ALL-ROUNDER", "country": "India", "price": 140000000 },
+    { "playerName": "Dhruv Jurel", "role": "WICKETKEEPER", "country": "India", "price": 140000000 },
+    { "playerName": "Shimron Hetmyer", "role": "BATTER", "country": "West Indies", "price": 110000000 },
+    { "playerName": "Sandeep Sharma", "role": "BOWLER", "country": "India", "price": 40000000 }
+  ],
+
+  "RCB": [
+    { "playerName": "Virat Kohli", "role": "BATTER", "country": "India", "price": 210000000 },
+    { "playerName": "Rajat Patidar", "role": "BATTER", "country": "India", "price": 110000000 },
+    { "playerName": "Yash Dayal", "role": "BOWLER", "country": "India", "price": 50000000 }
+  ],
+
+  "SRH": [
+    { "playerName": "Pat Cummins", "role": "ALL-ROUNDER", "country": "Australia", "price": 180000000 },
+    { "playerName": "Abhishek Sharma", "role": "ALL-ROUNDER", "country": "India", "price": 140000000 },
+    { "playerName": "Nitish Kumar Reddy", "role": "ALL-ROUNDER", "country": "India", "price": 60000000 },
+    { "playerName": "Heinrich Klaasen", "role": "WICKETKEEPER", "country": "South Africa", "price": 230000000 },
+    { "playerName": "Travis Head", "role": "BATTER", "country": "Australia", "price": 140000000 }
+  ]
+}

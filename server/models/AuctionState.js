@@ -1,0 +1,82 @@
+const mongoose = require("mongoose");
+
+const AuctionStateSchema = new mongoose.Schema({
+  roomId: {
+    type: String,
+    required: true,
+    unique: true,
+    index: true
+  },
+
+  currentIndex: {
+    type: Number,
+    default: 0,
+    min: 0
+  },
+
+  unsoldCurrentIndex: {
+    type: Number,
+    default: 0,
+    min: 0
+  },
+
+  auctionStarted: {
+    type: Boolean,
+    default: false
+  },
+  currentBid: { type: Number, default: 0, min: 0 },
+  leadingTeam: { type: String, default: "None" },
+  deadlineAt: { type: Date, default: null },
+
+  auctionType: {
+    type: String,
+    enum: ["mega", "mini"],
+    default: "mega"
+  },
+
+  timerLimit: { 
+    type: Number, 
+    enum: [5, 6, 10], 
+    default: 6 
+  },
+  nextTimerLimit: {
+    type: Number,
+    enum: [5, 6, 10],
+    default: 6
+  },
+  timeLeft: {
+    type: Number,
+    default: 6
+  },
+  soldCount: { type: Number, default: 0, min: 0 },
+  unsoldCount: { type: Number, default: 0, min: 0 },
+
+  isPaused: {
+    type: Boolean,
+    default: false
+  },
+
+  acceleratedMode: {
+    type: Boolean,
+    default: false
+  },
+
+  rtmState: {
+    type: mongoose.Schema.Types.Mixed,
+    default: null
+  },
+
+  playerQueue: [{
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "Player"
+  }],
+
+  unsoldPlayerIds: [{
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "UnsoldPlayer"
+  }]
+}, {
+  timestamps: true
+});
+
+module.exports = mongoose.model("AuctionState", AuctionStateSchema);

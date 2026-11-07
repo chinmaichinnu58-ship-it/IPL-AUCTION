@@ -1,0 +1,279 @@
+/* ==========================================================================
+   TEAM DASHBOARD — FRANCHISE CONTROL ROOM (TeamDashboard.jsx)
+   ========================================================================== */
+
+.team-command-dashboard {
+  background: linear-gradient(155deg, rgba(19, 28, 43, 0.94), rgba(10, 15, 25, 0.98));
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 20px;
+  padding: 20px;
+  margin-bottom: 16px;
+  color: #f4f7fb;
+  font-family: 'DM Sans', sans-serif;
+  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.45);
+}
+
+/* Header & Live Badge */
+.team-command-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-bottom: 16px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.team-command-kicker {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #ff9b42;
+  margin-bottom: 4px;
+}
+
+.team-command-heading h2 {
+  margin: 0;
+  font: 700 clamp(20px, 2.4vw, 26px) 'Space Grotesk', sans-serif;
+  letter-spacing: -0.03em;
+  color: #ffffff;
+}
+
+.team-command-heading p {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  color: #94a3b8;
+}
+
+.team-command-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  color: #6ee7b7;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  white-space: nowrap;
+}
+
+.team-command-live i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 10px #10b981;
+  animation: tdPulse 1.6s ease-in-out infinite;
+}
+
+@keyframes tdPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.85); }
+}
+
+/* Responsive 10-Franchise Grid */
+.team-command-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 14px;
+}
+
+/* Individual Franchise Card */
+.team-command-card {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(145deg, #172233 0%, #0e1521 100%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  animation: tdCardIn 0.35s ease backwards;
+  animation-delay: calc(var(--team-order, 0) * 35ms);
+}
+
+@keyframes tdCardIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.team-command-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(255, 155, 66, 0.55);
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.5), 0 0 24px rgba(249, 115, 22, 0.12);
+}
+
+/* Card Top Row: Rank, Team Code, Squad Count */
+.team-command-card-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.team-command-rank {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: rgba(249, 115, 22, 0.15);
+  border: 1px solid rgba(249, 115, 22, 0.35);
+  color: #ffb36b;
+  font: 800 11px 'Space Grotesk', sans-serif;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.team-command-card-top h3 {
+  margin: 0;
+  font: 800 17px 'Space Grotesk', sans-serif;
+  letter-spacing: 0.04em;
+  color: #ffffff;
+}
+
+.team-command-squad-count {
+  margin-left: auto;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #cbd5e1;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+
+/* Remaining Purse Readout */
+.team-command-purse {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(7, 11, 19, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.team-command-purse strong {
+  font: 800 22px 'Space Grotesk', sans-serif;
+  letter-spacing: -0.03em;
+  color: #6ee7b7;
+  font-variant-numeric: tabular-nums;
+}
+
+.team-command-purse span {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: #94a3b8;
+}
+
+/* Purse Spend Progress Meter */
+.team-command-meter {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.team-command-meter span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #10b981 0%, #f59e0b 65%, #ef4444 100%);
+  transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Spent & Signed Meta Row */
+.team-command-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #94a3b8;
+}
+
+.team-command-meta span:first-child {
+  color: #ffc36c;
+}
+
+/* Signed Players Mini Roster */
+.team-command-roster {
+  margin-top: 2px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.team-command-player {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 9px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  font-size: 12px;
+}
+
+.team-command-player span {
+  color: #e2e8f0;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.team-command-player b {
+  font: 700 11.5px 'Space Grotesk', sans-serif;
+  color: #fbbf24;
+  flex-shrink: 0;
+}
+
+.team-command-roster p {
+  margin: 4px 0;
+  font-size: 11.5px;
+  color: #64748b;
+  font-style: italic;
+  text-align: center;
+}
+
+.team-command-roster small {
+  display: block;
+  margin-top: 2px;
+  text-align: center;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #ff9b42;
+}
+
+/* Mobile & Tablet Responsiveness */
+@media (max-width: 640px) {
+  .team-command-dashboard {
+    padding: 14px;
+    border-radius: 16px;
+  }
+
+  .team-command-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .team-command-purse strong {
+    font-size: 19px;
+  }
+}

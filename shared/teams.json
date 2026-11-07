@@ -1,0 +1,12 @@
+[
+  { "code": "CSK", "name": "Chennai Super Kings", "accent": "#F5A623", "logo": "/logos/csk.png" },
+  { "code": "DC", "name": "Delhi Capitals", "accent": "#2563EB", "logo": "/logos/dc.png" },
+  { "code": "GT", "name": "Gujarat Titans", "accent": "#0284C7", "logo": "/logos/gt.png" },
+  { "code": "KKR", "name": "Kolkata Knight Riders", "accent": "#6D28D9", "logo": "/logos/kkr.png" },
+  { "code": "LSG", "name": "Lucknow Super Giants", "accent": "#06B6D4", "logo": "/logos/lsg.png" },
+  { "code": "MI", "name": "Mumbai Indians", "accent": "#005DA0", "logo": "/logos/mi.png" },
+  { "code": "PBKS", "name": "Punjab Kings", "accent": "#DC2626", "logo": "/logos/pbks.png" },
+  { "code": "RCB", "name": "Royal Challengers Bengaluru", "accent": "#E11D48", "logo": "/logos/rcb.png" },
+  { "code": "RR", "name": "Rajasthan Royals", "accent": "#DB2777", "logo": "/logos/rr.png" },
+  { "code": "SRH", "name": "Sunrisers Hyderabad", "accent": "#EA580C", "logo": "/logos/srh.png" }
+]

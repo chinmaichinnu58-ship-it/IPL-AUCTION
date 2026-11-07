@@ -1,0 +1,69 @@
+const mongoose = require("mongoose");
+
+const AuctionRoomSchema = new mongoose.Schema({
+  roomCode: {
+    type: String,
+    unique: true
+  },
+
+  roomName: String,
+
+  auctionType: String, // 2025-mega, 2026-mini
+
+  host: String,
+
+  teams: [
+    {
+      teamName: String,
+      userType: String,
+      userId: String,
+      sessionToken: String
+    }
+  ],
+
+  // Retention system
+  retentionMode: {
+    type: String,
+    enum: ["OFFICIAL_2025", "CUSTOM_2024", null],
+    default: null
+  },
+
+  retentionStatus: {
+    type: String,
+    enum: ["NOT_STARTED", "IN_PROGRESS", "ALL_CONFIRMED", "FINALIZED"],
+    default: "NOT_STARTED"
+  },
+
+  retentionFinalized: {
+    type: Boolean,
+    default: false
+  },
+
+  retentionFinalizedAt: {
+    type: Date,
+    default: null
+  },
+
+  currentSet: Number,
+
+  currentPlayer: String,
+
+  auctionStatus: {
+    type: String,
+    default: "WAITING"
+  },
+
+  tradeWindowOpen: { type: Boolean, default: true },
+  allowCashTrades: { type: Boolean, default: false },
+
+  soldPlayers: [],
+
+  unsoldPlayers: [],
+
+  createdAt: {
+    type: Date,
+    default: Date.now
+  }
+});
+
+module.exports = mongoose.model("AuctionRoom", AuctionRoomSchema);

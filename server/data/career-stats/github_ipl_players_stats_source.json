@@ -1,0 +1,3542 @@
+{
+  "source_repository": "https://github.com/Shaurya01836/ipl-auction",
+  "source_file": "src/data/players.js",
+  "note": "Source-provided player records. Statistics are preserved as supplied; completeness, accuracy, and cutoff date have not been independently verified. Missing fields are intentionally omitted, not set to zero.",
+  "player_count": 273,
+  "players": [
+    {
+      "name": "Jasprit Bumrah",
+      "country": "IND",
+      "role": "Bowler",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2026/9.png",
+      "stats": {
+        "matches": 158,
+        "wickets": 187,
+        "econ": 7.34,
+        "avg": 23.75,
+        "bb": "5/10"
+      }
+    },
+    {
+      "name": "Suryakumar Yadav",
+      "country": "IND",
+      "role": "Batsman",
+      "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/415500/415592.jpg",
+      "stats": {
+        "matches": 179,
+        "runs": 4581,
+        "avg": 33.68,
+        "sr": 148.59,
+        "hs": "103*"
+      }
+    },
+    {
+      "name": "Arshdeep Singh",
+      "country": "IND",
+      "role": "Bowler",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/125.png",
+      "stats": {
+        "matches": 97,
+        "wickets": 111,
+        "econ": 9.19,
+        "avg": 28.03,
+        "bb": "5/32"
+      }
+    },
+    {
+      "name": "Axar Patel",
+      "country": "IND",
+      "role": "All-Rounder",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/110.png",
+      "stats": {
+        "matches": 177,
+        "wickets": 139,
+        "econ": 7.43,
+        "runs": 2089,
+        "sr": 133.74
+      }
+    },
+    {
+      "name": "Bhuvneshwar Kumar",
+      "country": "IND",
+      "role": "Bowler",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2026/15.png",
+      "stats": {
+        "matches": 206,
+        "wickets": 226,
+        "econ": 7.71,
+        "avg": 26.16,
+        "bb": "5/19"
+      }
+    },
+    {
+      "name": "Hardik Pandya",
+      "country": "IND",
+      "role": "All-Rounder",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2026/54.png",
+      "stats": {
+        "matches": 162,
+        "runs": 2955,
+        "sr": 146.29,
+        "wickets": 82,
+        "econ": 9.36
+      }
+    },
+    {
+      "name": "Heinrich Klaasen",
+      "country": "OS",
+      "role": "Wicket-Keeper",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2026/202.png",
+      "stats": {
+        "matches": 64,
+        "runs": 2104,
+        "avg": 42.08,
+        "sr": 166.72,
+        "hs": "105*"
+      }
+    },
+    {
+      "name": "Ishan Kishan",
+      "country": "IND",
+      "role": "Wicket-Keeper",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2026/164.png",
+      "stats": {
+        "matches": 134,
+        "runs": 3600,
+        "avg": 30.51,
+        "sr": 143.54,
+        "hs": "106*"
+      }
+    },
+    {
+      "name": "Jofra Archer",
+      "country": "OS",
+      "role": "Bowler",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/181.png",
+      "stats": {
+        "matches": 68,
+        "wickets": 84,
+        "econ": 8.22,
+        "avg": 25.73,
+        "bb": "3/15"
+      }
+    },
+    {
+      "name": "Jos Buttler",
+      "country": "OS",
+      "role": "Wicket-Keeper",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/0/01/Jos_Buttler_in_2023.jpg",
+      "stats": {
+        "matches": 138,
+        "runs": 4646,
+        "avg": 39.71,
+        "sr": 149.73,
+        "hs": "124*"
+      }
+    },
+    {
+      "name": "Josh Hazlewood",
+      "country": "OS",
+      "role": "Bowler",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2026/36.png",
+      "stats": {
+        "matches": 52,
+        "wickets": 72,
+        "econ": 8.62,
+        "avg": 23.47,
+        "bb": "4/12"
+      }
+    },
+    {
+      "name": "Kagiso Rabada",
+      "country": "OS",
+      "role": "Bowler",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/116.png",
+      "stats": {
+        "matches": 101,
+        "wickets": 148,
+        "econ": 8.8,
+        "avg": 22.69,
+        "bb": "4/21"
+      }
+    },
+    {
+      "name": "KL Rahul",
+      "country": "IND",
+      "role": "Wicket-Keeper",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/19.png",
+      "stats": {
+        "matches": 160,
+        "runs": 5815,
+        "avg": 46.15,
+        "sr": 139.15,
+        "hs": "152*"
+      }
+    },
+    {
+      "name": "Kuldeep Yadav",
+      "country": "IND",
+      "role": "Bowler",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/14.png",
+      "stats": {
+        "matches": 111,
+        "wickets": 112,
+        "econ": 8.29,
+        "avg": 28.21,
+        "bb": "4/14"
+      }
+    },
+    {
+      "name": "Marco Jansen",
+      "country": "OS",
+      "role": "All-Rounder",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/586.png",
+      "stats": {
+        "matches": 49,
+        "wickets": 45,
+        "econ": 9.63,
+        "runs": 192,
+        "sr": 110.34
+      }
+    },
+    {
+      "name": "Mitch Marsh",
+      "country": "OS",
+      "role": "All-Rounder",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/40.png",
+      "stats": {
+        "matches": 68,
+        "runs": 1855,
+        "sr": 148.52,
+        "wickets": 37,
+        "econ": 8.52
+      }
+    },
+    {
+      "name": "Mitchell Starc",
+      "country": "OS",
+      "role": "Bowler",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/31.png",
+      "stats": {
+        "matches": 58,
+        "wickets": 76,
+        "econ": 8.82,
+        "avg": 23.03,
+        "bb": "5/35"
+      }
+    },
+    {
+      "name": "Mohammed Shami",
+      "country": "IND",
+      "role": "Bowler",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/0/01/Mohammed_Shami_Arjuna_Award_%28cropped%29.jpg",
+      "stats": {
+        "matches": 132,
+        "wickets": 145,
+        "econ": 8.67,
+        "avg": 29.02,
+        "bb": "4/11"
+      }
+    },
+    {
+      "name": "Mohammed Siraj",
+      "country": "IND",
+      "role": "Bowler",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/63.png",
+      "stats": {
+        "matches": 125,
+        "wickets": 128,
+        "econ": 8.78,
+        "avg": 30.55,
+        "bb": "4/17"
+      }
+    },
+    {
+      "name": "Mahendra Singh Dhoni",
+      "country": "IND",
+      "role": "Wicket-Keeper",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/57.png",
+      "stats": {
+        "matches": 277,
+        "runs": 5439,
+        "avg": 38.3,
+        "sr": 137.45,
+        "hs": "84*"
+      }
+    },
+    {
+      "name": "Nicholas Pooran",
+      "country": "OS",
+      "role": "Wicket-Keeper",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/136.png",
+      "stats": {
+        "matches": 104,
+        "runs": 2527,
+        "avg": 31.59,
+        "sr": 164.09,
+        "hs": "87*"
+      }
+    },
+    {
+      "name": "Noor Ahmad",
+      "country": "OS",
+      "role": "Bowler",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/975.png",
+      "stats": {
+        "matches": 51,
+        "wickets": 61,
+        "econ": 8.17,
+        "avg": 24.51,
+        "bb": "4/18"
+      }
+    },
+    {
+      "name": "Pat Cummins",
+      "country": "OS",
+      "role": "Bowler",
+      "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/417500/417526.jpg",
+      "stats": {
+        "matches": 80,
+        "wickets": 87,
+        "econ": 8.89,
+        "avg": 30.8,
+        "bb": "4/34"
+      }
+    },
+    {
+      "name": "Phil Salt",
+      "country": "OS",
+      "role": "Wicket-Keeper",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2026/1220.png",
+      "stats": {
+        "matches": 40,
+        "runs": 1258,
+        "avg": 34,
+        "sr": 174.48,
+        "hs": "89*"
+      }
+    },
+    {
+      "name": "Rashid Khan",
+      "country": "OS",
+      "role": "Bowler",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/218.png",
+      "stats": {
+        "matches": 153,
+        "wickets": 179,
+        "econ": 7.28,
+        "avg": 23.92,
+        "bb": "4/24"
+      }
+    },
+    {
+      "name": "Ravindra Jadeja",
+      "country": "IND",
+      "role": "All-Rounder",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/46.png",
+      "stats": {
+        "matches": 267,
+        "wickets": 180,
+        "econ": 7.71,
+        "runs": 3526,
+        "sr": 130.64
+      }
+    },
+    {
+      "name": "Rinku Singh",
+      "country": "IND",
+      "role": "Batsman",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2026/152.png",
+      "stats": {
+        "matches": 73,
+        "runs": 1394,
+        "avg": 34,
+        "sr": 145.97,
+        "hs": "83*"
+      }
+    },
+    {
+      "name": "Rishabh Pant",
+      "country": "IND",
+      "role": "Wicket-Keeper",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/18.png",
+      "stats": {
+        "matches": 139,
+        "runs": 3865,
+        "avg": 33.61,
+        "sr": 146.79,
+        "hs": "128*"
+      }
+    },
+    {
+      "name": "Rohit Sharma",
+      "country": "IND",
+      "role": "Batsman",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2026/6.png",
+      "stats": {
+        "matches": 281,
+        "runs": 7329,
+        "avg": 29.91,
+        "sr": 132.92,
+        "hs": "109*"
+      }
+    },
+    {
+      "name": "Ruturaj Gaikwad",
+      "country": "IND",
+      "role": "Batsman",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/2/27/Ruturaj_Gaikwad.jpeg",
+      "stats": {
+        "matches": 85,
+        "runs": 2839,
+        "avg": 38.36,
+        "sr": 135.64,
+        "hs": "108*"
+      }
+    },
+    {
+      "name": "Sanju Samson",
+      "country": "IND",
+      "role": "Wicket-Keeper",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/190.png",
+      "stats": {
+        "matches": 190,
+        "runs": 5181,
+        "avg": 31.79,
+        "sr": 141.13,
+        "hs": "119*"
+      }
+    },
+    {
+      "name": "Shivam Dube",
+      "country": "IND",
+      "role": "All-Rounder",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/211.png",
+      "stats": {
+        "matches": 92,
+        "runs": 2129,
+        "sr": 145.42,
+        "wickets": 6,
+        "econ": 10.79
+      }
+    },
+    {
+      "name": "Shreyas Iyer",
+      "country": "IND",
+      "role": "Batsman",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/12.png",
+      "stats": {
+        "matches": 147,
+        "runs": 4229,
+        "avg": 35.84,
+        "sr": 136.73,
+        "hs": "101*"
+      }
+    },
+    {
+      "name": "Shubman Gill",
+      "country": "IND",
+      "role": "Batsman",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/62.png",
+      "stats": {
+        "matches": 134,
+        "runs": 4598,
+        "avg": 40.33,
+        "sr": 142.09,
+        "hs": "129*"
+      }
+    },
+    {
+      "name": "Sunil Narine",
+      "country": "OS",
+      "role": "All-Rounder",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2026/156.png",
+      "stats": {
+        "matches": 201,
+        "wickets": 207,
+        "econ": 6.79,
+        "runs": 1820,
+        "sr": 165.3
+      }
+    },
+    {
+      "name": "Tim David",
+      "country": "OS",
+      "role": "Batsman",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2026/636.png",
+      "stats": {
+        "matches": 66,
+        "runs": 1151,
+        "avg": 32.89,
+        "sr": 177.08,
+        "hs": "70*"
+      }
+    },
+    {
+      "name": "Travis Head",
+      "country": "OS",
+      "role": "Batsman",
+      "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/415900/415979.jpg",
+      "stats": {
+        "matches": 53,
+        "runs": 1556,
+        "avg": 32.42,
+        "sr": 170.05,
+        "hs": "102*"
+      }
+    },
+    {
+      "name": "Trent Boult",
+      "country": "OS",
+      "role": "Bowler",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2026/66.png",
+      "stats": {
+        "matches": 124,
+        "wickets": 145,
+        "econ": 8.49,
+        "avg": 27.14,
+        "bb": "4/18"
+      }
+    },
+    {
+      "name": "Varun Chakaravarthy",
+      "country": "IND",
+      "role": "Bowler",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2026/140.png",
+      "stats": {
+        "matches": 95,
+        "wickets": 111,
+        "econ": 7.72,
+        "avg": 24.73,
+        "bb": "5/20"
+      }
+    },
+    {
+      "name": "Virat Kohli",
+      "country": "IND",
+      "role": "Batsman",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2026/2.png",
+      "stats": {
+        "matches": 282,
+        "runs": 9336,
+        "avg": 40.42,
+        "sr": 134.8,
+        "hs": "113*"
+      }
+    },
+    {
+      "name": "Yashasvi Jaiswal",
+      "country": "IND",
+      "role": "Batsman",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/533.png",
+      "stats": {
+        "matches": 82,
+        "runs": 2593,
+        "avg": 33.68,
+        "sr": 152.8,
+        "hs": "124*"
+      }
+    },
+    {
+      "name": "Yuzvendra Chahal",
+      "country": "IND",
+      "role": "Bowler",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/10.png",
+      "stats": {
+        "matches": 189,
+        "wickets": 233,
+        "econ": 8.05,
+        "avg": 23.25,
+        "bb": "5/40"
+      }
+    },
+    {
+      "name": "Aiden Markram",
+      "country": "OS",
+      "role": "Batsman",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/287.png",
+      "stats": {
+        "matches": 69,
+        "runs": 1671,
+        "avg": 30.38,
+        "sr": 135.52,
+        "hs": "68*"
+      }
+    },
+    {
+      "name": "Lockie Ferguson",
+      "country": "OS",
+      "role": "Bowler",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/1/1d/Lockie_Ferguson.jpg",
+      "stats": {
+        "matches": 52,
+        "wickets": 52,
+        "econ": 9.21,
+        "avg": 32.13,
+        "bb": "4/28"
+      }
+    },
+    {
+      "name": "Marcus Stoinis",
+      "country": "OS",
+      "role": "All-Rounder",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/23.png",
+      "stats": {
+        "matches": 123,
+        "runs": 2242,
+        "sr": 147.5,
+        "wickets": 46,
+        "econ": 9.93
+      }
+    },
+    {
+      "name": "Sam Curran",
+      "country": "OS",
+      "role": "All-Rounder",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/138.png",
+      "stats": {
+        "matches": 64,
+        "wickets": 59,
+        "econ": 9.74,
+        "runs": 997,
+        "sr": 136.39
+      }
+    },
+    {
+      "name": "Shimron Hetmyer",
+      "country": "OS",
+      "role": "Batsman",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/210.png",
+      "stats": {
+        "matches": 94,
+        "runs": 1560,
+        "avg": 27.37,
+        "sr": 149.28,
+        "hs": "75*"
+      }
+    },
+    {
+      "name": "Will Jacks",
+      "country": "OS",
+      "role": "All-Rounder",
+      "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/416900/416996.jpg",
+      "stats": {
+        "matches": 28,
+        "runs": 602,
+        "sr": 158.84,
+        "wickets": 10,
+        "econ": 9.86
+      }
+    },
+    {
+      "name": "Cameron Green",
+      "country": "OS",
+      "role": "Batsman",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2026/550.png",
+      "stats": {
+        "matches": 43,
+        "runs": 1029,
+        "sr": 151.1,
+        "wickets": 23,
+        "econ": 9.44
+      }
+    },
+    {
+      "name": "David Miller",
+      "country": "OS",
+      "role": "Batsman",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/128.png",
+      "stats": {
+        "matches": 152,
+        "runs": 3288,
+        "avg": 35.74,
+        "sr": 139.5,
+        "hs": "101*"
+      }
+    },
+    {
+      "name": "Liam Livingstone",
+      "country": "OS",
+      "role": "All-Rounder",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2026/183.png",
+      "stats": {
+        "matches": 51,
+        "runs": 1066,
+        "sr": 155.17,
+        "wickets": 13,
+        "econ": 9.02
+      }
+    },
+    {
+      "name": "Wanindu Hasaranga",
+      "country": "OS",
+      "role": "All-Rounder",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/377.png",
+      "stats": {
+        "matches": 37,
+        "wickets": 46,
+        "econ": 8.41,
+        "runs": 81,
+        "sr": 92.05
+      }
+    },
+    {
+      "name": "Quinton De Kock",
+      "country": "OS",
+      "role": "Wicket-Keeper",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2026/170.png",
+      "stats": {
+        "matches": 118,
+        "runs": 3441,
+        "avg": 31.28,
+        "sr": 134.94,
+        "hs": "140*"
+      }
+    },
+    {
+      "name": "Abhishek Sharma",
+      "country": "IND",
+      "role": "All-Rounder",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2026/212.png",
+      "stats": {
+        "matches": 92,
+        "runs": 2379,
+        "sr": 171.27,
+        "wickets": 11,
+        "econ": 9.04
+      }
+    },
+    {
+      "name": "Dhruv Jurel",
+      "country": "IND",
+      "role": "Wicket-Keeper",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/1004.png",
+      "stats": {
+        "matches": 57,
+        "runs": 1195,
+        "avg": 31.45,
+        "sr": 154.19,
+        "hs": "81*"
+      }
+    },
+    {
+      "name": "Rajat Patidar",
+      "country": "IND",
+      "role": "Batsman",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2026/597.png",
+      "stats": {
+        "matches": 57,
+        "runs": 1612,
+        "avg": 33.58,
+        "sr": 164.49,
+        "hs": "112*"
+      }
+    },
+    {
+      "name": "Riyan Parag",
+      "country": "IND",
+      "role": "All-Rounder",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/189.png",
+      "stats": {
+        "matches": 97,
+        "runs": 1875,
+        "sr": 144.23,
+        "wickets": 9,
+        "econ": 9.69
+      }
+    },
+    {
+      "name": "Sai Sudharsan",
+      "country": "IND",
+      "role": "Batsman",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/976.png",
+      "stats": {
+        "matches": 57,
+        "runs": 2515,
+        "avg": 48.37,
+        "sr": 149.17,
+        "hs": "108*"
+      }
+    },
+    {
+      "name": "Tilak Varma",
+      "country": "IND",
+      "role": "Batsman",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2026/993.png",
+      "stats": {
+        "matches": 68,
+        "runs": 1858,
+        "avg": 35.73,
+        "sr": 144.7,
+        "hs": "101*"
+      }
+    },
+    {
+      "name": "Tristan Stubbs",
+      "country": "OS",
+      "role": "Batsman",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/1017.png",
+      "stats": {
+        "matches": 47,
+        "runs": 980,
+        "avg": 39.2,
+        "sr": 151.23,
+        "hs": "71*"
+      }
+    },
+    {
+      "name": "Matheesha Pathirana",
+      "country": "OS",
+      "role": "Bowler",
+      "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/412800/412865.jpg",
+      "stats": {
+        "matches": 33,
+        "wickets": 47,
+        "econ": 8.66,
+        "avg": 21.81,
+        "bb": "4/28"
+      }
+    },
+    {
+      "name": "Ravi Bishnoi",
+      "country": "IND",
+      "role": "Bowler",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/520.png",
+      "stats": {
+        "matches": 86,
+        "wickets": 83,
+        "econ": 8.36,
+        "avg": 30.05,
+        "bb": "4/41"
+      }
+    },
+    {
+      "name": "Dewald Brevis",
+      "country": "OS",
+      "role": "Batsman",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/797.png",
+      "stats": {
+        "matches": 27,
+        "runs": 606,
+        "avg": 25.25,
+        "sr": 146.02,
+        "hs": "57"
+      }
+    },
+    {
+      "name": "Ashutosh Sharma",
+      "country": "IND",
+      "role": "All-Rounder",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/3109.png",
+      "stats": {
+        "matches": 32,
+        "runs": 564,
+        "sr": 168.86,
+        "wickets": 0,
+        "econ": 0
+      }
+    },
+    {
+      "name": "Shashank Singh",
+      "country": "IND",
+      "role": "All-Rounder",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/191.png",
+      "stats": {
+        "matches": 54,
+        "runs": 905,
+        "sr": 161.61,
+        "wickets": 5,
+        "econ": 9.33
+      }
+    },
+    {
+      "name": "Vaibhav Sooryavanshi",
+      "country": "IND",
+      "role": "Batsman",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/3498.png",
+      "stats": {
+        "matches": 23,
+        "runs": 1028,
+        "avg": 44.7,
+        "sr": 228.95,
+        "hs": "103"
+      }
+    },
+    {
+      "name": "Jitesh Sharma",
+      "country": "IND",
+      "role": "Wicket-Keeper",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2026/1000.png",
+      "stats": {
+        "matches": 71,
+        "runs": 1107,
+        "avg": 23.06,
+        "sr": 152.48,
+        "hs": "85*"
+      }
+    },
+    {
+      "name": "Nitish Kumar Reddy",
+      "country": "IND",
+      "role": "All-Rounder",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2026/1944.png",
+      "stats": {
+        "matches": 42,
+        "runs": 787,
+        "sr": 145.47,
+        "wickets": 13,
+        "econ": 10.65
+      }
+    },
+    {
+      "name": "Naman Dhir",
+      "country": "IND",
+      "role": "Batsman",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2026/3107.png",
+      "stats": {
+        "matches": 37,
+        "runs": 710,
+        "avg": 27.31,
+        "sr": 163.97,
+        "hs": "62*"
+      }
+    },
+    {
+      "name": "Venkatesh Iyer",
+      "country": "IND",
+      "role": "All-Rounder",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2026/584.png",
+      "stats": {
+        "matches": 68,
+        "runs": 1677,
+        "sr": 142,
+        "wickets": 3,
+        "econ": 10.59
+      }
+    },
+    {
+      "name": "Finn Allen",
+      "country": "OS",
+      "role": "Wicket-Keeper",
+      "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/416700/416748.jpg",
+      "stats": {
+        "matches": 11,
+        "runs": 349,
+        "avg": 34.9,
+        "sr": 214.11,
+        "hs": "100*"
+      }
+    },
+    {
+      "name": "Avesh Khan",
+      "country": "IND",
+      "role": "Bowler",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/109.png",
+      "stats": {
+        "matches": 82,
+        "wickets": 93,
+        "econ": 9.28,
+        "avg": 29.4,
+        "bb": "4/24"
+      }
+    },
+    {
+      "name": "Azmatullah Omarzai",
+      "country": "OS",
+      "role": "All-Rounder",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/1354.png",
+      "stats": {
+        "matches": 20,
+        "wickets": 15,
+        "econ": 9.63,
+        "runs": 151,
+        "sr": 149.5
+      }
+    },
+    {
+      "name": "Deepak Chahar",
+      "country": "IND",
+      "role": "Bowler",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2026/91.png",
+      "stats": {
+        "matches": 103,
+        "wickets": 96,
+        "econ": 8.3,
+        "avg": 29.81,
+        "bb": "4/13"
+      }
+    },
+    {
+      "name": "Glenn Phillips",
+      "country": "OS",
+      "role": "Batsman",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/635.png",
+      "stats": {
+        "matches": 14,
+        "runs": 132,
+        "avg": 12,
+        "sr": 121.1,
+        "hs": "25*"
+      }
+    },
+    {
+      "name": "Harshal Patel",
+      "country": "IND",
+      "role": "Bowler",
+      "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/399800/399836.jpg",
+      "stats": {
+        "matches": 123,
+        "wickets": 151,
+        "econ": 8.92,
+        "avg": 24.68,
+        "bb": "5/27"
+      }
+    },
+    {
+      "name": "Khaleel Ahmed",
+      "country": "IND",
+      "role": "Bowler",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/8.png",
+      "stats": {
+        "matches": 76,
+        "wickets": 91,
+        "econ": 8.96,
+        "avg": 27.19,
+        "bb": "3/21"
+      }
+    },
+    {
+      "name": "Krunal Pandya",
+      "country": "IND",
+      "role": "All-Rounder",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2026/17.png",
+      "stats": {
+        "matches": 158,
+        "wickets": 107,
+        "econ": 7.57,
+        "runs": 1982,
+        "sr": 133.83
+      }
+    },
+    {
+      "name": "Mayank Yadav",
+      "country": "IND",
+      "role": "Bowler",
+      "photoUrl": "https://www.lucknowsupergiants.in/static-assets/waf-images/c8/4a/15/16-9/HPXdCAZZjc.JPG?v=1.11&w=1200",
+      "stats": {
+        "matches": 10,
+        "wickets": 9,
+        "econ": 10.15,
+        "avg": 40.78,
+        "bb": "3/14"
+      }
+    },
+    {
+      "name": "Mitch Santner",
+      "country": "OS",
+      "role": "All-Rounder",
+      "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/416000/416080.jpg",
+      "stats": {
+        "matches": 35,
+        "wickets": 30,
+        "econ": 7.51,
+        "runs": 136,
+        "sr": 110.57
+      }
+    },
+    {
+      "name": "Prasidh Krishna",
+      "country": "IND",
+      "role": "Bowler",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/150.png",
+      "stats": {
+        "matches": 78,
+        "wickets": 90,
+        "econ": 8.99,
+        "avg": 28.87,
+        "bb": "4/28"
+      }
+    },
+    {
+      "name": "Romario Shepherd",
+      "country": "OS",
+      "role": "All-Rounder",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2026/371.png",
+      "stats": {
+        "matches": 33,
+        "wickets": 17,
+        "econ": 11.77,
+        "runs": 268,
+        "sr": 175.16
+      }
+    },
+    {
+      "name": "Rovman Powell",
+      "country": "OS",
+      "role": "Batsman",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2026/329.png",
+      "stats": {
+        "matches": 39,
+        "runs": 555,
+        "avg": 22.2,
+        "sr": 142.31,
+        "hs": "67*"
+      }
+    },
+    {
+      "name": "Sherfane Rutherford",
+      "country": "OS",
+      "role": "Batsman",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2026/122.png",
+      "stats": {
+        "matches": 31,
+        "runs": 520,
+        "avg": 24.76,
+        "sr": 142.86,
+        "hs": "71*"
+      }
+    },
+    {
+      "name": "Thangarasu Natarajan",
+      "country": "IND",
+      "role": "Bowler",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/224.png",
+      "stats": {
+        "matches": 74,
+        "wickets": 73,
+        "econ": 9.19,
+        "avg": 32.58,
+        "bb": "4/19"
+      }
+    },
+    {
+      "name": "Washington Sundar",
+      "country": "IND",
+      "role": "All-Rounder",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/20.png",
+      "stats": {
+        "matches": 83,
+        "wickets": 40,
+        "econ": 7.77,
+        "runs": 888,
+        "sr": 135.37
+      }
+    },
+    {
+      "name": "Anrich Nortje",
+      "country": "OS",
+      "role": "Bowler",
+      "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/413700/413768.jpg",
+      "stats": {
+        "matches": 49,
+        "wickets": 61,
+        "econ": 9.09,
+        "avg": 27.8,
+        "bb": "3/33"
+      }
+    },
+    {
+      "name": "Akeal Hosein",
+      "country": "OS",
+      "role": "Bowler",
+      "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/417200/417206.jpg",
+      "stats": {
+        "matches": 8,
+        "wickets": 9,
+        "econ": 8.3,
+        "avg": 26.44,
+        "bb": "4/17"
+      }
+    },
+    {
+      "name": "Maheesh Theekshana",
+      "country": "OS",
+      "role": "Bowler",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/629.png",
+      "stats": {
+        "matches": 38,
+        "wickets": 36,
+        "econ": 8.27,
+        "avg": 33.53,
+        "bb": "4/33"
+      }
+    },
+    {
+      "name": "Rahul Chahar",
+      "country": "IND",
+      "role": "Bowler",
+      "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/339300/339303.jpg",
+      "stats": {
+        "matches": 80,
+        "wickets": 75,
+        "econ": 7.78,
+        "avg": 29.28,
+        "bb": "4/27"
+      }
+    },
+    {
+      "name": "Jacob Bethell",
+      "country": "OS",
+      "role": "All-Rounder",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2026/869.png",
+      "stats": {
+        "matches": 9,
+        "runs": 163,
+        "sr": 140.52,
+        "wickets": 0,
+        "econ": 0
+      }
+    },
+    {
+      "name": "Mukesh Kumar",
+      "country": "IND",
+      "role": "Bowler",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/1462.png",
+      "stats": {
+        "matches": 42,
+        "wickets": 42,
+        "econ": 10.59,
+        "avg": 34.64,
+        "bb": "4/33"
+      }
+    },
+    {
+      "name": "Nitish Rana",
+      "country": "IND",
+      "role": "Batsman",
+      "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/416100/416152.jpg",
+      "stats": {
+        "matches": 127,
+        "runs": 3078,
+        "avg": 27.73,
+        "sr": 137.72,
+        "hs": "91*"
+      }
+    },
+    {
+      "name": "Rahul Tewatia",
+      "country": "IND",
+      "role": "All-Rounder",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/120.png",
+      "stats": {
+        "matches": 124,
+        "runs": 1302,
+        "sr": 138.07,
+        "wickets": 32,
+        "econ": 7.91
+      }
+    },
+    {
+      "name": "Ryan Rickelton",
+      "country": "OS",
+      "role": "Wicket-Keeper",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2026/743.png",
+      "stats": {
+        "matches": 26,
+        "runs": 836,
+        "avg": 34.83,
+        "sr": 168.21,
+        "hs": "123*"
+      }
+    },
+    {
+      "name": "Digvesh Singh Rathi",
+      "country": "IND",
+      "role": "Bowler",
+      "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/400300/400306.jpg",
+      "stats": {
+        "matches": 23,
+        "wickets": 19,
+        "econ": 9.08,
+        "avg": 43.47,
+        "bb": "2/30"
+      }
+    },
+    {
+      "name": "Nehal Wadhera",
+      "country": "IND",
+      "role": "Batsman",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/1541.png",
+      "stats": {
+        "matches": 45,
+        "runs": 784,
+        "avg": 23.76,
+        "sr": 140,
+        "hs": "70*"
+      }
+    },
+    {
+      "name": "Priyansh Arya",
+      "country": "IND",
+      "role": "Batsman",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/3571.png",
+      "stats": {
+        "matches": 31,
+        "runs": 909,
+        "avg": 29.32,
+        "sr": 192.99,
+        "hs": "103"
+      }
+    },
+    {
+      "name": "Ajinkya Rahane",
+      "country": "IND",
+      "role": "Batsman",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2026/44.png",
+      "stats": {
+        "matches": 212,
+        "runs": 5367,
+        "avg": 30.15,
+        "sr": 125.6,
+        "hs": "105*"
+      }
+    },
+    {
+      "name": "Devdutt Padikkal",
+      "country": "IND",
+      "role": "Batsman",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2026/200.png",
+      "stats": {
+        "matches": 90,
+        "runs": 2270,
+        "avg": 26.71,
+        "sr": 133.14,
+        "hs": "101*"
+      }
+    },
+    {
+      "name": "Harshit Rana",
+      "country": "IND",
+      "role": "Bowler",
+      "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/411800/411863.jpg",
+      "stats": {
+        "matches": 33,
+        "wickets": 40,
+        "econ": 9.51,
+        "avg": 25.72,
+        "bb": "3/24"
+      }
+    },
+    {
+      "name": "Sandeep Sharma",
+      "country": "IND",
+      "role": "Bowler",
+      "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/415300/415377.jpg",
+      "stats": {
+        "matches": 142,
+        "wickets": 151,
+        "econ": 8.16,
+        "avg": 28.44,
+        "bb": "5/18"
+      }
+    },
+    {
+      "name": "Shahbaz Ahmed",
+      "country": "IND",
+      "role": "All-Rounder",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/523.png",
+      "stats": {
+        "matches": 63,
+        "runs": 603,
+        "sr": 123.31,
+        "wickets": 27,
+        "econ": 9.79
+      }
+    },
+    {
+      "name": "Yash Dayal",
+      "country": "IND",
+      "role": "Bowler",
+      "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/399000/399041.jpg",
+      "stats": {
+        "matches": 43,
+        "wickets": 41,
+        "econ": 9.58,
+        "avg": 33.9,
+        "bb": "3/20"
+      }
+    },
+    {
+      "name": "Ayush Mhatre",
+      "country": "IND",
+      "role": "Batsman",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/3497.png",
+      "stats": {
+        "matches": 13,
+        "runs": 441,
+        "avg": 33.92,
+        "sr": 183.75,
+        "hs": "94"
+      }
+    },
+    {
+      "name": "Sameer Rizvi",
+      "country": "IND",
+      "role": "All-Rounder",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/1229.png",
+      "stats": {
+        "matches": 25,
+        "runs": 424,
+        "sr": 144.71,
+        "wickets": 0,
+        "econ": 0
+      }
+    },
+    {
+      "name": "Prithvi Shaw",
+      "country": "IND",
+      "role": "Batsman",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/a/a8/Prithvi_shaw.png",
+      "stats": {
+        "matches": 79,
+        "runs": 1892,
+        "avg": 23.95,
+        "sr": 147.47,
+        "hs": "99"
+      }
+    },
+    {
+      "name": "Sarfaraz Khan",
+      "country": "IND",
+      "role": "Batsman",
+      "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_square_w_320,q_50/lsci/db/PICTURES/CMS/393600/393683.2.png",
+      "stats": {
+        "matches": 58,
+        "runs": 746,
+        "avg": 22.61,
+        "sr": 137.38,
+        "hs": "67*"
+      }
+    },
+    {
+      "name": "Rachin Ravindra",
+      "country": "OS",
+      "role": "All-Rounder",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2026/724.png",
+      "stats": {
+        "matches": 18,
+        "runs": 413,
+        "sr": 143.9,
+        "wickets": 0,
+        "econ": 3.5
+      }
+    },
+    {
+      "name": "Shardul Thakur",
+      "country": "IND",
+      "role": "All-Rounder",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2026/105.png",
+      "stats": {
+        "matches": 114,
+        "wickets": 119,
+        "econ": 9.57,
+        "runs": 349,
+        "sr": 132.7
+      }
+    },
+    {
+      "name": "Akash Deep",
+      "country": "IND",
+      "role": "Bowler",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/1007.png",
+      "stats": {
+        "matches": 14,
+        "wickets": 10,
+        "econ": 11.83,
+        "avg": 54.8,
+        "bb": "3/45"
+      }
+    },
+    {
+      "name": "Nandre Burger",
+      "country": "OS",
+      "role": "Bowler",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2024/2806.png",
+      "stats": {
+        "matches": 18,
+        "wickets": 21,
+        "econ": 9.67,
+        "avg": 27.86,
+        "bb": "2/21"
+      }
+    },
+    {
+      "name": "Ayush Badoni",
+      "country": "IND",
+      "role": "Batsman",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/985.png",
+      "stats": {
+        "matches": 66,
+        "runs": 1178,
+        "avg": 25.61,
+        "sr": 140.91,
+        "hs": "74*"
+      }
+    },
+    {
+      "name": "Prabhsimran Singh",
+      "country": "IND",
+      "role": "Wicket-Keeper",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/137.png",
+      "stats": {
+        "matches": 66,
+        "runs": 1865,
+        "avg": 29.6,
+        "sr": 156.85,
+        "hs": "103*"
+      }
+    },
+    {
+      "name": "Manish Pandey",
+      "country": "IND",
+      "role": "Batsman",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2026/16.png",
+      "stats": {
+        "matches": 180,
+        "runs": 4012,
+        "avg": 29.5,
+        "sr": 121.83,
+        "hs": "114*"
+      }
+    },
+    {
+      "name": "Sai Kishore",
+      "country": "IND",
+      "role": "Bowler",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/544.png",
+      "stats": {
+        "matches": 28,
+        "wickets": 33,
+        "econ": 8.99,
+        "avg": 21.12,
+        "bb": "4/33"
+      }
+    },
+    {
+      "name": "Shahrukh Khan",
+      "country": "IND",
+      "role": "Batsman",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/590.png",
+      "stats": {
+        "matches": 58,
+        "runs": 746,
+        "avg": 22.61,
+        "sr": 137.38,
+        "hs": "67*"
+      }
+    },
+    {
+      "name": "Tushar Deshpande",
+      "country": "IND",
+      "role": "Bowler",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/539.png",
+      "stats": {
+        "matches": 53,
+        "wickets": 55,
+        "econ": 10.11,
+        "avg": 33.78,
+        "bb": "4/27"
+      }
+    },
+    {
+      "name": "Umran Malik",
+      "country": "IND",
+      "role": "Bowler",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2026/637.png",
+      "stats": {
+        "matches": 26,
+        "wickets": 29,
+        "econ": 9.4,
+        "avg": 26.62,
+        "bb": "5/25"
+      }
+    },
+    {
+      "name": "Abishek Porel",
+      "country": "IND",
+      "role": "Wicket-Keeper",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/1580.png",
+      "stats": {
+        "matches": 36,
+        "runs": 769,
+        "avg": 25.63,
+        "sr": 145.37,
+        "hs": "65*"
+      }
+    },
+    {
+      "name": "Harpreet Brar",
+      "country": "IND",
+      "role": "All-Rounder",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/130.png",
+      "stats": {
+        "matches": 51,
+        "wickets": 37,
+        "econ": 8,
+        "runs": 249,
+        "sr": 120.87
+      }
+    },
+    {
+      "name": "Mohsin Khan",
+      "country": "IND",
+      "role": "Bowler",
+      "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1280,q_80/lsci/db/PICTURES/CMS/416200/416254.jpg",
+      "stats": {
+        "matches": 31,
+        "wickets": 38,
+        "econ": 8.41,
+        "avg": 24.13,
+        "bb": "5/23"
+      }
+    },
+    {
+      "name": "Ramandeep Singh",
+      "country": "IND",
+      "role": "All-Rounder",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2026/991.png",
+      "stats": {
+        "matches": 38,
+        "runs": 299,
+        "sr": 145.85,
+        "wickets": 7,
+        "econ": 10.07
+      }
+    },
+    {
+      "name": "Yash Thakur",
+      "country": "IND",
+      "role": "Bowler",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/1550.png",
+      "stats": {
+        "matches": 22,
+        "wickets": 27,
+        "econ": 10.6,
+        "avg": 30.56,
+        "bb": "5/30"
+      }
+    },
+    {
+      "name": "Jacob Duffy",
+      "country": "OS",
+      "role": "Bowler",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2026/1701.png",
+      "stats": {
+        "matches": 6,
+        "wickets": 9,
+        "econ": 10.96,
+        "avg": 29.22,
+        "bb": "3/22"
+      }
+    },
+    {
+      "name": "Angkrish Raghuvanshi",
+      "country": "IND",
+      "role": "Batsman",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2026/787.png",
+      "stats": {
+        "matches": 35,
+        "runs": 885,
+        "avg": 34.04,
+        "sr": 145.56,
+        "hs": "82*"
+      }
+    },
+    {
+      "name": "Mayank Markande",
+      "country": "IND",
+      "role": "Bowler",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2026/87.png",
+      "stats": {
+        "matches": 40,
+        "wickets": 37,
+        "econ": 9.16,
+        "avg": 30.95,
+        "bb": "4/15"
+      }
+    },
+    {
+      "name": "Suyash Sharma",
+      "country": "IND",
+      "role": "Bowler",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2026/1932.png",
+      "stats": {
+        "matches": 39,
+        "wickets": 27,
+        "econ": 8.89,
+        "avg": 44.07,
+        "bb": "3/17"
+      }
+    },
+    {
+      "name": "Swapnil Singh",
+      "country": "IND",
+      "role": "All-Rounder",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2026/1483.png",
+      "stats": {
+        "matches": 14,
+        "wickets": 7,
+        "econ": 8.93,
+        "runs": 51,
+        "sr": 113.33
+      }
+    },
+    {
+      "name": "Urvil Patel",
+      "country": "IND",
+      "role": "Wicket-Keeper",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/1486.png",
+      "stats": {
+        "matches": 10,
+        "runs": 197,
+        "avg": 19.7,
+        "sr": 205.21,
+        "hs": "65"
+      }
+    },
+    {
+      "name": "Matt Henry",
+      "country": "OS",
+      "role": "Bowler",
+      "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/415200/415227.jpg",
+      "stats": {
+        "matches": 9,
+        "wickets": 4,
+        "econ": 11.52,
+        "avg": 77.75,
+        "bb": "2/54"
+      }
+    },
+    {
+      "name": "AM Ghazanfar",
+      "country": "OS",
+      "role": "Bowler",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2026/2761.png",
+      "stats": {
+        "matches": 11,
+        "wickets": 15,
+        "econ": 10.02,
+        "avg": 25.93,
+        "bb": "2/17"
+      }
+    },
+    {
+      "name": "Brydon Carse",
+      "country": "OS",
+      "role": "All-Rounder",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2026/1221.png",
+      "stats": {
+        "matches": 0,
+        "wickets": 0,
+        "econ": 0,
+        "avg": 0,
+        "bb": "-"
+      }
+    },
+    {
+      "name": "Corbin Bosch",
+      "country": "OS",
+      "role": "All-Rounder",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2026/1041.png",
+      "stats": {
+        "matches": 9,
+        "wickets": 13,
+        "econ": 9.2,
+        "runs": 97,
+        "sr": 153.97
+      }
+    },
+    {
+      "name": "Dushmantha Chameera",
+      "country": "OS",
+      "role": "Bowler",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/608.png",
+      "stats": {
+        "matches": 20,
+        "wickets": 13,
+        "econ": 9.7,
+        "avg": 47.77,
+        "bb": "2/17"
+      }
+    },
+    {
+      "name": "Jamie Overton",
+      "country": "OS",
+      "role": "All-Rounder",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/1216.png",
+      "stats": {
+        "matches": 13,
+        "wickets": 14,
+        "econ": 9.76,
+        "runs": 151,
+        "sr": 162.37
+      }
+    },
+    {
+      "name": "Jaydev Unadkat",
+      "country": "IND",
+      "role": "Bowler",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2026/180.png",
+      "stats": {
+        "matches": 116,
+        "wickets": 114,
+        "econ": 8.94,
+        "avg": 30.74,
+        "bb": "5/25"
+      }
+    },
+    {
+      "name": "Kamindu Mendis",
+      "country": "OS",
+      "role": "All-Rounder",
+      "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/402300/402346.jpg",
+      "stats": {
+        "matches": 6,
+        "runs": 92,
+        "sr": 133.3,
+        "wickets": 2,
+        "econ": 8.6
+      }
+    },
+    {
+      "name": "Matthew Breetzke",
+      "country": "OS",
+      "role": "Batsman",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/2805.png",
+      "stats": {
+        "matches": 1,
+        "runs": 14,
+        "avg": 14,
+        "sr": 116.67,
+        "hs": "14"
+      }
+    },
+    {
+      "name": "Mitch Owen",
+      "country": "OS",
+      "role": "Batsman",
+      "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/402000/402034.jpg",
+      "stats": {
+        "matches": 1,
+        "runs": 0,
+        "avg": 0,
+        "sr": 0,
+        "hs": "0"
+      }
+    },
+    {
+      "name": "Nathan Ellis",
+      "country": "OS",
+      "role": "Bowler",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/633.png",
+      "stats": {
+        "matches": 17,
+        "wickets": 19,
+        "econ": 8.67,
+        "avg": 28.74,
+        "bb": "4/30"
+      }
+    },
+    {
+      "name": "Nuwan Thushara",
+      "country": "OS",
+      "role": "Bowler",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2026/813.png",
+      "stats": {
+        "matches": 8,
+        "wickets": 9,
+        "econ": 9.43,
+        "avg": 31.44,
+        "bb": "3/28"
+      }
+    },
+    {
+      "name": "Xavier Bartlett",
+      "country": "OS",
+      "role": "Bowler",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/3572.png",
+      "stats": {
+        "matches": 13,
+        "wickets": 7,
+        "econ": 11.13,
+        "avg": 69.14,
+        "bb": "2/9"
+      }
+    },
+    {
+      "name": "Ishant Sharma",
+      "country": "IND",
+      "role": "Bowler",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/50.png",
+      "stats": {
+        "matches": 117,
+        "wickets": 96,
+        "econ": 8.38,
+        "avg": 35.18,
+        "bb": "5/12"
+      }
+    },
+    {
+      "name": "Jayant Yadav",
+      "country": "IND",
+      "role": "All-Rounder",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/165.png",
+      "stats": {
+        "matches": 20,
+        "wickets": 8,
+        "econ": 6.85,
+        "runs": 40,
+        "sr": 111.11
+      }
+    },
+    {
+      "name": "Karun Nair",
+      "country": "IND",
+      "role": "Batsman",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/131.png",
+      "stats": {
+        "matches": 86,
+        "runs": 1712,
+        "avg": 23.45,
+        "sr": 131.29,
+        "hs": "89*"
+      }
+    },
+    {
+      "name": "Abdul Samad",
+      "country": "IND",
+      "role": "All-Rounder",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/525.png",
+      "stats": {
+        "matches": 71,
+        "runs": 857,
+        "sr": 148.78,
+        "wickets": 2,
+        "econ": 13.16
+      }
+    },
+    {
+      "name": "Abhinandan Singh",
+      "country": "IND",
+      "role": "Bowler",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2026/3574.png",
+      "stats": {
+        "matches": 3,
+        "wickets": 3,
+        "econ": 12.62,
+        "avg": 40.67,
+        "bb": "2/30"
+      }
+    },
+    {
+      "name": "Ajay Mandal",
+      "country": "IND",
+      "role": "All-Rounder",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/1931.png",
+      "stats": {
+        "matches": 0,
+        "runs": 0,
+        "wickets": 0,
+        "econ": 0,
+        "sr": 0
+      }
+    },
+    {
+      "name": "Akash Singh",
+      "country": "IND",
+      "role": "Bowler",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/535.png",
+      "stats": {
+        "matches": 12,
+        "wickets": 13,
+        "econ": 9.86,
+        "avg": 31.23,
+        "bb": "3/26"
+      }
+    },
+    {
+      "name": "Aniket Verma",
+      "country": "IND",
+      "role": "Batsman",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2026/3576.png",
+      "stats": {
+        "matches": 24,
+        "runs": 315,
+        "avg": 21,
+        "sr": 160.71,
+        "hs": "74*"
+      }
+    },
+    {
+      "name": "Anshul Kamboj",
+      "country": "IND",
+      "role": "Bowler",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/3106.png",
+      "stats": {
+        "matches": 25,
+        "wickets": 31,
+        "econ": 9.97,
+        "avg": 26.32,
+        "bb": "3/13"
+      }
+    },
+    {
+      "name": "Anuj Rawat",
+      "country": "IND",
+      "role": "Wicket-Keeper",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/534.png",
+      "stats": {
+        "matches": 24,
+        "runs": 318,
+        "avg": 19.88,
+        "sr": 119.1,
+        "hs": "66*"
+      }
+    },
+    {
+      "name": "Anukul Roy",
+      "country": "IND",
+      "role": "All-Rounder",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2026/160.png",
+      "stats": {
+        "matches": 25,
+        "wickets": 15,
+        "econ": 8.9,
+        "runs": 78,
+        "sr": 121.88
+      }
+    },
+    {
+      "name": "Arjun Tendulkar",
+      "country": "IND",
+      "role": "All-Rounder",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/0/05/Sachin_Tendulkar_family_%28cropped%29.jpg",
+      "stats": {
+        "matches": 6,
+        "wickets": 4,
+        "econ": 9.28,
+        "runs": 18,
+        "sr": 128.57
+      }
+    },
+    {
+      "name": "Arshin Kulkarni",
+      "country": "IND",
+      "role": "All-Rounder",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/2788.png",
+      "stats": {
+        "matches": 4,
+        "runs": 26,
+        "sr": 78.79,
+        "wickets": 0,
+        "econ": 0
+      }
+    },
+    {
+      "name": "Ashwani Kumar",
+      "country": "IND",
+      "role": "Bowler",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2026/3569.png",
+      "stats": {
+        "matches": 10,
+        "wickets": 17,
+        "econ": 10.95,
+        "avg": 19.65,
+        "bb": "4/24"
+      }
+    },
+    {
+      "name": "Donovan Ferreira",
+      "country": "OS",
+      "role": "All-Rounder",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/2033.png",
+      "stats": {
+        "matches": 18,
+        "runs": 326,
+        "sr": 170.68,
+        "wickets": 1,
+        "econ": 13.67
+      }
+    },
+    {
+      "name": "Eshan Malinga",
+      "country": "OS",
+      "role": "Bowler",
+      "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/416600/416657.jpg",
+      "stats": {
+        "matches": 22,
+        "wickets": 33,
+        "econ": 9.2,
+        "avg": 22.58,
+        "bb": "4/32"
+      }
+    },
+    {
+      "name": "Gurjapneet Singh",
+      "country": "IND",
+      "role": "Bowler",
+      "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/415800/415832.jpg",
+      "stats": {
+        "matches": 8,
+        "wickets": 4,
+        "econ": 9.26,
+        "avg": 58.25,
+        "bb": "1/7"
+      }
+    },
+    {
+      "name": "Gurnoor Brar",
+      "country": "IND",
+      "role": "Bowler",
+      "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/418200/418219.jpg",
+      "stats": {
+        "matches": 1,
+        "wickets": 0,
+        "econ": 14,
+        "avg": 0,
+        "bb": "0/42"
+      }
+    },
+    {
+      "name": "Harnoor Singh",
+      "country": "IND",
+      "role": "Batsman",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/784.png",
+      "stats": {
+        "matches": 0,
+        "runs": 0,
+        "avg": 0,
+        "sr": 0,
+        "hs": "0"
+      }
+    },
+    {
+      "name": "Harsh Dubey",
+      "country": "IND",
+      "role": "Bowler",
+      "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1280,q_80/lsci/db/PICTURES/CMS/415900/415997.jpg",
+      "stats": {
+        "matches": 11,
+        "wickets": 13,
+        "econ": 10.19,
+        "avg": 25.08,
+        "bb": "3/12"
+      }
+    },
+    {
+      "name": "Himmat Singh",
+      "country": "IND",
+      "role": "Batsman",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/203.png",
+      "stats": {
+        "matches": 9,
+        "runs": 92,
+        "avg": 30.67,
+        "sr": 133.33,
+        "hs": "40*"
+      }
+    },
+    {
+      "name": "Kumar Kushagra",
+      "country": "IND",
+      "role": "Wicket-Keeper",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/3101.png",
+      "stats": {
+        "matches": 5,
+        "runs": 21,
+        "avg": 5.25,
+        "sr": 100,
+        "hs": "18"
+      }
+    },
+    {
+      "name": "Kwena Maphaka",
+      "country": "OS",
+      "role": "Bowler",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/801.png",
+      "stats": {
+        "matches": 4,
+        "wickets": 2,
+        "econ": 13,
+        "avg": 71.5,
+        "bb": "1/23"
+      }
+    },
+    {
+      "name": "Lhuan-dré Pretorius",
+      "country": "OS",
+      "role": "All-Rounder",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/2827.png",
+      "stats": {
+        "matches": 2,
+        "runs": 7,
+        "avg": 3.5,
+        "sr": 87.5,
+        "hs": "7"
+      }
+    },
+    {
+      "name": "Manimaran Siddharth",
+      "country": "IND",
+      "role": "Bowler",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/532.png",
+      "stats": {
+        "matches": 9,
+        "wickets": 9,
+        "econ": 9.13,
+        "avg": 31.44,
+        "bb": "2/35"
+      }
+    },
+    {
+      "name": "Madhav Tiwari",
+      "country": "IND",
+      "role": "Batsman",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/3561.png",
+      "stats": {
+        "matches": 5,
+        "runs": 21,
+        "avg": 21,
+        "sr": 175,
+        "hs": "18*"
+      }
+    },
+    {
+      "name": "Manav Suthar",
+      "country": "IND",
+      "role": "Bowler",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/2443.png",
+      "stats": {
+        "matches": 5,
+        "wickets": 2,
+        "econ": 11.75,
+        "avg": 47,
+        "bb": "1/19"
+      }
+    },
+    {
+      "name": "Arshad Khan",
+      "country": "IND",
+      "role": "Bowler",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/988.png",
+      "stats": {
+        "matches": 27,
+        "wickets": 18,
+        "econ": 11.06,
+        "avg": 38.5,
+        "bb": "3/22"
+      }
+    },
+    {
+      "name": "Mukesh Choudhary",
+      "country": "IND",
+      "role": "Bowler",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/970.png",
+      "stats": {
+        "matches": 24,
+        "wickets": 25,
+        "econ": 9.58,
+        "avg": 30.84,
+        "bb": "4/46"
+      }
+    },
+    {
+      "name": "Musheer Khan",
+      "country": "IND",
+      "role": "All-Rounder",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/2813.png",
+      "stats": {
+        "matches": 1,
+        "wickets": 1,
+        "econ": 13.5,
+        "runs": 0,
+        "sr": 0
+      }
+    },
+    {
+      "name": "Nishant Sindhu",
+      "country": "IND",
+      "role": "All-Rounder",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/791.png",
+      "stats": {
+        "matches": 8,
+        "runs": 63,
+        "sr": 126,
+        "wickets": 0,
+        "econ": 0
+      }
+    },
+    {
+      "name": "Prince Yadav",
+      "country": "IND",
+      "role": "Bowler",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/1225.png",
+      "stats": {
+        "matches": 20,
+        "wickets": 19,
+        "econ": 9.14,
+        "avg": 36,
+        "bb": "3/32"
+      }
+    },
+    {
+      "name": "Pyla Avinash",
+      "country": "IND",
+      "role": "Batsman",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/3573.png",
+      "stats": {
+        "matches": 0,
+        "runs": 0,
+        "avg": 0,
+        "sr": 0,
+        "hs": "0"
+      }
+    },
+    {
+      "name": "Raghu Sharma",
+      "country": "IND",
+      "role": "Bowler",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2026/3869.png",
+      "stats": {
+        "matches": 6,
+        "wickets": 1,
+        "econ": 8.67,
+        "avg": 130,
+        "bb": "1/36"
+      }
+    },
+    {
+      "name": "Raj Bawa",
+      "country": "IND",
+      "role": "All-Rounder",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2026/781.png",
+      "stats": {
+        "matches": 8,
+        "wickets": 2,
+        "econ": 12.5,
+        "runs": 35,
+        "sr": 109.38
+      }
+    },
+    {
+      "name": "Ramakrishna Ghosh",
+      "country": "IND",
+      "role": "All-Rounder",
+      "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_wide_w_1280,q_70/lsci/db/PICTURES/CMS/416400/416475.6.jpg",
+      "stats": {
+        "matches": 1,
+        "wickets": 1,
+        "econ": 8,
+        "runs": 0,
+        "sr": 0
+      }
+    },
+    {
+      "name": "Rasikh Dar",
+      "country": "IND",
+      "role": "Bowler",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/d/d0/RasikhSalam.jpg",
+      "stats": {
+        "matches": 25,
+        "wickets": 29,
+        "econ": 10.01,
+        "avg": 28.07,
+        "bb": "4/24"
+      }
+    },
+    {
+      "name": "Robin Minz",
+      "country": "IND",
+      "role": "Wicket-Keeper",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2026/3103.png",
+      "stats": {
+        "matches": 4,
+        "runs": 12,
+        "avg": 4,
+        "sr": 63.16,
+        "hs": "5*"
+      }
+    },
+    {
+      "name": "Shreyas Gopal",
+      "country": "IND",
+      "role": "Bowler",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/192.png",
+      "stats": {
+        "matches": 52,
+        "wickets": 52,
+        "econ": 8.17,
+        "avg": 25.94,
+        "bb": "4/16"
+      }
+    },
+    {
+      "name": "Shubham Dubey",
+      "country": "IND",
+      "role": "Batsman",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/3112.png",
+      "stats": {
+        "matches": 19,
+        "runs": 220,
+        "avg": 22,
+        "sr": 153.85,
+        "hs": "34*"
+      }
+    },
+    {
+      "name": "Ravichandran Smaran",
+      "country": "IND",
+      "role": "Batsman",
+      "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/386300/386303.jpg",
+      "stats": {
+        "matches": 6,
+        "runs": 19,
+        "avg": 6.33,
+        "sr": 76,
+        "hs": "9*"
+      }
+    },
+    {
+      "name": "Suryansh Shedge",
+      "country": "IND",
+      "role": "All-Rounder",
+      "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/416800/416869.jpg",
+      "stats": {
+        "matches": 12,
+        "runs": 165,
+        "sr": 163.37,
+        "wickets": 0,
+        "econ": 13.33
+      }
+    },
+    {
+      "name": "Tripurana Vijay",
+      "country": "IND",
+      "role": "Batsman",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/3563.png",
+      "stats": {
+        "matches": 1,
+        "runs": 0,
+        "avg": 0,
+        "sr": 0,
+        "hs": "0"
+      }
+    },
+    {
+      "name": "Vaibhav Arora",
+      "country": "IND",
+      "role": "Bowler",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2026/583.png",
+      "stats": {
+        "matches": 43,
+        "wickets": 47,
+        "econ": 9.74,
+        "avg": 29.91,
+        "bb": "3/27"
+      }
+    },
+    {
+      "name": "Vipraj Nigam",
+      "country": "IND",
+      "role": "All-Rounder",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/3560.png",
+      "stats": {
+        "matches": 19,
+        "wickets": 13,
+        "econ": 9.77,
+        "runs": 157,
+        "sr": 176.4
+      }
+    },
+    {
+      "name": "Vishnu Vinod",
+      "country": "IND",
+      "role": "Wicket-Keeper",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/581.png",
+      "stats": {
+        "matches": 7,
+        "runs": 71,
+        "avg": 11.83,
+        "sr": 109.23,
+        "hs": "30*"
+      }
+    },
+    {
+      "name": "Vijaykumar Vyshak",
+      "country": "IND",
+      "role": "Bowler",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/2034.png",
+      "stats": {
+        "matches": 26,
+        "wickets": 26,
+        "econ": 10.47,
+        "avg": 34.85,
+        "bb": "3/20"
+      }
+    },
+    {
+      "name": "Yudhvir Singh Charak",
+      "country": "IND",
+      "role": "All-Rounder",
+      "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1280,q_80/lsci/db/PICTURES/CMS/358100/358150.jpg",
+      "stats": {
+        "matches": 9,
+        "wickets": 8,
+        "econ": 11,
+        "avg": 31.63,
+        "bb": "3/47"
+      }
+    },
+    {
+      "name": "Zeeshan Ansari",
+      "country": "IND",
+      "role": "Bowler",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2026/3575.png",
+      "stats": {
+        "matches": 10,
+        "wickets": 6,
+        "econ": 9.84,
+        "avg": 55.5,
+        "bb": "3/42"
+      }
+    },
+    {
+      "name": "Ben Duckett",
+      "country": "OS",
+      "role": "Wicket-Keeper",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/f/fd/3_31_Another_four_%28Ben_Duckett_cropped%29.jpg",
+      "stats": {
+        "matches": 0,
+        "runs": 0,
+        "avg": 0,
+        "sr": 0,
+        "hs": "0"
+      }
+    },
+    {
+      "name": "Gerald Coetzee",
+      "country": "OS",
+      "role": "Bowler",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/2535.png",
+      "stats": {
+        "matches": 14,
+        "wickets": 15,
+        "econ": 10.37,
+        "avg": 31.47,
+        "bb": "4/34"
+      }
+    },
+    {
+      "name": "Shivam Mavi",
+      "country": "IND",
+      "role": "Bowler",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2026/154.png",
+      "stats": {
+        "matches": 32,
+        "wickets": 30,
+        "econ": 8.71,
+        "avg": 31.4,
+        "bb": "4/21"
+      }
+    },
+    {
+      "name": "Spencer Johnson",
+      "country": "OS",
+      "role": "Bowler",
+      "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/417300/417309.jpg",
+      "stats": {
+        "matches": 12,
+        "wickets": 7,
+        "econ": 10.33,
+        "avg": 56.57,
+        "bb": "2/25"
+      }
+    },
+    {
+      "name": "Anmolpreet Singh",
+      "country": "IND",
+      "role": "Batsman",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/d/d4/Anmolpreet_Singh_2.jpg",
+      "stats": {
+        "matches": 9,
+        "runs": 139,
+        "avg": 15.44,
+        "sr": 120.87,
+        "hs": "36"
+      }
+    },
+    {
+      "name": "Atharva Taide",
+      "country": "IND",
+      "role": "Batsman",
+      "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1280,q_80/lsci/db/PICTURES/CMS/379100/379180.jpg",
+      "stats": {
+        "matches": 10,
+        "runs": 260,
+        "avg": 26,
+        "sr": 146.89,
+        "hs": "66"
+      }
+    },
+    {
+      "name": "Yash Dhull",
+      "country": "IND",
+      "role": "Batsman",
+      "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/380000/380035.jpg",
+      "stats": {
+        "matches": 4,
+        "runs": 16,
+        "avg": 5.33,
+        "sr": 69.57,
+        "hs": "13"
+      }
+    },
+    {
+      "name": "Auqib Nabi",
+      "country": "IND",
+      "role": "All-Rounder",
+      "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/414100/414160.jpg",
+      "stats": {
+        "matches": 5,
+        "wickets": 0,
+        "econ": 11.46,
+        "runs": 14,
+        "sr": 350
+      }
+    },
+    {
+      "name": "Mahipal Lomror",
+      "country": "IND",
+      "role": "All-Rounder",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/184.png",
+      "stats": {
+        "matches": 40,
+        "runs": 527,
+        "sr": 141.29,
+        "wickets": 1,
+        "econ": 8.47
+      }
+    },
+    {
+      "name": "Prashant Veer",
+      "country": "IND",
+      "role": "All-Rounder",
+      "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/410600/410614.png",
+      "stats": {
+        "matches": 6,
+        "runs": 90,
+        "sr": 134.33,
+        "wickets": 0,
+        "econ": 12.5
+      }
+    },
+    {
+      "name": "Sanvir Singh",
+      "country": "IND",
+      "role": "All-Rounder",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/f/fd/Sanvir_Singh.jpg",
+      "stats": {
+        "matches": 6,
+        "runs": 25,
+        "sr": 119.05,
+        "wickets": 0,
+        "econ": 0
+      }
+    },
+    {
+      "name": "Shivang Kumar",
+      "country": "IND",
+      "role": "All-Rounder",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2026/4561.png",
+      "stats": {
+        "matches": 13,
+        "wickets": 9,
+        "econ": 9.62,
+        "runs": 53,
+        "sr": 115.22
+      }
+    },
+    {
+      "name": "Vijay Shankar",
+      "country": "IND",
+      "role": "All-Rounder",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/61.png",
+      "stats": {
+        "matches": 78,
+        "runs": 1233,
+        "sr": 129.79,
+        "wickets": 9,
+        "econ": 8.67
+      }
+    },
+    {
+      "name": "Kartik Sharma",
+      "country": "IND",
+      "role": "Wicket-Keeper",
+      "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/417000/417024.jpg",
+      "stats": {
+        "matches": 11,
+        "runs": 295,
+        "avg": 32.78,
+        "sr": 136.57,
+        "hs": "71*"
+      }
+    },
+    {
+      "name": "Mukul Choudhary",
+      "country": "IND",
+      "role": "Wicket-Keeper",
+      "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/415400/415461.jpg",
+      "stats": {
+        "matches": 10,
+        "runs": 170,
+        "avg": 28.33,
+        "sr": 141.67,
+        "hs": "54*"
+      }
+    },
+    {
+      "name": "Tejasvi Singh",
+      "country": "IND",
+      "role": "Wicket-Keeper",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2026/4281.png",
+      "stats": {
+        "matches": 0,
+        "runs": 0,
+        "avg": 0,
+        "sr": 0
+      }
+    },
+    {
+      "name": "Akash Madhwal",
+      "country": "IND",
+      "role": "Bowler",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/1045.png",
+      "stats": {
+        "matches": 17,
+        "wickets": 23,
+        "econ": 10.06,
+        "avg": 25.65,
+        "bb": "5/5"
+      }
+    },
+    {
+      "name": "Ashok Sharma",
+      "country": "IND",
+      "role": "Bowler",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/980.png",
+      "stats": {
+        "matches": 6,
+        "wickets": 6,
+        "econ": 10.86,
+        "avg": 38,
+        "bb": "2/32"
+      }
+    },
+    {
+      "name": "Kartik Tyagi",
+      "country": "IND",
+      "role": "Bowler",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2026/536.png",
+      "stats": {
+        "matches": 34,
+        "wickets": 33,
+        "econ": 9.98,
+        "avg": 36.7,
+        "bb": "3/22"
+      }
+    },
+    {
+      "name": "Naman Tiwari",
+      "country": "IND",
+      "role": "Bowler",
+      "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1280,q_80/lsci/db/PICTURES/CMS/374900/374955.jpg",
+      "stats": {
+        "matches": 0,
+        "wickets": 0,
+        "econ": 0,
+        "avg": 0
+      }
+    },
+    {
+      "name": "Simarjeet Singh",
+      "country": "IND",
+      "role": "Bowler",
+      "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/405400/405445.jpg",
+      "stats": {
+        "matches": 14,
+        "wickets": 11,
+        "econ": 10,
+        "avg": 36.36,
+        "bb": "3/26"
+      }
+    },
+    {
+      "name": "Sushant Mishra",
+      "country": "IND",
+      "role": "Bowler",
+      "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1280,q_80/lsci/db/PICTURES/CMS/417200/417240.jpg",
+      "stats": {
+        "matches": 2,
+        "wickets": 2,
+        "econ": 10.58,
+        "avg": 33.5,
+        "bb": "2/21"
+      }
+    },
+    {
+      "name": "Karn Sharma",
+      "country": "IND",
+      "role": "Bowler",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/2/28/Karn_Sharma_2015.jpg",
+      "stats": {
+        "matches": 0,
+        "wickets": 0,
+        "econ": 0,
+        "avg": 0
+      }
+    },
+    {
+      "name": "Kumar Kartikeya Singh",
+      "country": "IND",
+      "role": "Bowler",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/1015.png",
+      "stats": {
+        "matches": 0,
+        "wickets": 0,
+        "econ": 0,
+        "avg": 0
+      }
+    },
+    {
+      "name": "Prashant Solanki",
+      "country": "IND",
+      "role": "Bowler",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2026/972.png",
+      "stats": {
+        "matches": 2,
+        "wickets": 2,
+        "econ": 6.33,
+        "avg": 19,
+        "bb": "2/20"
+      }
+    },
+    {
+      "name": "Vignesh Puthur",
+      "country": "IND",
+      "role": "Bowler",
+      "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1280,q_80/lsci/db/PICTURES/CMS/398200/398289.jpg",
+      "stats": {
+        "matches": 5,
+        "wickets": 6,
+        "econ": 9.08,
+        "avg": 18.17,
+        "bb": "3/32"
+      }
+    },
+    {
+      "name": "Yash Punja",
+      "country": "IND",
+      "role": "Bowler",
+      "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1280,q_80/lsci/db/PICTURES/CMS/420600/420665.png",
+      "stats": {
+        "matches": 8,
+        "wickets": 9,
+        "econ": 9.3,
+        "avg": 31,
+        "bb": "2/35"
+      }
+    },
+    {
+      "name": "Pathum Nissanka",
+      "country": "OS",
+      "role": "Batsman",
+      "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/416400/416448.jpg",
+      "stats": {
+        "matches": 10,
+        "runs": 278,
+        "avg": 27.8,
+        "sr": 158.86,
+        "hs": "62"
+      }
+    },
+    {
+      "name": "Rahul Tripathi",
+      "country": "IND",
+      "role": "Batsman",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2026/188.png",
+      "stats": {
+        "matches": 100,
+        "runs": 2291,
+        "avg": 26.33,
+        "sr": 137.85,
+        "hs": "93*"
+      }
+    },
+    {
+      "name": "Ben Dwarshuis",
+      "country": "OS",
+      "role": "All-Rounder",
+      "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_wide_w_1280,q_70/lsci/db/PICTURES/CMS/419900/419986.6.jpg",
+      "stats": {
+        "matches": 1,
+        "wickets": 1,
+        "econ": 12.75,
+        "runs": 0,
+        "sr": 0
+      }
+    },
+    {
+      "name": "Daryl Mitchell",
+      "country": "OS",
+      "role": "All-Rounder",
+      "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1280,q_80/lsci/db/PICTURES/CMS/356000/356047.jpg",
+      "stats": {
+        "matches": 15,
+        "runs": 351,
+        "sr": 131.46,
+        "wickets": 1,
+        "econ": 12.12
+      }
+    },
+    {
+      "name": "Dasun Shanaka",
+      "country": "OS",
+      "role": "All-Rounder",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/375.png",
+      "stats": {
+        "matches": 0,
+        "wickets": 0,
+        "econ": 0,
+        "runs": 0,
+        "sr": 0
+      }
+    },
+    {
+      "name": "Jason Holder",
+      "country": "OS",
+      "role": "All-Rounder",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/d/de/Jason_Holder.jpg",
+      "stats": {
+        "matches": 57,
+        "wickets": 70,
+        "econ": 8.58,
+        "runs": 324,
+        "sr": 123.19
+      }
+    },
+    {
+      "name": "Matt Short",
+      "country": "OS",
+      "role": "All-Rounder",
+      "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1280,q_80/lsci/db/PICTURES/CMS/410900/410945.jpg",
+      "stats": {
+        "matches": 9,
+        "runs": 177,
+        "sr": 123.78,
+        "wickets": 0,
+        "econ": 8.93
+      }
+    },
+    {
+      "name": "Zak Foulkes",
+      "country": "OS",
+      "role": "All-Rounder",
+      "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/409300/409352.jpg",
+      "stats": {
+        "matches": 0,
+        "wickets": 0,
+        "econ": 0,
+        "runs": 0,
+        "sr": 0
+      }
+    },
+    {
+      "name": "Jordan Cox",
+      "country": "OS",
+      "role": "Wicket-Keeper",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2026/3372.png",
+      "stats": {
+        "matches": 0,
+        "runs": 0,
+        "avg": 0,
+        "sr": 0
+      }
+    },
+    {
+      "name": "Josh Inglis",
+      "country": "OS",
+      "role": "Wicket-Keeper",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/9/95/Josh_Inglis_The_Test_clip.png",
+      "stats": {
+        "matches": 17,
+        "runs": 544,
+        "avg": 38.86,
+        "sr": 173.25,
+        "hs": "85*"
+      }
+    },
+    {
+      "name": "Tim Seifert",
+      "country": "OS",
+      "role": "Wicket-Keeper",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2026/82.png",
+      "stats": {
+        "matches": 6,
+        "runs": 45,
+        "avg": 7.5,
+        "sr": 109.76,
+        "hs": "21"
+      }
+    },
+    {
+      "name": "Tom Banton",
+      "country": "OS",
+      "role": "Wicket-Keeper",
+      "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1280,q_80/lsci/db/PICTURES/CMS/412800/412802.jpg",
+      "stats": {
+        "matches": 2,
+        "runs": 18,
+        "avg": 9,
+        "sr": 90,
+        "hs": "10"
+      }
+    },
+    {
+      "name": "Adam Milne",
+      "country": "OS",
+      "role": "Bowler",
+      "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/402100/402191.jpg",
+      "stats": {
+        "matches": 11,
+        "wickets": 7,
+        "econ": 9.73,
+        "avg": 52.57,
+        "bb": "2/21"
+      }
+    },
+    {
+      "name": "Kuldeep Sen",
+      "country": "IND",
+      "role": "Bowler",
+      "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/379100/379190.jpg",
+      "stats": {
+        "matches": 12,
+        "wickets": 14,
+        "econ": 9.63,
+        "avg": 27.64,
+        "bb": "4/20"
+      }
+    },
+    {
+      "name": "Kyle Jamieson",
+      "country": "OS",
+      "role": "Bowler",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/d/d9/Kyle_Jamieson_2015_%28cropped%29.jpg",
+      "stats": {
+        "matches": 15,
+        "wickets": 16,
+        "econ": 10.12,
+        "avg": 31.62,
+        "bb": "3/41"
+      }
+    },
+    {
+      "name": "Lungi Ngidi",
+      "country": "OS",
+      "role": "Bowler",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/2/2b/Lungi_Ngidi_2022.jpg",
+      "stats": {
+        "matches": 28,
+        "wickets": 42,
+        "econ": 8.41,
+        "avg": 20.69,
+        "bb": "4/10"
+      }
+    },
+    {
+      "name": "Mustafizur Rahman",
+      "country": "OS",
+      "role": "Bowler",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/258.png",
+      "stats": {
+        "matches": 60,
+        "wickets": 65,
+        "econ": 8.13,
+        "avg": 28.45,
+        "bb": "4/29"
+      }
+    },
+    {
+      "name": "Umesh Yadav",
+      "country": "IND",
+      "role": "Bowler",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/9/9e/Umesh_Yadav.jpg",
+      "stats": {
+        "matches": 148,
+        "wickets": 144,
+        "econ": 8.49,
+        "avg": 29.98,
+        "bb": "4/23"
+      }
+    },
+    {
+      "name": "Danish Malewar",
+      "country": "IND",
+      "role": "Batsman",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2026/4546.png",
+      "stats": {
+        "matches": 2,
+        "runs": 2,
+        "avg": 1,
+        "sr": 40,
+        "hs": "2"
+      }
+    },
+    {
+      "name": "Aman Khan",
+      "country": "IND",
+      "role": "All-Rounder",
+      "photoUrl": "https://api.dicebear.com/7.x/initials/svg?seed=AmanKhan&backgroundColor=111111&fontFamily=Arial&fontWeight=900",
+      "stats": {
+        "matches": 0,
+        "wickets": 0,
+        "econ": 0,
+        "runs": 0,
+        "sr": 0
+      }
+    },
+    {
+      "name": "Mangesh Yadav",
+      "country": "IND",
+      "role": "All-Rounder",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2026/4554.png",
+      "stats": {
+        "matches": 10,
+        "wickets": 9,
+        "econ": 10.15,
+        "runs": 5,
+        "sr": 100
+      }
+    },
+    {
+      "name": "Mayank Rawat",
+      "country": "IND",
+      "role": "All-Rounder",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2026/1228.png",
+      "stats": {
+        "matches": 1,
+        "wickets": 0,
+        "econ": 0,
+        "runs": 0,
+        "sr": 0
+      }
+    },
+    {
+      "name": "Satvik Deswal",
+      "country": "IND",
+      "role": "All-Rounder",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2026/4555.png",
+      "stats": {
+        "matches": 0,
+        "wickets": 0,
+        "econ": 0,
+        "runs": 0,
+        "sr": 0
+      }
+    },
+    {
+      "name": "Vicky Ostwal",
+      "country": "IND",
+      "role": "All-Rounder",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2026/786.png",
+      "stats": {
+        "matches": 0,
+        "wickets": 0,
+        "econ": 0,
+        "runs": 0,
+        "sr": 0
+      }
+    },
+    {
+      "name": "Kunal Rathore",
+      "country": "IND",
+      "role": "Wicket-Keeper",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2025/1540.png",
+      "stats": {
+        "matches": 1,
+        "runs": 0,
+        "avg": 0,
+        "sr": 0,
+        "hs": "0"
+      }
+    },
+    {
+      "name": "Ravi Singh",
+      "country": "IND",
+      "role": "Wicket-Keeper",
+      "photoUrl": "https://api.dicebear.com/7.x/initials/svg?seed=RaviSingh&backgroundColor=111111&fontFamily=Arial&fontWeight=900",
+      "stats": {
+        "matches": 1,
+        "runs": 4,
+        "avg": 4,
+        "sr": 200,
+        "hs": "4"
+      }
+    },
+    {
+      "name": "Salil Arora",
+      "country": "IND",
+      "role": "Wicket-Keeper",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2026/4556.png",
+      "stats": {
+        "matches": 14,
+        "runs": 156,
+        "avg": 22.29,
+        "sr": 159.18,
+        "hs": "35*"
+      }
+    },
+    {
+      "name": "Saurav Chuahan",
+      "country": "IND",
+      "role": "Wicket-Keeper",
+      "photoUrl": "https://api.dicebear.com/7.x/initials/svg?seed=SauravChuahan&backgroundColor=111111&fontFamily=Arial&fontWeight=900",
+      "stats": {
+        "matches": 3,
+        "runs": 18,
+        "avg": 6,
+        "sr": 120,
+        "hs": "9"
+      }
+    },
+    {
+      "name": "Yashvardhan Dalal",
+      "country": "IND",
+      "role": "Wicket-Keeper",
+      "photoUrl": "https://api.dicebear.com/7.x/initials/svg?seed=YashvardhanDalal&backgroundColor=111111&fontFamily=Arial&fontWeight=900",
+      "stats": {
+        "matches": 0,
+        "runs": 0,
+        "avg": 0,
+        "sr": 0
+      }
+    },
+    {
+      "name": "Mohammed Izhar",
+      "country": "IND",
+      "role": "Bowler",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2026/4545.png",
+      "stats": {
+        "matches": 0,
+        "wickets": 0,
+        "econ": 0,
+        "avg": 0
+      }
+    },
+    {
+      "name": "Onkar Tarmale",
+      "country": "IND",
+      "role": "Bowler",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2026/4560.png",
+      "stats": {
+        "matches": 0,
+        "wickets": 0,
+        "econ": 0,
+        "avg": 0
+      }
+    },
+    {
+      "name": "Yarra Prithviraj",
+      "country": "IND",
+      "role": "Bowler",
+      "photoUrl": "https://api.dicebear.com/7.x/initials/svg?seed=PrithvirajYarra&backgroundColor=111111&fontFamily=Arial&fontWeight=900",
+      "stats": {
+        "matches": 0,
+        "wickets": 0,
+        "econ": 0,
+        "avg": 0
+      }
+    },
+    {
+      "name": "Sakib Hussain",
+      "country": "IND",
+      "role": "Bowler",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2026/3104.png",
+      "stats": {
+        "matches": 11,
+        "wickets": 15,
+        "econ": 9.45,
+        "avg": 26.47,
+        "bb": "4/24"
+      }
+    },
+    {
+      "name": "Vijay Kumar",
+      "country": "IND",
+      "role": "Bowler",
+      "photoUrl": "https://api.dicebear.com/7.x/initials/svg?seed=VijayKumar&backgroundColor=111111&fontFamily=Arial&fontWeight=900",
+      "stats": {
+        "matches": 0,
+        "wickets": 0,
+        "econ": 0,
+        "avg": 0
+      }
+    },
+    {
+      "name": "Kuldip Yadav",
+      "country": "IND",
+      "role": "Bowler",
+      "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_wide_w_1280,q_70/lsci/db/PICTURES/CMS/359600/359665.6.jpg",
+      "stats": {
+        "matches": 3,
+        "wickets": 2,
+        "econ": 9.33,
+        "avg": 42,
+        "bb": "1/18"
+      }
+    },
+    {
+      "name": "Dian Forrester",
+      "country": "RSA",
+      "role": "All-Rounder",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2026/default.png",
+      "stats": {
+        "matches": 0,
+        "wickets": 0,
+        "econ": 0,
+        "runs": 0,
+        "sr": 0
+      }
+    },
+    {
+      "name": "Rehan Ahmed",
+      "country": "ENG",
+      "role": "Bowler",
+      "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/422900/422972.jpg",
+      "stats": {
+        "matches": 0,
+        "wickets": 0,
+        "econ": 0,
+        "avg": 0
+      }
+    },
+    {
+      "name": "Sahil Parakh",
+      "country": "IND",
+      "role": "Batter",
+      "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_wide_w_1280,q_70/lsci/db/PICTURES/CMS/416200/416288.9.jpg",
+      "stats": {
+        "matches": 4,
+        "runs": 46,
+        "avg": 11.5,
+        "sr": 139.39,
+        "hs": "24"
+      }
+    },
+    {
+      "name": "Kulwant Khejroliya",
+      "country": "IND",
+      "role": "Bowler",
+      "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/274900/274915.jpg",
+      "stats": {
+        "matches": 9,
+        "wickets": 6,
+        "econ": 11.01,
+        "avg": 46.17,
+        "bb": "2/33"
+      }
+    },
+    {
+      "name": "Saurabh Dubey",
+      "country": "IND",
+      "role": "Bowler",
+      "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/417200/417271.jpg",
+      "stats": {
+        "matches": 0,
+        "wickets": 0,
+        "econ": 0,
+        "avg": 0
+      }
+    },
+    {
+      "name": "Blessing Muzarabani",
+      "country": "ZIM",
+      "role": "Bowler",
+      "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/414100/414129.jpg",
+      "stats": {
+        "matches": 2,
+        "wickets": 4,
+        "econ": 10.71,
+        "avg": 18.75,
+        "bb": "4/41"
+      }
+    },
+    {
+      "name": "Navdeep Saini",
+      "country": "IND",
+      "role": "Bowler",
+      "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/360200/360287.jpg",
+      "stats": {
+        "matches": 34,
+        "wickets": 23,
+        "econ": 8.97,
+        "avg": 43.96,
+        "bb": "3/40"
+      }
+    },
+    {
+      "name": "Luvnith Sisodia",
+      "country": "IND",
+      "role": "Wicket-Keeper",
+      "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/344600/344661.jpg",
+      "stats": {
+        "matches": 0,
+        "runs": 0,
+        "avg": 0,
+        "sr": 0
+      }
+    },
+    {
+      "name": "George Linde",
+      "country": "RSA",
+      "role": "All-Rounder",
+      "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/411800/411801.jpg",
+      "stats": {
+        "matches": 3,
+        "wickets": 1,
+        "econ": 8.92,
+        "runs": 31,
+        "sr": 147.62
+      }
+    },
+    {
+      "name": "Keshav Maharaj",
+      "country": "RSA",
+      "role": "Bowler",
+      "photoUrl": "https://search.cricinfo.com/db/PICTURES/CMS/413300/413301.5.jpg",
+      "stats": {
+        "matches": 2,
+        "wickets": 2,
+        "econ": 6.5,
+        "avg": 19.5,
+        "bb": "2/23"
+      }
+    },
+    {
+      "name": "Cooper Connolly",
+      "country": "AUS",
+      "role": "All-Rounder",
+      "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/416600/416660.jpg",
+      "stats": {
+        "matches": 14,
+        "runs": 491,
+        "sr": 163.12,
+        "wickets": 0,
+        "econ": 0
+      }
+    },
+    {
+      "name": "Praveen Dubey",
+      "country": "IND",
+      "role": "All-Rounder",
+      "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/359900/359979.jpg",
+      "stats": {
+        "matches": 5,
+        "wickets": 2,
+        "econ": 8.54,
+        "runs": 23,
+        "sr": 69.7
+      }
+    },
+    {
+      "name": "Brijesh Sharma",
+      "country": "IND",
+      "role": "All-Rounder",
+      "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1280,q_80/lsci/db/PICTURES/CMS/416000/416039.jpg",
+      "stats": {
+        "matches": 13,
+        "wickets": 14,
+        "econ": 9.89,
+        "runs": 2,
+        "sr": 50
+      }
+    },
+    {
+      "name": "Vihaan Malhotra",
+      "country": "IND",
+      "role": "Batter",
+      "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/412500/412519.jpg",
+      "stats": {
+        "matches": 0,
+        "runs": 0,
+        "avg": 0,
+        "sr": 0
+      }
+    },
+    {
+      "name": "Kanishk Chouhan",
+      "country": "IND",
+      "role": "Bowler",
+      "photoUrl": "https://documents.iplt20.com/ipl/IPLHeadshot2026/default.png",
+      "stats": {
+        "matches": 0,
+        "wickets": 0,
+        "econ": 0,
+        "avg": 0
+      }
+    },
+    {
+      "name": "Richard Gleeson",
+      "country": "ENG",
+      "role": "Bowler",
+      "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/405000/405034.jpg",
+      "stats": {
+        "matches": 3,
+        "wickets": 2,
+        "econ": 9.71,
+        "avg": 55,
+        "bb": "1/30"
+      }
+    },
+    {
+      "name": "Praful Hinge",
+      "country": "IND",
+      "role": "Bowler",
+      "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/415600/415638.jpg",
+      "stats": {
+        "matches": 7,
+        "wickets": 14,
+        "econ": 11.73,
+        "avg": 21.79,
+        "bb": "4/34"
+      }
+    },
+    {
+      "name": "David Payne",
+      "country": "ENG",
+      "role": "Bowler",
+      "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/412400/412425.jpg",
+      "stats": {
+        "matches": 2,
+        "wickets": 2,
+        "econ": 14,
+        "avg": 35,
+        "bb": "2/35"
+      }
+    },
+    {
+      "name": "Jack Edwards",
+      "country": "AUS",
+      "role": "All-Rounder",
+      "photoUrl": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/422800/422839.jpg",
+      "stats": {
+        "matches": 0,
+        "wickets": 0,
+        "econ": 0,
+        "runs": 0,
+        "sr": 0
+      }
+    }
+  ]
+}

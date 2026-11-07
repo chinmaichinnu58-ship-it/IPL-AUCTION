@@ -1,0 +1,32 @@
+{
+  "name": "ipl-auction-simulator-v2",
+  "version": "2.0.0",
+  "private": true,
+  "workspaces": ["client"],
+  "scripts": {
+    "dev": "concurrently -k -n API,WEB -c cyan,magenta \"npm:dev:server\" \"npm:dev:client\"",
+    "dev:server": "node server/index.js",
+    "dev:client": "npm --workspace client run dev -- --host 0.0.0.0",
+    "build": "npm --workspace client run build",
+    "test": "vitest run",
+    "test:integration": "vitest run --config vitest.integration.config.mjs",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "axios": "^1.17.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "mongoose": "^8.3.1",
+    "pdfkit": "^0.15.0",
+    "socket.io": "^4.8.3"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.56.1",
+    "autoprefixer": "^10.4.21",
+    "concurrently": "^10.0.6",
+    "postcss": "^8.5.6",
+    "tailwindcss": "^3.4.17",
+    "vitest": "^3.2.4"
+  }
+}

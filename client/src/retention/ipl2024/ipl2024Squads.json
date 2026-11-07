@@ -1,0 +1,989 @@
+﻿{
+    "season":  2024,
+    "teams":  {
+                  "CSK":  [
+                              {
+                                  "name":  "MS Dhoni",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/319900/319946.3.png"
+                              },
+                              {
+                                  "name":  "Moeen Ali",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/383100/383142.1.png"
+                              },
+                              {
+                                  "name":  "Deepak Chahar",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/322700/322704.1.png"
+                              },
+                              {
+                                  "name":  "Tushar Deshpande",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/398600/398605.png"
+                              },
+                              {
+                                  "name":  "Shivam Dube",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/423400/423437.1.png"
+                              },
+                              {
+                                  "name":  "Ruturaj Gaikwad",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/423000/423084.1.png"
+                              },
+                              {
+                                  "name":  "Rajvardhan Hangargekar",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/408800/408836.png"
+                              },
+                              {
+                                  "name":  "Ravindra Jadeja",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/423000/423091.2.png"
+                              },
+                              {
+                                  "name":  "Ajay Mandal",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/397400/397422.4.png"
+                              },
+                              {
+                                  "name":  "Mukesh Choudhary",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/398600/398614.5.png"
+                              },
+                              {
+                                  "name":  "Ajinkya Rahane",
+                                  "photoUrl":  null
+                              },
+                              {
+                                  "name":  "Shaik Rasheed",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/345000/345086.1.png"
+                              },
+                              {
+                                  "name":  "Mitchell Santner",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/383100/383180.1.png"
+                              },
+                              {
+                                  "name":  "Simarjeet Singh",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/399200/399249.2.png"
+                              },
+                              {
+                                  "name":  "Nishant Sindhu",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/345000/345097.1.png"
+                              },
+                              {
+                                  "name":  "Prashant Solanki",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/409800/409817.png"
+                              },
+                              {
+                                  "name":  "Maheesh Theekshana",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/347800/347825.1.png"
+                              },
+                              {
+                                  "name":  "Rachin Ravindra",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/383100/383182.1.png"
+                              },
+                              {
+                                  "name":  "Shardul Thakur",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/322600/322696.1.png"
+                              },
+                              {
+                                  "name":  "Daryl Mitchell",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/383100/383147.2.png"
+                              },
+                              {
+                                  "name":  "Sameer Rizvi",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/397400/397425.4.png"
+                              },
+                              {
+                                  "name":  "Mustafizur Rahman",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/319700/319734.3.png"
+                              },
+                              {
+                                  "name":  "Avanish Rao Aravelly",
+                                  "photoUrl":  null
+                              }
+                          ],
+                  "DC":  [
+                             {
+                                 "name":  "Rishabh Pant",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/323000/323036.1.png"
+                             },
+                             {
+                                 "name":  "Pravin Dubey",
+                                 "photoUrl":  null
+                             },
+                             {
+                                 "name":  "David Warner",
+                                 "photoUrl":  null
+                             },
+                             {
+                                 "name":  "Vicky Ostwal",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/408800/408829.png"
+                             },
+                             {
+                                 "name":  "Prithvi Shaw",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/322600/322622.1.png"
+                             },
+                             {
+                                 "name":  "Anrich Nortje",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/322000/322080.1.png"
+                             },
+                             {
+                                 "name":  "Abishek Porel",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/393400/393462.2.png"
+                             },
+                             {
+                                 "name":  "Kuldeep Yadav",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/423400/423435.1.png"
+                             },
+                             {
+                                 "name":  "Axar Patel",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/423400/423432.1.png"
+                             },
+                             {
+                                 "name":  "Jake Fraser-McGurk",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/387500/387523.6.png"
+                             },
+                             {
+                                 "name":  "Lalit Yadav",
+                                 "photoUrl":  null
+                             },
+                             {
+                                 "name":  "Khaleel Ahmed",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/322200/322268.1.png"
+                             },
+                             {
+                                 "name":  "Mitchell Marsh",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/385700/385798.1.png"
+                             },
+                             {
+                                 "name":  "Ishant Sharma",
+                                 "photoUrl":  null
+                             },
+                             {
+                                 "name":  "Yash Dhull",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/339100/339162.1.png"
+                             },
+                             {
+                                 "name":  "Mukesh Kumar",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/373900/373907.1.png"
+                             },
+                             {
+                                 "name":  "Tristan Stubbs",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/348500/348577.1.png"
+                             },
+                             {
+                                 "name":  "Ricky Bhui",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/314800/314834.jpg"
+                             },
+                             {
+                                 "name":  "Kumar Kushagra",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/398600/398618.5.png"
+                             },
+                             {
+                                 "name":  "Rasikh Dar",
+                                 "photoUrl":  null
+                             },
+                             {
+                                 "name":  "Jhye Richardson",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/321500/321591.3.png"
+                             },
+                             {
+                                 "name":  "Sumit Kumar",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/380600/380669.1.png"
+                             },
+                             {
+                                 "name":  "Shai Hope",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/423400/423419.1.png"
+                             },
+                             {
+                                 "name":  "Swastik Chhikara",
+                                 "photoUrl":  null
+                             }
+                         ],
+                  "GT":  [
+                             {
+                                 "name":  "Shubman Gill",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/423000/423077.1.png"
+                             },
+                             {
+                                 "name":  "David Miller",
+                                 "photoUrl":  null
+                             },
+                             {
+                                 "name":  "Matthew Wade",
+                                 "photoUrl":  null
+                             },
+                             {
+                                 "name":  "Wriddhiman Saha",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/323000/323033.1.png"
+                             },
+                             {
+                                 "name":  "Kane Williamson",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/383100/383172.1.png"
+                             },
+                             {
+                                 "name":  "Abhinav Manohar",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/399200/399248.2.png"
+                             },
+                             {
+                                 "name":  "Sai Sudharsan",
+                                 "photoUrl":  null
+                             },
+                             {
+                                 "name":  "Darshan Nalkande",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/357400/357411.3.png"
+                             },
+                             {
+                                 "name":  "Vijay Shankar",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/322600/322613.1.png"
+                             },
+                             {
+                                 "name":  "Jayant Yadav",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/322500/322553.1.png"
+                             },
+                             {
+                                 "name":  "Rahul Tewatia",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/322200/322269.1.png"
+                             },
+                             {
+                                 "name":  "Noor Ahmad",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/383200/383239.1.png"
+                             },
+                             {
+                                 "name":  "Sai Kishore",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/362500/362558.6.png"
+                             },
+                             {
+                                 "name":  "Rashid Khan",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/383200/383228.1.png"
+                             },
+                             {
+                                 "name":  "Joshua Little",
+                                 "photoUrl":  null
+                             },
+                             {
+                                 "name":  "Mohit Sharma",
+                                 "photoUrl":  null
+                             },
+                             {
+                                 "name":  "Azmatullah Omarzai",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/383200/383229.1.png"
+                             },
+                             {
+                                 "name":  "Umesh Yadav",
+                                 "photoUrl":  null
+                             },
+                             {
+                                 "name":  "Shahrukh Khan",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/359700/359756.1.png"
+                             },
+                             {
+                                 "name":  "Sushant Mishra",
+                                 "photoUrl":  null
+                             },
+                             {
+                                 "name":  "Kartik Tyagi",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/339100/339150.1.png"
+                             },
+                             {
+                                 "name":  "Manav Suthar",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/398600/398616.5.png"
+                             },
+                             {
+                                 "name":  "Spencer Johnson",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/390900/390920.2.png"
+                             },
+                             {
+                                 "name":  "Sandeep Warrier",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/359700/359763.1.png"
+                             },
+                             {
+                                 "name":  "BR Sharath",
+                                 "photoUrl":  null
+                             }
+                         ],
+                  "KKR":  [
+                              {
+                                  "name":  "Shreyas Iyer",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/423400/423436.1.png"
+                              },
+                              {
+                                  "name":  "Nitish Rana",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/323000/323054.1.png"
+                              },
+                              {
+                                  "name":  "Rinku Singh",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/341000/341043.1.png"
+                              },
+                              {
+                                  "name":  "Rahmanullah Gurbaz",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/383200/383237.1.png"
+                              },
+                              {
+                                  "name":  "Phil Salt",
+                                  "photoUrl":  null
+                              },
+                              {
+                                  "name":  "Sunil Narine",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/320100/320119.1.png"
+                              },
+                              {
+                                  "name":  "Suyash Sharma",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/358000/358041.1.png"
+                              },
+                              {
+                                  "name":  "Anukul Roy",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/341000/341041.1.png"
+                              },
+                              {
+                                  "name":  "Andre Russell",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/405300/405306.2.png"
+                              },
+                              {
+                                  "name":  "Venkatesh Iyer",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/337100/337187.1.png"
+                              },
+                              {
+                                  "name":  "Harshit Rana",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/358000/358042.3.png"
+                              },
+                              {
+                                  "name":  "Vaibhav Arora",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/389500/389547.5.png"
+                              },
+                              {
+                                  "name":  "Varun Chakravarthy",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/331100/331167.1.png"
+                              },
+                              {
+                                  "name":  "KS Bharat",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/390500/390536.2.png"
+                              },
+                              {
+                                  "name":  "Chetan Sakariya",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/380600/380674.6.png"
+                              },
+                              {
+                                  "name":  "Mitchell Starc",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/390900/390978.5.png"
+                              },
+                              {
+                                  "name":  "Angkrish Raghuvanshi",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/345000/345093.1.png"
+                              },
+                              {
+                                  "name":  "Ramandeep Singh",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/380600/380670.5.png"
+                              },
+                              {
+                                  "name":  "Sherfane Rutherford",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/423400/423416.1.png"
+                              },
+                              {
+                                  "name":  "Manish Pandey",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/323000/323052.1.png"
+                              },
+                              {
+                                  "name":  "Mujeeb Ur Rahman",
+                                  "photoUrl":  null
+                              },
+                              {
+                                  "name":  "Dushmantha Chameera",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/319800/319862.2.png"
+                              },
+                              {
+                                  "name":  "Sakib Hussain",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/387600/387604.1.png"
+                              }
+                          ],
+                  "LSG":  [
+                              {
+                                  "name":  "KL Rahul",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/423000/423079.1.png"
+                              },
+                              {
+                                  "name":  "Quinton de Kock",
+                                  "photoUrl":  null
+                              },
+                              {
+                                  "name":  "Nicholas Pooran",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/320100/320109.2.png"
+                              },
+                              {
+                                  "name":  "Ayush Badoni",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/411800/411842.png"
+                              },
+                              {
+                                  "name":  "Kyle Mayers",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/322000/322024.1.png"
+                              },
+                              {
+                                  "name":  "Marcus Stoinis",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/321500/321596.2.png"
+                              },
+                              {
+                                  "name":  "Deepak Hooda",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/345000/345083.1.png"
+                              },
+                              {
+                                  "name":  "Devdutt Padikkal",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/322200/322229.1.png"
+                              },
+                              {
+                                  "name":  "Ravi Bishnoi",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/423400/423439.1.png"
+                              },
+                              {
+                                  "name":  "Naveen-ul-Haq",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/383200/383238.1.png"
+                              },
+                              {
+                                  "name":  "Krunal Pandya",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/322600/322614.1.png"
+                              },
+                              {
+                                  "name":  "Yudhvir Singh",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/415300/415390.5.png"
+                              },
+                              {
+                                  "name":  "Prerak Mankad",
+                                  "photoUrl":  null
+                              },
+                              {
+                                  "name":  "Yash Thakur",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/392800/392812.2.png"
+                              },
+                              {
+                                  "name":  "Amit Mishra",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/323000/323053.1.png"
+                              },
+                              {
+                                  "name":  "Shamar Joseph",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/423400/423418.1.png"
+                              },
+                              {
+                                  "name":  "Mayank Yadav",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/423400/423443.1.png"
+                              },
+                              {
+                                  "name":  "Mohsin Khan",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/397200/397280.4.png"
+                              },
+                              {
+                                  "name":  "K Gowtham",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/392800/392891.5.png"
+                              },
+                              {
+                                  "name":  "Shivam Mavi",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/341000/341042.1.png"
+                              },
+                              {
+                                  "name":  "Arshin Kulkarni",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/409100/409181.1.png"
+                              },
+                              {
+                                  "name":  "M Siddharth",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/330900/330975.5.png"
+                              },
+                              {
+                                  "name":  "Ashton Turner",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/321500/321560.1.png"
+                              },
+                              {
+                                  "name":  "David Willey",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/322900/322904.1.png"
+                              },
+                              {
+                                  "name":  "Mohd Arshad Khan",
+                                  "photoUrl":  null
+                              }
+                          ],
+                  "MI":  [
+                             {
+                                 "name":  "Hardik Pandya",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/388300/388343.5.png"
+                             },
+                             {
+                                 "name":  "Rohit Sharma",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/423000/423085.1.png"
+                             },
+                             {
+                                 "name":  "Dewald Brevis",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/335100/335134.1.png"
+                             },
+                             {
+                                 "name":  "Suryakumar Yadav",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/331100/331163.1.png"
+                             },
+                             {
+                                 "name":  "Ishan Kishan",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/423400/423433.1.png"
+                             },
+                             {
+                                 "name":  "Tilak Varma",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/423400/423434.1.png"
+                             },
+                             {
+                                 "name":  "Tim David",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/340300/340305.1.png"
+                             },
+                             {
+                                 "name":  "Vishnu Vinod",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/359700/359774.1.png"
+                             },
+                             {
+                                 "name":  "Arjun Tendulkar",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/359700/359770.1.png"
+                             },
+                             {
+                                 "name":  "Shams Mulani",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/381300/381390.1.png"
+                             },
+                             {
+                                 "name":  "Nehal Wadhera",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/381300/381388.1.png"
+                             },
+                             {
+                                 "name":  "Jasprit Bumrah",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/319900/319940.2.png"
+                             },
+                             {
+                                 "name":  "Kumar Kartikeya",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/359700/359773.1.png"
+                             },
+                             {
+                                 "name":  "Piyush Chawla",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/322200/322272.1.png"
+                             },
+                             {
+                                 "name":  "Akash Madhwal",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/381300/381394.1.png"
+                             },
+                             {
+                                 "name":  "Luke Wood",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/324300/324367.1.png"
+                             },
+                             {
+                                 "name":  "Romario Shepherd",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/423400/423421.1.png"
+                             },
+                             {
+                                 "name":  "Gerald Coetzee",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/348500/348579.1.png"
+                             },
+                             {
+                                 "name":  "Shreyas Gopal",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/322200/322275.1.png"
+                             },
+                             {
+                                 "name":  "Nuwan Thushara",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/381300/381395.7.png"
+                             },
+                             {
+                                 "name":  "Naman Dhir",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/423400/423442.1.png"
+                             },
+                             {
+                                 "name":  "Anshul Kamboj",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/423200/423299.1.png"
+                             },
+                             {
+                                 "name":  "Mohammad Nabi",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/381900/381920.2.png"
+                             },
+                             {
+                                 "name":  "Shivalik Sharma",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/381300/381385.1.png"
+                             },
+                             {
+                                 "name":  "Kwena Maphaka",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/339500/339569.6.png"
+                             }
+                         ],
+                  "RCB":  [
+                              {
+                                  "name":  "Faf du Plessis",
+                                  "photoUrl":  null
+                              },
+                              {
+                                  "name":  "Glenn Maxwell",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/389500/389563.5.png"
+                              },
+                              {
+                                  "name":  "Virat Kohli",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/423000/423082.1.png"
+                              },
+                              {
+                                  "name":  "Rajat Patidar",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/390500/390563.2.png"
+                              },
+                              {
+                                  "name":  "Anuj Rawat",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/359700/359757.1.png"
+                              },
+                              {
+                                  "name":  "Dinesh Karthik",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/319900/319934.2.png"
+                              },
+                              {
+                                  "name":  "Suyash Prabhudessai",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/359700/359758.1.png"
+                              },
+                              {
+                                  "name":  "Will Jacks",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/383100/383155.1.png"
+                              },
+                              {
+                                  "name":  "Mahipal Lomror",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/393200/393298.2.png"
+                              },
+                              {
+                                  "name":  "Karn Sharma",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/399200/399232.2.png"
+                              },
+                              {
+                                  "name":  "Manoj Bhandage",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/359700/359766.1.png"
+                              },
+                              {
+                                  "name":  "Mayank Dagar",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/356800/356822.1.png"
+                              },
+                              {
+                                  "name":  "Vijaykumar Vyshak",
+                                  "photoUrl":  null
+                              },
+                              {
+                                  "name":  "Akash Deep",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/403300/403361.2.png"
+                              },
+                              {
+                                  "name":  "Mohammed Siraj",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/423000/423086.1.png"
+                              },
+                              {
+                                  "name":  "Reece Topley",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/383100/383150.1.png"
+                              },
+                              {
+                                  "name":  "Himanshu Sharma",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/357600/357624.4.jpg"
+                              },
+                              {
+                                  "name":  "Rajan Kumar",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/359700/359762.1.png"
+                              },
+                              {
+                                  "name":  "Cameron Green",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/321500/321569.2.png"
+                              },
+                              {
+                                  "name":  "Alzarri Joseph",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/423000/423048.1.png"
+                              },
+                              {
+                                  "name":  "Yash Dayal",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/387500/387586.4.png"
+                              },
+                              {
+                                  "name":  "Tom Curran",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/397100/397153.5.png"
+                              },
+                              {
+                                  "name":  "Lockie Ferguson",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/383100/383174.1.png"
+                              },
+                              {
+                                  "name":  "Swapnil Singh",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/384200/384254.1.png"
+                              },
+                              {
+                                  "name":  "Saurav Chauhan",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/380600/380688.1.png"
+                              }
+                          ],
+                  "RR":  [
+                             {
+                                 "name":  "Sanju Samson",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/423400/423438.1.png"
+                             },
+                             {
+                                 "name":  "Jos Buttler",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/383100/383143.1.png"
+                             },
+                             {
+                                 "name":  "Shimron Hetmyer",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/423400/423413.2.png"
+                             },
+                             {
+                                 "name":  "Yashasvi Jaiswal",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/423000/423081.1.png"
+                             },
+                             {
+                                 "name":  "Dhruv Jurel",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/423000/423076.1.png"
+                             },
+                             {
+                                 "name":  "Riyan Parag",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/370900/370935.1.png"
+                             },
+                             {
+                                 "name":  "Donovan Ferreira",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/406000/406033.png"
+                             },
+                             {
+                                 "name":  "Kunal Rathore",
+                                 "photoUrl":  null
+                             },
+                             {
+                                 "name":  "Ravichandran Ashwin",
+                                 "photoUrl":  null
+                             },
+                             {
+                                 "name":  "Kuldeep Sen",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/398600/398620.4.png"
+                             },
+                             {
+                                 "name":  "Navdeep Saini",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/322700/322702.1.png"
+                             },
+                             {
+                                 "name":  "Sandeep Sharma",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/323000/323055.1.png"
+                             },
+                             {
+                                 "name":  "Trent Boult",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/383100/383185.1.png"
+                             },
+                             {
+                                 "name":  "Yuzvendra Chahal",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/319900/319955.1.png"
+                             },
+                             {
+                                 "name":  "Tanush Kotian",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/390300/390330.2.png"
+                             },
+                             {
+                                 "name":  "Avesh Khan",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/322200/322244.1.png"
+                             },
+                             {
+                                 "name":  "Rovman Powell",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/423400/423420.1.png"
+                             },
+                             {
+                                 "name":  "Shubham Dubey",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/398200/398224.5.png"
+                             },
+                             {
+                                 "name":  "Tom Kohler-Cadmore",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/325900/325917.1.png"
+                             },
+                             {
+                                 "name":  "Abid Mushtaq",
+                                 "photoUrl":  null
+                             },
+                             {
+                                 "name":  "Nandre Burger",
+                                 "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/388400/388421.5.png"
+                             }
+                         ],
+                  "PBKS":  [
+                               {
+                                   "name":  "Shikhar Dhawan",
+                                   "photoUrl":  null
+                               },
+                               {
+                                   "name":  "Matthew Short",
+                                   "photoUrl":  null
+                               },
+                               {
+                                   "name":  "Prabhsimran Singh",
+                                   "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/358000/358040.1.png"
+                               },
+                               {
+                                   "name":  "Jitesh Sharma",
+                                   "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/380600/380690.1.png"
+                               },
+                               {
+                                   "name":  "Sikandar Raza",
+                                   "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/392200/392219.2.png"
+                               },
+                               {
+                                   "name":  "Rishi Dhawan",
+                                   "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/380600/380692.1.png"
+                               },
+                               {
+                                   "name":  "Liam Livingstone",
+                                   "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/383100/383152.1.png"
+                               },
+                               {
+                                   "name":  "Atharva Taide",
+                                   "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/358000/358044.1.png"
+                               },
+                               {
+                                   "name":  "Arshdeep Singh",
+                                   "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/423400/423430.1.png"
+                               },
+                               {
+                                   "name":  "Nathan Ellis",
+                                   "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/329700/329711.2.png"
+                               },
+                               {
+                                   "name":  "Sam Curran",
+                                   "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/383100/383153.1.png"
+                               },
+                               {
+                                   "name":  "Kagiso Rabada",
+                                   "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/320300/320376.1.png"
+                               },
+                               {
+                                   "name":  "Harpreet Brar",
+                                   "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/381300/381368.1.png"
+                               },
+                               {
+                                   "name":  "Rahul Chahar",
+                                   "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/331100/331166.1.png"
+                               },
+                               {
+                                   "name":  "Harpreet Bhatia",
+                                   "photoUrl":  null
+                               },
+                               {
+                                   "name":  "Vidwath Kaverappa",
+                                   "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/381300/381371.3.png"
+                               },
+                               {
+                                   "name":  "Shivam Singh",
+                                   "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/381300/381366.3.png"
+                               },
+                               {
+                                   "name":  "Harshal Patel",
+                                   "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/381300/381372.1.png"
+                               },
+                               {
+                                   "name":  "Chris Woakes",
+                                   "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/397100/397150.5.png"
+                               },
+                               {
+                                   "name":  "Ashutosh Sharma",
+                                   "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/380600/380694.1.png"
+                               },
+                               {
+                                   "name":  "Vishwanath Pratap Singh",
+                                   "photoUrl":  null
+                               },
+                               {
+                                   "name":  "Shashank Singh",
+                                   "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/380600/380696.1.png"
+                               },
+                               {
+                                   "name":  "Tanay Thyagarajan",
+                                   "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/381300/381375.1.png"
+                               },
+                               {
+                                   "name":  "Prince Choudhary",
+                                   "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/381300/381376.1.png"
+                               },
+                               {
+                                   "name":  "Rilee Rossouw",
+                                   "photoUrl":  null
+                               }
+                           ],
+                  "SRH":  [
+                              {
+                                  "name":  "Abdul Samad",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/339100/339145.1.png"
+                              },
+                              {
+                                  "name":  "Abhishek Sharma",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/423400/423429.1.png"
+                              },
+                              {
+                                  "name":  "Aiden Markram",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/322000/322067.1.png"
+                              },
+                              {
+                                  "name":  "Marco Jansen",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/337100/337189.1.png"
+                              },
+                              {
+                                  "name":  "Rahul Tripathi",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/356800/356821.5.png"
+                              },
+                              {
+                                  "name":  "Washington Sundar",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/322600/322619.1.png"
+                              },
+                              {
+                                  "name":  "Glenn Phillips",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/383100/383167.1.png"
+                              },
+                              {
+                                  "name":  "Sanvir Singh",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/359700/359765.1.png"
+                              },
+                              {
+                                  "name":  "Heinrich Klaasen",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/322000/322073.1.png"
+                              },
+                              {
+                                  "name":  "Bhuvneshwar Kumar",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/423800/423869.1.png"
+                              },
+                              {
+                                  "name":  "Mayank Agarwal",
+                                  "photoUrl":  null
+                              },
+                              {
+                                  "name":  "T Natarajan",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/322600/322699.1.png"
+                              },
+                              {
+                                  "name":  "Anmolpreet Singh",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/358000/358038.1.png"
+                              },
+                              {
+                                  "name":  "Mayank Markande",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/355400/355403.1.png"
+                              },
+                              {
+                                  "name":  "Upendra Singh Yadav",
+                                  "photoUrl":  null
+                              },
+                              {
+                                  "name":  "Umran Malik",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/343200/343263.1.png"
+                              },
+                              {
+                                  "name":  "Nitish Kumar Reddy",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/423400/423441.1.png"
+                              },
+                              {
+                                  "name":  "Fazalhaq Farooqi",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/383200/383236.1.png"
+                              },
+                              {
+                                  "name":  "Shahbaz Ahmed",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/340300/340313.1.png"
+                              },
+                              {
+                                  "name":  "Travis Head",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/321500/321584.2.png"
+                              },
+                              {
+                                  "name":  "Wanindu Hasaranga",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/322900/322946.1.png"
+                              },
+                              {
+                                  "name":  "Pat Cummins",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/390900/390954.5.png"
+                              },
+                              {
+                                  "name":  "Jaydev Unadkat",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/399700/399715.2.png"
+                              },
+                              {
+                                  "name":  "Akash Singh",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/299000/299091.5.png"
+                              },
+                              {
+                                  "name":  "Jhathavedh Subramanyan",
+                                  "photoUrl":  "https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/361800/361882.6.png"
+                              }
+                          ]
+              }
+}

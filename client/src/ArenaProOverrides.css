@@ -1,0 +1,130 @@
+
+/* === IPL ARENA 2026: cohesive desktop-first visual correction === */
+:root { --arena-bg:#070910; --arena-panel:#111827; --arena-line:rgba(255,255,255,.10); --arena-gold:#f5a623; --arena-orange:#ff7417; }
+html, body, #root { min-height:100%; background:var(--arena-bg); }
+button, input, select { font:inherit; }
+.pro-home-screen, .pro-lobby-screen, .pro-auction-screen { isolation:isolate; }
+.pro-home-topbar, .pro-lobby-topbar, .pro-auction-topbar { min-height:64px; padding-inline:clamp(18px,3vw,54px); }
+.pro-home-main { width:min(100%,1760px); max-width:1760px; padding:clamp(14px,2vh,24px) clamp(16px,3vw,48px); gap:clamp(12px,1.6vh,18px); }
+.pro-home-dashboard { grid-template-columns:minmax(0,1.3fr) minmax(360px,.82fr); gap:clamp(14px,1.5vw,24px); }
+.pro-home-surface { border-radius:24px; padding:clamp(20px,2vw,34px); box-shadow:0 24px 70px rgba(0,0,0,.34),inset 0 1px rgba(255,255,255,.045); transition:border-color .25s ease,transform .25s ease; }
+.pro-home-surface:hover { border-color:rgba(245,166,35,.25); }
+.pro-home-team-grid { gap:12px; }
+.pro-home-team-tile { min-height:clamp(118px,14vh,158px); border-radius:19px; transition:transform .24s cubic-bezier(.2,.8,.2,1),box-shadow .24s,border-color .24s; }
+.pro-home-team-tile:hover { transform:translateY(-5px) scale(1.015); box-shadow:0 18px 38px rgba(0,0,0,.34),0 0 22px color-mix(in srgb,var(--franchise-color) 24%,transparent); }
+.pro-home-team-tile.selected { box-shadow:0 0 0 1px var(--franchise-color),0 15px 40px color-mix(in srgb,var(--franchise-color) 18%,transparent); }
+.pro-home-footer { padding:12px clamp(16px,3vw,48px); }
+.pro-lobby-screen { height:100dvh; min-height:680px; overflow:hidden; display:flex; flex-direction:column; }
+.pro-lobby-main { width:100%; max-width:1760px; flex:1; min-height:0; margin:0 auto; padding:clamp(10px,1.5vh,18px) clamp(16px,3vw,48px); gap:clamp(10px,1.25vh,15px); display:flex; flex-direction:column; }
+.lobby-command-hero { min-height:clamp(118px,16vh,166px); padding:clamp(18px,2.2vw,30px) clamp(22px,3vw,44px); border-radius:22px; flex-shrink:0; }
+.lobby-hero-copy h1 { margin:8px 0 6px; font-size:clamp(2rem,4vw,3.6rem); }
+.lobby-hero-copy p { font-size:clamp(.8rem,1vw,.96rem); line-height:1.45; }
+.lobby-hero-stats { padding:14px 20px; gap:24px; }
+.pro-invite-card { flex-shrink:0; padding:9px 14px; }
+.pro-invite-input, .pro-icon-btn, .pro-share-btn { min-height:42px; }
+.pro-lobby-grid-layout { display:grid; grid-template-columns:minmax(0,1.12fr) minmax(350px,.88fr); flex:1; min-height:0; gap:14px; }
+.pro-teams-card, .pro-activity-card { min-height:0; height:100%; padding:clamp(14px,1.5vw,22px); overflow:hidden; }
+.pro-card-header { margin-bottom:clamp(10px,1.4vh,16px); }
+.pro-franchise-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr)); gap:clamp(7px,.8vw,12px); height:calc(100% - 52px); align-content:stretch; }
+.pro-franchise-tile { min-height:0; padding:clamp(8px,1vh,13px) 5px; justify-content:center; gap:5px; }
+.pro-franchise-circle { width:clamp(42px,4vw,58px); height:clamp(42px,4vw,58px); }
+.pro-franchise-code-lbl { font-size:clamp(.72rem,.9vw,.9rem); }
+.pro-franchise-owner { font-size:clamp(.62rem,.72vw,.75rem); }
+.pro-tabs-bar { flex-shrink:0; }
+.pro-tab-body, .pro-feed-wrap { min-height:0; height:calc(100% - 52px); }
+.pro-feed-list { min-height:0; max-height:none; flex:1; overflow:auto; }
+.lobby-feed-empty { min-height:120px; }
+.pro-chat-bar { flex-shrink:0; }
+.pro-lobby-footer { display:none; }
+.pro-auction-main { width:min(100%,1760px); max-width:1760px; padding:clamp(12px,1.7vh,22px) clamp(14px,2.5vw,42px); gap:14px; }
+.pro-live-card { border-radius:26px; box-shadow:0 26px 80px rgba(0,0,0,.36),inset 0 1px rgba(255,255,255,.05); }
+.pro-player-name { letter-spacing:-.045em; }
+.pro-player-crest { width:clamp(104px,10vw,160px); height:clamp(104px,10vw,160px); overflow:hidden; position:relative; }
+.pro-player-crest img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; border-radius:inherit; z-index:1; }
+.pro-player-crest.has-headshot span { display:none; }
+.pro-sec-box { font-variant-numeric:tabular-nums; }
+.pro-sec-box.danger { animation:arenaTimerPulse .8s ease-in-out infinite alternate; }
+@keyframes arenaTimerPulse { from { box-shadow:0 0 0 0 rgba(255,65,85,.08); } to { box-shadow:0 0 0 7px rgba(255,65,85,.15),0 0 24px rgba(255,65,85,.28); } }
+.trade-backdrop { padding:clamp(8px,1.5vw,22px); align-items:stretch; }
+.trade-panel { width:min(1680px,100%); max-height:96dvh; height:96dvh; border-radius:26px; display:flex; flex-direction:column; overflow:hidden; }
+.trade-header { flex-shrink:0; padding:clamp(18px,2vw,30px) clamp(22px,2.5vw,42px); }
+.trade-layout { flex:1; min-height:0; overflow:auto; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:clamp(12px,1.4vw,22px); padding:clamp(12px,1.5vw,22px); }
+.trade-card { min-height:0; padding:clamp(14px,1.5vw,24px); }
+.trade-player-list { max-height:clamp(120px,20vh,230px); }
+.trade-footer { flex-shrink:0; }
+.team-command-dashboard { width:100%; max-width:none; }
+.team-command-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); gap:16px; }
+.team-command-card { min-height:260px; padding:20px; border-radius:20px; transition:transform .24s ease,border-color .24s ease,box-shadow .24s ease; }
+.team-command-card:hover { transform:translateY(-4px); border-color:rgba(245,166,35,.35); box-shadow:0 18px 44px rgba(0,0,0,.28); }
+@media (min-width:1100px) and (max-height:900px) {
+ .pro-home-main { padding-block:10px; }
+ .pro-home-surface { padding:18px 22px; }
+ .pro-home-team-tile { min-height:108px; }
+ .pro-lobby-main { padding-block:9px; }
+ .lobby-command-hero { min-height:112px; }
+ .pro-franchise-grid { gap:7px; }
+ .pro-franchise-circle { width:42px;height:42px; }
+ .pro-tab-body,.pro-feed-wrap { height:calc(100% - 44px); }
+}
+@media (max-width:900px) {
+ .pro-lobby-screen { height:auto; min-height:100dvh; overflow-y:auto; }
+ .pro-lobby-grid-layout { grid-template-columns:1fr; }
+ .pro-teams-card,.pro-activity-card { min-height:420px; }
+ .pro-franchise-grid { height:auto; grid-template-rows:none; grid-template-columns:repeat(5,minmax(0,1fr)); }
+ .pro-franchise-tile { min-height:112px; }
+ .pro-tab-body,.pro-feed-wrap { height:auto; min-height:320px; }
+ .trade-panel { height:auto; max-height:96dvh; overflow:auto; }
+ .trade-layout { overflow:visible; grid-template-columns:1fr; }
+}
+@media (max-width:560px) {
+ .pro-home-dashboard { grid-template-columns:1fr; }
+ .pro-home-team-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .pro-franchise-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .lobby-command-hero { flex-direction:column; align-items:flex-start; }
+ .lobby-hero-stats { width:100%; justify-content:space-around; }
+ .trade-player-list { grid-template-columns:1fr; }
+}
+@media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important; } }
+/* Franchise HQ and Playing XI: turn the narrow drawer into a full command workspace. */
+.aww-sidebar-overlay { z-index:13000; }
+.aww-sidebar { width:min(96vw,1680px); max-width:1680px; height:100dvh; padding:clamp(18px,2vw,34px); gap:clamp(12px,1.4vw,22px); border-left:1px solid rgba(245,166,35,.22); background:radial-gradient(ellipse at 0 0,rgba(249,115,22,.12),transparent 42%),linear-gradient(145deg,#141b2b,#090d17 72%); box-shadow:-30px 0 90px rgba(0,0,0,.48); }
+.sidebar-header { position:sticky;top:0;z-index:2;padding-bottom:14px;border-bottom:1px solid rgba(255,255,255,.1);background:linear-gradient(145deg,#141b2b,#111827); }
+.sidebar-title { font-size:clamp(1.2rem,2vw,2rem);letter-spacing:-.04em; }
+.sidebar-team-title img { height:clamp(44px,5vw,70px); }
+.sidebar-tabs { gap:8px; flex-shrink:0; }
+.sidebar-tabs button { min-height:48px; font-size:.9rem; border-radius:12px 12px 0 0; }
+.aww-sidebar .modal-scroll-area { min-height:0; overflow:auto; }
+.aww-sidebar .team-command-dashboard { padding:0; }
+.aww-sidebar .team-command-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr)); }
+/* Make player portraits scale cleanly when an image URL exists in the player record. */
+.pro-player-crest { background:linear-gradient(145deg,rgba(249,115,22,.22),rgba(124,58,237,.22)); border:1px solid rgba(245,166,35,.5); box-shadow:0 18px 48px rgba(0,0,0,.34); }
+.pro-player-crest img { object-position:center 20%; }
+/* Improve information density without shrinking tap targets. */
+.pro-tabs-bar button, .pro-tool-icon, .pro-timer-quick-btn, .pro-set-pill { transition:transform .18s ease,filter .18s ease,border-color .18s ease; }
+.pro-tabs-bar button:hover, .pro-tool-icon:hover, .pro-timer-quick-btn:hover, .pro-set-pill:hover { transform:translateY(-2px); filter:brightness(1.15); }
+
+/* Home landing hero + functional auction format selector */
+.pro-home-hero { position:relative; overflow:hidden; min-height:clamp(94px,12vh,132px); display:flex; align-items:center; justify-content:space-between; gap:22px; padding:clamp(15px,1.8vw,26px) clamp(20px,2.6vw,40px); border:1px solid rgba(255,255,255,.1); border-radius:22px; background:linear-gradient(110deg,rgba(23,30,47,.98),rgba(17,21,34,.95) 58%,rgba(50,27,22,.88)); box-shadow:0 18px 55px rgba(0,0,0,.28); animation:arenaEnter .65s cubic-bezier(.2,.75,.25,1) both; }
+.pro-home-hero::after { content:""; position:absolute; width:40%; height:220%; right:12%; top:-60%; transform:rotate(22deg); background:linear-gradient(90deg,transparent,rgba(245,166,35,.1),transparent); pointer-events:none; animation:arenaSweep 8s ease-in-out infinite; }
+.pro-home-hero-copy { position:relative;z-index:1; }
+.pro-home-hero-kicker { display:flex;align-items:center;gap:8px;color:#f5b544;font-size:.62rem;font-weight:900;letter-spacing:.16em; }
+.pro-home-hero-kicker i { width:7px;height:7px;border-radius:50%;background:#36d399;box-shadow:0 0 14px #36d399; }
+.pro-home-hero h1 { margin:7px 0 4px;color:#fff;font-size:clamp(1.55rem,3vw,2.55rem);line-height:1;letter-spacing:-.055em;font-weight:950; }
+.pro-home-hero h1 em { color:#f5a623;font-style:normal; }
+.pro-home-hero p { color:#a8b2c5;font-size:clamp(.72rem,.9vw,.88rem);line-height:1.4; }
+.pro-home-hero-metrics { position:relative;z-index:1;display:flex;gap:clamp(12px,2vw,30px);padding:12px 18px;border:1px solid rgba(255,255,255,.1);border-radius:16px;background:rgba(5,8,15,.42); }
+.pro-home-hero-metrics div { display:flex;flex-direction:column;gap:3px; }
+.pro-home-hero-metrics strong { color:#fff;font-size:clamp(1.05rem,1.6vw,1.5rem);font-weight:950; }
+.pro-home-hero-metrics span { color:#8793aa;font-size:.55rem;font-weight:900;letter-spacing:.12em;white-space:nowrap; }
+.pro-auction-mode-switch { display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 12px; }
+.pro-auction-mode-switch button { display:flex;flex-direction:column;gap:4px;align-items:flex-start;padding:10px 12px;border:1px solid rgba(255,255,255,.12);border-radius:12px;background:rgba(255,255,255,.035);color:#dfe5f2;text-align:left;cursor:pointer;transition:all .2s ease; }
+.pro-auction-mode-switch button strong { font-size:.66rem;letter-spacing:.08em; }
+.pro-auction-mode-switch button small { color:#8793aa;font-size:.62rem; }
+.pro-auction-mode-switch button.active { border-color:rgba(245,166,35,.7);background:linear-gradient(120deg,rgba(245,166,35,.18),rgba(255,116,23,.08));box-shadow:inset 0 0 0 1px rgba(245,166,35,.12),0 8px 22px rgba(245,166,35,.08); }
+.pro-auction-mode-switch button:hover { transform:translateY(-2px); }
+@keyframes arenaEnter { from {opacity:0;transform:translateY(12px)} to {opacity:1;transform:translateY(0)} }
+@keyframes arenaSweep { 0%,100%{transform:translateX(0) rotate(22deg);opacity:.35} 50%{transform:translateX(-28px) rotate(22deg);opacity:.9} }
+@media (max-width:900px) { .pro-home-hero { align-items:flex-start;flex-direction:column; } .pro-home-hero-metrics { width:100%;justify-content:space-around; } }
+
+.pro-auction-mode-switch button:disabled { opacity:.48;cursor:not-allowed;filter:saturate(.45); }
+.pro-auction-mode-switch button:disabled:hover { transform:none; }

@@ -1,0 +1,13 @@
+const express = require('express');
+const router = express.Router();
+const tradeController = require('../controllers/trade.controller');
+const { createRoomSessionMiddleware } = require('../services/sessionAuth');
+const requireRoomSession = createRoomSessionMiddleware();
+const requireHostSession = createRoomSessionMiddleware({ hostOnly: true });
+router.get('/settings/:roomId', tradeController.getSettings);
+router.patch('/window', requireHostSession, tradeController.updateSettings);
+router.get('/:roomId/:teamName', requireRoomSession, tradeController.listTrades);
+router.post('/propose', requireRoomSession, tradeController.proposeTrade);
+router.post('/:tradeId/respond', requireRoomSession, tradeController.respondToTrade);
+router.delete('/:tradeId', requireRoomSession, tradeController.cancelTrade);
+module.exports = router;
