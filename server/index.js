@@ -626,11 +626,11 @@ function startServerTimer(roomId, emitImmediate = true) {
     const r = roomStates[roomId];
     if (!r) {
       stopServerTimer(roomId);
-      return;
+      return false;
     }
     if (r.isPaused || r.rtmState?.active) {
       stopServerTimer(roomId);
-      return;
+      return false;
     }
     const deadline = Number(r.deadlineAt);
     const remaining = secondsRemaining(deadline, Date.now());
@@ -644,16 +644,25 @@ function startServerTimer(roomId, emitImmediate = true) {
         leadingTeam: r.leadingTeam,
         deadlineAt: new Date(deadline).toISOString()
       });
+      if (remaining <= 0) {
+        if (r.expiringDeadlineAt === deadline) return true;
+        r.expiringDeadlineAt = deadline;
+        stopServerTimer(roomId);
+        handleAuctionTimerExpiry(roomId);
+      }
+      return true;
     }
     if (remaining <= 0) {
-      if (r.expiringDeadlineAt === deadline) return;
+      if (r.expiringDeadlineAt === deadline) return false;
       r.expiringDeadlineAt = deadline;
       stopServerTimer(roomId);
       handleAuctionTimerExpiry(roomId);
     }
+    return false;
   };
   activeIntervals[roomId] = setInterval(tick, 200);
-  tick();
+  const initialTickEmitted = tick();
+  return Number(emitImmediate) + Number(initialTickEmitted);
 }
 
 async function publishAuctionAdvance(roomId, transition) {
@@ -777,8 +786,10 @@ io.on("connection", (socket) => {
       hostOnline: roomStates[roomId].hostOnline 
     });
 
+    let playerLoadSucceeded = false;
     try {
       await loadPlayers(roomId);
+      playerLoadSucceeded = true;
       const auctionState = await AuctionState.findOne({ roomId });
       if (auctionState) {
         if (auctionState.auctionStarted) roomStates[roomId].auctionStarted = true;
@@ -794,15 +805,11 @@ io.on("connection", (socket) => {
       console.error(`[joinRoom] loadPlayers error for ${roomId}:`, e.message);
     }
 
-    Promise.all([
-      SoldPlayer.countDocuments({ roomId }),
-      UnsoldPlayer.distinct("name", { roomId, recalled: { $ne: true } }).then(names => names.filter(Boolean).length)
-    ]).then(([soldCount, unsoldCount]) => {
+    const publishRoomSync = (soldCount, unsoldCount) => {
       const room = roomStates[roomId];
       if (!room) return;
       room.soldCount = soldCount;
       room.unsoldCount = unsoldCount;
-      AuctionState.updateOne({ roomId }, { $set: { soldCount, unsoldCount } }, { upsert: true }).catch(() => {});
       const sync = {
         auctionStarted: room.auctionStarted,
         soldCount,
@@ -810,12 +817,29 @@ io.on("connection", (socket) => {
         timerLimit: normalizeTimerLimit(room.nextTimerLimit, normalizeTimerLimit(room.timerLimit, AUCTION_TIMER_SECONDS)),
         activeTimerLimit: normalizeTimerLimit(room.timerLimit, AUCTION_TIMER_SECONDS),
         timeLeft: room.deadlineAt ? secondsRemaining(room.deadlineAt, Date.now()) : room.timeLeft,
+        isPaused: room.isPaused,
         deadlineAt: room.deadlineAt ? new Date(room.deadlineAt).toISOString() : null
       };
       if (typeof callback === "function") callback(sync);
       socket.emit("timerConfig", sync);
       socket.emit("auctionCounts", { soldCount, unsoldCount });
-    }).catch(err => console.error("Could not sync auction counters:", err.message));
+    };
+
+    if (playerLoadSucceeded) {
+      // loadPlayers already refreshed and persisted these room-scoped counters.
+      // Reuse that snapshot instead of repeating both queries and the write.
+      const room = roomStates[roomId];
+      publishRoomSync(Number(room?.soldCount || 0), Number(room?.unsoldCount || 0));
+    } else {
+      // Preserve the previous recovery path if player hydration failed.
+      Promise.all([
+        SoldPlayer.countDocuments({ roomId }),
+        UnsoldPlayer.distinct("name", { roomId, recalled: { $ne: true } }).then(names => names.filter(Boolean).length)
+      ]).then(([soldCount, unsoldCount]) => {
+        publishRoomSync(soldCount, unsoldCount);
+        AuctionState.updateOne({ roomId }, { $set: { soldCount, unsoldCount } }, { upsert: true }).catch(() => {});
+      }).catch(err => console.error("Could not sync auction counters:", err.message));
+    }
 
     if (roomStates[roomId].auctionStarted) {
       socket.emit("auctionStartedGlobally");
@@ -1096,8 +1120,16 @@ io.on("connection", (socket) => {
       perf.mongoAuctionStateUpdateMs = Number((performance.now() - mongoUpdateStartedAt).toFixed(2));
     }
     const broadcastStartedAt = performance.now();
-    io.to(roomId).emit("updateAuction", { newBid, teamName, timeLeft: room.timeLeft });
-    startServerTimer(roomId, true);
+    io.to(roomId).emit("updateAuction", {
+      newBid,
+      teamName,
+      timeLeft: room.timeLeft,
+      timerLimit: room.timerLimit,
+      deadlineAt: new Date(room.deadlineAt).toISOString()
+    });
+    // updateAuction now carries the immediate timer reset; the timer emits its
+    // normal subsequent ticks and only emits here if its computed value differs.
+    const timerBroadcasts = startServerTimer(roomId, false) || 0;
     if (devPerfEnabled) {
       console.info("[PERF][bid-broadcast]", {
         bidPerfId,
@@ -1106,7 +1138,7 @@ io.on("connection", (socket) => {
         teamName,
         serverBroadcastDispatchMs: Number((performance.now() - broadcastStartedAt).toFixed(2)),
         fromServerReceiveToBroadcastMs: Number((performance.now() - bidReceivedAt).toFixed(2)),
-        roomEventsEmitted: 2,
+        roomEventsEmitted: 1 + timerBroadcasts,
         ...perf
       });
     }
@@ -1256,6 +1288,9 @@ app.use("/api/report", reportRoutes);
 app.use("/api/trades", tradeRoutes);
 app.use('/api/analysis', analysisRoutes);
 
+app.get("/health", (_req, res) => {
+  res.status(200).json({ status: "ok" });
+});
 
 const publicPath = path.join(__dirname, "../client/public");
 if (require("fs").existsSync(publicPath)) {
@@ -1298,7 +1333,7 @@ mongoose
         });
       });
     }
-    server.listen(process.env.PORT || 5000, () => {
+    server.listen(process.env.PORT || 5000, "0.0.0.0", () => {
       console.log(`🚀 Master Authoritative Server active on port ${process.env.PORT || 5000}`);
     });
   })
