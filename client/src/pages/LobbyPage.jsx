@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react';
 import api from '../services/api';
 import socket from '../services/socket';
+import { getRoomInviteUrl } from '../services/roomInvite';
 import './LobbyPage.css';
 
 const ALL_IPL_TEAMS = [
@@ -252,7 +253,7 @@ function LobbyPage({ roomCode, userTeam, isHost, onStartAuction, onGoToRetention
     };
   }, []);
 
-  const inviteUrl = `${window.location.origin}/lobby/${encodeURIComponent(roomCode || "")}`;
+  const inviteUrl = getRoomInviteUrl(roomCode);
 
   const updateTeamManagerMap = useCallback((newEntries) => {
     if (!newEntries || Object.keys(newEntries).length === 0) return;

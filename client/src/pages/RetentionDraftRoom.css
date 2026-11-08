@@ -63,6 +63,9 @@
   white-space: nowrap;
 }
 .draft-room-code { display: flex; align-items: center; gap: 7px; }
+.draft-room-invite { display: flex; align-items: center; gap: 7px; }
+.draft-room-invite > span:first-child { color: #747d86; font: 700 8px 'DM Sans',sans-serif; letter-spacing: .12em; }
+.draft-room-invite .draft-secondary-action { min-height: 27px; padding: 0 8px; font-size: 9px; white-space: nowrap; }
 .draft-room-code > span,
 .draft-progress-label > span { color: #747d86; font: 700 8px 'DM Sans',sans-serif; letter-spacing: .12em; }
 .draft-room-code strong { color: #f3f4f6; font: 700 12px 'Space Grotesk',sans-serif; letter-spacing: .08em; }

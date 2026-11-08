@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import api from "../services/api";
 import socket from "../services/socket";
+import { getRoomInviteUrl } from "../services/roomInvite";
 import completeSquads from "../retention/ipl2024/completeSquads.json";
 import retainedPlayersJson from "../retainedPlayers.json";
 import "./RetentionPage.css";
@@ -210,6 +211,7 @@ function RetentionPage({ roomCode, userTeam = "RCB", isHost = false, onBackToLob
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [copyState, setCopyState] = useState("Copy");
+  const [inviteCopyState, setInviteCopyState] = useState("Copy invite link");
 
   const teamMeta = useMemo(() => {
     return ALL_IPL_TEAMS.find((t) => t.code === userTeam) || ALL_IPL_TEAMS[0];
@@ -694,6 +696,17 @@ function RetentionPage({ roomCode, userTeam = "RCB", isHost = false, onBackToLob
     }
   };
 
+  const handleCopyInvite = async () => {
+    const inviteUrl = getRoomInviteUrl(roomCode);
+    try {
+      await navigator.clipboard.writeText(inviteUrl);
+      setInviteCopyState("Invite link copied ✓");
+      setTimeout(() => setInviteCopyState("Copy invite link"), 2200);
+    } catch {
+      window.prompt("Copy this invite link and send it to your friends:", inviteUrl);
+    }
+  };
+
   const totalConfirmed = lobbyData?.confirmedTeams ?? 0;
   const isConfirmedMyTeam = Boolean(currentTeamStatus?.retentionConfirmed);
   const isAllConfirmed = totalConfirmed === 10;
@@ -731,6 +744,14 @@ function RetentionPage({ roomCode, userTeam = "RCB", isHost = false, onBackToLob
             <strong>{roomCode || "------"}</strong>
             <button type="button" onClick={handleCopyCode}>{copyState}</button>
           </div>
+          {isCustomMode && (
+            <div className="draft-room-invite">
+              <span>SHARE ROOM</span>
+              <button type="button" className="draft-secondary-action" onClick={handleCopyInvite} aria-live="polite">
+                {inviteCopyState}
+              </button>
+            </div>
+          )}
           <div className="draft-progress" aria-label={`${totalConfirmed} of 10 franchises confirmed`}>
             <div className="draft-progress-label"><span>CONFIRMATIONS</span><strong>{totalConfirmed}<i>/10</i></strong></div>
             <span className="draft-progress-track"><i style={{ width: `${Math.min(100, (totalConfirmed / 10) * 100)}%` }} /></span>

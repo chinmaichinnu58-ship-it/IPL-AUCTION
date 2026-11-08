@@ -2130,3 +2130,238 @@
 @media (prefers-reduced-motion:reduce) {
   .ax-sold-card,.ax-unsold-card { animation:none; }
 }
+
+/* Compact live auction workspace for narrow mobile viewports. */
+@media (max-width:720px) {
+  .ax-screen.is-live-auction {
+    width:100%;
+    height:100vh;
+    height:100dvh;
+    min-height:0;
+    max-height:100dvh;
+    overflow:hidden;
+  }
+
+  .ax-screen.is-live-auction .ax-header {
+    min-height:0;
+    max-width:100%;
+    flex:0 0 auto;
+    flex-wrap:wrap;
+    align-content:center;
+    justify-content:flex-start;
+    gap:4px 5px;
+    padding:5px 7px;
+  }
+  .ax-screen.is-live-auction .ax-header-spacer { display:none; }
+  .ax-screen.is-live-auction .ax-brand { gap:4px; margin:0 2px 0 0; }
+  .ax-screen.is-live-auction .ax-brand-mark { padding:0 5px; font-size:17px; }
+  .ax-screen.is-live-auction .ax-room { padding:0 3px; }
+  .ax-screen.is-live-auction .ax-room strong { font-size:16px; }
+  .ax-screen.is-live-auction .ax-live { gap:5px; padding:3px 7px; font-size:9px; letter-spacing:.05em; }
+  .ax-screen.is-live-auction .ax-live i { width:6px; height:6px; }
+  .ax-screen.is-live-auction .ax-header > .ax-chip,
+  .ax-screen.is-live-auction .ax-header > .ax-chip-host,
+  .ax-screen.is-live-auction .ax-header .dropdown-container > .ax-chip,
+  .ax-screen.is-live-auction .ax-header .ax-pop-anchor > .ax-chip {
+    min-width:0;
+    height:29px;
+    padding:0 7px;
+    gap:4px;
+    font-size:10px;
+  }
+  .ax-screen.is-live-auction .ax-audio-controls { gap:4px; }
+  .ax-screen.is-live-auction .ax-audio-controls .ax-chip { height:29px; padding:0 7px; font-size:10px; }
+  .ax-screen.is-live-auction .ax-volume-slider { display:none; }
+
+  .ax-screen.is-live-auction .ax-main {
+    min-height:0;
+    flex:1 1 0;
+    overflow:hidden;
+  }
+  .ax-screen.is-live-auction .ax-live-grid {
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:minmax(0,1fr) clamp(78px,13dvh,94px);
+    gap:5px;
+    width:100%;
+    height:100%;
+    min-width:0;
+    min-height:0;
+    padding:5px;
+  }
+  .ax-screen.is-live-auction .ax-stage {
+    order:0;
+    min-width:0;
+    min-height:0;
+    overflow-x:hidden;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    scrollbar-width:thin;
+  }
+  .ax-screen.is-live-auction .ax-spotlight {
+    flex:0 0 auto;
+    min-width:0;
+    overflow:visible;
+    border-radius:13px;
+  }
+  .ax-screen.is-live-auction .ax-statusline {
+    min-height:27px;
+    padding:3px 9px;
+    gap:5px;
+    font-size:9px;
+  }
+  .ax-screen.is-live-auction .ax-statusline b { font-size:9px; }
+  .ax-screen.is-live-auction .ax-player {
+    grid-template-columns:clamp(76px,25vw,104px) minmax(0,1fr);
+    gap:8px;
+    padding:8px 9px 5px;
+  }
+  .ax-screen.is-live-auction .ax-photo.is-spotlight {
+    width:100%;
+    height:clamp(94px,18dvh,132px);
+    min-height:0;
+    max-height:132px;
+    aspect-ratio:auto;
+    border-radius:10px;
+  }
+  .ax-screen.is-live-auction .ax-photo.is-spotlight img { padding:3px 0 0; }
+  .ax-screen.is-live-auction .ax-photo.is-spotlight .ax-photo-placeholder { width:52px; height:52px; }
+  .ax-screen.is-live-auction .ax-player-info { min-width:0; }
+  .ax-screen.is-live-auction .ax-badges { gap:4px; margin-bottom:4px; }
+  .ax-screen.is-live-auction .ax-badge { padding:3px 6px; font-size:8px; line-height:1.1; }
+  .ax-screen.is-live-auction .ax-player-name,
+  .ax-screen.is-live-auction .ax-player-name.is-long {
+    margin:0 0 5px;
+    font-size:clamp(19px,6vw,27px);
+    line-height:1;
+    overflow-wrap:anywhere;
+  }
+  .ax-screen.is-live-auction .ax-meta { gap:3px 8px; margin:0; }
+  .ax-screen.is-live-auction .ax-meta dt { font-size:8px; line-height:1; }
+  .ax-screen.is-live-auction .ax-meta dd { font-size:10px; line-height:1.15; }
+  .ax-screen.is-live-auction .ax-stats-compact {
+    margin:3px 7px 4px;
+    padding:5px 7px;
+    border-radius:9px;
+  }
+  .ax-screen.is-live-auction .ax-stats-compact > header { gap:5px; margin-bottom:4px; }
+  .ax-screen.is-live-auction .ax-stats-compact > header h2 { font-size:11px; }
+  .ax-screen.is-live-auction .ax-stats-compact > header span { font-size:8px; letter-spacing:.06em; }
+  .ax-screen.is-live-auction .ax-stat-grid-compact { grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px; }
+  .ax-screen.is-live-auction .ax-stat-grid-compact > div { padding:4px 6px; border-radius:7px; }
+  .ax-screen.is-live-auction .ax-stat-grid-compact dt { font-size:8px; line-height:1.1; }
+  .ax-screen.is-live-auction .ax-stat-grid-compact dd { margin-top:2px; font-size:15px; }
+  .ax-screen.is-live-auction .ax-full-stats { margin:0 8px 5px; }
+  .ax-screen.is-live-auction .ax-full-stats summary { font-size:10px; }
+
+  .ax-screen.is-live-auction .ax-bid {
+    position:sticky;
+    bottom:0;
+    z-index:5;
+    grid-template-columns:minmax(0,1fr) 42px;
+    grid-template-areas:"amount timer" "leader leader" "actions actions";
+    gap:4px 8px;
+    margin-top:5px;
+    padding:7px 8px 8px;
+  }
+  .ax-screen.is-live-auction .ax-bid-now { grid-area:amount; }
+  .ax-screen.is-live-auction .ax-bid-amount { font-size:clamp(28px,9vw,38px); }
+  .ax-screen.is-live-auction .ax-bid-label { font-size:9px; }
+  .ax-screen.is-live-auction .ax-bid > .ax-sec { grid-area:timer; width:40px; min-width:40px; max-width:40px; height:40px; flex-basis:40px; }
+  .ax-screen.is-live-auction .ax-bid > .ax-sec .ax-sec-num { font-size:18px; }
+  .ax-screen.is-live-auction .ax-leader { grid-area:leader; gap:6px; min-height:28px; }
+  .ax-screen.is-live-auction .ax-leader .ax-logo { width:27px !important; height:27px !important; }
+  .ax-screen.is-live-auction .ax-leader-cap { font-size:8px; }
+  .ax-screen.is-live-auction .ax-leader strong { font-size:11px; }
+  .ax-screen.is-live-auction .ax-leader-mgr { font-size:9px; }
+  .ax-screen.is-live-auction .ax-bid-actions { grid-area:actions; display:flex; gap:3px; }
+  .ax-screen.is-live-auction .ax-bid-buttons-row { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(76px,.75fr); gap:6px; }
+  .ax-screen.is-live-auction .ax-raise,
+  .ax-screen.is-live-auction .ax-bid-buttons-row .ax-rtm-btn { min-height:46px; border-radius:9px; }
+  .ax-screen.is-live-auction .ax-raise { padding:4px 6px; }
+  .ax-screen.is-live-auction .ax-raise-main { font-size:16px; }
+  .ax-screen.is-live-auction .ax-raise-sub { font-size:9px; }
+  .ax-screen.is-live-auction .ax-bid-buttons-row .ax-rtm-btn { min-width:0; padding:4px 6px; }
+  .ax-screen.is-live-auction .ax-bid-buttons-row .ax-rtm-btn-main { font-size:14px; }
+  .ax-screen.is-live-auction .ax-bid-meta { justify-content:flex-start; gap:2px 9px; font-size:8px; line-height:1.2; }
+  .ax-screen.is-live-auction .ax-bid-meta span { min-width:0; }
+
+  .ax-screen.is-live-auction .ax-side {
+    order:0;
+    width:100%;
+    min-width:0;
+    min-height:0;
+    height:100%;
+    max-height:none;
+    border-radius:10px;
+  }
+  .ax-screen.is-live-auction .ax-tabs { min-height:31px; grid-template-columns:minmax(0,1fr) auto; gap:4px; padding:2px 4px; }
+  .ax-screen.is-live-auction .ax-tab-group { gap:3px; }
+  .ax-screen.is-live-auction .ax-tab-group button { height:26px; padding:0 6px; font-size:10px; }
+  .ax-screen.is-live-auction .ax-panel-toggle { height:25px; padding:0 6px; font-size:9px; }
+  .ax-screen.is-live-auction .ax-side-body { min-height:0; padding:2px 6px; }
+  .ax-screen.is-live-auction .ax-feed-head { padding:1px 2px 3px; font-size:8px; }
+  .ax-screen.is-live-auction .ax-feed-item { gap:5px; padding:3px 2px; font-size:9px; line-height:1.2; }
+  .ax-screen.is-live-auction .ax-feed-item time { font-size:8px; }
+  .ax-screen.is-live-auction .ax-chip-team { min-width:27px; height:18px; font-size:9px; }
+  .ax-screen.is-live-auction .ax-chatbox { gap:5px; padding-top:3px; }
+  .ax-screen.is-live-auction .ax-chatbox input,
+  .ax-screen.is-live-auction .ax-chatbox button { height:30px; font-size:10px; }
+  .ax-screen.is-live-auction .ax-chatbox button { padding:0 10px; }
+
+  .ax-screen.is-live-auction .ax-footer { min-height:35px; height:35px; padding:1px 4px; }
+  .ax-screen.is-live-auction .ax-footer-nav { flex:1 1 100%; width:100%; min-width:0; max-width:100%; gap:2px; overflow:hidden; }
+  .ax-screen.is-live-auction .ax-footer-nav button { flex:1 1 0; min-width:0; height:31px; padding:0 2px; white-space:normal; font-size:8px; line-height:1.05; }
+
+  .ax-rtm-overlay { padding:8px; overflow-x:hidden; }
+  .ax-rtm-card {
+    width:100%;
+    max-width:100%;
+    min-width:0;
+    max-height:calc(100dvh - 16px);
+    padding:11px;
+    border-radius:15px;
+    overflow-x:hidden;
+  }
+  .ax-rtm-card .ax-rtm-header { gap:6px; margin-bottom:7px; padding-bottom:7px; }
+  .ax-rtm-card .ax-rtm-badge { min-width:0; max-width:calc(100% - 50px); padding:4px 6px; font-size:8px; letter-spacing:.04em; }
+  .ax-rtm-card .ax-rtm-timer { min-width:44px; gap:3px; padding:3px 5px; font-size:19px; }
+  .ax-rtm-card .ax-rtm-timer small { font-size:8px; }
+  .ax-rtm-body { grid-template-columns:clamp(72px,24vw,98px) minmax(0,1fr); gap:8px; align-items:center; }
+  .ax-rtm-body .ax-photo.is-rtm { width:100%; height:clamp(100px,19dvh,140px); min-width:0; min-height:0; max-height:140px; aspect-ratio:auto; border-radius:9px; }
+  .ax-rtm-body .ax-photo.is-rtm img { padding:3px; }
+  .ax-rtm-info { min-width:0; }
+  .ax-rtm-info h2 { font-size:clamp(17px,5vw,23px); line-height:1.02; overflow-wrap:anywhere; }
+  .ax-rtm-role { gap:3px; margin:4px 0 5px; font-size:8px; line-height:1.2; }
+  .ax-rtm-matchup { grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:3px; margin-top:5px; padding:4px; border-radius:7px; }
+  .ax-rtm-team-box { min-width:0; gap:3px; }
+  .ax-rtm-team-box .ax-logo { width:22px !important; height:22px !important; }
+  .ax-rtm-team-meta { min-width:0; }
+  .ax-rtm-team-meta small { font-size:6px; letter-spacing:.02em; }
+  .ax-rtm-team-meta strong { font-size:9px; overflow-wrap:anywhere; }
+  .ax-rtm-vs { font-size:9px; }
+  .ax-rtm-price-banner { gap:5px; flex-wrap:wrap; margin-top:5px; padding:5px 6px; }
+  .ax-rtm-price-banner small { font-size:7px; }
+  .ax-rtm-price-banner strong { font-size:16px; }
+  .ax-rtm-cards-pill { padding:2px 5px; font-size:7px; }
+  .ax-rtm-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; margin-top:7px; }
+  .ax-rtm-actions .ax-rtm-btn { min-width:0; min-height:42px; width:100%; padding:6px 5px; border-radius:8px; font-size:8px; line-height:1.15; }
+  .ax-rtm-counter-section,.ax-rtm-final-section { min-width:0; padding:8px; }
+  .ax-rtm-input-row { gap:5px; }
+  .ax-rtm-input { min-width:0; }
+}
+
+@media (max-width:380px) {
+  .ax-screen.is-live-auction .ax-header { gap:3px 4px; padding-inline:5px; }
+  .ax-screen.is-live-auction .ax-live { font-size:8px; }
+  .ax-screen.is-live-auction .ax-header > .ax-chip,
+  .ax-screen.is-live-auction .ax-header > .ax-chip-host,
+  .ax-screen.is-live-auction .ax-header .dropdown-container > .ax-chip,
+  .ax-screen.is-live-auction .ax-header .ax-pop-anchor > .ax-chip,
+  .ax-screen.is-live-auction .ax-audio-controls .ax-chip { padding-inline:5px; font-size:9px; }
+  .ax-screen.is-live-auction .ax-rtm-body { grid-template-columns:70px minmax(0,1fr); gap:6px; }
+  .ax-screen.is-live-auction .ax-rtm-matchup { gap:2px; padding:3px; }
+  .ax-screen.is-live-auction .ax-rtm-team-box .ax-logo { width:18px !important; height:18px !important; }
+  .ax-screen.is-live-auction .ax-rtm-team-meta small { font-size:5px; }
+  .ax-screen.is-live-auction .ax-rtm-team-meta strong { font-size:8px; }
+}

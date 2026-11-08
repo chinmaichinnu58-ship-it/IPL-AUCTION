@@ -91,6 +91,7 @@ const REMOTE_LOGOS = {
 };
 
 const SOLD_CELEBRATION_MS = 4800;
+const RTM_TIMER_SECONDS = 6;
 
 const TEAM_SLOGANS = {
   RCB: "PLAY BOLD",
@@ -207,12 +208,16 @@ function playToneSequence(frequencies, volume, spacing = 0.14) {
 }
 
 const TEAM_ANTHEM_SOURCES = {
-  CSK: "/sounds/csk.mp3",
-  MI: "/sounds/mi.mp3",
-  RCB: "/sounds/rcb.mp3",
-  KKR: "/sounds/kkr.mp3",
-  SRH: "/sounds/srh.mp3",
-  DC: "/sounds/dc.mp3"
+  CSK: "/sounds/csk-sold.mp3",
+  MI: "/sounds/mi-sold.mp3",
+  RCB: "/sounds/rcb-sold.mp3",
+  KKR: "/sounds/kkr-sold.mp3",
+  SRH: "/sounds/srh-sold.mp3",
+  DC: "/sounds/dc-sold.mp3",
+  PBKS: "/sounds/pbks-sold.mp3",
+  GT: "/sounds/gt-sold.mp3",
+  LSG: "/sounds/lsg-sold.mp3",
+  RR: "/sounds/rr-sold.mp3"
 };
 
 function playCountdownChime(volume) {
@@ -467,6 +472,7 @@ function AuctionPage({ userTeam, roomCode, isHost }) {
   const [celebrationSoundEnabled, setCelebrationSoundEnabled] = useState(() => readRoomPreference(roomCode, "celebrationSoundEnabled", "true") !== "false");
   const [audioUnlocked, setAudioUnlocked] = useState(false);
   const soldAnthemRef = useRef(null);
+  const playedSoldAnthemRef = useRef(null);
 
   const myManagerName = (() => {
     try {
@@ -637,14 +643,21 @@ function AuctionPage({ userTeam, roomCode, isHost }) {
   };
 
   useEffect(() => {
-    if (!soldBanner?.anthemEventKey || isSoundMuted || !celebrationSoundEnabled || !audioUnlocked) return undefined;
-    if (!soldBanner.anthemEventKey.startsWith(`${roomCode}|`) || typeof Audio === "undefined") return undefined;
+    const eventKey = soldBanner?.anthemEventKey;
+    if (!eventKey) {
+      playedSoldAnthemRef.current = null;
+      return undefined;
+    }
+    if (playedSoldAnthemRef.current === eventKey) return undefined;
+    if (isSoundMuted || !celebrationSoundEnabled || !audioUnlocked) return undefined;
+    if (!eventKey.startsWith(`${roomCode}|`) || typeof Audio === "undefined") return undefined;
+
     const teamCode = String(soldBanner.team || "").trim().toUpperCase();
     const source = TEAM_ANTHEM_SOURCES[teamCode];
     if (!source) return undefined;
 
     const audio = new Audio(source);
-    audio.loop = true;
+    audio.loop = false;
     audio.preload = "auto";
     audio.volume = Math.max(0, Math.min(1, Number(audioVolume) || 0));
     soldAnthemRef.current = audio;
@@ -657,9 +670,19 @@ function AuctionPage({ userTeam, roomCode, isHost }) {
       audio.load();
     };
 
-    audio.play().catch(stop);
+    // Defer playback one task so React StrictMode's development-only effect
+    // check cancels its first setup before sound starts.
+    const startTimer = window.setTimeout(() => {
+      if (soldAnthemRef.current !== audio) return;
+      playedSoldAnthemRef.current = eventKey;
+      audio.play().catch(stop);
+    }, 0);
     audio.addEventListener("error", stop, { once: true });
-    return stop;
+    audio.addEventListener("ended", stop, { once: true });
+    return () => {
+      window.clearTimeout(startTimer);
+      stop();
+    };
   }, [soldBanner?.anthemEventKey, soldBanner?.team, roomCode, isSoundMuted, celebrationSoundEnabled, audioUnlocked]);
 
   useEffect(() => {
@@ -1761,7 +1784,7 @@ const handleTeamBid = (teamName) => {
       const dedupeKey = `${d.player?.name || activeName}_${phase}`;
       if (!loggedRtmPhasesRef.current.has(dedupeKey)) {
         loggedRtmPhasesRef.current.add(dedupeKey);
-        let phaseText = `⚡ RIGHT TO MATCH: ${d.rtmTeam} has 15s to exercise RTM for ${d.player?.name} at ₹${(d.highestBid / 10000000).toFixed(2)} Cr!`;
+        let phaseText = `⚡ RIGHT TO MATCH: ${d.rtmTeam} has ${RTM_TIMER_SECONDS}s to exercise RTM for ${d.player?.name} at ₹${(d.highestBid / 10000000).toFixed(2)} Cr!`;
         if (phase === "RTM_COUNTER_BID_PENDING") {
           phaseText = `⚡ RTM COUNTER-BID: ${d.highestBidder} can now increase the bid above ₹${(d.highestBid / 10000000).toFixed(2)} Cr!`;
         } else if (phase === "RTM_FINAL_DECISION_PENDING") {
@@ -1816,8 +1839,8 @@ const handleTeamBid = (teamName) => {
         id: `${Date.now()}-rtm-phase`,
         type: "system",
         text: phase === "RTM_COUNTER_BID_PENDING"
-          ? `⚡ ${d.rtmTeam} exercised RTM! ${d.highestBidder} now has 15s to raise the bid!`
-          : `⚡ ${d.highestBidder} set final bid to ₹${(finalBidAmount / 10000000).toFixed(2)} Cr! ${d.rtmTeam} has 15s to match or decline!`
+          ? `⚡ ${d.rtmTeam} exercised RTM! ${d.highestBidder} now has ${RTM_TIMER_SECONDS}s to raise the bid!`
+          : `⚡ ${d.highestBidder} set final bid to ₹${(finalBidAmount / 10000000).toFixed(2)} Cr! ${d.rtmTeam} has ${RTM_TIMER_SECONDS}s to match or decline!`
       }
     ]);
   }
@@ -2382,7 +2405,7 @@ const handleTeamBid = (teamName) => {
   };
 
   return (
-    <div className="ax-screen" ref={containerRef} style={{ "--franchise": myTheme.primary, "--franchise-ink": userTeam === "CSK" ? "#17130a" : "#ffffff", "--franchise-glow": `color-mix(in srgb, ${myTheme.primary} 24%, transparent)` }}>
+    <div className={`ax-screen ${activeView === "live" ? "is-live-auction" : ""}`} ref={containerRef} style={{ "--franchise": myTheme.primary, "--franchise-ink": userTeam === "CSK" ? "#17130a" : "#ffffff", "--franchise-glow": `color-mix(in srgb, ${myTheme.primary} 24%, transparent)` }}>
       <AmbientBackdrop />
 
       {/* RIGHT TO MATCH (RTM) OVERLAY */}
@@ -2410,7 +2433,7 @@ const handleTeamBid = (teamName) => {
                 <div className="ax-rtm-badge">
                   <i /> RIGHT TO MATCH · {rtmStageLabel}
                 </div>
-                <div className={`ax-rtm-timer ${rtmOpportunity.timeLeft <= 5 ? "danger" : ""}`}>
+                <div className={`ax-rtm-timer ${rtmOpportunity.timeLeft <= 2 ? "danger" : ""}`}>
                   <span>{rtmOpportunity.timeLeft}</span>
                   <small>sec</small>
                 </div>

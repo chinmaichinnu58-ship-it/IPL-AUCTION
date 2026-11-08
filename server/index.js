@@ -95,7 +95,7 @@ const activeRtmIntervals = {};
 const transitionedPlayers = {};
 
 const AUCTION_TIMER_SECONDS = 6;
-const RTM_TIMER_SECONDS = 15;
+const RTM_TIMER_SECONDS = 6;
 
 function stopServerTimer(roomId) {
   if (activeIntervals[roomId]) {
@@ -307,13 +307,13 @@ function runRTMTimer(roomId) {
 
       // Handle timeout based on the active phase!
       if (room.rtmState.phase === "RTM_PENDING") {
-        console.log(`[RTM] Initial 15s Timer expired for ${room.rtmState.rtmTeam} in ${roomId}. Auto-declining.`);
+        console.log(`[RTM] Initial ${RTM_TIMER_SECONDS}s timer expired for ${room.rtmState.rtmTeam} in ${roomId}. Auto-declining.`);
         await resolveRTMDecision(roomId, "DECLINE", "TIMEOUT", "System");
       } else if (room.rtmState.phase === "RTM_COUNTER_BID_PENDING") {
-        console.log(`[RTM] Counter-bid 15s Timer expired for ${room.rtmState.highestBidder} in ${roomId}. Advancing with No Increase.`);
+        console.log(`[RTM] Counter-bid ${RTM_TIMER_SECONDS}s timer expired for ${room.rtmState.highestBidder} in ${roomId}. Advancing with No Increase.`);
         await handleRTMCounterBidSubmission(roomId, null, true, room.rtmState.highestBidder, true);
       } else if (room.rtmState.phase === "RTM_FINAL_DECISION_PENDING") {
-        console.log(`[RTM] Final 15s Timer expired for ${room.rtmState.rtmTeam} in ${roomId}. Auto-declining.`);
+        console.log(`[RTM] Final ${RTM_TIMER_SECONDS}s timer expired for ${room.rtmState.rtmTeam} in ${roomId}. Auto-declining.`);
         await resolveRTMDecision(roomId, "DECLINE", "TIMEOUT", "System");
       }
     }
@@ -790,6 +790,13 @@ io.on("connection", (socket) => {
     try {
       await loadPlayers(roomId);
       playerLoadSucceeded = true;
+      const restoredRtmState = roomStates[roomId]?.rtmState;
+      if (restoredRtmState?.active) {
+        const restoredTimeLeft = Number(restoredRtmState.timeLeft);
+        restoredRtmState.timeLeft = Number.isFinite(restoredTimeLeft)
+          ? Math.max(0, Math.min(RTM_TIMER_SECONDS, Math.trunc(restoredTimeLeft)))
+          : RTM_TIMER_SECONDS;
+      }
       const auctionState = await AuctionState.findOne({ roomId });
       if (auctionState) {
         if (auctionState.auctionStarted) roomStates[roomId].auctionStarted = true;
