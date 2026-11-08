@@ -1,5 +1,6 @@
 const Team = require("../models/Team");
 const { validateLineup } = require('../services/lineupService');
+const { AUCTION_TEAM_SUMMARY_SELECT, toAuctionTeamSummary } = require('../services/auctionTeamSummary');
 
 exports.createTeam = async (req, res) => {
   try {
@@ -23,6 +24,19 @@ exports.getTeams = async (req, res) => {
     res.status(500).json({
       message: error.message
     });
+  }
+};
+
+exports.getAuctionTeamSummary = async (req, res) => {
+  try {
+    const roomId = String(req.params.roomId || '').trim().toUpperCase();
+    const teams = await Team.find({ roomId })
+      .select(AUCTION_TEAM_SUMMARY_SELECT)
+      .lean();
+
+    res.json(teams.map(toAuctionTeamSummary));
+  } catch (error) {
+    res.status(500).json({ message: error.message });
   }
 };
 

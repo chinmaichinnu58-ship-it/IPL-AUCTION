@@ -3,7 +3,8 @@ import api from "../services/api";
 import socket from "../services/socket";
 import SquadIntelligence from "../components/SquadIntelligence";
 import TeamDashboard from "../components/TeamDashboard";
-import AuctionTimer from "../components/AuctionTimer";
+import AuctionTimer, { AuctionTimerProgress } from "../components/AuctionTimer";
+import { publishAuctionTimer } from "../services/auctionTimerStore";
 import { getPlayerRichStats } from "../auction/playerStats";
 import completeSquads from "../retention/ipl2024/completeSquads.json";
 import "./AuctionPage.css";
@@ -150,30 +151,6 @@ const getFullscreenConfetti = (teamCode) => {
 
 const getTeamConfetti = getFullscreenConfetti;
 
-const speakAuctioneer = (text, volume = 1.0, isMuted = false) => {
-  if (isMuted || !text || typeof window === "undefined" || !("speechSynthesis" in window)) return;
-  try {
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.volume = Math.max(0, Math.min(1, Number(volume) || 1));
-    utterance.rate = 1.05;
-    utterance.pitch = 0.95;
-    const voices = window.speechSynthesis.getVoices();
-    const maleVoice = voices.find(v => 
-      v.lang.startsWith("en") && 
-      (v.name.toLowerCase().includes("male") || 
-       v.name.toLowerCase().includes("david") || 
-       v.name.toLowerCase().includes("george") ||
-       v.name.toLowerCase().includes("rishi") ||
-       v.name.toLowerCase().includes("natural"))
-    ) || voices.find(v => v.lang.startsWith("en"));
-    if (maleVoice) utterance.voice = maleVoice;
-    window.speechSynthesis.speak(utterance);
-  } catch (e) {
-    console.warn("Speech error:", e);
-  }
-};
-
 // Deterministic confetti layout fallback
 const CONFETTI_PIECES = getTeamConfetti("None");
 
@@ -229,10 +206,13 @@ function playToneSequence(frequencies, volume, spacing = 0.14) {
   return true;
 }
 
-const TEAM_FANFARE_NOTES = {
-  RCB: [392, 523, 659], MI: [440, 554, 659], CSK: [349, 440, 523], KKR: [330, 415, 494],
-  GT: [392, 494, 587], RR: [440, 587, 698], SRH: [349, 466, 587], LSG: [392, 523, 698],
-  PBKS: [330, 440, 587], DC: [415, 523, 622]
+const TEAM_ANTHEM_SOURCES = {
+  CSK: "/sounds/csk.mp3",
+  MI: "/sounds/mi.mp3",
+  RCB: "/sounds/rcb.mp3",
+  KKR: "/sounds/kkr.mp3",
+  SRH: "/sounds/srh.mp3",
+  DC: "/sounds/dc.mp3"
 };
 
 function playCountdownChime(volume) {
@@ -435,8 +415,8 @@ function AuctionPage({ userTeam, roomCode, isHost }) {
   const [auctionComplete, setAuctionComplete] = useState(false);
   const [currentBid, setCurrentBid] = useState(0);
   const [leadingTeam, setLeadingTeam] = useState("None");
-  const [timeLeft, setTimeLeft] = useState(6);
-  const [activeTimerLimit, setActiveTimerLimit] = useState(6);
+  const [timerBoundary, setTimerBoundary] = useState(6);
+  const timeLeftRef = useRef(6);
   const [bidTimerLimit, setBidTimerLimit] = useState(() => {
     const saved = Number(readRoomPreference(roomCode, "timerLimit", 6));
     return [5, 6, 10].includes(saved) ? saved : 6;
@@ -449,7 +429,6 @@ function AuctionPage({ userTeam, roomCode, isHost }) {
   const [isCompletedSetsOpen, setIsCompletedSetsOpen] = useState(false);
   const [completedSearch, setCompletedSearch] = useState("");
   const [completedStatusFilter, setCompletedStatusFilter] = useState("ALL");
-  const [teamData, setTeamData] = useState(null);
   const [allTeamsData, setAllTeamsData] = useState([]);
   const [backendPlayersPool, setBackendPlayersPool] = useState([]);
   const [playerRecordsByName, setPlayerRecordsByName] = useState({});
@@ -487,6 +466,7 @@ function AuctionPage({ userTeam, roomCode, isHost }) {
   const [countdownSoundEnabled, setCountdownSoundEnabled] = useState(() => readRoomPreference(roomCode, "countdownSoundEnabled", "true") !== "false");
   const [celebrationSoundEnabled, setCelebrationSoundEnabled] = useState(() => readRoomPreference(roomCode, "celebrationSoundEnabled", "true") !== "false");
   const [audioUnlocked, setAudioUnlocked] = useState(false);
+  const soldAnthemRef = useRef(null);
 
   const myManagerName = (() => {
     try {
@@ -529,7 +509,6 @@ function AuctionPage({ userTeam, roomCode, isHost }) {
   playerRecordsRef.current = playerRecordsByName;
   const rtmResolutionRef = useRef(null);
 
-  const lastCalloutRef = useRef("");
   const rtmOpportunityRef = useRef(null);
   rtmOpportunityRef.current = rtmOpportunity;
   const loggedRtmPhasesRef = useRef(new Set());
@@ -539,6 +518,29 @@ function AuctionPage({ userTeam, roomCode, isHost }) {
   const playedCountdownChimesRef = useRef(new Set());
   const pendingBidRenderRef = useRef([]);
   const pendingTimerRenderRef = useRef(null);
+
+  const updateAuctionTimer = useCallback((values) => {
+    const previousTimeLeft = timeLeftRef.current;
+    const nextTimer = publishAuctionTimer(roomCode, values);
+    timeLeftRef.current = nextTimer.timeLeft;
+    // The page only needs to re-render when the countdown crosses an action
+    // boundary. Ordinary second-by-second display changes stay in AuctionTimer.
+    if (nextTimer.timeLeft === 0 || previousTimeLeft === 0) {
+      setTimerBoundary(previous => previous === nextTimer.timeLeft ? previous : nextTimer.timeLeft);
+    }
+    return nextTimer;
+  }, [roomCode]);
+
+  const reportCountdownCommit = useCallback((timer) => {
+    if (!import.meta.env.DEV) return;
+    const pendingTimer = pendingTimerRenderRef.current;
+    if (!pendingTimer || pendingTimer.timeLeft !== timer.timeLeft) return;
+    renderPerfRef.current.countdownCommits.push(performance.now() - pendingTimer.receivedAt);
+    renderPerfRef.current.countdownRenderDeltas.push(
+      renderPerfRef.current.totalRenderCount - pendingTimer.renderCountAtReceive
+    );
+    pendingTimerRenderRef.current = null;
+  }, []);
 
   const stateRef = useRef({
     leadingTeam: "None",
@@ -571,13 +573,7 @@ function AuctionPage({ userTeam, roomCode, isHost }) {
       });
     }
 
-    const pendingTimer = pendingTimerRenderRef.current;
-    if (pendingTimer && pendingTimer.timeLeft === Number(timeLeft)) {
-      renderPerfRef.current.countdownCommits.push(performance.now() - pendingTimer.receivedAt);
-      renderPerfRef.current.countdownRenderDeltas.push(renderPerfRef.current.totalRenderCount - pendingTimer.renderCountAtReceive);
-      pendingTimerRenderRef.current = null;
-    }
-  }, [currentBid, leadingTeam, timeLeft, roomCode]);
+  }, [currentBid, leadingTeam, roomCode]);
 
   useEffect(() => {
     if (!import.meta.env.DEV) return undefined;
@@ -630,12 +626,47 @@ function AuctionPage({ userTeam, roomCode, isHost }) {
 
   const handleEnableAudio = async () => {
     const context = getAuctionAudioContext();
-    if (!context) return;
+    if (!context) {
+      setAudioUnlocked(true);
+      return;
+    }
     try {
       await context.resume();
       setAudioUnlocked(context.state === "running");
     } catch { setAudioUnlocked(false); }
   };
+
+  useEffect(() => {
+    if (!soldBanner?.anthemEventKey || isSoundMuted || !celebrationSoundEnabled || !audioUnlocked) return undefined;
+    if (!soldBanner.anthemEventKey.startsWith(`${roomCode}|`) || typeof Audio === "undefined") return undefined;
+    const teamCode = String(soldBanner.team || "").trim().toUpperCase();
+    const source = TEAM_ANTHEM_SOURCES[teamCode];
+    if (!source) return undefined;
+
+    const audio = new Audio(source);
+    audio.loop = true;
+    audio.preload = "auto";
+    audio.volume = Math.max(0, Math.min(1, Number(audioVolume) || 0));
+    soldAnthemRef.current = audio;
+
+    const stop = () => {
+      if (soldAnthemRef.current === audio) soldAnthemRef.current = null;
+      audio.pause();
+      try { audio.currentTime = 0; } catch {}
+      audio.removeAttribute("src");
+      audio.load();
+    };
+
+    audio.play().catch(stop);
+    audio.addEventListener("error", stop, { once: true });
+    return stop;
+  }, [soldBanner?.anthemEventKey, soldBanner?.team, roomCode, isSoundMuted, celebrationSoundEnabled, audioUnlocked]);
+
+  useEffect(() => {
+    if (soldAnthemRef.current) {
+      soldAnthemRef.current.volume = Math.max(0, Math.min(1, Number(audioVolume) || 0));
+    }
+  }, [audioVolume]);
 
   const broadcastMyIdentity = useCallback(() => {
     if (!roomCode || !userTeam) return;
@@ -1026,18 +1057,9 @@ function AuctionPage({ userTeam, roomCode, isHost }) {
     };
   }, [roomCode, userTeam, isHost, myManagerName, broadcastMyIdentity]);
 
-  const fetchTeamData = useCallback(async () => {
-    try {
-      const res = await api.get(`/teams/name/${userTeam}/${roomCode}`);
-      setTeamData(res.data);
-    } catch (e) {
-      console.error(e);
-    }
-  }, [userTeam, roomCode]);
-
   const fetchAllTeams = useCallback(async () => {
     try {
-      const res = await api.get(`/teams/${roomCode}`);
+      const res = await api.get(`/teams/${encodeURIComponent(roomCode)}/auction-summary`);
       const payload = res.data;
       const teams = Array.isArray(payload) ? payload : (Array.isArray(payload?.teams) ? payload.teams : (Array.isArray(payload?.data) ? payload.data : []));
       if (teams.length > 0) setAllTeamsData(teams);
@@ -1047,6 +1069,16 @@ function AuctionPage({ userTeam, roomCode, isHost }) {
       console.error("Could not refresh room teams:", error.response?.data || error.message);
     }
   }, [roomCode]);
+
+  useEffect(() => {
+    const refreshTeamSummary = () => fetchAllTeams();
+    socket.on('connect', refreshTeamSummary);
+    socket.on('tradeUpdated', refreshTeamSummary);
+    return () => {
+      socket.off('connect', refreshTeamSummary);
+      socket.off('tradeUpdated', refreshTeamSummary);
+    };
+  }, [fetchAllTeams]);
 
   const fetchCurrentSet = useCallback(async () => {
     try {
@@ -1059,10 +1091,6 @@ function AuctionPage({ userTeam, roomCode, isHost }) {
 
   const initializeNewPlayer = useCallback((playerData) => {
     if (!playerData) return;
-    if (typeof window !== "undefined" && window.speechSynthesis) {
-      window.speechSynthesis.cancel();
-    }
-    lastCalloutRef.current = "";
     transitionLockRef.current = false;
     processedPlayerRef.current = "";
     if (loggedRtmPhasesRef.current) {
@@ -1077,17 +1105,13 @@ function AuctionPage({ userTeam, roomCode, isHost }) {
     setCurrentBid(0);
     setLeadingTeam("None");
     const configuredLimit = [5, 6, 10].includes(Number(stateRef.current.bidTimerLimit)) ? Number(stateRef.current.bidTimerLimit) : 6;
-    setActiveTimerLimit(configuredLimit);
-    setTimeLeft(configuredLimit);
+    updateAuctionTimer({ timeLeft: configuredLimit, timerLimit: configuredLimit });
 
     stateRef.current.currentBid = 0;
     stateRef.current.leadingTeam = "None";
     stateRef.current.currentPlayer = playerData;
 
-    const pName = playerData.name || playerData.playerName || "Player";
-    const baseCr = basePriceLakhsToCrores(playerData.basePrice || 200).toFixed(2);
-    speakAuctioneer(`${pName}, base price ${baseCr} crore. Who will open the bidding?`, soundSettingsRef.current.volume, soundSettingsRef.current.isMuted);
-  }, []);
+  }, [updateAuctionTimer]);
 
   const fetchCurrentPlayer = useCallback(async () => {
     try {
@@ -1125,22 +1149,12 @@ function AuctionPage({ userTeam, roomCode, isHost }) {
 
   useEffect(() => {
     if (!roomCode) return undefined;
-    const refresh = () => {
-      fetchAllTeams();
-      fetchTeamData();
-    };
-    refresh();
     fetchRoomPlayersPool();
-    const intervalId = setInterval(refresh, 4000);
+    // Auction and trade socket events keep the summary fresh. This slower
+    // refresh is a recovery fallback for updates made by another room tool.
+    const intervalId = setInterval(fetchAllTeams, 30000);
     return () => clearInterval(intervalId);
-  }, [roomCode, fetchAllTeams, fetchTeamData, fetchRoomPlayersPool]);
-
-  const playTeamMusic = (teamCode) => {
-    const settings = soundSettingsRef.current;
-    if (settings.isMuted || !settings.celebrationSoundEnabled) return;
-    const notes = TEAM_FANFARE_NOTES[teamCode] || [392, 523, 659];
-    playToneSequence(notes, settings.volume, 0.18);
-  };
+  }, [roomCode, fetchAllTeams, fetchRoomPlayersPool]);
 
   const playHammerSound = () => {
     if (soundSettingsRef.current.isMuted) return;
@@ -1184,7 +1198,7 @@ function AuctionPage({ userTeam, roomCode, isHost }) {
         roomId: roomCode,
         soldInfo: {
           player: currentPlayer?.name,
-          team: leadingTeam,
+          team: res.data?.updatedTeam?.teamName || leadingTeam,
           amount: Number(currentBid),
           role: currentPlayer?.role,
           country: currentPlayer?.country
@@ -1192,12 +1206,11 @@ function AuctionPage({ userTeam, roomCode, isHost }) {
       });
       if (res.data?.soldCount !== undefined) setSoldCount(Number(res.data.soldCount));
       if (res.data?.unsoldCount !== undefined) setUnsoldCount(Number(res.data.unsoldCount));
-      Promise.all([fetchAllTeams(), fetchTeamData()]);
     } catch (error) {
       transitionLockRef.current = false;
       console.error("Failed to complete player sale:", error.response?.data || error.message);
     }
-  }, [roomCode, fetchAllTeams, fetchTeamData, initializeNewPlayer]);
+  }, [roomCode, initializeNewPlayer]);
 
   const handleUnsold = useCallback(async (isFallback = false) => {
     const { isHost, currentPlayer } = stateRef.current;
@@ -1315,7 +1328,7 @@ function AuctionPage({ userTeam, roomCode, isHost }) {
 
 const handleTeamBid = (teamName) => {
   if (import.meta.env.DEV) {
-    console.debug("[PERF][bid-click]", { roomId: roomCode, teamName, currentBid, timeLeft });
+    console.debug("[PERF][bid-click]", { roomId: roomCode, teamName, currentBid, timeLeft: timeLeftRef.current });
   }
 
   if (bidPendingRef.current) return;
@@ -1330,7 +1343,7 @@ const handleTeamBid = (teamName) => {
     userSquadList.length >= FRANCHISE_SQUAD_LIMIT
   ) {
     if (import.meta.env.DEV) {
-      console.debug("[PERF][bid-client-blocked]", { roomId: roomCode, teamName, isPaused, timeLeft, leadingTeam });
+      console.debug("[PERF][bid-client-blocked]", { roomId: roomCode, teamName, isPaused, timeLeft: timeLeftRef.current, leadingTeam });
     }
     return;
   }
@@ -1513,7 +1526,6 @@ const handleTeamBid = (teamName) => {
     const listenerBaseline = new Map(monitoredAuctionEvents.map(eventName => [eventName, socket.listeners(eventName).length]));
 
     fetchCurrentPlayer();
-    fetchTeamData();
     fetchCurrentSet();
     fetchAllTeams();
     fetchAuctionMode();
@@ -1523,22 +1535,25 @@ const handleTeamBid = (teamName) => {
       if ([5, 6, 10].includes(Number(data?.timerLimit))) {
         setBidTimerLimit(Number(data.timerLimit));
       }
-      if ([5, 6, 10].includes(Number(data?.activeTimerLimit))) {
-        setActiveTimerLimit(Number(data.activeTimerLimit));
-      }
     }).catch((error) => console.warn("Could not hydrate auction counts:", error.message));
 
     socket.on('timerConfig', (d = {}) => {
       const limit = [5, 6, 10].includes(Number(d.timerLimit)) ? Number(d.timerLimit) : 6;
       setBidTimerLimit(limit);
       const activeLimit = [5, 6, 10].includes(Number(d.activeTimerLimit)) ? Number(d.activeTimerLimit) : limit;
-      setActiveTimerLimit(activeLimit);
 
       // timerConfig changes the configured duration. It must not restart the
       // live countdown unless the server explicitly includes a valid timeLeft.
       const configuredTimeLeft = Number(d.timeLeft);
-      if (d.timeLeft !== undefined && d.timeLeft !== null && Number.isFinite(configuredTimeLeft)) {
-        setTimeLeft(Math.max(0, Math.floor(configuredTimeLeft)));
+      updateAuctionTimer({
+        ...(d.timeLeft !== undefined && d.timeLeft !== null && Number.isFinite(configuredTimeLeft)
+          ? { timeLeft: configuredTimeLeft }
+          : {}),
+        timerLimit: activeLimit,
+        ...(typeof d.isPaused === 'boolean' ? { isPaused: d.isPaused } : {})
+      });
+      if (typeof d.isPaused === 'boolean') {
+        setIsPaused(previous => previous === d.isPaused ? previous : d.isPaused);
       }
 
       try { localStorage.setItem(`timerLimit_${roomCode}`, String(limit)); } catch {}
@@ -1558,14 +1573,21 @@ const handleTeamBid = (teamName) => {
           renderCountAtReceive: renderPerfRef.current.totalRenderCount
         };
       }
-      if (Number.isFinite(tickSeconds)) setTimeLeft(Math.max(0, Math.floor(tickSeconds)));
-      if ([5, 6, 10].includes(Number(d?.timerLimit))) setActiveTimerLimit(Number(d.timerLimit));
-      setIsPaused(d.isPaused);
-      if (d.currentBid !== undefined) {
+      if (Number.isFinite(tickSeconds)) {
+        updateAuctionTimer({
+          timeLeft: tickSeconds,
+          timerLimit: d.timerLimit,
+          isPaused: typeof d.isPaused === 'boolean' ? d.isPaused : undefined
+        });
+      }
+      if (typeof d.isPaused === 'boolean') {
+        setIsPaused(previous => previous === d.isPaused ? previous : d.isPaused);
+      }
+      if (d.currentBid !== undefined && Number(d.currentBid) !== Number(stateRef.current.currentBid)) {
         setCurrentBid(d.currentBid);
         stateRef.current.currentBid = d.currentBid;
       }
-      if (d.leadingTeam !== undefined) {
+      if (d.leadingTeam !== undefined && d.leadingTeam !== stateRef.current.leadingTeam) {
         setLeadingTeam(d.leadingTeam);
         stateRef.current.leadingTeam = d.leadingTeam;
       }
@@ -1585,6 +1607,7 @@ const handleTeamBid = (teamName) => {
 
     socket.on('pauseStateChanged', (d) => {
       setIsPaused(d.isPaused);
+      updateAuctionTimer({ isPaused: Boolean(d.isPaused) });
     });
 
     socket.on('activeManagersUpdate', (d = {}) => {
@@ -1629,15 +1652,11 @@ const handleTeamBid = (teamName) => {
       }
       setCurrentBid(d.newBid);
       setLeadingTeam(d.teamName);
-      // The matching timerTick event is the sole source for countdown updates.
+      if (d.timeLeft !== undefined) {
+        updateAuctionTimer({ timeLeft: d.timeLeft, timerLimit: d.timerLimit });
+      }
       stateRef.current.currentBid = d.newBid;
       stateRef.current.leadingTeam = d.teamName;
-      lastCalloutRef.current = "";
-      if (typeof window !== "undefined" && window.speechSynthesis) {
-        window.speechSynthesis.cancel();
-      }
-      const crVal = (d.newBid / 10000000).toFixed(2);
-      speakAuctioneer(`${crVal} crore, ${d.teamName}!`, soundSettingsRef.current.volume, soundSettingsRef.current.isMuted);
     });
 
     socket.on('timerExpired', () => {
@@ -1695,6 +1714,7 @@ const handleTeamBid = (teamName) => {
         ]);
 
         setSoldBanner({
+          anthemEventKey: celebrationKey,
           player: sInfo.player,
           team: sInfo.team,
           amount: Number(sInfo.amount),
@@ -1706,7 +1726,6 @@ const handleTeamBid = (teamName) => {
           photo: resolvePlayerPhoto({ name: sInfo.player }, playerRecordsRef.current[normalizePlayerName(sInfo.player)])
         });
         playHammerSound();
-        playTeamMusic(sInfo.team);
 
         if (transitionTimeoutRef.current) clearTimeout(transitionTimeoutRef.current);
         transitionTimeoutRef.current = setTimeout(() => {
@@ -1756,7 +1775,6 @@ const handleTeamBid = (teamName) => {
             text: phaseText
           }
         ]);
-        speakAuctioneer(`Right To Match available for ${d.rtmTeam}`, soundSettingsRef.current.volume, soundSettingsRef.current.isMuted);
       }
     };
 
@@ -1791,20 +1809,6 @@ const handleTeamBid = (teamName) => {
 
   if (!loggedRtmPhasesRef.current.has(dedupeKey)) {
     loggedRtmPhasesRef.current.add(dedupeKey);
-
-    if (phase === "RTM_COUNTER_BID_PENDING") {
-      speakAuctioneer(
-        `Counter-bid opportunity for ${d.highestBidder}`,
-        soundSettingsRef.current.volume,
-        soundSettingsRef.current.isMuted
-      );
-    } else if (phase === "RTM_FINAL_DECISION_PENDING") {
-      speakAuctioneer(
-        `Final match decision for ${d.rtmTeam}`,
-        soundSettingsRef.current.volume,
-        soundSettingsRef.current.isMuted
-      );
-    }
 
     setLiveFeed(prev => [
       ...prev.slice(-60),
@@ -1844,7 +1848,6 @@ const handleTeamBid = (teamName) => {
           }
         ]);
       }
-      speakAuctioneer(`SOLD to ${d.winningTeam} for ${amtCr} crore!`, soundSettingsRef.current.volume, soundSettingsRef.current.isMuted);
     };
 
     socket.on("rtmOpportunity", handleRTMOpp);
@@ -1874,7 +1877,7 @@ const handleTeamBid = (teamName) => {
           text: `Player on the block: ${nextPlayerName}`
         }]);
         initializeNewPlayer(d.nextPlayer);
-        Promise.all([fetchCurrentSet(), fetchTeamData(), fetchAllTeams(), fetchRoomPlayersPool()]);
+        Promise.all([fetchCurrentSet(), fetchAllTeams(), fetchRoomPlayersPool()]);
       } else {
         try {
           const res = await api.get(`/current/${roomCode}`);
@@ -1885,7 +1888,7 @@ const handleTeamBid = (teamName) => {
             text: `Player on the block: ${nextPlayerName}`
           }]);
           initializeNewPlayer(res.data);
-          Promise.all([fetchCurrentSet(), fetchTeamData(), fetchAllTeams(), fetchRoomPlayersPool()]);
+          Promise.all([fetchCurrentSet(), fetchAllTeams(), fetchRoomPlayersPool()]);
         } catch (error) {
           const message = error.response?.data?.message || "";
           if (error.response?.status === 404 && /auction completed/i.test(message)) {
@@ -2088,7 +2091,7 @@ const handleTeamBid = (teamName) => {
 
   if (!currentPlayer) return <div className="aww-container" style={{ justifyContent: 'center' }}><h1 className="aww-headline">PREPARING ARENA...</h1></div>;
 
-  const userTeamInfo = allTeamsData.find(t => t.teamName === userTeam) || teamData;
+  const userTeamInfo = allTeamsData.find(t => t.teamName === userTeam);
   const userPurseCr = ((userTeamInfo?.purse ?? 1200000000) / 10000000).toFixed(2);
   const userSquadList = userTeamInfo?.squad || [];
   const selectedRetentionRecords = Array.isArray(userTeamInfo?.retentionSelection) && userTeamInfo.retentionSelection.length
@@ -2111,9 +2114,6 @@ const handleTeamBid = (teamName) => {
   const displayBidCr = currentBid === 0
     ? basePriceLakhsToCrores(currentPlayer.basePrice).toFixed(2)
     : (currentBid / 10000000).toFixed(2);
-
-  const effectiveSecondsLeft = Math.max(0, Math.floor(Number(timeLeft) || 0));
-  const timerPercent = Math.max(0, Math.min(100, (effectiveSecondsLeft / Math.max(1, activeTimerLimit)) * 100));
 
   const currentPlayerNameKey = normalizePlayerName(currentPlayer.name || currentPlayer.playerName);
   const careerRecord = playerRecordsByName[currentPlayerNameKey] || {};
@@ -2341,9 +2341,9 @@ const handleTeamBid = (teamName) => {
       buttonState = "disabled";
       title = `Only the ${cleanPrev} manager can exercise RTM`;
       disabled = true;
-    } else if (isPaused || timeLeft > 0 || timeLeft === 0 || soldBanner) {
+    } else if (isPaused || timerBoundary > 0 || timerBoundary === 0 || soldBanner) {
       buttonState = "disabled";
-      title = isPaused ? "Auction is paused" : (timeLeft > 0 ? "RTM unlocks when the server countdown reaches zero" : (timeLeft === 0 ? "Waiting for server RTM confirmation" : "Sale in progress"));
+      title = isPaused ? "Auction is paused" : (timerBoundary > 0 ? "RTM unlocks when the server countdown reaches zero" : (timerBoundary === 0 ? "Waiting for server RTM confirmation" : "Sale in progress"));
       disabled = true;
     }
 
@@ -2361,7 +2361,7 @@ const handleTeamBid = (teamName) => {
       currentBid,
       leadingTeam,
       isPaused,
-      timeLeft,
+      timeLeft: timeLeftRef.current,
       soldBanner: Boolean(soldBanner)
     });
 
@@ -2971,7 +2971,7 @@ const handleTeamBid = (teamName) => {
               <strong>{pFullName}</strong>
               <span>{currentBid === 0 ? "Base" : "Bid"} ₹{displayBidCr} Cr · {leadingTeam !== "None" ? `${leadingTeam} leads` : "no bids yet"}</span>
             </div>
-            <AuctionTimer seconds={effectiveSecondsLeft} isPaused={isPaused} className="is-mini" />
+            <AuctionTimer roomId={roomCode} onCommit={reportCountdownCommit} className="is-mini" />
             {renderRaiseButton(true)}
             {renderRTMButton(true)}
             <button type="button" className="ax-ghost" onClick={() => setActiveView("live")}>Back to auction</button>
@@ -2984,7 +2984,7 @@ const handleTeamBid = (teamName) => {
             {/* CENTRE: PLAYER SPOTLIGHT */}
             <section className="ax-stage">
               <div className="ax-spotlight" style={{ "--lead": myTheme.primary }}>
-                <div className="ax-timer-strip"><div className={`ax-timer-fill ${effectiveSecondsLeft <= 3 ? "danger" : ""}`} style={{ width: `${timerPercent}%` }} /></div>
+                <AuctionTimerProgress roomId={roomCode} />
 
                 <div className={`ax-statusline ${isPaused ? "is-paused" : ""} ${unsoldBanner ? "is-unsold" : ""}`}>
                   {isPaused && !soldBanner ? (
@@ -3060,7 +3060,7 @@ const handleTeamBid = (teamName) => {
                     )}
                   </div>
 
-                  <AuctionTimer seconds={effectiveSecondsLeft} isPaused={isPaused} />
+                  <AuctionTimer roomId={roomCode} onCommit={reportCountdownCommit} />
 
                   <div className="ax-bid-actions">
                     <div className="ax-bid-buttons-row">

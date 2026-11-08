@@ -15,4 +15,6 @@ const UnsoldPlayerSchema = new mongoose.Schema({
   recalled: { type: Boolean, default: false }
 });
 
+UnsoldPlayerSchema.index({ roomId: 1, recalled: 1, name: 1 });
+
 module.exports = mongoose.model("UnsoldPlayer", UnsoldPlayerSchema);

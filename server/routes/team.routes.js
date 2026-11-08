@@ -5,6 +5,7 @@ const requireRoomSession = createRoomSessionMiddleware();
 
 const {
   getTeams,
+  getAuctionTeamSummary,
   getTeamByName,
   getLineup,
   saveLineup
@@ -15,6 +16,7 @@ const {
 
 // 🔥 MULTI-ROOM: Fetch ALL teams for a specific room
 router.get("/:roomId", requireRoomSession, getTeams);
+router.get("/:roomId/auction-summary", requireRoomSession, getAuctionTeamSummary);
 
 // 🔥 MULTI-ROOM: Fetch a SPECIFIC team by name inside a specific room
 router.get("/name/:teamName/:roomId", requireRoomSession, getTeamByName);
