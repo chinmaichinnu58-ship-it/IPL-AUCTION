@@ -41,6 +41,7 @@ const NAME_ALIASES = {
 
 function resolvePreviousFranchise(player) {
   if (!player) return null;
+  if (player.edition === "2026-mini" || player.catalogId != null || player.serialNumber != null) return null;
   if (player.previousFranchise) return player.previousFranchise;
   const rawName = player.name || player.playerName;
   if (!rawName) return null;
@@ -405,7 +406,7 @@ function AmbientBackdrop() {
   );
 }
 
-function AuctionPage({ userTeam, roomCode, isHost }) {
+function AuctionPage({ userTeam, roomCode, isHost, edition }) {
   const renderPerfRef = useRef({
     windowStartedAt: performance.now(),
     renderCount: 0,
@@ -2115,7 +2116,8 @@ const handleTeamBid = (teamName) => {
   if (!currentPlayer) return <div className="aww-container" style={{ justifyContent: 'center' }}><h1 className="aww-headline">PREPARING ARENA...</h1></div>;
 
   const userTeamInfo = allTeamsData.find(t => t.teamName === userTeam);
-  const userPurseCr = ((userTeamInfo?.purse ?? 1200000000) / 10000000).toFixed(2);
+  const fallbackStartingPurse = edition === "2026-mini" ? 1250000000 : 1200000000;
+  const userPurseCr = ((userTeamInfo?.purse ?? fallbackStartingPurse) / 10000000).toFixed(2);
   const userSquadList = userTeamInfo?.squad || [];
   const selectedRetentionRecords = Array.isArray(userTeamInfo?.retentionSelection) && userTeamInfo.retentionSelection.length
     ? userTeamInfo.retentionSelection
@@ -2123,7 +2125,9 @@ const handleTeamBid = (teamName) => {
   const selectedRetainedNames = selectedRetentionRecords
     .map(player => String(player?.playerName || player?.name || player || "").trim())
     .filter(Boolean);
-  const retentionBasedRtmAllocation = selectedRetainedNames.length <= 4 ? 2 : selectedRetainedNames.length === 5 ? 1 : 0;
+  const retentionBasedRtmAllocation = edition === "2026-mini"
+    ? 0
+    : selectedRetainedNames.length <= 4 ? 2 : selectedRetainedNames.length === 5 ? 1 : 0;
   const liveRtmRemaining = rtmOpportunity?.active && String(rtmOpportunity.rtmTeam || "").toUpperCase() === String(userTeam || "").toUpperCase()
     ? Number(rtmOpportunity.rtmCardsRemaining)
     : Number(userTeamInfo?.rtmCardsRemaining);
@@ -2139,7 +2143,9 @@ const handleTeamBid = (teamName) => {
     : (currentBid / 10000000).toFixed(2);
 
   const currentPlayerNameKey = normalizePlayerName(currentPlayer.name || currentPlayer.playerName);
-  const careerRecord = playerRecordsByName[currentPlayerNameKey] || {};
+  const careerRecord = currentPlayer.serialNumber != null || edition === "2026-mini"
+    ? {}
+    : (playerRecordsByName[currentPlayerNameKey] || {});
   const enrichedCurrentPlayer = {
     ...careerRecord,
     ...currentPlayer,
@@ -2329,7 +2335,7 @@ const handleTeamBid = (teamName) => {
 
     const isPrevFranchiseManager = Boolean(cleanUserTeam) && cleanUserTeam === cleanPrev;
     const canExercise = isPrevFranchiseManager;
-    const prevPurse = record?.purse !== undefined ? Number(record.purse) : (isPrevFranchiseManager ? Number(userTeamInfo?.purse ?? 1200000000) : 1200000000);
+    const prevPurse = record?.purse !== undefined ? Number(record.purse) : (isPrevFranchiseManager ? Number(userTeamInfo?.purse ?? fallbackStartingPurse) : fallbackStartingPurse);
     const hasPurse = prevPurse >= currentBid;
 
     let buttonState = "ready"; // "ready" | "in_progress" | "disabled"

@@ -32,8 +32,9 @@ function TeamDashboard({ teams = [] }) {
         {orderedTeams.map((team, index) => {
           const squad = Array.isArray(team.squad) ? team.squad : [];
           const purse = Number(team.purse || 0);
-          const spent = Math.max(0, 1200000000 - purse);
-          const spendPercent = Math.min(100, (spent / 1200000000) * 100);
+          const startingPurse = team.edition === "2026-mini" ? 1250000000 : 1200000000;
+          const spent = Math.max(0, startingPurse - purse);
+          const spendPercent = Math.min(100, (spent / startingPurse) * 100);
           const code = (team.teamName || "").toUpperCase();
           return (
             <article className="team-command-card" key={team._id || team.teamName} style={{ "--team-order": index }}>

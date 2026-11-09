@@ -31,12 +31,11 @@ const REMOTE_LOGOS = {
   SRH: 'https://upload.wikimedia.org/wikipedia/en/thumb/5/51/Sunrisers_Hyderabad_Logo.svg/500px-Sunrisers_Hyderabad_Logo.svg.png'
 };
 
-// Only the auction format the project already supports ("mega").
 const AUCTIONS = [
   {
     id: "mega",
     title: "IPL 2025 Mega Auction",
-    blurb: "Full player pool, retentions and Right to Match",
+    blurb: "Existing IPL 2025 Mega Auction rules and player pool",
     rules: [
       { key: "purse", label: "Starting purse", value: "₹120 Cr" },
       { key: "squad", label: "Maximum squad", value: "25" },
@@ -44,16 +43,26 @@ const AUCTIONS = [
       { key: "overseas", label: "Overseas limit", value: "8" },
       { key: "rtm", label: "RTM cards", value: "2" }
     ]
+  },
+  {
+    id: "mini",
+    title: "IPL 2026 Mini Auction",
+    blurb: "Official 2026 auction catalog and supplied franchise retentions",
+    rules: [
+      { key: "purse", label: "Starting purse", value: "₹125 Cr · retained salaries deducted" },
+      { key: "squad", label: "Auction players", value: "350" },
+      { key: "minsquad", label: "Retained players", value: "163" }
+    ]
   }
 ];
 
 const QUICK_RULE_KEYS = ["purse", "squad", "overseas", "rtm"];
 
-const STEPS = ["Choose Retention Mode", "Select Auction Format", "Select Franchise", "Create Room"];
+const STEPS = ["Choose Auction Edition", "Retention Setup", "Select Franchise", "Create Room"];
 
 const STEP_SUBTITLES = {
-  1: "Choose how your franchise will enter the auction.",
-  2: "Set the format and review the rules every franchise plays by.",
+  1: "Choose the season and auction type for this room.",
+  2: "Review the selected edition's retention setup.",
   3: "Choose the franchise you will manage in the auction.",
   4: "Check the details, then create a room or join one."
 };
@@ -423,7 +432,9 @@ function HomePage({
         hostTeam: userTeam,
         managerName: cleanName,
         auctionType,
-        retentionMode: effectiveRetentionMode,
+        edition: auctionType === "mini" ? "2026-mini" : "2025-mega",
+        ...(auctionType === "mini" ? { miniPursePolicy: "125cr-minus-retained" } : {}),
+        retentionMode: auctionType === "mega" ? effectiveRetentionMode : null,
         roomName: roomName.trim() || `${selectedAuction.title} · ${cleanName}`,
         timerLimit: Number(timerLimit),
         allowCashTrades
@@ -588,97 +599,60 @@ function HomePage({
           <div className="hp-stage-body" key={step}>
             <div className="hp-stage-head">
               <h2 className="hp-stage-title">
-                {step === 1 && "Choose your retention mode"}
-                {step === 2 && "Choose your auction format"}
+                {step === 1 && "Choose your auction edition"}
+                {step === 2 && (auctionType === "mini" ? "IPL 2026 retained rosters" : "Choose your retention mode")}
                 {step === 3 && "Select your franchise"}
                 {step === 4 && "Review and create your room"}
               </h2>
               <p className="hp-stage-sub">{STEP_SUBTITLES[step]}</p>
             </div>
 
-            {/* STEP 1: OFFICIAL OR CUSTOM RETENTION */}
+            {/* STEP 1: AUCTION EDITION */}
             {step === 1 && (
               <>
-                <div className="hp-retention-grid" role="radiogroup" aria-label="Retention mode">
-                  <button
-                    type="button"
-                    role="radio"
-                    aria-checked={effectiveRetentionMode === "OFFICIAL_2025"}
-                    className={`hp-retention-choice is-official ${effectiveRetentionMode === "OFFICIAL_2025" ? "is-selected" : ""}`}
-                    onClick={() => setEffectiveRetentionMode("OFFICIAL_2025")}
-                  >
-                    <span className="hp-retention-art" aria-hidden="true"><RuleIcon name="rtm" size={34} /></span>
-                    <span className="hp-retention-copy">
-                      <small>01 / VERIFIED ROSTERS</small>
-                      <strong>OFFICIAL RETENTION</strong>
-                      <span>Start with the supplied official IPL 2025 retentions, purse deductions and RTM allocation.</span>
-                    </span>
-                    <span className="hp-retention-choose">{effectiveRetentionMode === "OFFICIAL_2025" ? "SELECTED" : "CHOOSE OFFICIAL"}</span>
-                  </button>
-                  <button
-                    type="button"
-                    role="radio"
-                    aria-checked={effectiveRetentionMode === "CUSTOM_2024"}
-                    className={`hp-retention-choice is-custom ${effectiveRetentionMode === "CUSTOM_2024" ? "is-selected" : ""}`}
-                    onClick={() => setEffectiveRetentionMode("CUSTOM_2024")}
-                  >
-                    <span className="hp-retention-art" aria-hidden="true"><RuleIcon name="format" size={34} /></span>
-                    <span className="hp-retention-copy">
-                      <small>02 / BUILD YOUR OWN SQUAD</small>
-                      <strong>CUSTOM RETENTION</strong>
-                      <span>Select from the real previous-season squads and shape your own retention strategy.</span>
-                    </span>
-                    <span className="hp-retention-choose">{effectiveRetentionMode === "CUSTOM_2024" ? "SELECTED" : "CHOOSE CUSTOM"}</span>
-                  </button>
+                <div className="hp-auction-cards" role="radiogroup" aria-label="Auction edition">
+                  {AUCTIONS.map((auction) => {
+                    const chosen = auctionType === auction.id;
+                    return <button key={auction.id} type="button" role="radio" aria-checked={chosen}
+                      className={`hp-auction-card ${chosen ? "is-selected" : ""}`}
+                      onClick={() => setAuctionType(auction.id)}>
+                      <span className="hp-auction-badge" aria-hidden="true"><RuleIcon name="format" size={24} /></span>
+                      <span className="hp-auction-card-text"><strong>{auction.title}</strong><small>{auction.blurb}</small></span>
+                      <span className="hp-auction-action">{chosen ? "SELECTED" : "Select"}</span>
+                    </button>;
+                  })}
                 </div>
                 <button type="button" className="hp-btn hp-btn-primary hp-btn-narrow hp-retention-continue" onClick={() => setStep(2)}>
-                  Continue to Auction Format
+                  Continue
                 </button>
               </>
             )}
 
-            {/* STEP 2: FORMAT AND RULES */}
+            {/* STEP 2: EDITION RETENTION SETUP */}
             {step === 2 && (
               <>
-                <div className="hp-auction-cards" role="radiogroup" aria-label="Auction format">
-                  {AUCTIONS.map((a) => {
-                    const chosen = auctionType === a.id;
-                    return (
-                      <button
-                        key={a.id}
-                        type="button"
-                        role="radio"
-                        aria-checked={chosen}
-                        className={`hp-auction-card ${chosen ? "is-selected" : ""} ${step === 1 ? "is-roomy" : ""}`}
-                        onClick={() => setAuctionType(a.id)}
-                      >
-                        <span className="hp-auction-badge" aria-hidden="true">
-                          <RuleIcon name="format" size={24} />
-                        </span>
-                        <span className="hp-auction-card-text">
-                          <strong>{a.title}</strong>
-                          <small>{a.blurb}</small>
-                        </span>
-                        <span className="hp-auction-action">
-                          {chosen ? "SELECTED" : "Select"}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <div className="hp-rules-grid">
-                  {selectedAuction.rules.map((r) => (
-                    <div className="hp-rule" key={r.key}>
-                      <span className="hp-rule-icon"><RuleIcon name={r.key} /></span>
-                      <strong>{r.value}</strong>
-                      <small>{r.label}</small>
-                    </div>
-                  ))}
-                </div>
-                <div className="hp-retention-summary">
-                  Selected: <strong>{effectiveRetentionMode === "CUSTOM_2024" ? "Custom retention" : "Official retention"}</strong>
-                </div>
+                {auctionType === "mega" ? <>
+                  <div className="hp-retention-grid" role="radiogroup" aria-label="Retention mode">
+                    <button type="button" role="radio" aria-checked={effectiveRetentionMode === "OFFICIAL_2025"}
+                      className={`hp-retention-choice is-official ${effectiveRetentionMode === "OFFICIAL_2025" ? "is-selected" : ""}`}
+                      onClick={() => setEffectiveRetentionMode("OFFICIAL_2025")}>
+                      <span className="hp-retention-art" aria-hidden="true"><RuleIcon name="rtm" size={34} /></span>
+                      <span className="hp-retention-copy"><small>01 / VERIFIED ROSTERS</small><strong>OFFICIAL RETENTION</strong><span>Use the supplied IPL 2025 retentions and existing 2025 rules.</span></span>
+                      <span className="hp-retention-choose">{effectiveRetentionMode === "OFFICIAL_2025" ? "SELECTED" : "CHOOSE OFFICIAL"}</span>
+                    </button>
+                    <button type="button" role="radio" aria-checked={effectiveRetentionMode === "CUSTOM_2024"}
+                      className={`hp-retention-choice is-custom ${effectiveRetentionMode === "CUSTOM_2024" ? "is-selected" : ""}`}
+                      onClick={() => setEffectiveRetentionMode("CUSTOM_2024")}>
+                      <span className="hp-retention-art" aria-hidden="true"><RuleIcon name="format" size={34} /></span>
+                      <span className="hp-retention-copy"><small>02 / BUILD YOUR OWN SQUAD</small><strong>CUSTOM RETENTION</strong><span>Choose from the existing 2024 franchise squads.</span></span>
+                      <span className="hp-retention-choose">{effectiveRetentionMode === "CUSTOM_2024" ? "SELECTED" : "CHOOSE CUSTOM"}</span>
+                    </button>
+                  </div>
+                  <div className="hp-rules-grid">{selectedAuction.rules.map((r) => <div className="hp-rule" key={r.key}><span className="hp-rule-icon"><RuleIcon name={r.key} /></span><strong>{r.value}</strong><small>{r.label}</small></div>)}</div>
+                </> : <>
+                  <div className="hp-rules-grid">{selectedAuction.rules.map((r) => <div className="hp-rule" key={r.key}><span className="hp-rule-icon"><RuleIcon name={r.key} /></span><strong>{r.value}</strong><small>{r.label}</small></div>)}</div>
+                  <div className="hp-retention-summary">The room loads the dedicated 2026 player catalog and franchise-wise retained list automatically. No player upload is needed. Each franchise starts with ₹125 Cr; its listed retained salaries are deducted from that purse.</div>
+                </>}
                 <button type="button" className="hp-btn hp-btn-primary hp-btn-narrow" style={{ marginTop: 20 }} onClick={() => setStep(3)}>
                   Continue to Franchise
                 </button>
@@ -789,7 +763,7 @@ function HomePage({
                     <div className="hp-summary-row">
                       <span className="hp-summary-icon"><RuleIcon name="rtm" size={16} /></span>
                       <dt>Retention</dt>
-                      <dd>{effectiveRetentionMode === "CUSTOM_2024" ? "Custom IPL 2024 Strategy" : "Official IPL 2025 Retentions"}</dd>
+                      <dd>{auctionType === "mini" ? "Supplied IPL 2026 retained players" : effectiveRetentionMode === "CUSTOM_2024" ? "Custom IPL 2024 Strategy" : "Official IPL 2025 Retentions"}</dd>
                       <button type="button" className="hp-link-btn" onClick={() => setStep(2)}>Edit</button>
                     </div>
                     <div className="hp-summary-row">

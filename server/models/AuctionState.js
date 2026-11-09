@@ -71,6 +71,9 @@ const AuctionStateSchema = new mongoose.Schema({
     ref: "Player"
   }],
 
+  // Stable serials for the immutable JSON-backed 2026 catalog.
+  catalogQueue: [{ type: Number }],
+
   unsoldPlayerIds: [{
     type: mongoose.Schema.Types.ObjectId,
     ref: "UnsoldPlayer"

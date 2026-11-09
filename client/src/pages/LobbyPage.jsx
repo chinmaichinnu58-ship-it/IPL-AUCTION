@@ -187,7 +187,7 @@ const formatTime = (ts) => {
   { format, purse, squadLimit, minSquad, overseasLimit, rtmCards }
   Only fields that are actually provided are rendered; nothing is invented.
 */
-function LobbyPage({ roomCode, userTeam, isHost, onStartAuction, onGoToRetention, auctionConfig }) {
+function LobbyPage({ roomCode, userTeam, isHost, onStartAuction, onGoToRetention, auctionConfig, edition }) {
   const myManagerName = (() => {
     try {
       return localStorage.getItem("ipl_manager_name") || "Manager";
@@ -552,7 +552,7 @@ function LobbyPage({ roomCode, userTeam, isHost, onStartAuction, onGoToRetention
               }}
               onClick={handleGoToRetention}
             >
-              🏏 Retention Centre
+              {edition === "2026-mini" ? "🏏 Retained Rosters" : "🏏 Retention Centre"}
             </button>
             {isHost ? (
               <button type="button" className="lb-start-btn" onClick={handleHostStart} disabled={isLaunching}>
@@ -784,9 +784,9 @@ function LobbyPage({ roomCode, userTeam, isHost, onStartAuction, onGoToRetention
                         <span className="lb-rule-icon"><Icon name="wallet" /></span>
                         <span className="lb-rule-copy">
                           <strong>Starting purse</strong>
-                          <small>Official IPL Mega Auction purse</small>
+                          <small>{edition === "2026-mini" ? "₹125 Cr starting purse less supplied retained salaries" : "Official IPL Mega Auction purse"}</small>
                         </span>
-                        <span className="lb-rule-val lb-green">₹120 Cr</span>
+                        <span className="lb-rule-val lb-green">{edition === "2026-mini" ? "₹125 Cr" : "₹120 Cr"}</span>
                       </div>
                       <div className="lb-rule">
                         <span className="lb-rule-icon"><Icon name="trade" /></span>

@@ -12,6 +12,9 @@ const SoldPlayerSchema = new mongoose.Schema({
     required: true
   },
 
+  edition: { type: String, enum: ["2025-mega", "2026-mini"], default: undefined },
+  catalogId: { type: Number, default: null },
+
   teamName: {
     type: String,
     required: true

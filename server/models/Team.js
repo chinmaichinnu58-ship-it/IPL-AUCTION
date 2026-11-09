@@ -14,12 +14,16 @@ const RetentionPlayerSchema = new mongoose.Schema(
     // Actual simulator purse deduction.
     simulatorRetentionPrice: Number,
 
+    // Source salary for the supplied 2026 retained roster, in INR crore.
+    salaryCrores: Number,
+
     retentionOrder: Number
   },
   { _id: false }
 );
 
 const TeamSchema = new mongoose.Schema({
+  edition: { type: String, enum: ["2025-mega", "2026-mini"], default: undefined },
   roomId: {
     type: String,
     required: true

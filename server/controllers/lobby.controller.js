@@ -1,6 +1,7 @@
 const AuctionRoom = require('../models/AuctionRoom');
 const Team = require('../models/Team');
 const TEAMS = require('../../shared/teams.json');
+const { resolveEdition } = require('../services/auctionEdition');
 
 exports.getLobby = async (req, res) => {
   try {
@@ -26,7 +27,7 @@ exports.getLobby = async (req, res) => {
     });
     return res.json({
       success: true,
-      room: { roomId, roomName: room.roomName, auctionType: room.auctionType, retentionMode: room.retentionMode, host: room.host, status: room.auctionStatus },
+      room: { roomId, roomName: room.roomName, auctionType: room.auctionType, edition: resolveEdition(room), retentionMode: room.retentionMode, host: room.host, status: room.auctionStatus },
       teams: participants
     });
   } catch (_error) {

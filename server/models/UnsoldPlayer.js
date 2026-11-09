@@ -12,6 +12,9 @@ const UnsoldPlayerSchema = new mongoose.Schema({
   basePrice: Number,
   setName: String,
   setNumber: Number,
+  edition: { type: String, enum: ["2025-mega", "2026-mini"], default: undefined },
+  catalogId: { type: Number, default: null },
+  catalogSnapshot: { type: mongoose.Schema.Types.Mixed, default: null },
   recalled: { type: Boolean, default: false }
 });
 

@@ -44,18 +44,23 @@ function RoomRoute({ type, userTeam, isHost, setRoomCode, setUserTeam, setIsHost
   const team = safeRead('ipl_user_team', userTeam);
   const host = safeRead('ipl_is_host') === 'true' || isHost;
   const [inviteRoomMode, setInviteRoomMode] = useState('checking');
+  const [roomConfig, setRoomConfig] = useState(null);
 
   useEffect(() => { setRoomCode(roomCode); }, [roomCode, setRoomCode]);
 
   useEffect(() => {
-    if (type !== 'lobby') return undefined;
     let live = true;
-    setInviteRoomMode('checking');
+    setRoomConfig(null);
+    if (type === 'lobby') setInviteRoomMode('checking');
     api.get(`/lobby/${encodeURIComponent(roomCode)}`)
       .then(({ data }) => {
-        if (live) setInviteRoomMode(getInviteDestination(data?.room));
+        if (live) {
+          setRoomConfig(data?.room || null);
+          try { sessionStorage.setItem('ipl_auction_type', data?.room?.auctionType || 'mega'); } catch {}
+          if (type === 'lobby') setInviteRoomMode(getInviteDestination(data?.room));
+        }
       })
-      .catch(() => { if (live) setInviteRoomMode('unavailable'); });
+      .catch(() => { if (live && type === 'lobby') setInviteRoomMode('unavailable'); });
     return () => { live = false; };
   }, [roomCode, type]);
 
@@ -89,9 +94,9 @@ function RoomRoute({ type, userTeam, isHost, setRoomCode, setUserTeam, setIsHost
   if (!sameSession) return <LobbyEntryPage roomCode={roomCode} onJoined={onJoined} />;
 
   let page;
-  if (type === 'lobby') page = <LobbyPage roomCode={roomCode} userTeam={team} isHost={host} onGoToRetention={() => go('retention')} onStartAuction={() => go('auction')} />;
-  if (type === 'retention') page = <RetentionPage roomCode={roomCode} userTeam={team} isHost={host} onBackToLobby={() => go('lobby')} onStartAuction={() => go('auction')} />;
-  if (type === 'auction') page = <AuctionPage auctionType={safeRead('ipl_auction_type', 'mega')} userTeam={team} roomCode={roomCode} isHost={host} />;
+  if (type === 'lobby') page = <LobbyPage roomCode={roomCode} userTeam={team} isHost={host} edition={roomConfig?.edition} onGoToRetention={() => go('retention')} onStartAuction={() => go('auction')} />;
+  if (type === 'retention') page = <RetentionPage roomCode={roomCode} userTeam={team} isHost={host} edition={roomConfig?.edition} onBackToLobby={() => go('lobby')} onStartAuction={() => go('auction')} />;
+  if (type === 'auction') page = <AuctionPage auctionType={roomConfig?.auctionType || safeRead('ipl_auction_type', 'mega')} edition={roomConfig?.edition} userTeam={team} roomCode={roomCode} isHost={host} />;
   if (type === 'team') page = <TeamHQ roomCode={roomCode} userTeam={team} />;
   if (type === 'trades') page = <TradeWindow roomCode={roomCode} userTeam={team} isHost={host} />;
 

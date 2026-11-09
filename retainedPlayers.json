@@ -1,0 +1,842 @@
+{
+  "edition": "2026-mini",
+  "source": "User-supplied franchise-wise retained-player list",
+  "salaryUnit": "INR crore",
+  "teams": {
+    "RCB": [
+      {
+        "name": "Virat Kohli",
+        "type": "Batter",
+        "salaryCrores": 21.0
+      },
+      {
+        "name": "Josh Hazlewood",
+        "type": "Bowler",
+        "salaryCrores": 12.5
+      },
+      {
+        "name": "Phil Salt",
+        "type": "Wicket-Keeper",
+        "salaryCrores": 11.5
+      },
+      {
+        "name": "Jitesh Sharma",
+        "type": "Wicket-Keeper",
+        "salaryCrores": 11.0
+      },
+      {
+        "name": "Rajat Patidar",
+        "type": "Batter",
+        "salaryCrores": 11.0
+      },
+      {
+        "name": "Bhuvneshwar Kumar",
+        "type": "Bowler",
+        "salaryCrores": 10.75
+      },
+      {
+        "name": "Rasikh Salam",
+        "type": "Bowler",
+        "salaryCrores": 6.0
+      },
+      {
+        "name": "Krunal Pandya",
+        "type": "All-Rounder",
+        "salaryCrores": 5.75
+      },
+      {
+        "name": "Yash Dayal",
+        "type": "Bowler",
+        "salaryCrores": 5.0
+      },
+      {
+        "name": "Tim David",
+        "type": "Batter",
+        "salaryCrores": 3.0
+      },
+      {
+        "name": "Jacob Bethell",
+        "type": "Batter",
+        "salaryCrores": 2.6
+      },
+      {
+        "name": "Suyash Sharma",
+        "type": "Bowler",
+        "salaryCrores": 2.6
+      },
+      {
+        "name": "Devdutt Padikkal",
+        "type": "Batter",
+        "salaryCrores": 2.0
+      },
+      {
+        "name": "Nuwan Thushara",
+        "type": "Bowler",
+        "salaryCrores": 1.6
+      },
+      {
+        "name": "Romario Shepherd",
+        "type": "All-Rounder",
+        "salaryCrores": 1.5
+      },
+      {
+        "name": "Swapnil Singh",
+        "type": "All-Rounder",
+        "salaryCrores": 0.5
+      },
+      {
+        "name": "Abhinandan Singh",
+        "type": "Bowler",
+        "salaryCrores": 0.3
+      }
+    ],
+    "KKR": [
+      {
+        "name": "Rinku Singh",
+        "type": "Batter",
+        "salaryCrores": 13.0
+      },
+      {
+        "name": "Sunil Narine",
+        "type": "All-Rounder",
+        "salaryCrores": 12.0
+      },
+      {
+        "name": "Varun Chakaravarthy",
+        "type": "Bowler",
+        "salaryCrores": 12.0
+      },
+      {
+        "name": "Harshit Rana",
+        "type": "Bowler",
+        "salaryCrores": 4.0
+      },
+      {
+        "name": "Ramandeep Singh",
+        "type": "Batter",
+        "salaryCrores": 4.0
+      },
+      {
+        "name": "Angkrish Raghuvanshi",
+        "type": "Batter",
+        "salaryCrores": 3.0
+      },
+      {
+        "name": "Vaibhav Arora",
+        "type": "Bowler",
+        "salaryCrores": 1.8
+      },
+      {
+        "name": "Rovman Powell",
+        "type": "Batter",
+        "salaryCrores": 1.5
+      },
+      {
+        "name": "Ajinkya Rahane",
+        "type": "Batter",
+        "salaryCrores": 1.5
+      },
+      {
+        "name": "Umran Malik",
+        "type": "Bowler",
+        "salaryCrores": 0.75
+      },
+      {
+        "name": "Manish Pandey",
+        "type": "Batter",
+        "salaryCrores": 0.75
+      },
+      {
+        "name": "Anukul Roy",
+        "type": "All-Rounder",
+        "salaryCrores": 0.4
+      }
+    ],
+    "PBKS": [
+      {
+        "name": "Shreyas Iyer",
+        "type": "Batter",
+        "salaryCrores": 26.75
+      },
+      {
+        "name": "Yuzvendra Chahal",
+        "type": "Bowler",
+        "salaryCrores": 18.0
+      },
+      {
+        "name": "Arshdeep Singh",
+        "type": "Bowler",
+        "salaryCrores": 18.0
+      },
+      {
+        "name": "Marcus Stoinis",
+        "type": "All-Rounder",
+        "salaryCrores": 11.0
+      },
+      {
+        "name": "Marco Jansen",
+        "type": "All-Rounder",
+        "salaryCrores": 7.0
+      },
+      {
+        "name": "Shashank Singh",
+        "type": "Batter",
+        "salaryCrores": 5.5
+      },
+      {
+        "name": "Nehal Wadhera",
+        "type": "Batter",
+        "salaryCrores": 4.2
+      },
+      {
+        "name": "Prabhsimran Singh",
+        "type": "Wicket-Keeper",
+        "salaryCrores": 4.0
+      },
+      {
+        "name": "Priyansh Arya",
+        "type": "Batter",
+        "salaryCrores": 3.8
+      },
+      {
+        "name": "Mitchell Owen",
+        "type": "All-Rounder",
+        "salaryCrores": 3.0
+      },
+      {
+        "name": "Azmatullah Omarzai",
+        "type": "All-Rounder",
+        "salaryCrores": 2.4
+      },
+      {
+        "name": "Lockie Ferguson",
+        "type": "Bowler",
+        "salaryCrores": 2.0
+      },
+      {
+        "name": "Vyshak Vijaykumar",
+        "type": "Bowler",
+        "salaryCrores": 1.8
+      },
+      {
+        "name": "Yash Thakur",
+        "type": "Bowler",
+        "salaryCrores": 1.6
+      },
+      {
+        "name": "Harpreet Brar",
+        "type": "Bowler",
+        "salaryCrores": 1.5
+      },
+      {
+        "name": "Vishnu Vinod",
+        "type": "Wicket-Keeper",
+        "salaryCrores": 0.95
+      },
+      {
+        "name": "Xavier Bartlett",
+        "type": "Bowler",
+        "salaryCrores": 0.8
+      },
+      {
+        "name": "Harnoor Singh",
+        "type": "Batter",
+        "salaryCrores": 0.3
+      },
+      {
+        "name": "Suryansh Shedge",
+        "type": "All-Rounder",
+        "salaryCrores": 0.3
+      },
+      {
+        "name": "Musheer Khan",
+        "type": "All-Rounder",
+        "salaryCrores": 0.3
+      },
+      {
+        "name": "Pyla Avinash",
+        "type": "Batter",
+        "salaryCrores": 0.3
+      }
+    ],
+    "CSK": [
+      {
+        "name": "Ruturaj Gaikwad",
+        "type": "Batter",
+        "salaryCrores": 18.0
+      },
+      {
+        "name": "Shivam Dube",
+        "type": "All-Rounder",
+        "salaryCrores": 12.0
+      },
+      {
+        "name": "Noor Ahmad",
+        "type": "Bowler",
+        "salaryCrores": 10.0
+      },
+      {
+        "name": "Khaleel Ahmed",
+        "type": "Bowler",
+        "salaryCrores": 4.8
+      },
+      {
+        "name": "MS Dhoni",
+        "type": "Wicket-Keeper",
+        "salaryCrores": 4.0
+      },
+      {
+        "name": "Anshul Kamboj",
+        "type": "Bowler",
+        "salaryCrores": 3.4
+      },
+      {
+        "name": "Dewald Brevis",
+        "type": "All-Rounder",
+        "salaryCrores": 2.2
+      },
+      {
+        "name": "Gurjapneet Singh",
+        "type": "Bowler",
+        "salaryCrores": 2.2
+      },
+      {
+        "name": "Nathan Ellis",
+        "type": "Bowler",
+        "salaryCrores": 2.0
+      },
+      {
+        "name": "Jamie Overton",
+        "type": "All-Rounder",
+        "salaryCrores": 1.5
+      },
+      {
+        "name": "Urvil Patel",
+        "type": "Wicket-Keeper",
+        "salaryCrores": 0.3
+      },
+      {
+        "name": "Mukesh Choudhary",
+        "type": "Bowler",
+        "salaryCrores": 0.3
+      },
+      {
+        "name": "Ayush Mhatre",
+        "type": "Batter",
+        "salaryCrores": 0.3
+      },
+      {
+        "name": "Ramakrishna Ghosh",
+        "type": "Bowler",
+        "salaryCrores": 0.3
+      },
+      {
+        "name": "Shreyas Gopal",
+        "type": "All-Rounder",
+        "salaryCrores": 0.3
+      }
+    ],
+    "DC": [
+      {
+        "name": "Axar Patel",
+        "type": "All-Rounder",
+        "salaryCrores": 16.5
+      },
+      {
+        "name": "KL Rahul",
+        "type": "Wicket-Keeper",
+        "salaryCrores": 14.0
+      },
+      {
+        "name": "Kuldeep Yadav",
+        "type": "Bowler",
+        "salaryCrores": 13.25
+      },
+      {
+        "name": "Mitchell Starc",
+        "type": "Bowler",
+        "salaryCrores": 11.75
+      },
+      {
+        "name": "T Natarajan",
+        "type": "Bowler",
+        "salaryCrores": 10.75
+      },
+      {
+        "name": "Tristan Stubbs",
+        "type": "Batter",
+        "salaryCrores": 10.0
+      },
+      {
+        "name": "Mukesh Kumar",
+        "type": "Bowler",
+        "salaryCrores": 8.0
+      },
+      {
+        "name": "Abishek Porel",
+        "type": "Wicket-Keeper",
+        "salaryCrores": 4.0
+      },
+      {
+        "name": "Ashutosh Sharma",
+        "type": "Batter",
+        "salaryCrores": 3.8
+      },
+      {
+        "name": "Sameer Rizvi",
+        "type": "Batter",
+        "salaryCrores": 0.95
+      },
+      {
+        "name": "Dushmantha Chameera",
+        "type": "Bowler",
+        "salaryCrores": 0.75
+      },
+      {
+        "name": "Vipraj Nigam",
+        "type": "All-Rounder",
+        "salaryCrores": 0.5
+      },
+      {
+        "name": "Karun Nair",
+        "type": "Batter",
+        "salaryCrores": 0.5
+      },
+      {
+        "name": "Madhav Tiwari",
+        "type": "All-Rounder",
+        "salaryCrores": 0.4
+      },
+      {
+        "name": "Ajay Mandal",
+        "type": "All-Rounder",
+        "salaryCrores": 0.3
+      },
+      {
+        "name": "Tripurana Vijay",
+        "type": "All-Rounder",
+        "salaryCrores": 0.3
+      }
+    ],
+    "RR": [
+      {
+        "name": "Yashasvi Jaiswal",
+        "type": "Batter",
+        "salaryCrores": 18.0
+      },
+      {
+        "name": "Dhruv Jurel",
+        "type": "Wicket-Keeper",
+        "salaryCrores": 14.0
+      },
+      {
+        "name": "Riyan Parag",
+        "type": "All-Rounder",
+        "salaryCrores": 14.0
+      },
+      {
+        "name": "Jofra Archer",
+        "type": "Bowler",
+        "salaryCrores": 12.5
+      },
+      {
+        "name": "Shimron Hetmyer",
+        "type": "Batter",
+        "salaryCrores": 11.0
+      },
+      {
+        "name": "Tushar Deshpande",
+        "type": "Bowler",
+        "salaryCrores": 6.5
+      },
+      {
+        "name": "Sandeep Sharma",
+        "type": "Bowler",
+        "salaryCrores": 4.0
+      },
+      {
+        "name": "Nandre Burger",
+        "type": "Bowler",
+        "salaryCrores": 3.5
+      },
+      {
+        "name": "Kwena Maphaka",
+        "type": "Bowler",
+        "salaryCrores": 1.5
+      },
+      {
+        "name": "Vaibhav Sooryavanshi",
+        "type": "Batter",
+        "salaryCrores": 1.1
+      },
+      {
+        "name": "Shubham Dubey",
+        "type": "Batter",
+        "salaryCrores": 0.8
+      },
+      {
+        "name": "Yudhvir Singh",
+        "type": "Bowler",
+        "salaryCrores": 0.35
+      },
+      {
+        "name": "Lhuan-dre Pretorius",
+        "type": "Wicket-Keeper",
+        "salaryCrores": 0.3
+      }
+    ],
+    "MI": [
+      {
+        "name": "Jasprit Bumrah",
+        "type": "Bowler",
+        "salaryCrores": 18.0
+      },
+      {
+        "name": "Hardik Pandya",
+        "type": "All-Rounder",
+        "salaryCrores": 16.35
+      },
+      {
+        "name": "Suryakumar Yadav",
+        "type": "Batter",
+        "salaryCrores": 16.35
+      },
+      {
+        "name": "Rohit Sharma",
+        "type": "Batter",
+        "salaryCrores": 16.3
+      },
+      {
+        "name": "Trent Boult",
+        "type": "Bowler",
+        "salaryCrores": 12.5
+      },
+      {
+        "name": "Deepak Chahar",
+        "type": "Bowler",
+        "salaryCrores": 9.25
+      },
+      {
+        "name": "Tilak Varma",
+        "type": "Batter",
+        "salaryCrores": 8.0
+      },
+      {
+        "name": "Will Jacks",
+        "type": "All-Rounder",
+        "salaryCrores": 5.25
+      },
+      {
+        "name": "Naman Dhir",
+        "type": "All-Rounder",
+        "salaryCrores": 5.25
+      },
+      {
+        "name": "AM Ghazanfar",
+        "type": "Bowler",
+        "salaryCrores": 4.8
+      },
+      {
+        "name": "Mitchell Santner",
+        "type": "All-Rounder",
+        "salaryCrores": 2.0
+      },
+      {
+        "name": "Ryan Rickelton",
+        "type": "Wicket-Keeper",
+        "salaryCrores": 1.0
+      },
+      {
+        "name": "Corbin Bosch",
+        "type": "All-Rounder",
+        "salaryCrores": 0.75
+      },
+      {
+        "name": "Robin Minz",
+        "type": "Wicket-Keeper",
+        "salaryCrores": 0.65
+      },
+      {
+        "name": "Raj Angad Bawa",
+        "type": "All-Rounder",
+        "salaryCrores": 0.3
+      },
+      {
+        "name": "Ashwani Kumar",
+        "type": "Bowler",
+        "salaryCrores": 0.3
+      },
+      {
+        "name": "Raghu Sharma",
+        "type": "Bowler",
+        "salaryCrores": 0.3
+      }
+    ],
+    "SRH": [
+      {
+        "name": "Heinrich Klaasen",
+        "type": "Wicket-Keeper",
+        "salaryCrores": 23.0
+      },
+      {
+        "name": "Pat Cummins",
+        "type": "Bowler",
+        "salaryCrores": 18.0
+      },
+      {
+        "name": "Travis Head",
+        "type": "Batter",
+        "salaryCrores": 14.0
+      },
+      {
+        "name": "Abhishek Sharma",
+        "type": "All-Rounder",
+        "salaryCrores": 14.0
+      },
+      {
+        "name": "Ishan Kishan",
+        "type": "Wicket-Keeper",
+        "salaryCrores": 11.25
+      },
+      {
+        "name": "Harshal Patel",
+        "type": "Bowler",
+        "salaryCrores": 8.0
+      },
+      {
+        "name": "Nitish Kumar Reddy",
+        "type": "All-Rounder",
+        "salaryCrores": 6.0
+      },
+      {
+        "name": "Eshan Malinga",
+        "type": "Bowler",
+        "salaryCrores": 1.2
+      },
+      {
+        "name": "Brydon Carse",
+        "type": "Bowler",
+        "salaryCrores": 1.0
+      },
+      {
+        "name": "Jaydev Unadkat",
+        "type": "Bowler",
+        "salaryCrores": 1.0
+      },
+      {
+        "name": "Kamindu Mendis",
+        "type": "All-Rounder",
+        "salaryCrores": 0.75
+      },
+      {
+        "name": "Zeeshan Ansari",
+        "type": "Bowler",
+        "salaryCrores": 0.4
+      },
+      {
+        "name": "Harsh Dubey",
+        "type": "All-Rounder",
+        "salaryCrores": 0.3
+      },
+      {
+        "name": "Aniket Verma",
+        "type": "All-Rounder",
+        "salaryCrores": 0.3
+      },
+      {
+        "name": "Smaran Ravichandran",
+        "type": "Batter",
+        "salaryCrores": 0.3
+      }
+    ],
+    "LSG": [
+      {
+        "name": "Rishabh Pant",
+        "type": "Wicket-Keeper",
+        "salaryCrores": 27.0
+      },
+      {
+        "name": "Nicholas Pooran",
+        "type": "Wicket-Keeper",
+        "salaryCrores": 21.0
+      },
+      {
+        "name": "Mayank Yadav",
+        "type": "Bowler",
+        "salaryCrores": 11.0
+      },
+      {
+        "name": "Avesh Khan",
+        "type": "Bowler",
+        "salaryCrores": 9.75
+      },
+      {
+        "name": "Abdul Samad",
+        "type": "Batter",
+        "salaryCrores": 4.2
+      },
+      {
+        "name": "Ayush Badoni",
+        "type": "Batter",
+        "salaryCrores": 4.0
+      },
+      {
+        "name": "Mohsin Khan",
+        "type": "Bowler",
+        "salaryCrores": 4.0
+      },
+      {
+        "name": "Mitchell Marsh",
+        "type": "All-Rounder",
+        "salaryCrores": 3.4
+      },
+      {
+        "name": "Shahbaz Ahmed",
+        "type": "All-Rounder",
+        "salaryCrores": 2.4
+      },
+      {
+        "name": "Aiden Markram",
+        "type": "All-Rounder",
+        "salaryCrores": 2.0
+      },
+      {
+        "name": "M Siddharth",
+        "type": "Bowler",
+        "salaryCrores": 0.75
+      },
+      {
+        "name": "Matthew Breetzke",
+        "type": "Batter",
+        "salaryCrores": 0.75
+      },
+      {
+        "name": "Akash Singh",
+        "type": "Bowler",
+        "salaryCrores": 0.3
+      },
+      {
+        "name": "Prince Yadav",
+        "type": "Bowler",
+        "salaryCrores": 0.3
+      },
+      {
+        "name": "Arshin Kulkarni",
+        "type": "All-Rounder",
+        "salaryCrores": 0.3
+      },
+      {
+        "name": "Digvesh Singh",
+        "type": "Bowler",
+        "salaryCrores": 0.3
+      },
+      {
+        "name": "Himmat Singh",
+        "type": "Batter",
+        "salaryCrores": 0.3
+      }
+    ],
+    "GT": [
+      {
+        "name": "Rashid Khan",
+        "type": "Bowler",
+        "salaryCrores": 18.0
+      },
+      {
+        "name": "Shubman Gill",
+        "type": "Batter",
+        "salaryCrores": 16.5
+      },
+      {
+        "name": "Jos Buttler",
+        "type": "Wicket-Keeper",
+        "salaryCrores": 15.75
+      },
+      {
+        "name": "Mohammed Siraj",
+        "type": "Bowler",
+        "salaryCrores": 12.25
+      },
+      {
+        "name": "Kagiso Rabada",
+        "type": "Bowler",
+        "salaryCrores": 10.75
+      },
+      {
+        "name": "Prasidh Krishna",
+        "type": "Bowler",
+        "salaryCrores": 9.5
+      },
+      {
+        "name": "Sai Sudharsan",
+        "type": "Batter",
+        "salaryCrores": 8.5
+      },
+      {
+        "name": "Shahrukh Khan",
+        "type": "Batter",
+        "salaryCrores": 4.0
+      },
+      {
+        "name": "Rahul Tewatia",
+        "type": "All-Rounder",
+        "salaryCrores": 4.0
+      },
+      {
+        "name": "Washington Sundar",
+        "type": "All-Rounder",
+        "salaryCrores": 3.2
+      },
+      {
+        "name": "Glenn Phillips",
+        "type": "All-Rounder",
+        "salaryCrores": 2.0
+      },
+      {
+        "name": "Sai Kishore",
+        "type": "Bowler",
+        "salaryCrores": 2.0
+      },
+      {
+        "name": "Gurnoor Brar",
+        "type": "Bowler",
+        "salaryCrores": 1.3
+      },
+      {
+        "name": "Arshad Khan",
+        "type": "Bowler",
+        "salaryCrores": 1.3
+      },
+      {
+        "name": "Ishant Sharma",
+        "type": "Bowler",
+        "salaryCrores": 0.75
+      },
+      {
+        "name": "Jayant Yadav",
+        "type": "Bowler",
+        "salaryCrores": 0.75
+      },
+      {
+        "name": "Kumar Kushagra",
+        "type": "Wicket-Keeper",
+        "salaryCrores": 0.65
+      },
+      {
+        "name": "Nishant Sindhu",
+        "type": "All-Rounder",
+        "salaryCrores": 0.3
+      },
+      {
+        "name": "Manav Suthar",
+        "type": "Bowler",
+        "salaryCrores": 0.3
+      },
+      {
+        "name": "Anuj Rawat",
+        "type": "Wicket-Keeper",
+        "salaryCrores": 0.3
+      }
+    ]
+  }
+}

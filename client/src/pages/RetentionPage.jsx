@@ -191,7 +191,7 @@ const getSimulatorRtmCards = (count) => {
 /* ==========================================================================
    MAIN COMPONENT: RETENTION COMMAND CENTRE (FULL SCREEN VERTICAL EXPERIENCE)
    ========================================================================== */
-function RetentionPage({ roomCode, userTeam = "RCB", isHost = false, onBackToLobby, onStartAuction }) {
+function RetentionPage({ roomCode, userTeam = "RCB", isHost = false, edition, onBackToLobby, onStartAuction }) {
   const myManagerName = (() => {
     try {
       return localStorage.getItem("ipl_manager_name") || "Manager";
@@ -729,6 +729,53 @@ function RetentionPage({ roomCode, userTeam = "RCB", isHost = false, onBackToLob
   const availableRtmCards = isCustomMode
     ? liveBudgetCalculation.rtmCards
     : (currentTeamStatus?.rtmCardsRemaining ?? officialRtmCards);
+
+  if (lobbyData?.edition === "2026-mini" || edition === "2026-mini") {
+    const franchiseRows = ALL_IPL_TEAMS.map(meta => ({
+      meta,
+      team: (lobbyData?.teams || []).find(entry => entry.teamName === meta.code) || { retainedPlayers: [] }
+    }));
+    const totalRetained = franchiseRows.reduce((sum, row) => sum + (row.team.retainedPlayers?.length || 0), 0);
+    return (
+      <div className="ret-draft-page" style={{ "--team-accent": teamMeta.color }}>
+        <header className="draft-topbar">
+          <div className="draft-topbar-main">
+            <button type="button" className="draft-back" onClick={onBackToLobby}>← <span>Back to Lobby</span></button>
+            <h1>IPL 2026 Retained Rosters</h1>
+            <span className="draft-format">MINI AUCTION · SOURCE DATA</span>
+          </div>
+          <div className="draft-topbar-tools"><div className="draft-room-code"><span>ROOM</span><strong>{roomCode || "------"}</strong></div></div>
+        </header>
+        <main className="draft-main">
+          <section className="draft-team-strip">
+            <div className="draft-team-identity"><TeamLogo code={teamMeta.code} size={54}/><div><span className="draft-eyebrow">SUPPLIED RETENTION LIST</span><h2>{totalRetained} listed players</h2><span className="draft-manager">Salary amounts shown as supplied, in INR crore</span></div></div>
+            <div className="draft-team-metrics"><div><span>FRANCHISES</span><strong>{franchiseRows.length}</strong></div><div><span>RETAINED PLAYERS</span><strong>{totalRetained}</strong></div><div><span>STARTING PURSE</span><strong>₹125 Cr</strong></div><div><span>RTM RULE</span><strong>Not enabled</strong></div></div>
+          </section>
+          {loading ? <div className="draft-loading" role="status">Loading retained rosters…</div> : (
+            <div className="draft-franchise-list">
+              {franchiseRows.map(({ meta, team }) => (
+                <section key={meta.code} className="draft-panel" style={{ marginBottom: 16 }}>
+                  <div className="draft-panel-heading"><div><span className="draft-eyebrow">{meta.code}</span><h2>{meta.full}</h2></div><span className="draft-count">{team.retainedPlayers?.length || 0} retained</span></div>
+                  <div className="draft-slot-summary"><div><span>Retained salaries</span><strong>{formatCr(team.retainedSalaryTotalRupees)}</strong></div><div><span>Remaining purse</span><strong>{formatCr(team.remainingPurse)}</strong></div></div>
+                  <div className="draft-player-list draft-official-list">
+                    {(team.retainedPlayers || []).map(player => (
+                      <article key={`${meta.code}-${player.playerName}`} className="draft-player-row">
+                        <PlayerAvatar name={player.playerName} size={38}/>
+                        <div className="draft-player-details"><strong>{player.playerName}</strong><div className="draft-player-meta"><span>{player.role}</span></div></div>
+                        <div className="draft-player-price"><span>SUPPLIED SALARY</span><strong>₹{Number(player.salaryCrores).toFixed(2)} Cr</strong></div>
+                        <span className="draft-retained-mark">Listed</span>
+                      </article>
+                    ))}
+                  </div>
+                </section>
+              ))}
+            </div>
+          )}
+          <div className="draft-toast is-notice" role="note">Each team starts with ₹125 Cr. Its supplied retained-player salaries are deducted from its purse. No 2026 RTM cards are enabled.</div>
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="ret-draft-page" style={{ "--team-accent": teamMeta.color }}>

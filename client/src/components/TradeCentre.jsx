@@ -166,8 +166,8 @@ export default function TradeCentre({ open, onClose, roomId, teamName, teams = [
 
   const ownTheme = TEAM_THEMES[teamName] || { primary: '#F97316', name: teamName };
   const targetTheme = TEAM_THEMES[targetTeam] || { primary: '#38BDF8', name: targetTeam || 'Select Partner' };
-  const ownPurseCr = ((Number(ownTeam?.purse ?? 1200000000)) / 10000000).toFixed(2);
-  const targetPurseCr = otherTeam ? ((Number(otherTeam?.purse ?? 1200000000)) / 10000000).toFixed(2) : null;
+  const ownPurseCr = ((Number(ownTeam?.purse ?? (ownTeam?.edition === "2026-mini" ? 1250000000 : 1200000000))) / 10000000).toFixed(2);
+  const targetPurseCr = otherTeam ? ((Number(otherTeam?.purse ?? (otherTeam?.edition === "2026-mini" ? 1250000000 : 1200000000))) / 10000000).toFixed(2) : null;
 
   const filteredOwnSquad = ownSquadObjects.filter(p => {
     const nm = playerName(p);

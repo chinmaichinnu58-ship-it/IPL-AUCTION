@@ -10,6 +10,19 @@ const AuctionRoomSchema = new mongoose.Schema({
 
   auctionType: String, // 2025-mega, 2026-mini
 
+  // Absent on historical rooms; resolveEdition() preserves their legacy behavior.
+  edition: {
+    type: String,
+    enum: ["2025-mega", "2026-mini"],
+    default: undefined
+  },
+
+  miniPursePolicy: {
+    type: String,
+    enum: ["125cr-minus-retained"],
+    default: undefined
+  },
+
   host: String,
 
   teams: [

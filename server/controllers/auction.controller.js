@@ -16,6 +16,15 @@ const { RETENTION_RULES } = require("../retention/RetentionRules");
 const { createSessionToken, hashSessionToken } = require("../services/sessionAuth");
 const { validateAndPriceCustomRetentions } = require("../services/customRetention");
 const {
+  EDITIONS,
+  MINI_STARTING_PURSE_CRORES,
+  MINI_STARTING_PURSE_RUPEES,
+  resolveEdition,
+  get2026AuctionPlayers,
+  get2026RetainedByTeam,
+  salaryCroresToRupees
+} = require("../services/auctionEdition");
+const {
   checkRTMEligibility,
   executeRTMMatch,
   executeRTMDecline,
@@ -166,17 +175,22 @@ function getActivePlayer(room) {
 function formatActivePlayer(player) {
   if (!player) return null;
   const obj = player.toObject ? player.toObject() : (player._doc ? { ...player._doc } : { ...player });
-  const prev = getPreviousFranchise(obj.name || obj.playerName);
-  obj.previousFranchise = prev?.previousFranchise || null;
-  const stats = playerStatsByName.get(normalizePlayerName(obj.name || obj.playerName));
-  if (stats) {
-    obj.stats = { ...stats };
-    if (stats.careerStats) obj.careerStats = { ...stats.careerStats };
+  const is2026Catalog = obj.edition === EDITIONS.IPL_2026_MINI || (obj.serialNumber != null && Number.isFinite(Number(obj.serialNumber)));
+  if (!is2026Catalog) {
+    const prev = getPreviousFranchise(obj.name || obj.playerName);
+    obj.previousFranchise = prev?.previousFranchise || null;
+    const stats = playerStatsByName.get(normalizePlayerName(obj.name || obj.playerName));
+    if (stats) {
+      obj.stats = { ...stats };
+      if (stats.careerStats) obj.careerStats = { ...stats.careerStats };
+    }
+  } else {
+    obj.previousFranchise = null;
   }
 
   // Apply the dedicated JSON only to CR1. This also covers CR1 players that
   // were already saved in MongoDB before the JSON file was added.
-  const setCode = String(obj.setName || "").split(":")[0].trim().toUpperCase();
+  const setCode = is2026Catalog ? "" : String(obj.setName || "").split(":")[0].trim().toUpperCase();
   if (setCode === "CR1") {
     const cr1Record = cr1CareerStatsByName.get(
       normalizePlayerName(obj.name || obj.playerName)
@@ -246,6 +260,8 @@ if (
   }
 
   const room = roomStates[roomId];
+  const edition = resolveEdition(auctionRoom);
+  room.edition = edition;
 
   room.currentIndex = state.currentIndex || 0;
   room.unsoldCurrentIndex = state.unsoldCurrentIndex || 0;
@@ -281,7 +297,24 @@ if (
       unsoldPlayers = await UnsoldPlayer.find({ roomId, recalled: { $ne: true } });
     }
 
-    room.players = unsoldPlayers;
+    room.players = edition === EDITIONS.IPL_2026_MINI
+      ? unsoldPlayers.map(player => player.catalogSnapshot
+        ? { ...player.catalogSnapshot, _id: player._id, recalled: player.recalled }
+        : player)
+      : unsoldPlayers;
+    return;
+  }
+
+  if (edition === EDITIONS.IPL_2026_MINI) {
+    const catalog = get2026AuctionPlayers();
+    const bySerial = new Map(catalog.map(player => [player.serialNumber, player]));
+    const savedSerials = Array.isArray(state.catalogQueue) ? state.catalogQueue.map(Number) : [];
+    const orderedSerials = savedSerials.length ? savedSerials : catalog.map(player => player.serialNumber);
+    room.players = orderedSerials.map(serial => bySerial.get(serial)).filter(Boolean);
+    if (!room.players.length) throw new Error("The saved 2026 player queue could not be loaded.");
+    if (!savedSerials.length) {
+      await AuctionState.updateOne({ roomId }, { $set: { catalogQueue: orderedSerials } });
+    }
     return;
   }
 
@@ -491,7 +524,11 @@ async function saveState(roomId) {
   // Preserve the original main-auction queue when in the
   // accelerated unsold-player round.
   if (!room.acceleratedMode) {
-    update.playerQueue = room.players.map(p => p._id);
+    if (room.edition === EDITIONS.IPL_2026_MINI) {
+      update.catalogQueue = room.players.map(p => p.serialNumber);
+    } else {
+      update.playerQueue = room.players.map(p => p._id);
+    }
   }
 
   await AuctionState.findOneAndUpdate(
@@ -542,7 +579,11 @@ async function activateUnsoldRound(roomId) {
     return false;
   }
 
-  room.players = unsoldPlayers;
+  room.players = room.edition === EDITIONS.IPL_2026_MINI
+    ? unsoldPlayers.map(player => player.catalogSnapshot
+      ? { ...player.catalogSnapshot, _id: player._id, recalled: player.recalled }
+      : player)
+    : unsoldPlayers;
   room.acceleratedMode = true;
   room.unsoldCurrentIndex = 0;
 
@@ -588,7 +629,9 @@ exports.getCurrentPlayer = async (req, res) => {
     }
 
     const currentPlayer = formatActivePlayer(rawPlayer);
-    const prevFranchise = getPreviousFranchise(currentPlayer.name);
+    const prevFranchise = room.edition === EDITIONS.IPL_2026_MINI
+      ? null
+      : getPreviousFranchise(currentPlayer.name);
 
     return res.json({
       ...currentPlayer,
@@ -710,10 +753,23 @@ exports.startNewAuction = async (req, res) => {
     const configuredTimer = [5, 6, 10].includes(Number(req.body.timerLimit)) ? Number(req.body.timerLimit) : 6;
     const allowCashTrades = Boolean(req.body.allowCashTrades);
 
-    const auctionType =
-      String(req.body.auctionType || "mega").toLowerCase() === "mini"
-        ? "mini"
-        : "mega";
+    const requestedEdition = String(req.body.edition || "").trim().toLowerCase();
+    const edition = requestedEdition === EDITIONS.IPL_2026_MINI
+      ? EDITIONS.IPL_2026_MINI
+      : requestedEdition === EDITIONS.IPL_2025_MEGA
+        ? EDITIONS.IPL_2025_MEGA
+        : (String(req.body.auctionType || "mega").toLowerCase() === "mini" ? "legacy-mini" : EDITIONS.IPL_2025_MEGA);
+    if (requestedEdition && ![EDITIONS.IPL_2025_MEGA, EDITIONS.IPL_2026_MINI].includes(requestedEdition)) {
+      return res.status(400).json({ success: false, message: "Invalid auction edition." });
+    }
+    const auctionType = edition === EDITIONS.IPL_2026_MINI || edition === "legacy-mini" ? "mini" : "mega";
+    const miniPursePolicy = String(req.body.miniPursePolicy || "").trim();
+    if (edition === EDITIONS.IPL_2026_MINI && miniPursePolicy !== "125cr-minus-retained") {
+      return res.status(409).json({
+        success: false,
+        message: "IPL 2026 room creation requires the approved ₹125 Cr purse with franchise retained salaries deducted."
+      });
+    }
 
     const retentionMode =
       auctionType === "mega"
@@ -755,6 +811,7 @@ exports.startNewAuction = async (req, res) => {
       connectedManagers: [],
       auctionStarted: false,
       auctionType,
+      edition,
       rtmState: null
     };
 
@@ -780,6 +837,8 @@ exports.startNewAuction = async (req, res) => {
       roomCode: roomId,
       roomName: roomName || `IPL ${auctionType.toUpperCase()} Auction`,
       auctionType,
+      ...(edition !== "legacy-mini" ? { edition } : {}),
+      ...(edition === EDITIONS.IPL_2026_MINI ? { miniPursePolicy } : {}),
       host: managerName,
       teams: franchiseNames.map(teamName => ({
         teamName,
@@ -788,8 +847,8 @@ exports.startNewAuction = async (req, res) => {
         sessionToken: teamName === hostTeam ? hashSessionToken(hostSessionToken) : ""
       })),
       retentionMode,
-      retentionStatus: retentionMode === "OFFICIAL_2025" ? "FINALIZED" : "NOT_STARTED",
-      retentionFinalized: retentionMode === "OFFICIAL_2025",
+      retentionStatus: edition === EDITIONS.IPL_2026_MINI || retentionMode === "OFFICIAL_2025" ? "FINALIZED" : "NOT_STARTED",
+      retentionFinalized: edition === EDITIONS.IPL_2026_MINI || retentionMode === "OFFICIAL_2025",
       tradeWindowOpen: true,
       allowCashTrades
     });
@@ -811,6 +870,37 @@ exports.startNewAuction = async (req, res) => {
     ]);
 
     for (const teamName of franchiseNames) {
+      if (edition === EDITIONS.IPL_2026_MINI) {
+        const officialRetained = get2026RetainedByTeam()[teamName] || [];
+        const retainedCost = officialRetained.reduce((sum, player) => sum + salaryCroresToRupees(player.salaryCrores), 0);
+        const startingPurse = MINI_STARTING_PURSE_RUPEES;
+        const purse = startingPurse - retainedCost;
+        const retainedNames = officialRetained.map(player => player.name);
+        await Team.create({
+          roomId,
+          teamName,
+          edition,
+          purse,
+          squad: officialRetained.map(player => ({
+            playerName: player.name,
+            role: player.type,
+            price: salaryCroresToRupees(player.salaryCrores)
+          })),
+          retainedPlayers: retainedNames,
+          retentionSelection: officialRetained.map((player, index) => ({
+            playerName: player.name,
+            role: player.type,
+            salaryCrores: player.salaryCrores,
+            retentionOrder: index + 1
+          })),
+          retentionConfirmed: true,
+          retentionConfirmedAt: new Date(),
+          retentionCost: retainedCost,
+          rtmCardsRemaining: 0
+        });
+        continue;
+      }
+
       const officialPlayers =
         auctionType === "mega" && retentionMode === "OFFICIAL_2025"
           ? (retainedPlayers[teamName] || [])
@@ -866,6 +956,7 @@ exports.startNewAuction = async (req, res) => {
       await Team.create({
         roomId,
         teamName,
+        ...(edition !== "legacy-mini" ? { edition } : {}),
         purse: result.budget.remainingPurse,
         squad: officialPlayers.map((player, idx) => ({
           playerName: player.playerName,
@@ -903,6 +994,7 @@ exports.startNewAuction = async (req, res) => {
       roomId,
       sessionToken: hostSessionToken,
       roomName: roomName || `IPL ${auctionType.toUpperCase()} Auction`,
+      ...(edition !== "legacy-mini" ? { edition } : {}),
       timerLimit: configuredTimer,
       allowCashTrades,
       retentionMode,
@@ -1038,6 +1130,7 @@ exports.markSold = async (req, res) => {
         await SoldPlayer.create([{
           roomId,
           playerName: currentPlayer.name,
+          ...(room.edition === EDITIONS.IPL_2026_MINI ? { edition: room.edition, catalogId: currentPlayer.catalogId } : {}),
           teamName,
           soldPrice: bidValue
         }], { session });
@@ -1150,7 +1243,12 @@ exports.markUnsold = async (req, res) => {
           country: currentPlayer.country,
           basePrice: currentPlayer.basePrice,
           setName: currentPlayer.setName,
-          setNumber: currentPlayer.setNumber
+          setNumber: currentPlayer.setNumber,
+          ...(room.edition === EDITIONS.IPL_2026_MINI ? {
+            edition: room.edition,
+            catalogId: currentPlayer.catalogId,
+            catalogSnapshot: currentPlayer
+          } : {})
         });
 
         await AuctionState.updateOne(
@@ -1276,6 +1374,7 @@ exports.claimTeam = async (req, res) => {
       success: true,
       message: "Team claimed successfully.",
       auctionType: claimedRoom.auctionType,
+      edition: resolveEdition(claimedRoom),
       retentionMode: claimedRoom.retentionMode,
       retentionFinalized: Boolean(claimedRoom.retentionFinalized),
       sessionToken
@@ -1310,6 +1409,48 @@ exports.getRetentionLobby = async (req, res) => {
       return res.status(404).json({
         success: false,
         message: "Auction room not found."
+      });
+    }
+
+    if (resolveEdition(auctionRoom) === EDITIONS.IPL_2026_MINI) {
+      const retained = get2026RetainedByTeam();
+      const roomTeams = await Team.find({ roomId }).lean();
+      const teamStatus = Object.entries(retained).map(([teamName, players]) => {
+        const roomTeam = (auctionRoom.teams || []).find(team => team.teamName === teamName);
+        const teamRecord = roomTeams.find(team => team.teamName === teamName);
+        return {
+          teamName,
+          managerName: roomTeam?.userId || "",
+          isClaimed: Boolean(roomTeam?.userId),
+          isHost: roomTeam?.userType === "HOST",
+          retentionConfirmed: true,
+          retainedSalaryTotalRupees: players.reduce((sum, player) => sum + salaryCroresToRupees(player.salaryCrores), 0),
+          remainingPurse: teamRecord?.purse ?? null,
+          rtmCardsRemaining: 0,
+          retainedPlayers: players.map(player => ({
+            playerName: player.name,
+            role: player.type,
+            salaryCrores: player.salaryCrores,
+            salaryRupees: salaryCroresToRupees(player.salaryCrores)
+          }))
+        };
+      });
+      return res.json({
+        success: true,
+        roomId,
+        edition: EDITIONS.IPL_2026_MINI,
+        retentionMode: "OFFICIAL_2026_DATA",
+        retentionStatus: "FINALIZED",
+        retentionFinalized: true,
+        teams: teamStatus,
+        totalTeams: teamStatus.length,
+        confirmedTeams: teamStatus.length,
+        rules: {
+          startingPurseCrores: MINI_STARTING_PURSE_CRORES,
+          retainedSalaryDeduction: true,
+          purseStatus: "125CR_MINUS_RETAINED",
+          rtmStatus: "NOT_CONFIGURED"
+        }
       });
     }
 
@@ -2112,6 +2253,7 @@ exports.getRoomPlayerPool = async (req, res) => {
     ]);
 
     const soldMap = new Map();
+    const soldCatalogMap = new Map();
     soldDocs.forEach(sold => {
       const norm = normalizePlayerName(sold.playerName || sold.name);
       if (norm) {
@@ -2120,12 +2262,15 @@ exports.getRoomPlayerPool = async (req, res) => {
           soldPrice: sold.soldPrice
         });
       }
+      if (sold.catalogId != null) soldCatalogMap.set(Number(sold.catalogId), { teamName: sold.teamName, soldPrice: sold.soldPrice });
     });
 
     const unsoldSet = new Set();
+    const unsoldCatalogSet = new Set();
     unsoldDocs.forEach(player => {
       const norm = normalizePlayerName(player.name || player.playerName);
       if (norm) unsoldSet.add(norm);
+      if (player.catalogId != null) unsoldCatalogSet.add(Number(player.catalogId));
     });
 
     const activeIdx = getActiveIndex(room);
@@ -2138,11 +2283,12 @@ exports.getRoomPlayerPool = async (req, res) => {
       let winningTeam = null;
       let soldPrice = null;
 
-      if (soldMap.has(norm)) {
+      const catalogSale = player.catalogId == null ? null : soldCatalogMap.get(Number(player.catalogId));
+      if (catalogSale || soldMap.has(norm)) {
         status = "SOLD";
-        winningTeam = soldMap.get(norm).teamName;
-        soldPrice = soldMap.get(norm).soldPrice;
-      } else if (unsoldSet.has(norm)) {
+        winningTeam = (catalogSale || soldMap.get(norm)).teamName;
+        soldPrice = (catalogSale || soldMap.get(norm)).soldPrice;
+      } else if ((player.catalogId != null && unsoldCatalogSet.has(Number(player.catalogId))) || unsoldSet.has(norm)) {
         status = "UNSOLD";
       } else if (idx === activeIdx && room.auctionStarted) {
         status = "LIVE";
@@ -2150,10 +2296,9 @@ exports.getRoomPlayerPool = async (req, res) => {
         status = "COMPLETED";
       }
 
-      const previousFranchise =
-        player.previousFranchise ||
-        getPreviousFranchise(playerName)?.previousFranchise ||
-        null;
+      const previousFranchise = room.edition === EDITIONS.IPL_2026_MINI
+        ? null
+        : (player.previousFranchise || getPreviousFranchise(playerName)?.previousFranchise || null);
 
       return {
         _id: player._id,
@@ -2163,6 +2308,26 @@ exports.getRoomPlayerPool = async (req, res) => {
         basePrice: player.basePrice,
         setName: player.setName,
         setNumber: player.setNumber,
+        ...(room.edition === EDITIONS.IPL_2026_MINI ? {
+          catalogId: player.catalogId,
+          serialNumber: player.serialNumber,
+          setCode: player.setCode,
+          firstName: player.firstName,
+          surname: player.surname,
+          stateAssociation: player.stateAssociation,
+          dateOfBirth: player.dateOfBirth,
+          age: player.age,
+          specialism: player.specialism,
+          battingStyle: player.battingStyle,
+          bowlingStyle: player.bowlingStyle,
+          testCaps: player.testCaps,
+          odiCaps: player.odiCaps,
+          t20Caps: player.t20Caps,
+          ipl2025Team: player.ipl2025Team,
+          ipl2025Matches: player.ipl2025Matches,
+          classification: player.classification,
+          reservePriceLakh: player.reservePriceLakh
+        } : {}),
         auctionNumber: player.auctionNumber || (idx + 1),
         photoUrl: player.photoUrl || getPlayerPhoto(playerName),
         previousFranchise,

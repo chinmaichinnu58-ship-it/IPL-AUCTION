@@ -1,0 +1,196 @@
+IPL 2026 — FRANCHISE-WISE RETAINED PLAYERS
+Source: User-supplied list in ChatGPT conversation.
+Salary values are reproduced as supplied (₹ crore).
+
+Royal Challengers Bengaluru
+NO.	Player Name	Type	Salary (₹ Cr.)
+1	Virat Kohli	Batter	21.00
+2	Josh Hazlewood	Bowler	12.50
+3	Phil Salt	Wicket-Keeper	11.50
+4	Jitesh Sharma	Wicket-Keeper	11.00
+5	Rajat Patidar	Batter	11.00
+6	Bhuvneshwar Kumar	Bowler	10.75
+7	Rasikh Salam	Bowler	6.00
+8	Krunal Pandya	All-Rounder	5.75
+9	Yash Dayal	Bowler	5.00
+10	Tim David	Batter	3.00
+11	Jacob Bethell	Batter	2.60
+12	Suyash Sharma	Bowler	2.60
+13	Devdutt Padikkal	Batter	2.00
+14	Nuwan Thushara	Bowler	1.60
+15	Romario Shepherd	All-Rounder	1.50
+16	Swapnil Singh	All-Rounder	0.50
+17	Abhinandan Singh	Bowler	0.30
+
+Kolkata Knight Riders
+NO.	Player Name	Type	Salary (₹ Cr.)
+1	Rinku Singh	Batter	13.00
+2	Sunil Narine	All-Rounder	12.00
+3	Varun Chakaravarthy	Bowler	12.00
+4	Harshit Rana	Bowler	4.00
+5	Ramandeep Singh	Batter	4.00
+6	Angkrish Raghuvanshi	Batter	3.00
+7	Vaibhav Arora	Bowler	1.80
+8	Rovman Powell	Batter	1.50
+9	Ajinkya Rahane	Batter	1.50
+10	Umran Malik	Bowler	0.75
+11	Manish Pandey	Batter	0.75
+12	Anukul Roy	All-Rounder	0.40
+
+Punjab Kings
+NO.	Player Name	Type	Salary (₹ Cr.)
+1	Shreyas Iyer	Batter	26.75
+2	Yuzvendra Chahal	Bowler	18.00
+3	Arshdeep Singh	Bowler	18.00
+4	Marcus Stoinis	All-Rounder	11.00
+5	Marco Jansen	All-Rounder	7.00
+6	Shashank Singh	Batter	5.50
+7	Nehal Wadhera	Batter	4.20
+8	Prabhsimran Singh	Wicket-Keeper	4.00
+9	Priyansh Arya	Batter	3.80
+10	Mitchell Owen	All-Rounder	3.00
+11	Azmatullah Omarzai	All-Rounder	2.40
+12	Lockie Ferguson	Bowler	2.00
+13	Vyshak Vijaykumar	Bowler	1.80
+14	Yash Thakur	Bowler	1.60
+15	Harpreet Brar	Bowler	1.50
+16	Vishnu Vinod	Wicket-Keeper	0.95
+17	Xavier Bartlett	Bowler	0.80
+18	Harnoor Singh	Batter	0.30
+19	Suryansh Shedge	All-Rounder	0.30
+20	Musheer Khan	All-Rounder	0.30
+21	Pyla Avinash	Batter	0.30
+
+Chennai Super Kings
+NO.	Player Name	Type	Salary (₹ Cr.)
+1	Ruturaj Gaikwad	Batter	18.00
+2	Shivam Dube	All-Rounder	12.00
+3	Noor Ahmad	Bowler	10.00
+4	Khaleel Ahmed	Bowler	4.80
+5	MS Dhoni	Wicket-Keeper	4.00
+6	Anshul Kamboj	Bowler	3.40
+7	Dewald Brevis	All-Rounder	2.20
+8	Gurjapneet Singh	Bowler	2.20
+9	Nathan Ellis	Bowler	2.00
+10	Jamie Overton	All-Rounder	1.50
+11	Urvil Patel	Wicket-Keeper	0.30
+12	Mukesh Choudhary	Bowler	0.30
+13	Ayush Mhatre	Batter	0.30
+14	Ramakrishna Ghosh	Bowler	0.30
+15	Shreyas Gopal	All-Rounder	0.30
+
+Delhi Capitals
+NO.	Player Name	Type	Salary (₹ Cr.)
+1	Axar Patel	All-Rounder	16.50
+2	KL Rahul	Wicket-Keeper	14.00
+3	Kuldeep Yadav	Bowler	13.25
+4	Mitchell Starc	Bowler	11.75
+5	T Natarajan	Bowler	10.75
+6	Tristan Stubbs	Batter	10.00
+7	Mukesh Kumar	Bowler	8.00
+8	Abishek Porel	Wicket-Keeper	4.00
+9	Ashutosh Sharma	Batter	3.80
+10	Sameer Rizvi	Batter	0.95
+11	Dushmantha Chameera	Bowler	0.75
+12	Vipraj Nigam	All-Rounder	0.50
+13	Karun Nair	Batter	0.50
+14	Madhav Tiwari	All-Rounder	0.40
+15	Ajay Mandal	All-Rounder	0.30
+16	Tripurana Vijay	All-Rounder	0.30
+
+Rajasthan Royals
+NO.	Player Name	Type	Salary (₹ Cr.)
+1	Yashasvi Jaiswal	Batter	18.00
+2	Dhruv Jurel	Wicket-Keeper	14.00
+3	Riyan Parag	All-Rounder	14.00
+4	Jofra Archer	Bowler	12.50
+5	Shimron Hetmyer	Batter	11.00
+6	Tushar Deshpande	Bowler	6.50
+7	Sandeep Sharma	Bowler	4.00
+8	Nandre Burger	Bowler	3.50
+9	Kwena Maphaka	Bowler	1.50
+10	Vaibhav Sooryavanshi	Batter	1.10
+11	Shubham Dubey	Batter	0.80
+12	Yudhvir Singh	Bowler	0.35
+13	Lhuan-dre Pretorius	Wicket-Keeper	0.30
+
+Mumbai Indians
+NO.	Player Name	Type	Salary (₹ Cr.)
+1	Jasprit Bumrah	Bowler	18.00
+2	Hardik Pandya	All-Rounder	16.35
+3	Suryakumar Yadav	Batter	16.35
+4	Rohit Sharma	Batter	16.30
+5	Trent Boult	Bowler	12.50
+6	Deepak Chahar	Bowler	9.25
+7	Tilak Varma	Batter	8.00
+8	Will Jacks	All-Rounder	5.25
+9	Naman Dhir	All-Rounder	5.25
+10	AM Ghazanfar	Bowler	4.80
+11	Mitchell Santner	All-Rounder	2.00
+12	Ryan Rickelton	Wicket-Keeper	1.00
+13	Corbin Bosch	All-Rounder	0.75
+14	Robin Minz	Wicket-Keeper	0.65
+15	Raj Angad Bawa	All-Rounder	0.30
+16	Ashwani Kumar	Bowler	0.30
+17	Raghu Sharma	Bowler	0.30
+
+Sunrisers Hyderabad
+NO.	Player Name	Type	Salary (₹ Cr.)
+1	Heinrich Klaasen	Wicket-Keeper	23.00
+2	Pat Cummins	Bowler	18.00
+3	Travis Head	Batter	14.00
+4	Abhishek Sharma	All-Rounder	14.00
+5	Ishan Kishan	Wicket-Keeper	11.25
+6	Harshal Patel	Bowler	8.00
+7	Nitish Kumar Reddy	All-Rounder	6.00
+8	Eshan Malinga	Bowler	1.20
+9	Brydon Carse	Bowler	1.00
+10	Jaydev Unadkat	Bowler	1.00
+11	Kamindu Mendis	All-Rounder	0.75
+12	Zeeshan Ansari	Bowler	0.40
+13	Harsh Dubey	All-Rounder	0.30
+14	Aniket Verma	All-Rounder	0.30
+15	Smaran Ravichandran	Batter	0.30
+
+Lucknow Super Giants
+NO.	Player Name	Type	Salary (₹ Cr.)
+1	Rishabh Pant	Wicket-Keeper	27.00
+2	Nicholas Pooran	Wicket-Keeper	21.00
+3	Mayank Yadav	Bowler	11.00
+4	Avesh Khan	Bowler	9.75
+5	Abdul Samad	Batter	4.20
+6	Ayush Badoni	Batter	4.00
+7	Mohsin Khan	Bowler	4.00
+8	Mitchell Marsh	All-Rounder	3.40
+9	Shahbaz Ahmed	All-Rounder	2.40
+10	Aiden Markram	All-Rounder	2.00
+11	M Siddharth	Bowler	0.75
+12	Matthew Breetzke	Batter	0.75
+13	Akash Singh	Bowler	0.30
+14	Prince Yadav	Bowler	0.30
+15	Arshin Kulkarni	All-Rounder	0.30
+16	Digvesh Singh	Bowler	0.30
+17	Himmat Singh	Batter	0.30
+
+Gujarat Titans
+NO.	Player Name	Type	Salary (₹ Cr.)
+1	Rashid Khan	Bowler	18.00
+2	Shubman Gill	Batter	16.50
+3	Jos Buttler	Wicket-Keeper	15.75
+4	Mohammed Siraj	Bowler	12.25
+5	Kagiso Rabada	Bowler	10.75
+6	Prasidh Krishna	Bowler	9.50
+7	Sai Sudharsan	Batter	8.50
+8	Shahrukh Khan	Batter	4.00
+9	Rahul Tewatia	All-Rounder	4.00
+10	Washington Sundar	All-Rounder	3.20
+11	Glenn Phillips	All-Rounder	2.00
+12	Sai Kishore	Bowler	2.00
+13	Gurnoor Brar	Bowler	1.30
+14	Arshad Khan	Bowler	1.30
+15	Ishant Sharma	Bowler	0.75
+16	Jayant Yadav	Bowler	0.75
+17	Kumar Kushagra	Wicket-Keeper	0.65
+18	Nishant Sindhu	All-Rounder	0.30
+19	Manav Suthar	Bowler	0.30
+20	Anuj Rawat	Wicket-Keeper	0.30

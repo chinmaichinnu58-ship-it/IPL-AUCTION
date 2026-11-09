@@ -1,4 +1,5 @@
 const AUCTION_TEAM_SUMMARY_SELECT = [
+  "edition",
   "teamName",
   "purse",
   "squad.playerName",
@@ -20,6 +21,7 @@ function toAuctionTeamSummary(team) {
 
   return {
     _id: team._id,
+    edition: team.edition,
     teamName: team.teamName,
     purse: team.purse,
     squad: Array.isArray(team.squad) ? team.squad : [],
