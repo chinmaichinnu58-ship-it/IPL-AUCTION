@@ -52,9 +52,20 @@ const TeamSchema = new mongoose.Schema({
 
   squad: [
     {
+      playerId: String,
       playerName: String,
       role: String,
       country: String,
+      isWicketkeeper: { type: Boolean, default: undefined },
+      battingStyle: String,
+      bowlingStyle: String,
+      dateOfBirth: Date,
+      age: Number,
+      cappedStatus: String,
+      testCaps: Number,
+      odiCaps: Number,
+      t20Caps: Number,
+      ipl2025Matches: Number,
       price: Number
     }
   ],
@@ -104,7 +115,26 @@ const TeamSchema = new mongoose.Schema({
   impactReplaces: { type: String, default: "" },
   impactRules: {
     maxOverseasPlayers: { type: Number, default: 4, min: 0, max: 4 }
-  }
+  },
+  exitStatus: {
+    type: String,
+    enum: ["ACTIVE", "EXIT_PENDING", "EXITED", "AUTO_COMPLETED", "HOST_COMPLETED"],
+    default: "ACTIVE",
+    index: true
+  },
+  exitAttemptId: { type: String, default: null },
+  exitTrigger: { type: String, enum: ["MANAGER", "AUTO_25", "HOST", null], default: null },
+  exitSnapshot: { type: mongoose.Schema.Types.Mixed, default: null },
+  exitAnalysis: { type: mongoose.Schema.Types.Mixed, default: null },
+  squadStrength: { type: Number, min: 0, max: 10, default: null },
+  customLineup: { type: mongoose.Schema.Types.Mixed, default: null },
+  customLineupAnalysis: { type: mongoose.Schema.Types.Mixed, default: null },
+  lockedImpactAnalysis: { type: mongoose.Schema.Types.Mixed, default: null },
+  lineupVersions: { type: [mongoose.Schema.Types.Mixed], default: [] },
+  lockedLineupVersion: { type: Number, default: null },
+  finalImpactPlayerId: { type: String, default: null },
+  exitAudit: { type: [mongoose.Schema.Types.Mixed], default: [] },
+  bidRevision: { type: Number, default: 0 }
 });
 
 TeamSchema.index(

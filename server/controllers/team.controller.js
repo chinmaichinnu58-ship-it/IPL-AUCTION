@@ -17,9 +17,8 @@ exports.createTeam = async (req, res) => {
 exports.getTeams = async (req, res) => {
   try {
     const { roomId } = req.params;
-    const teams = await Team.find({ roomId: roomId });
-
-    res.json(teams);
+    const teams = await Team.find({ roomId: roomId }).select(AUCTION_TEAM_SUMMARY_SELECT).lean();
+    res.json(teams.map(toAuctionTeamSummary));
   } catch (error) {
     res.status(500).json({
       message: error.message
@@ -89,7 +88,7 @@ exports.getTeamByName = async (req, res) => {
     const team = await Team.findOne({
       teamName: teamName,
       roomId: roomId
-    });
+    }).select("roomId teamName purse maxSquadSize squad retainedPlayers rtmCardsRemaining overseasCount indianCount playingXI wicketKeeper captain viceCaptain battingOrder bowlingOptions impactPlayer impactReplaces impactRules exitStatus squadStrength").lean();
 
     if (!team) {
       return res.status(404).json({
@@ -130,6 +129,8 @@ exports.saveLineup = async (req, res) => {
     if (req.roomMembership?.teamName !== teamName) return res.status(403).json({ success: false, message: 'You can only update your selected team.' });
     const team = await Team.findOne({ roomId, teamName });
     if (!team) return res.status(404).json({ success: false, message: 'Team not found in this room.' });
+    if (Number.isInteger(team.lockedLineupVersion)) return res.status(409).json({ success: false, message: 'The final XI is locked. Ask the host to reopen it.' });
+    if (['EXITED', 'AUTO_COMPLETED', 'HOST_COMPLETED', 'EXIT_PENDING'].includes(team.exitStatus)) return res.status(409).json({ success: false, message: 'Use the franchise analyst to edit this team selection.' });
     const result = validateLineup(team, req.body);
     if (!result.valid) return res.status(400).json({ success: false, message: result.message });
     Object.assign(team, result.lineup);

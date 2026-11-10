@@ -1380,7 +1380,7 @@ const handleTeamBid = (teamName) => {
 
   socket.emit(
     "bidMade",
-    { newBid: nextAmt, teamName, roomId: roomCode },
+    { newBid: nextAmt, teamName, roomId: roomCode, playerId: currentPlayer?._id || currentPlayer?.id || null },
     (res) => {
       if (import.meta.env.DEV) {
         console.info("[PERF][bid-client-ack]", {

@@ -26,6 +26,8 @@ const AuctionStateSchema = new mongoose.Schema({
   },
   currentBid: { type: Number, default: 0, min: 0 },
   leadingTeam: { type: String, default: "None" },
+  activePlayerId: { type: String, default: null },
+  bidOperationId: { type: String, default: null },
   deadlineAt: { type: Date, default: null },
 
   auctionType: {

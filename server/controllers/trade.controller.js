@@ -49,6 +49,7 @@ exports.proposeTrade = async (req, res) => {
       Team.findOne({ roomId, teamName: fromTeam }), Team.findOne({ roomId, teamName: toTeam })
     ]);
     if (!sender || !receiver) return res.status(404).json({ message: 'One or both teams were not found in this room.' });
+    if ((sender.exitStatus && sender.exitStatus !== 'ACTIVE') || (receiver.exitStatus && receiver.exitStatus !== 'ACTIVE')) return res.status(409).json({ message: 'Trades involving a franchise in exit are frozen.' });
     if (toNumber(sender.purse) < cashFromSender) return res.status(400).json({ message: 'Your team does not have enough purse for this cash offer.' });
     if (offeredPlayers.some(p => playerIndex(sender.squad, p) < 0) || requestedPlayers.some(p => playerIndex(receiver.squad, p) < 0)) {
       return res.status(400).json({ message: 'Every selected player must currently belong to the correct team.' });
@@ -83,6 +84,7 @@ exports.respondToTrade = async (req, res) => {
         Team.findOne({ roomId, teamName: trade.toTeam }).session(session)
       ]);
       if (!from || !to) throw Object.assign(new Error('Team data not found.'), { statusCode: 404 });
+      if ((from.exitStatus && from.exitStatus !== 'ACTIVE') || (to.exitStatus && to.exitStatus !== 'ACTIVE')) throw Object.assign(new Error('Trades involving a franchise in exit are frozen.'), { statusCode: 409 });
       const offeredPlayers = Array.isArray(trade.offeredPlayers) ? trade.offeredPlayers : (trade.offeredPlayer ? [trade.offeredPlayer] : []);
       const requestedPlayers = Array.isArray(trade.requestedPlayers) ? trade.requestedPlayers : (trade.requestedPlayer ? [trade.requestedPlayer] : []);
       const cash = toNumber(trade.cashFromSender);

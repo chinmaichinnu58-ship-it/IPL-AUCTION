@@ -14,6 +14,8 @@ const teamRoutes = require("./routes/team.routes");
 const playerRoutes = require("./routes/player.routes");
 const reportRoutes = require("./routes/report.routes");
 const tradeRoutes = require("./routes/trade.routes");
+const franchiseExitRoutes = require("./routes/franchiseExit.routes");
+const franchiseExitController = require("./controllers/franchiseExit.controller");
 const {
   roomStates,
   getActivePlayer,
@@ -28,6 +30,7 @@ const {
   getPreviousFranchise
 } = require("./retention/RTMEngine");
 const AuctionState = require("./models/AuctionState");
+const { acceptBidState } = require("./services/bidAcceptance");
 const AuctionRoom = require("./models/AuctionRoom");
 const SoldPlayer = require("./models/SoldPlayer");
 const UnsoldPlayer = require("./models/UnsoldPlayer");
@@ -191,9 +194,9 @@ async function handleAuctionTimerExpiry(roomId) {
               soldCount: r.soldCount,
               unsoldCount: r.unsoldCount
             });
-            setTimeout(() => {
+            setTimeout(async () => {
               if (roomStates[roomId] && roomStates[roomId].auctionStarted && !roomStates[roomId].isPaused) {
-                startPlayerAuctionRound(roomId);
+                await startPlayerAuctionRound(roomId);
               }
             }, 3000);
           } catch (e) {
@@ -533,11 +536,27 @@ async function resolveRTMDecision(roomId, decision, triggerReason = "MANUAL", ma
       soldCount,
       unsoldCount
     });
+    if (!nextPlayer) {
+      franchiseExitController.finishRoomIfReady(roomId, io).then(complete => {
+        if (!complete) AuctionRoom.updateOne({ roomCode: roomId, auctionStatus: { $ne: "COMPLETED" } }, { $set: { auctionStatus: "EXIT_PROCESSING" } }).catch(() => {});
+      }).catch(() => {});
+    }
+
+    if (result.isRtm) {
+      try {
+        const purchasedTeam = await require("./models/Team").findOne({ roomId, teamName: result.winningTeam });
+        if (purchasedTeam && (purchasedTeam.squad || []).length >= 25 && purchasedTeam.exitStatus === "ACTIVE") {
+          await franchiseExitController.beginExitInternal({ roomId, teamName: result.winningTeam, trigger: "AUTO_25", actor: "SYSTEM", io });
+        }
+      } catch (exitError) {
+        console.error("Automatic RTM franchise exit could not be started:", exitError.code || exitError.name || "EXIT_ERROR");
+      }
+    }
 
     // Sold celebration delay, then start next player round with immediate 6s countdown
-    setTimeout(() => {
+    setTimeout(async () => {
       if (roomStates[roomId] && roomStates[roomId].auctionStarted && !roomStates[roomId].isPaused) {
-        startPlayerAuctionRound(roomId);
+        await startPlayerAuctionRound(roomId);
       }
     }, 4500);
 
@@ -558,7 +577,7 @@ app.set("resolveRTMDecision", resolveRTMDecision);
 app.set("handleRTMInitialDecision", handleRTMInitialDecision);
 app.set("handleRTMCounterBidSubmission", handleRTMCounterBidSubmission);
 
-function startPlayerAuctionRound(roomId) {
+async function startPlayerAuctionRound(roomId) {
   stopServerTimer(roomId);
   stopRTMTimer(roomId);
   const room = roomStates[roomId];
@@ -575,8 +594,9 @@ function startPlayerAuctionRound(roomId) {
   room.isPaused = false;
   room.auctionStarted = true;
   room.rtmState = null;
+  const activePlayer = getActivePlayer(room);
 
-  AuctionState.updateOne({ roomId }, {
+  await AuctionState.updateOne({ roomId }, {
     $set: {
       rtmState: null,
       isPaused: false,
@@ -586,9 +606,10 @@ function startPlayerAuctionRound(roomId) {
       deadlineAt: new Date(room.deadlineAt),
       currentBid: 0,
       leadingTeam: "None",
-      auctionStarted: true
+      auctionStarted: true,
+      activePlayerId: activePlayer ? String(activePlayer._id || activePlayer.id || "") : null
     }
-  }).catch(() => {});
+  });
 
   // Emit immediate tick showing full timer limit (6s)
   io.to(roomId).emit("timerTick", {
@@ -703,12 +724,18 @@ async function publishAuctionAdvance(roomId, transition) {
     console.error("Could not persist auction transition:", error.message);
   }
 
+  if (!transition.nextPlayer) {
+    franchiseExitController.finishRoomIfReady(roomId, io).then(complete => {
+      if (!complete) AuctionRoom.updateOne({ roomCode: roomId, auctionStatus: { $ne: "COMPLETED" } }, { $set: { auctionStatus: "EXIT_PROCESSING" } }).catch(() => {});
+    }).catch(() => {});
+  }
+
   io.to(roomId).emit("auctionAdvanced", { ...transition, roomId });
   if (transition.nextPlayer) {
     const delay = transition.isSold ? 4500 : 3000;
-    setTimeout(() => {
+    setTimeout(async () => {
       if (roomStates[roomId] && roomStates[roomId].auctionStarted && !roomStates[roomId].isPaused) {
-        startPlayerAuctionRound(roomId);
+        await startPlayerAuctionRound(roomId);
       }
     }, delay);
   }
@@ -807,6 +834,11 @@ io.on("connection", (socket) => {
         if (auctionState.leadingTeam) roomStates[roomId].leadingTeam = auctionState.leadingTeam;
         roomStates[roomId].deadlineAt = auctionState.deadlineAt ? new Date(auctionState.deadlineAt).getTime() : null;
         if (auctionState.rtmState) roomStates[roomId].rtmState = auctionState.rtmState;
+        const activePlayer = getActivePlayer(roomStates[roomId]);
+        const activePlayerId = activePlayer ? String(activePlayer._id || activePlayer.id || "") : null;
+        if (!auctionState.activePlayerId && activePlayerId) {
+          await AuctionState.updateOne({ roomId, $or: [{ activePlayerId: null }, { activePlayerId: { $exists: false } }] }, { $set: { activePlayerId } });
+        }
       }
     } catch (e) {
       console.error(`[joinRoom] loadPlayers error for ${roomId}:`, e.message);
@@ -1060,7 +1092,7 @@ io.on("connection", (socket) => {
 
     roomStates[roomId].auctionStarted = true;
     roomStates[roomId].isPaused = false;
-    startPlayerAuctionRound(roomId);
+    await startPlayerAuctionRound(roomId);
     respond({ success: true });
     io.to(roomId).emit("auctionStartedGlobally"); 
   });
@@ -1103,29 +1135,56 @@ io.on("connection", (socket) => {
     if (room.leadingTeam === teamName) return reject("Another franchise must place the next bid.");
     const player = getActivePlayer(room);
     if (!player) return reject("No active auction player is available.");
+    const playerId = String(player._id || player.id || "");
+    if (data.playerId && String(data.playerId) !== playerId) return reject("The active player changed. Refresh the auction and try again.");
+    if (!room.deadlineAt || Number(room.deadlineAt) <= Date.now()) return reject("The bidding window is not open for this player.");
     if (!isValidBidAmount(newBid, room.currentBid, player.basePrice)) {
       return reject(`Next valid bid is ₹${(nextBidAmount(room.currentBid, player.basePrice) / 10000000).toFixed(2)} Cr.`);
     }
     const mongoTeamReadStartedAt = performance.now();
     let team;
     try {
-      team = await require("./models/Team").findOne({ roomId, teamName }).lean();
+      team = await require("./models/Team").findOneAndUpdate(
+        { roomId, teamName, exitStatus: "ACTIVE", purse: { $gte: newBid } },
+        { $inc: { bidRevision: 1 } },
+        { new: true }
+      ).lean();
     } finally {
       perf.mongoTeamReadMs = Number((performance.now() - mongoTeamReadStartedAt).toFixed(2));
     }
-    if (!team || newBid > Number(team.purse || 0)) return reject("Bid exceeds this team's remaining purse.");
+    if (!team) return reject("This franchise is frozen or the bid exceeds its remaining purse.");
+    if (newBid > Number(team.purse || 0)) return reject("Bid exceeds this team's remaining purse.");
+    const expectedBid = Number(room.currentBid || 0);
+    const expectedLeader = String(room.leadingTeam || "None");
+    const expectedMainIndex = Number(room.currentIndex || 0);
+    const expectedUnsoldIndex = Number(room.unsoldCurrentIndex || 0);
+    const deadlineAt = new Date(Date.now() + normalizeTimerLimit(room.nextTimerLimit, normalizeTimerLimit(room.timerLimit, AUCTION_TIMER_SECONDS)) * 1000);
+    const operationId = require("crypto").randomUUID();
+    const mongoUpdateStartedAt = performance.now();
+    const stateUpdate = await acceptBidState(AuctionState, {
+      roomId,
+      currentBid: expectedBid,
+      leadingTeam: expectedLeader,
+      currentIndex: expectedMainIndex,
+      unsoldCurrentIndex: expectedUnsoldIndex,
+      playerId
+    }, {
+      newBid,
+      teamName,
+      timerLimit: normalizeTimerLimit(room.nextTimerLimit, normalizeTimerLimit(room.timerLimit, AUCTION_TIMER_SECONDS)),
+      deadlineAt,
+      operationId
+    });
+    perf.mongoAuctionStateUpdateMs = Number((performance.now() - mongoUpdateStartedAt).toFixed(2));
+    if (!stateUpdate) {
+      return reject("Another auction action was accepted first. The room state is syncing; try again.");
+    }
     room.currentBid = newBid;
     room.leadingTeam = teamName;
     room.timerLimit = normalizeTimerLimit(room.nextTimerLimit, normalizeTimerLimit(room.timerLimit, AUCTION_TIMER_SECONDS));
     room.timeLeft = room.timerLimit;
-    room.deadlineAt = Date.now() + room.timerLimit * 1000;
+    room.deadlineAt = deadlineAt.getTime();
     room.expiringDeadlineAt = null;
-    const mongoUpdateStartedAt = performance.now();
-    try {
-      await AuctionState.updateOne({ roomId }, { $set: { currentBid: newBid, leadingTeam: teamName, timerLimit: room.timerLimit, timeLeft: room.timeLeft, deadlineAt: new Date(room.deadlineAt) } }, { upsert: true });
-    } finally {
-      perf.mongoAuctionStateUpdateMs = Number((performance.now() - mongoUpdateStartedAt).toFixed(2));
-    }
     const broadcastStartedAt = performance.now();
     io.to(roomId).emit("updateAuction", {
       newBid,
@@ -1250,9 +1309,9 @@ io.on("connection", (socket) => {
       // Celebration delay (4.5s for sold anthem, 3s for unsold message), then start next player round
       const transitionDelay = isSold ? 4500 : 3000;
 
-      setTimeout(() => {
+      setTimeout(async () => {
         if (roomStates[roomId] && roomStates[roomId].auctionStarted && !roomStates[roomId].isPaused) {
-          startPlayerAuctionRound(roomId);
+          await startPlayerAuctionRound(roomId);
         }
       }, transitionDelay); 
     }
@@ -1293,6 +1352,7 @@ app.use("/api/teams", teamRoutes);
 app.use("/api/players", playerRoutes);
 app.use("/api/report", reportRoutes);
 app.use("/api/trades", tradeRoutes);
+app.use("/api/franchise-exits", franchiseExitRoutes);
 app.use('/api/analysis', analysisRoutes);
 
 app.get("/health", (_req, res) => {
@@ -1319,6 +1379,7 @@ mongoose
   .connect(process.env.MONGO_URI, { serverSelectionTimeoutMS: 15000, monitorCommands: devPerfEnabled })
   .then(() => {
     console.log("✅ MongoDB connected successfully.");
+    franchiseExitController.recoverPendingExits(io).catch(() => {});
     if (devPerfEnabled) {
       const mongoClient = mongoose.connection.getClient();
       mongoClient.on("commandSucceeded", event => {

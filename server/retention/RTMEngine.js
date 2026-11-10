@@ -232,6 +232,7 @@ async function executeRTMMatch(roomId, player, rtmTeamName, highestBidder, amoun
       if (existingSale) throw new Error("This player has already been sold in this room.");
       const rtmTeam = await Team.findOne({ roomId: cleanRoomId, teamName: rtmTeamName }).session(session);
       if (!rtmTeam) throw new Error(`RTM Team ${rtmTeamName} not found.`);
+      if (rtmTeam.exitStatus && rtmTeam.exitStatus !== "ACTIVE") throw new Error(`${rtmTeamName} is frozen and cannot exercise RTM.`);
       if (Number(rtmTeam.purse) < bidValue) throw new Error(`Insufficient purse balance for ${rtmTeamName}.`);
       if (Number(rtmTeam.rtmCardsRemaining || 0) <= 0) throw new Error(`${rtmTeamName} has no remaining RTM cards.`);
       if ((rtmTeam.squad || []).length >= Number(rtmTeam.maxSquadSize || 25)) throw new Error(`${rtmTeamName} has a full squad.`);
@@ -248,9 +249,19 @@ async function executeRTMMatch(roomId, player, rtmTeamName, highestBidder, amoun
       rtmTeam.purse -= bidValue;
       rtmTeam.rtmCardsRemaining = Math.max(0, Number(rtmTeam.rtmCardsRemaining || 0) - 1);
       rtmTeam.squad.push({
+        playerId: player.catalogId != null ? `${player.edition || "auction"}-${player.catalogId}` : String(player._id || player.id || ""),
         playerName: player.name,
         role: player.role,
         country: player.country,
+        battingStyle: player.battingStyle,
+        bowlingStyle: player.bowlingStyle,
+        dateOfBirth: player.dateOfBirth,
+        age: player.age,
+        cappedStatus: player.cappedStatus || player.classification,
+        testCaps: player.testCaps,
+        odiCaps: player.odiCaps,
+        t20Caps: player.t20Caps,
+        ipl2025Matches: player.ipl2025Matches,
         price: bidValue,
         acquiredVia: "RTM",
         cappedStatus: player.cappedStatus
@@ -299,6 +310,7 @@ async function executeRTMDecline(roomId, player, arg3, arg4, arg5, consumeRtmCar
       if (existingSale) throw new Error("This player has already been sold in this room.");
       const winnerTeam = await Team.findOne({ roomId: cleanRoomId, teamName: highestBidder }).session(session);
       if (!winnerTeam) throw new Error(`Highest bidding team ${highestBidder} not found.`);
+      if (winnerTeam.exitStatus && winnerTeam.exitStatus !== "ACTIVE") throw new Error(`${highestBidder} is frozen and cannot complete the sale.`);
       if (Number(winnerTeam.purse) < bidValue) throw new Error(`Insufficient purse balance for ${highestBidder}.`);
       if ((winnerTeam.squad || []).length >= Number(winnerTeam.maxSquadSize || 25)) throw new Error(`${highestBidder} has a full squad.`);
       if (!isIndian && Number(winnerTeam.overseasCount || 0) >= 8) throw new Error(`${highestBidder} has reached the overseas player limit.`);

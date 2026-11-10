@@ -65,6 +65,7 @@ const AuctionRoomSchema = new mongoose.Schema({
     type: String,
     default: "WAITING"
   },
+  completedAt: { type: Date, default: null },
 
   tradeWindowOpen: { type: Boolean, default: true },
   allowCashTrades: { type: Boolean, default: false },

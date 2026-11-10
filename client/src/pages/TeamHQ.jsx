@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import api from '../services/api';
 import useRoomSocket from '../hooks/useRoomSocket';
 import PlayerPortrait from '../components/PlayerPortrait';
+import FranchiseExitDashboard from '../components/FranchiseExitDashboard';
 import './TeamHQ.css';
 
 const playerName = player => player?.playerName || player?.name || '';
@@ -54,12 +55,18 @@ export default function TeamHQ({ roomCode, userTeam }) {
     socket.on('auctionAdvanced', refreshIfTeamChanged);
     socket.on('playerSold', refreshIfTeamChanged);
     socket.on('tradeUpdated', refreshIfTeamChanged);
+    socket.on('franchiseAnalysisCompleted', refreshIfTeamChanged);
+    socket.on('xiLocked', refreshIfTeamChanged);
+    socket.on('xiReopened', refreshIfTeamChanged);
     return () => {
       socket.off('retentionUpdated', refreshIfTeamChanged);
       socket.off('rtmDecisionResult', refreshIfTeamChanged);
       socket.off('auctionAdvanced', refreshIfTeamChanged);
       socket.off('playerSold', refreshIfTeamChanged);
       socket.off('tradeUpdated', refreshIfTeamChanged);
+      socket.off('franchiseAnalysisCompleted', refreshIfTeamChanged);
+      socket.off('xiLocked', refreshIfTeamChanged);
+      socket.off('xiReopened', refreshIfTeamChanged);
     };
   }, [load, roomCode, socket, userTeam]);
 
@@ -136,7 +143,8 @@ export default function TeamHQ({ roomCode, userTeam }) {
         <div className="teamhq-identity"><Link to={`/auction/${roomCode}`} className="teamhq-back"><ArrowLeft size={16} /> BACK TO AUCTION</Link><div className="teamhq-title-row"><img src={`/logos/${teamCode}.png`} alt="" /><div><span className="teamhq-kicker">FRANCHISE COMMAND / {roomCode}</span><h1>{team.teamName} <em>TEAM HQ</em></h1><p>{sessionStorage.getItem('ipl_manager_name') || 'Franchise Manager'} · Squad and match-day selection</p></div></div></div>
         <div className="teamhq-purse"><div><span>AVAILABLE PURSE</span><strong>{money(team.purse)}</strong></div><div><span>SQUAD</span><strong>{squad.length}<small> / {team.maxSquadSize || 25}</small></strong></div><div><span>RTM CARDS</span><strong>{team.rtmCardsRemaining ?? 0}</strong></div></div>
       </header>
-      <div className="teamhq-layout">
+      <FranchiseExitDashboard roomCode={roomCode} userTeam={userTeam} socket={socket} isHost={sessionStorage.getItem('ipl_is_host') === 'true'} onRefreshTeam={() => load(true)} />
+      {(!team.exitStatus || team.exitStatus === 'ACTIVE') && <div className="teamhq-layout">
         <section className="teamhq-panel teamhq-squad-panel">
           <div className="teamhq-panel-heading"><div><span>ROSTER</span><h2><Users size={19} /> My squad <small>{squad.length}/{team.maxSquadSize || 25}</small></h2></div><span className="teamhq-pill">{selected.length}/11 SELECTED</span></div>
           <div className="teamhq-squad-tools"><input value={squadSearch} onChange={e => setSquadSearch(e.target.value)} placeholder="Search your squad" aria-label="Search squad"/><div>{[['ALL','All'],['BATTER','Bat'],['BOWLER','Bowl'],['ALL-ROUNDER','All-round'],['KEEPER','WK']].map(([value,label])=><button type="button" key={value} className={roleFilter===value?'is-active':''} onClick={()=>setRoleFilter(value)}>{label}</button>)}</div></div>
@@ -184,7 +192,7 @@ export default function TeamHQ({ roomCode, userTeam }) {
           <div className="teamhq-summary"><div className="teamhq-summary-chips"><span>{selected.length}/11 selected</span><span>{xiOverseas}/{lineup.impactRules?.maxOverseasPlayers ?? 4} overseas</span><span>C: {lineup.captain || '—'}</span><span>VC: {lineup.viceCaptain || '—'}</span><span>WK: {lineup.wicketKeeper || '—'}</span><span>Impact: {impact || '—'}</span></div><div className="teamhq-validation" aria-live="polite">{selected.length!==11 && <span><Shield size={13}/> Playing XI requires 11 players.</span>}{xiOverseas>(lineup.impactRules?.maxOverseasPlayers ?? 4)&&<span><Shield size={13}/> Overseas player limit exceeded.</span>}{!lineup.captain&&<span><Shield size={13}/> Select a captain.</span>}{!lineup.viceCaptain&&<span><Shield size={13}/> Select a vice-captain.</span>}{!lineup.wicketKeeper&&<span><Shield size={13}/> Select a wicketkeeper.</span>}{(!impact||!lineup.impactReplaces)&&<span><Shield size={13}/> Complete the Impact Player selection.</span>}</div><small><Shield size={13}/> Existing server validation remains authoritative for overseas and substitution rules.</small></div>
           <div className="teamhq-save-row">{message && <p role="status">{message}</p>}<button type="button" onClick={save} disabled={saving}><Save size={16}/>{saving ? 'SAVING…' : 'SAVE MATCH SQUAD'}</button></div>
         </section>
-      </div>
+      </div>}
       <footer className="teamhq-footer"><span><Trophy size={15}/> IPL MATCH-DAY STRATEGY</span><span><CircleHelp size={14}/> Saved lineups sync through the room server.</span></footer>
     </main>
   );

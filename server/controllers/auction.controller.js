@@ -1123,6 +1123,7 @@ exports.markSold = async (req, res) => {
         if (existingSale) throw Object.assign(new Error("This player has already been sold in this room."), { code: 11000 });
         const saleTeam = await Team.findOne({ roomId, teamName }).session(session);
         if (!saleTeam) throw new Error("Team not found in this room.");
+        if (saleTeam.exitStatus && saleTeam.exitStatus !== "ACTIVE") throw new Error("This franchise is frozen and cannot complete purchases.");
         if (Number(saleTeam.purse) < bidValue) throw new Error("Insufficient purse balance.");
         if (!isIndian && Number(saleTeam.overseasCount || 0) >= 8) throw new Error("Maximum 8 overseas players allowed.");
         if ((saleTeam.squad || []).length >= Number(saleTeam.maxSquadSize || 25)) throw new Error("Squad is full.");
@@ -1136,9 +1137,19 @@ exports.markSold = async (req, res) => {
         }], { session });
         saleTeam.purse -= bidValue;
         saleTeam.squad.push({
+          playerId: currentPlayer.catalogId != null ? `${room.edition || "auction"}-${currentPlayer.catalogId}` : String(currentPlayer._id || currentPlayer.id || ""),
           playerName: currentPlayer.name,
           role: currentPlayer.role,
           country: currentPlayer.country,
+          battingStyle: currentPlayer.battingStyle,
+          bowlingStyle: currentPlayer.bowlingStyle,
+          dateOfBirth: currentPlayer.dateOfBirth,
+          age: currentPlayer.age,
+          cappedStatus: currentPlayer.cappedStatus || currentPlayer.classification,
+          testCaps: currentPlayer.testCaps,
+          odiCaps: currentPlayer.odiCaps,
+          t20Caps: currentPlayer.t20Caps,
+          ipl2025Matches: currentPlayer.ipl2025Matches,
           price: bidValue
         });
         if (isIndian) saleTeam.indianCount = (saleTeam.indianCount || 0) + 1;
@@ -1173,6 +1184,20 @@ exports.markSold = async (req, res) => {
       soldCount: room.soldCount,
       unsoldCount: room.unsoldCount
     });
+
+    if ((team.squad || []).length >= 25 && team.exitStatus === "ACTIVE") {
+      try {
+        await require("./franchiseExit.controller").beginExitInternal({
+          roomId,
+          teamName: String(teamName).trim().toUpperCase(),
+          trigger: "AUTO_25",
+          actor: "SYSTEM",
+          io: req.app?.get("io")
+        });
+      } catch (exitError) {
+        console.error("Automatic franchise exit could not be started:", exitError.code || exitError.name || "EXIT_ERROR");
+      }
+    }
 
     return res.json({
       message: `${currentPlayer.name} sold!`,
@@ -1603,6 +1628,10 @@ exports.saveCustomRetention = async (req, res) => {
         success: false,
         message: "Team not found in this room."
       });
+    }
+
+    if (team.exitStatus && team.exitStatus !== "ACTIVE") {
+      return res.status(409).json({ success: false, message: "Retention changes are frozen for this franchise." });
     }
 
     if (playerNames.length > RETENTION_RULES.MAX_TOTAL_RETENTIONS) {

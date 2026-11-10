@@ -1,0 +1,33 @@
+import { createRequire } from "node:module";
+import { describe, expect, it, vi } from "vitest";
+
+const require = createRequire(import.meta.url);
+const { acceptBidState, buildBidStateFilter, buildBidStateUpdate } = require("./bidAcceptance.js");
+
+describe("atomic bid state acceptance", () => {
+  it("matches the live player and all versioned auction state before accepting", () => {
+    const now = new Date("2026-11-10T10:00:00Z");
+    expect(buildBidStateFilter({ roomId: "r1", currentBid: 2, leadingTeam: "A", currentIndex: 3, unsoldCurrentIndex: 1, playerId: "p1" }, now)).toEqual({
+      roomId: "r1", currentBid: 2, leadingTeam: "A", currentIndex: 3, unsoldCurrentIndex: 1,
+      activePlayerId: "p1", auctionStarted: true, isPaused: { $ne: true }, rtmState: null,
+      deadlineAt: { $gt: now }
+    });
+  });
+
+  it("writes the accepted bid with a unique operation id and renewed timer", () => {
+    const deadline = new Date("2026-11-10T10:00:20Z");
+    expect(buildBidStateUpdate({ newBid: 2.2, teamName: "B", timerLimit: 20, deadlineAt: deadline, operationId: "op1" })).toEqual({
+      $set: { currentBid: 2.2, leadingTeam: "B", timerLimit: 20, timeLeft: 20, deadlineAt: deadline, bidOperationId: "op1" }
+    });
+  });
+
+  it("uses one conditional database update", async () => {
+    const findOneAndUpdate = vi.fn().mockResolvedValue({ currentBid: 2.2 });
+    const model = { findOneAndUpdate };
+    await expect(acceptBidState(model, { roomId: "r1", currentBid: 2, leadingTeam: "A", currentIndex: 3, unsoldCurrentIndex: 1, playerId: "p1" }, {
+      newBid: 2.2, teamName: "B", timerLimit: 20, deadlineAt: new Date("2026-11-10T10:00:20Z"), operationId: "op1"
+    }, new Date("2026-11-10T10:00:00Z"))).resolves.toEqual({ currentBid: 2.2 });
+    expect(findOneAndUpdate).toHaveBeenCalledTimes(1);
+    expect(findOneAndUpdate.mock.calls[0][2]).toEqual({ new: true });
+  });
+});

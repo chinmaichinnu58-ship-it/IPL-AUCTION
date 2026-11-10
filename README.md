@@ -23,6 +23,13 @@ The local `.env` was copied from the Simulator reference project and is private.
 - Player reconciliation and auction room flows, including backend bid/timer rules and RTM state handling.
 - Team HQ with squad and playing XI/Impact Player validation, plus trade requests and history.
 - Mongo-backed room state, session authentication, and server-side validation for protected operations.
+- Franchise exit workflow with frozen-team safeguards, retryable AI analysis, verified XI/Impact recommendations, and room-wide squad ratings.
+
+## Franchise exit analysis
+
+AI analysis is disabled unless the server has both `FRANCHISE_AI_ENABLED=true` and `FRANCHISE_AI_BILLING_MODE=free`. Configure `GEMINI_API_KEY` for the primary provider and `GROQ_API_KEY` for fallback; optional `GEMINI_MODEL` and `GROQ_MODEL` override the defaults. Keys stay on the server and are never sent to the browser. The billing-mode flag is an operator assertion; provider calls were not made as part of implementation. Requests use a timeout and bounded retries. Missing player country or wicketkeeper classifications block analysis until a host records a source note and verified values. Do not set the enablement flags unless the selected provider account and model are confirmed to fit the intended free-tier use.
+
+The exit dashboard is available in Team HQ. Managers can request exit at 18–24 players; the system freezes a team at 25 and starts automatic analysis. A host may complete teams below 18 after confirming the exit. Host completion requires at least 11 players so a valid starting XI can be formed. Exit attempts and host actions are persisted for room audit. AI recommendations are validated against the server's squad snapshot; final category scores and weighted rating are calculated by the server. A manager's custom XI is analyzed only after an explicit request and can be locked; the host may reopen it. Impact Player reassessment does not change a locked XI.
 
 The API does not seed or overwrite existing collections on startup. Do not use destructive database commands against the configured database.
 
