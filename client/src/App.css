@@ -71,4 +71,4 @@ body {
 .v2-room-nav{position:fixed;z-index:1600;right:18px;bottom:18px;display:flex;gap:4px;padding:6px;border:1px solid #ffffff20;border-radius:15px;background:#090e1ee8;box-shadow:0 12px 36px #0008;backdrop-filter:blur(16px)}
 .v2-room-nav a{display:flex;align-items:center;gap:7px;padding:9px 11px;border-radius:10px;color:#b7c2d6;text-decoration:none;font:700 9px 'Orbitron',sans-serif;letter-spacing:.04em;transition:.16s ease}
 .v2-room-nav a:hover,.v2-room-nav a.is-active{background:#ffffff11;color:#f7c569}
-@media(max-width:560px){.v2-room-nav{right:8px;bottom:8px;left:8px;justify-content:space-around}.v2-room-nav a{justify-content:center;flex:1;padding:10px 5px}.v2-room-nav a span{font-size:7px}}
+@media(max-width:560px){.v2-page-transition:has(.v2-room-nav){padding-bottom:76px}.v2-room-nav{right:8px;bottom:8px;left:8px;justify-content:space-around;gap:2px;padding:5px}.v2-room-nav a{justify-content:center;flex:1;min-width:0;min-height:50px;flex-direction:column;gap:4px;padding:5px 2px}.v2-room-nav a svg{width:17px;height:17px;flex:none}.v2-room-nav a span{font-size:clamp(7px,2vw,9px);line-height:1;letter-spacing:0;white-space:nowrap}}

@@ -1203,6 +1203,23 @@ exports.markSold = async (req, res) => {
       unsoldCount: room.unsoldCount
     });
 
+    // Publish the anthem only after the sale transaction has committed. The
+    // persisted team's canonical name and active player ID make this room-wide
+    // notification authoritative and stable for client-side deduplication.
+    req.app?.get("io")?.to(roomId).emit("triggerBanner", {
+      roomId,
+      saleConfirmed: true,
+      soldInfo: {
+        saleId: `${roomId}|${String(currentPlayer._id || currentPlayer.id || currentPlayer.catalogId || currentPlayer.name)}`,
+        playerId: String(currentPlayer._id || currentPlayer.id || currentPlayer.catalogId || ""),
+        player: currentPlayer.name,
+        team: team.teamName,
+        amount: bidValue,
+        role: currentPlayer.role,
+        country: currentPlayer.country
+      }
+    });
+
     if ((team.squad || []).length >= 25 && team.exitStatus === "ACTIVE") {
       try {
         await require("./franchiseExit.controller").beginExitInternal({
@@ -2245,6 +2262,7 @@ exports.submitRTMDecision = async (req, res) => {
 
       io.to(roomId).emit("triggerBanner", {
         roomId,
+        saleConfirmed: true,
         soldInfo: {
           player: player.name,
           team: result.winningTeam,

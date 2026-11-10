@@ -17,7 +17,7 @@ const FIELD_POSITIONS = [
   { x: 75, y: 72, label: 'FINE' }, { x: 50, y: 12, label: 'LONG' }
 ];
 
-export default function TeamHQ({ roomCode, userTeam }) {
+export default function TeamHQ({ roomCode, userTeam, playingXIOnly = false }) {
   const socket = useRoomSocket(roomCode, userTeam, sessionStorage.getItem('ipl_is_host') === 'true');
   const [team, setTeam] = useState(null);
   const [lineup, setLineup] = useState({ playingXI: [], battingOrder: [], bowlingOptions: [], impactRules: { maxOverseasPlayers: 4 } });
@@ -140,7 +140,7 @@ export default function TeamHQ({ roomCode, userTeam }) {
     <main className="teamhq-page">
       <div className="teamhq-glow" />
       <header className="teamhq-header">
-        <div className="teamhq-identity"><Link to={`/auction/${roomCode}`} className="teamhq-back"><ArrowLeft size={16} /> BACK TO AUCTION</Link><div className="teamhq-title-row"><img src={`/logos/${teamCode}.png`} alt="" /><div><span className="teamhq-kicker">FRANCHISE COMMAND / {roomCode}</span><h1>{team.teamName} <em>TEAM HQ</em></h1><p>{sessionStorage.getItem('ipl_manager_name') || 'Franchise Manager'} · Squad and match-day selection</p></div></div></div>
+        <div className="teamhq-identity"><Link to={`/auction/${roomCode}`} className="teamhq-back"><ArrowLeft size={16} /> BACK TO AUCTION</Link><div className="teamhq-title-row"><img src={`/logos/${teamCode}.png`} alt={`${team.teamName} logo`} /><div><span className="teamhq-kicker">FRANCHISE COMMAND / {roomCode}</span><h1>{team.teamName} <em>{playingXIOnly ? 'PLAYING XI' : 'TEAM HQ'}</em></h1><p>{sessionStorage.getItem('ipl_manager_name') || 'Franchise Manager'} · {playingXIOnly ? 'Saved recommendations and match-day lineups' : 'Squad and match-day selection'}</p></div></div></div>
         <div className="teamhq-purse"><div><span>AVAILABLE PURSE</span><strong>{money(team.purse)}</strong></div><div><span>SQUAD</span><strong>{squad.length}<small> / {team.maxSquadSize || 25}</small></strong></div><div><span>RTM CARDS</span><strong>{team.rtmCardsRemaining ?? 0}</strong></div></div>
       </header>
       <FranchiseExitDashboard roomCode={roomCode} userTeam={userTeam} socket={socket} isHost={sessionStorage.getItem('ipl_is_host') === 'true'} onRefreshTeam={() => load(true)} />

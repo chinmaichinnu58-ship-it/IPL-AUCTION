@@ -6,6 +6,7 @@ import TeamDashboard from "../components/TeamDashboard";
 import AuctionTimer, { AuctionTimerProgress } from "../components/AuctionTimer";
 import { publishAuctionTimer } from "../services/auctionTimerStore";
 import { getPlayerRichStats } from "../auction/playerStats";
+import { getConfirmedSaleInfo, getSaleEventKey, getTeamAnthemSource, markSaleEventSeen } from "../auction/saleSound.js";
 import completeSquads from "../retention/ipl2024/completeSquads.json";
 import "./AuctionPage.css";
 
@@ -207,19 +208,6 @@ function playToneSequence(frequencies, volume, spacing = 0.14) {
   });
   return true;
 }
-
-const TEAM_ANTHEM_SOURCES = {
-  CSK: "/sounds/csk-sold.mp3",
-  MI: "/sounds/mi-sold.mp3",
-  RCB: "/sounds/rcb-sold.mp3",
-  KKR: "/sounds/kkr-sold.mp3",
-  SRH: "/sounds/srh-sold.mp3",
-  DC: "/sounds/dc-sold.mp3",
-  PBKS: "/sounds/pbks-sold.mp3",
-  GT: "/sounds/gt-sold.mp3",
-  LSG: "/sounds/lsg-sold.mp3",
-  RR: "/sounds/rr-sold.mp3"
-};
 
 function playCountdownChime(volume) {
   return playToneSequence([1480, 1760, 1480], volume, 0.095);
@@ -664,8 +652,7 @@ function AuctionPage({ userTeam, roomCode, isHost, edition }) {
     if (isSoundMuted || !celebrationSoundEnabled || !audioUnlocked) return undefined;
     if (!eventKey.startsWith(`${roomCode}|`) || typeof Audio === "undefined") return undefined;
 
-    const teamCode = String(soldBanner.team || "").trim().toUpperCase();
-    const source = TEAM_ANTHEM_SOURCES[teamCode];
+    const source = getTeamAnthemSource(soldBanner.team);
     if (!source) return undefined;
 
     const audio = new Audio(source);
@@ -1229,16 +1216,6 @@ function AuctionPage({ userTeam, roomCode, isHost, edition }) {
         roomId: roomCode,
         playerId: currentPlayer?._id || currentPlayer?.id
       });
-      socket.emit("triggerBanner", {
-        roomId: roomCode,
-        soldInfo: {
-          player: currentPlayer?.name,
-          team: res.data?.updatedTeam?.teamName || leadingTeam,
-          amount: Number(currentBid),
-          role: currentPlayer?.role,
-          country: currentPlayer?.country
-        }
-      });
       if (res.data?.soldCount !== undefined) setSoldCount(Number(res.data.soldCount));
       if (res.data?.unsoldCount !== undefined) setUnsoldCount(Number(res.data.unsoldCount));
     } catch (error) {
@@ -1735,8 +1712,9 @@ const handleTeamBid = (teamName) => {
           return [...prev.slice(-60), msg];
         });
       }
-      if (payload.soldInfo) {
-        const sInfo = payload.soldInfo;
+      const confirmedSaleInfo = getConfirmedSaleInfo(payload);
+      if (confirmedSaleInfo) {
+        const sInfo = confirmedSaleInfo;
         const pendingRtmResolution = rtmResolutionRef.current;
         const rtmDecision = pendingRtmResolution
           && normalizePlayerName(pendingRtmResolution.player?.name) === normalizePlayerName(sInfo.player)
@@ -1745,10 +1723,8 @@ const handleTeamBid = (teamName) => {
           ? pendingRtmResolution.decision
           : null;
         if (rtmDecision) rtmResolutionRef.current = null;
-        const celebrationKey = `${roomCode}|${String(sInfo.player || "").trim().toLowerCase()}|${String(sInfo.team || "").trim().toUpperCase()}|${Number(sInfo.amount) || 0}`;
-        if (processedCelebrationsRef.current.has(celebrationKey)) return;
-        processedCelebrationsRef.current.add(celebrationKey);
-        if (processedCelebrationsRef.current.size > 120) processedCelebrationsRef.current.clear();
+        const celebrationKey = getSaleEventKey(roomCode, sInfo);
+        if (!markSaleEventSeen(processedCelebrationsRef.current, celebrationKey)) return;
         const pTheme = teamThemes[sInfo.team] || teamThemes.None;
         const buyerMgr = sInfo.team === userTeam ? myManagerName : (managerNamesByTeam[sInfo.team] || pTheme.short || sInfo.team);
         
@@ -2469,7 +2445,7 @@ const handleTeamBid = (teamName) => {
         <button type="button" className="ax-think-btn" onClick={handleThinkTime} disabled={disabled} title={used ? "Your franchise used its extension for this player" : "Add one 4 second extension during the final seconds"}>
           {isRequestingThinkTime ? "…" : used ? "✓ Used" : "+4 sec"}
         </button>
-        {thinkTimeMessage && !thinkTimeMessage.toLowerCase().includes("added") && <small className="ax-think-message is-error" role="status">{thinkTimeMessage}</small>}
+        {thinkTimeMessage && <small className={`ax-think-message ${thinkTimeMessage.toLowerCase().includes("added") ? "is-success" : "is-error"}`} role="status">{thinkTimeMessage}</small>}
       </span>
     );
   };

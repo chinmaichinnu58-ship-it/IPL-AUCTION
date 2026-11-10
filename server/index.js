@@ -555,6 +555,7 @@ async function resolveRTMDecision(roomId, decision, triggerReason = "MANUAL", ma
     // Broadcast triggerBanner so winning team's sold anthem and banner fire
     io.to(roomId).emit("triggerBanner", {
       roomId,
+      saleConfirmed: true,
       soldInfo: {
         player: player.name,
         team: result.winningTeam,
@@ -1439,7 +1440,10 @@ io.on("connection", (socket) => {
 
     // Banner relays carry identity, chat and UI sync only. Timer settings use
     // the separate host-validated setTimerLimit event and never reset a deadline.
-    io.to(roomId).emit("showBanner", data);
+    // Sold notifications are authoritative backend events. Never relay a
+    // client-supplied sale claim as a confirmed purchase.
+    const { soldInfo: _untrustedSoldInfo, ...safeBannerData } = data;
+    io.to(roomId).emit("showBanner", safeBannerData);
   });
 
   socket.on("playerSold", (data) => {

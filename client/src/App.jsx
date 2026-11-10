@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { BrowserRouter, Link, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeftRight, Gavel, Shield, Users } from 'lucide-react';
+import { ArrowLeftRight, Gavel, Shield, Swords, Users } from 'lucide-react';
 import api from './services/api';
 import { getInviteDestination } from './services/roomInvite';
 const AuctionPage = lazy(() => import('./pages/AuctionPage'));
@@ -23,7 +23,7 @@ function safeRead(key, fallback = '') {
 
 function routeFor(screen, roomCode) {
   if (screen === 'home' || !roomCode) return '/';
-  const paths = { lobby: 'lobby', retention: 'retention', auction: 'auction', team: 'team', trades: 'trades' };
+  const paths = { lobby: 'lobby', retention: 'retention', auction: 'auction', team: 'team', playingXI: 'playing-xi', trades: 'trades' };
   return `/${paths[screen] || 'auction'}/${encodeURIComponent(roomCode)}`;
 }
 
@@ -32,6 +32,7 @@ function RoomNav({ roomCode, active }) {
     <Link className={active === 'lobby' ? 'is-active' : ''} to={`/lobby/${roomCode}`} title="Lobby"><Users size={16}/><span>Lobby</span></Link>
     <Link className={active === 'auction' ? 'is-active' : ''} to={`/auction/${roomCode}`} title="Auction"><Gavel size={16}/><span>Auction</span></Link>
     <Link className={active === 'team' ? 'is-active' : ''} to={`/team/${roomCode}`} title="Team HQ"><Shield size={16}/><span>Team HQ</span></Link>
+    <Link className={active === 'playingXI' ? 'is-active' : ''} to={`/playing-xi/${roomCode}`} title="Playing XI"><Swords size={16}/><span>Playing XI</span></Link>
     <Link className={active === 'trades' ? 'is-active' : ''} to={`/trades/${roomCode}`} title="Trade window"><ArrowLeftRight size={16}/><span>Trades</span></Link>
   </nav>;
 }
@@ -98,6 +99,7 @@ function RoomRoute({ type, userTeam, isHost, setRoomCode, setUserTeam, setIsHost
   if (type === 'retention') page = <RetentionPage roomCode={roomCode} userTeam={team} isHost={host} edition={roomConfig?.edition} onBackToLobby={() => go('lobby')} onStartAuction={() => go('auction')} />;
   if (type === 'auction') page = <AuctionPage auctionType={roomConfig?.auctionType || safeRead('ipl_auction_type', 'mega')} edition={roomConfig?.edition} userTeam={team} roomCode={roomCode} isHost={host} />;
   if (type === 'team') page = <TeamHQ roomCode={roomCode} userTeam={team} />;
+  if (type === 'playingXI') page = <TeamHQ roomCode={roomCode} userTeam={team} playingXIOnly />;
   if (type === 'trades') page = <TradeWindow roomCode={roomCode} userTeam={team} isHost={host} />;
 
   return <><RoomNav roomCode={roomCode} active={type}/>{page}</>;
@@ -144,6 +146,7 @@ function AppRoutes() {
           <Route path="/retention/:roomId" element={<RoomRoute type="retention" {...{ userTeam, isHost, setRoomCode, setUserTeam, setIsHost, setScreen }} />} />
           <Route path="/auction/:roomId" element={<RoomRoute type="auction" {...{ userTeam, isHost, setRoomCode, setUserTeam, setIsHost, setScreen }} />} />
           <Route path="/team/:roomId" element={<RoomRoute type="team" {...{ userTeam, isHost, setRoomCode, setUserTeam, setIsHost, setScreen }} />} />
+          <Route path="/playing-xi/:roomId" element={<RoomRoute type="playingXI" {...{ userTeam, isHost, setRoomCode, setUserTeam, setIsHost, setScreen }} />} />
           <Route path="/trades/:roomId" element={<RoomRoute type="trades" {...{ userTeam, isHost, setRoomCode, setUserTeam, setIsHost, setScreen }} />} />
           <Route path="/3d-test" element={<AuctionRoom3D />} />
           <Route path="*" element={home} />

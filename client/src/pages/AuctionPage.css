@@ -2372,3 +2372,28 @@
   .ax-screen.is-live-auction .ax-rtm-team-meta small { font-size:5px; }
   .ax-screen.is-live-auction .ax-rtm-team-meta strong { font-size:8px; }
 }
+
+/* Keep team marks intact and reserve the mobile app navigation space. */
+.ax-logo { overflow: visible; flex-shrink: 0; }
+.ax-logo img { object-fit: contain; object-position: center; padding: 2px; }
+.ax-think-message.is-success { border-color:rgba(185,246,106,.28); background:#101710; color:#d9ff9b; }
+@media (max-width:720px) {
+  .ax-screen.is-live-auction { height:calc(100dvh - 76px); max-height:calc(100dvh - 76px); }
+  .ax-screen.is-live-auction .ax-bid-buttons-row {
+    grid-template-columns:minmax(0,1.2fr) minmax(54px,.66fr) minmax(66px,.78fr);
+    align-items:stretch;
+    gap:5px;
+  }
+  .ax-screen.is-live-auction .ax-bid-buttons-row .ax-raise,
+  .ax-screen.is-live-auction .ax-bid-buttons-row .ax-rtm-btn,
+  .ax-screen.is-live-auction .ax-bid-buttons-row .ax-think-btn { min-height:44px; }
+  .ax-screen.is-live-auction .ax-bid-buttons-row .ax-think-btn { width:100%; min-width:0; padding-inline:4px; font-size:10px; }
+  .ax-screen.is-live-auction .ax-think-message { top:auto; bottom:calc(100% + 4px); }
+  .ax-screen.is-live-auction .ax-footer-nav button { min-height:36px; font-size:9px; }
+}
+@media (max-width:380px) {
+  .ax-screen.is-live-auction .ax-bid-buttons-row { grid-template-columns:minmax(0,1fr) 52px 62px; gap:4px; }
+  .ax-screen.is-live-auction .ax-bid-buttons-row .ax-raise-main { font-size:14px; }
+  .ax-screen.is-live-auction .ax-bid-buttons-row .ax-rtm-btn-main { font-size:12px; }
+  .ax-screen.is-live-auction .ax-bid-buttons-row .ax-think-btn { font-size:9px; }
+}

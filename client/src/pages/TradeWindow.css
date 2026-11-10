@@ -248,3 +248,38 @@
   .trade-market-actions { align-items:flex-start; }
   .trade-window-toggle { padding:0 10px; }
 }
+
+/* The trade workspace is embedded in its dedicated page, so keep the editor
+   as normal page content instead of a second nested modal on narrow screens. */
+.trade-window-page .trade-backdrop.trade-fullscreen-backdrop {
+  position:relative!important; inset:auto!important; z-index:1!important;
+  display:block!important; width:100%!important; min-height:0!important;
+  padding:0!important; background:transparent!important; backdrop-filter:none!important;
+  animation:none!important;
+}
+.trade-window-page .trade-panel.trade-fullscreen-panel {
+  width:100%!important; max-width:none!important; height:auto!important;
+  max-height:none!important; min-height:0!important; margin:0!important;
+  overflow:visible!important; border:1px solid #ffffff12!important;
+  border-radius:16px!important; box-shadow:0 18px 48px #0004!important;
+}
+.trade-window-page .trade-layout { min-width:0; }
+.trade-window-page .trade-card { min-width:0; }
+.trade-window-page .trade-brand-orb,
+.trade-window-page .tc-partner-logo,
+.trade-window-page .tc-team-badge { flex-shrink:0; }
+.trade-window-page .trade-brand-orb img { width:100%; height:100%; object-fit:contain; object-position:center; padding:3px; }
+@media(max-width:760px) {
+  .trade-window-page { padding-inline:12px; }
+  .trade-window-page .trade-backdrop.trade-fullscreen-backdrop { display:block!important; }
+  .trade-window-page .trade-panel.trade-fullscreen-panel { border-radius:14px!important; }
+  .trade-window-page .trade-header { align-items:flex-start; gap:12px; }
+  .trade-window-page .trade-header-right { min-width:0; }
+  .trade-window-page .trade-layout { grid-template-columns:minmax(0,1fr)!important; gap:12px; padding:12px!important; }
+  .trade-window-page .trade-card { padding:14px; border-radius:14px; }
+  .trade-window-page .trade-deal-preview { grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:6px; }
+  .trade-window-page .tc-preview-side { min-width:0; overflow-wrap:anywhere; }
+  .trade-window-page .tc-preview-side strong { overflow-wrap:anywhere; }
+  .trade-window-page .trade-actions { flex-wrap:wrap; }
+  .trade-window-page .trade-actions button { flex:1 1 130px; min-height:42px; }
+}

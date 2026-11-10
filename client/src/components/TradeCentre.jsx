@@ -113,6 +113,8 @@ export default function TradeCentre({ open, onClose, roomId, teamName, teams = [
       if (!offeredPlayers.length && !requestedPlayers.length && cashNumber === 0) {
         throw new Error('Add at least one player or enter a cash amount.');
       }
+      const dealSummary = `${teamName} sends ${offeredPlayers.length ? offeredPlayers.join(', ') : 'no players'}${cashNumber > 0 ? ` plus ₹${cashNumber} Cr` : ''}; ${targetTeam || 'the partner franchise'} sends ${requestedPlayers.length ? requestedPlayers.join(', ') : 'no players'}.`;
+      if (!window.confirm(`Send this trade proposal?\n\n${dealSummary}\n\nThe other manager must accept, and the server will validate the trade before applying it.`)) return;
       const { data } = await api.post('/trades/propose', {
         roomId,
         fromTeam: teamName,
@@ -134,6 +136,8 @@ export default function TradeCentre({ open, onClose, roomId, teamName, teams = [
   };
 
   const respond = async (trade, action) => {
+    const verb = action === 'accept' ? 'accept and execute' : 'reject';
+    if (!window.confirm(`Confirm you want to ${verb} the trade between ${trade.fromTeam} and ${trade.toTeam}? The server will validate the final squad and purse changes.`)) return;
     setBusy(true);
     setError('');
     setNotice('');
@@ -149,6 +153,7 @@ export default function TradeCentre({ open, onClose, roomId, teamName, teams = [
   };
 
   const cancel = async trade => {
+    if (!window.confirm(`Cancel the pending proposal to ${trade.toTeam}?`)) return;
     setBusy(true); setError(''); setNotice('');
     try {
       const { data } = await api.delete(`/trades/${trade._id}`, { data: { roomId } });
