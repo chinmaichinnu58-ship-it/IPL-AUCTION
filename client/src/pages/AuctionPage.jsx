@@ -462,7 +462,18 @@ function AuctionPage({ userTeam, roomCode, isHost, edition }) {
   const [arenaError, setArenaError] = useState("");
   const [rtmOpportunity, setRtmOpportunity] = useState(null);
   const [isSubmittingRTM, setIsSubmittingRTM] = useState(false);
+  const [thinkTimeUsedTeams, setThinkTimeUsedTeams] = useState([]);
+  const [isRequestingThinkTime, setIsRequestingThinkTime] = useState(false);
+  const [thinkTimeMessage, setThinkTimeMessage] = useState("");
+  const [thinkTimeSeconds, setThinkTimeSeconds] = useState(6);
   const [counterBidInput, setCounterBidInput] = useState("");
+
+  useEffect(() => {
+    setThinkTimeUsedTeams([]);
+    setThinkTimeMessage("");
+    setIsRequestingThinkTime(false);
+    setThinkTimeSeconds(6);
+  }, [currentPlayer?._id, currentPlayer?.id]);
 
   const [activeBottomTab, setActiveBottomTab] = useState("feed");
   const [liveFeed, setLiveFeed] = useState([]);
@@ -1545,7 +1556,7 @@ const handleTeamBid = (teamName) => {
     const monitoredAuctionEvents = [
       "timerConfig", "auctionCounts", "timerTick", "pauseStateChanged", "activeManagersUpdate",
       "acceleratedModeActivated", "updateAuction", "timerExpired", "rtmOpportunity", "rtmPhaseChange",
-      "rtmTimerTick", "rtmDecisionResult", "triggerBanner", "showBanner", "bannerTriggered", "auctionAdvanced"
+      "rtmTimerTick", "rtmDecisionResult", "thinkTimeExtended", "aiBotBidUpdate", "triggerBanner", "showBanner", "bannerTriggered", "auctionAdvanced"
     ];
     const listenerBaseline = new Map(monitoredAuctionEvents.map(eventName => [eventName, socket.listeners(eventName).length]));
 
@@ -1569,6 +1580,7 @@ const handleTeamBid = (teamName) => {
       // timerConfig changes the configured duration. It must not restart the
       // live countdown unless the server explicitly includes a valid timeLeft.
       const configuredTimeLeft = Number(d.timeLeft);
+      if (Number.isFinite(configuredTimeLeft)) setThinkTimeSeconds(Math.max(0, Math.floor(configuredTimeLeft)));
       updateAuctionTimer({
         ...(d.timeLeft !== undefined && d.timeLeft !== null && Number.isFinite(configuredTimeLeft)
           ? { timeLeft: configuredTimeLeft }
@@ -1579,6 +1591,7 @@ const handleTeamBid = (teamName) => {
       if (typeof d.isPaused === 'boolean') {
         setIsPaused(previous => previous === d.isPaused ? previous : d.isPaused);
       }
+      if (Array.isArray(d.thinkTimeUsedTeams)) setThinkTimeUsedTeams(d.thinkTimeUsedTeams.map(team => String(team).toUpperCase()));
 
       try { localStorage.setItem(`timerLimit_${roomCode}`, String(limit)); } catch {}
     });
@@ -1598,6 +1611,7 @@ const handleTeamBid = (teamName) => {
         };
       }
       if (Number.isFinite(tickSeconds)) {
+        setThinkTimeSeconds(Math.max(0, Math.floor(tickSeconds)));
         updateAuctionTimer({
           timeLeft: tickSeconds,
           timerLimit: d.timerLimit,
@@ -1615,6 +1629,7 @@ const handleTeamBid = (teamName) => {
         setLeadingTeam(d.leadingTeam);
         stateRef.current.leadingTeam = d.leadingTeam;
       }
+      if (Array.isArray(d.thinkTimeUsedTeams)) setThinkTimeUsedTeams(d.thinkTimeUsedTeams.map(team => String(team).toUpperCase()));
 
       const remaining = Math.floor(tickSeconds);
       if (!d.isPaused && [3, 2, 1].includes(remaining)) {
@@ -1627,6 +1642,18 @@ const handleTeamBid = (teamName) => {
           if (!settings.isMuted && settings.countdownSoundEnabled) playCountdownChime(settings.volume);
         }
       }
+    });
+
+    socket.on('thinkTimeExtended', (d = {}) => {
+      if (String(d.playerId || '') !== String(stateRef.current.currentPlayer?._id || stateRef.current.currentPlayer?.id || '')) return;
+      if (Array.isArray(d.thinkTimeUsedTeams)) setThinkTimeUsedTeams(d.thinkTimeUsedTeams.map(team => String(team).toUpperCase()));
+      if (d.deadlineAt) updateAuctionTimer({ deadlineAt: d.deadlineAt, timeLeft: d.timeLeft });
+      setThinkTimeMessage(d.teamName === userTeam ? "+4 sec added" : `${d.teamName} added 4 sec`);
+    });
+
+    socket.on('aiBotBidUpdate', (d = {}) => {
+      if (!d.teamName || !d.playerId) return;
+      setLiveFeed(current => [...current, { id: `ai-bid-${d.playerId}-${d.teamName}-${d.newBid}`, type: 'system', text: `${d.teamName} AI manager bid ₹${(Number(d.newBid) / 10000000).toFixed(2)} Cr`, at: Date.now() }].slice(-80));
     });
 
     socket.on('pauseStateChanged', (d) => {
@@ -1677,6 +1704,7 @@ const handleTeamBid = (teamName) => {
       setCurrentBid(d.newBid);
       setLeadingTeam(d.teamName);
       if (d.timeLeft !== undefined) {
+        setThinkTimeSeconds(Math.max(0, Math.floor(Number(d.timeLeft))));
         updateAuctionTimer({ timeLeft: d.timeLeft, timerLimit: d.timerLimit });
       }
       stateRef.current.currentBid = d.newBid;
@@ -1937,6 +1965,8 @@ const handleTeamBid = (teamName) => {
       socket.off('auctionCounts');
       socket.off('timerConfig');
       socket.off('timerTick');
+      socket.off('thinkTimeExtended');
+      socket.off('aiBotBidUpdate');
       socket.off('pauseStateChanged');
       socket.off('activeManagersUpdate');
       socket.off('updateAuction');
@@ -2407,6 +2437,40 @@ const handleTeamBid = (teamName) => {
           {isSubmittingRTM ? <span className="ax-rtm-spinner" /> : "RTM"}
         </span>
       </button>
+    );
+  };
+
+  const handleThinkTime = () => {
+    if (isRequestingThinkTime || !roomCode || !userTeam || isHost) return;
+    setIsRequestingThinkTime(true);
+    setThinkTimeMessage("");
+    socket.emit("requestThinkTime", {
+      roomId: roomCode,
+      teamName: userTeam,
+      playerId: currentPlayer?._id || currentPlayer?.id || null
+    }, response => {
+      setIsRequestingThinkTime(false);
+      if (!response?.success) {
+        setThinkTimeMessage(response?.message || "Think Time could not be added.");
+        return;
+      }
+      setThinkTimeUsedTeams(current => current.includes(userTeam) ? current : [...current, userTeam]);
+      setThinkTimeMessage("+4 sec added");
+    });
+  };
+
+  const renderThinkTimeButton = () => {
+    if (!currentPlayer || isHost || !userTeam) return null;
+    const used = thinkTimeUsedTeams.includes(userTeam);
+    const finalSeconds = thinkTimeSeconds > 0 && thinkTimeSeconds <= 3;
+    const disabled = used || isRequestingThinkTime || !finalSeconds || isPaused || Boolean(rtmOpportunity?.active) || Boolean(soldBanner) || auctionComplete;
+    return (
+      <span className="ax-think-wrap">
+        <button type="button" className="ax-think-btn" onClick={handleThinkTime} disabled={disabled} title={used ? "Your franchise used its extension for this player" : "Add one 4 second extension during the final seconds"}>
+          {isRequestingThinkTime ? "…" : used ? "✓ Used" : "+4 sec"}
+        </button>
+        {thinkTimeMessage && !thinkTimeMessage.toLowerCase().includes("added") && <small className="ax-think-message is-error" role="status">{thinkTimeMessage}</small>}
+      </span>
     );
   };
 
@@ -3003,6 +3067,7 @@ const handleTeamBid = (teamName) => {
             <AuctionTimer roomId={roomCode} onCommit={reportCountdownCommit} className="is-mini" />
             {renderRaiseButton(true)}
             {renderRTMButton(true)}
+            {renderThinkTimeButton()}
             <button type="button" className="ax-ghost" onClick={() => setActiveView("live")}>Back to auction</button>
           </div>
         )}
@@ -3095,6 +3160,7 @@ const handleTeamBid = (teamName) => {
                     <div className="ax-bid-buttons-row">
                       {renderRaiseButton()}
                       {renderRTMButton()}
+                      {renderThinkTimeButton()}
                     </div>
                     <div className="ax-bid-meta">
                       <span className="ax-step">{getBidStepLabel(currentBid)} · next {toCr(nextBidAmount)}</span>

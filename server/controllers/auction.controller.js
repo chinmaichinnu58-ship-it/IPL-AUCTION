@@ -3,6 +3,7 @@ const Player = require("../models/Player");
 const UnsoldPlayer = require("../models/UnsoldPlayer");
 const AuctionState = require("../models/AuctionState");
 const Team = require("../models/Team");
+const AIBotManager = require("../models/AIBotManager");
 const PlayerStats = require("../models/PlayerStats");
 const CareerStats = require("../models/CareerStats");
 const cr1CareerStatsData = require("../data/career-stats/retained_players.json");
@@ -15,6 +16,8 @@ const { processRetentions } = require("../retention/RetentionEngine");
 const { RETENTION_RULES } = require("../retention/RetentionRules");
 const { createSessionToken, hashSessionToken } = require("../services/sessionAuth");
 const { validateAndPriceCustomRetentions } = require("../services/customRetention");
+const { chooseBotRetentions } = require("../services/aiBotRetention");
+const { assessFranchise } = require("../services/aiAuctionManager");
 const {
   EDITIONS,
   MINI_STARTING_PURSE_CRORES,
@@ -45,6 +48,13 @@ const uncappedOfficialPlayers = new Set([
   "Yash Dayal",
   "Sandeep Sharma"
 ]);
+
+async function getAuctionTimerSnapshot(roomId) {
+  let query = AuctionState.findOne({ roomId });
+  if (query && typeof query.select === 'function') query = query.select('deadlineAt timerStatus activePlayerId');
+  if (query && typeof query.lean === 'function') query = query.lean();
+  return query;
+}
 
 // Normalize names so punctuation, accents and spacing cannot cause a retained player
 // to accidentally re-enter the auction pool.
@@ -1078,6 +1088,14 @@ exports.markSold = async (req, res) => {
       return res.status(409).json({ message: "RTM decision is currently pending for this player." });
     }
 
+    const saleTimerState = await getAuctionTimerSnapshot(roomId);
+    if (saleTimerState?.deadlineAt && new Date(saleTimerState.deadlineAt).getTime() > Date.now()) {
+      return res.status(409).json({ message: "The bidding window is still open." });
+    }
+    if (saleTimerState?.timerStatus && saleTimerState.timerStatus !== 'EXPIRING') {
+      return res.status(409).json({ message: "The server has not finalized this player's timer expiry." });
+    }
+
     const existingSale = await SoldPlayer.findOne({
       roomId,
       playerName: currentPlayer.name
@@ -1248,6 +1266,14 @@ exports.markUnsold = async (req, res) => {
 
     if (room.rtmState && room.rtmState.active) {
       return res.status(409).json({ message: "RTM decision is currently pending for this player." });
+    }
+
+    const unsoldTimerState = await getAuctionTimerSnapshot(roomId);
+    if (unsoldTimerState?.deadlineAt && new Date(unsoldTimerState.deadlineAt).getTime() > Date.now()) {
+      return res.status(409).json({ message: "The bidding window is still open." });
+    }
+    if (unsoldTimerState?.timerStatus && unsoldTimerState.timerStatus !== 'EXPIRING') {
+      return res.status(409).json({ message: "The server has not finalized this player's timer expiry." });
     }
 
     if (!room.acceleratedMode) {
@@ -1565,6 +1591,94 @@ exports.getRetentionLobby = async (req, res) => {
       success: false,
       message: error.message
     });
+  }
+};
+
+exports.autoBotRetention = async (req, res) => {
+  try {
+    const roomId = String(req.body.roomId || req.params.roomId || '').trim().toUpperCase();
+    if (!roomId) return res.status(400).json({ success: false, message: 'Room ID is required.' });
+    if (req.roomMembership?.userType !== 'HOST') return res.status(403).json({ success: false, message: 'Host authorization is required.' });
+    const room = await AuctionRoom.findOne({ roomCode: roomId });
+    if (!room) return res.status(404).json({ success: false, message: 'Auction room not found.' });
+
+    // Official 2025 and supplied 2026 retention datasets are authoritative and
+    // already applied during room creation. AI selection is only for custom mode.
+    if (resolveEdition(room) === EDITIONS.IPL_2026_MINI || room.retentionMode !== 'CUSTOM_2024' || room.auctionType !== 'mega') {
+      return res.json({ success: true, skipped: true, reason: 'EDITION_RETENTION_IS_AUTHORITATIVE' });
+    }
+    if (room.retentionFinalized) return res.status(409).json({ success: false, message: 'Retention has already been finalized.' });
+
+    const botTeams = (room.teams || []).filter(item => item.userType === 'AI' || item.aiBot === true);
+    const completed = [];
+    const failed = [];
+    for (const membership of botTeams) {
+      const teamName = String(membership.teamName || '').toUpperCase();
+      const state = await AIBotManager.findOneAndUpdate(
+        { roomId, teamName, retentionStatus: { $in: ['PENDING', 'FAILED'] } },
+        { $set: { retentionStatus: 'PROCESSING', retentionErrorCode: null } },
+        { new: true }
+      );
+      if (!state) {
+        const existing = await Team.findOne({ roomId, teamName }).select('retentionConfirmed').lean();
+        if (existing?.retentionConfirmed) completed.push(teamName);
+        continue;
+      }
+      try {
+        const eligible = (completeSquads.teams || {})[teamName] || [];
+        const { players, validation } = chooseBotRetentions(eligible);
+        if (!validation.valid) throw Object.assign(new Error(validation.message), { code: 'RETENTION_VALIDATION_FAILED' });
+        const team = await Team.findOne({ roomId, teamName });
+        if (!team) throw Object.assign(new Error('Franchise record not found.'), { code: 'TEAM_NOT_FOUND' });
+        if (team.retentionConfirmed) {
+          await AIBotManager.updateOne({ roomId, teamName }, { $set: { retentionStatus: 'COMPLETED', retentionCompletedAt: team.retentionConfirmedAt || new Date() } });
+          completed.push(teamName);
+          continue;
+        }
+        const retentionSelection = players.map((player, index) => ({
+          playerName: player.name, country: player.country, role: player.role,
+          cappedStatus: player.cappedStatus, photoUrl: player.photoUrl || getPlayerPhoto(player.name),
+          historicalRetentionPrice: player.historicalRetentionPrice || 0,
+          simulatorRetentionPrice: validation.players[index].simulatorRetentionPrice,
+          retentionOrder: index + 1
+        }));
+        team.retentionSelection = retentionSelection;
+        team.retainedPlayers = retentionSelection.map(player => player.playerName);
+        team.squad = retentionSelection.map(player => ({
+          playerName: player.playerName, role: player.role, country: player.country,
+          price: player.simulatorRetentionPrice
+        }));
+        team.retentionCost = validation.budget.totalDeduction;
+        team.purse = validation.budget.remainingPurse;
+        team.rtmCardsRemaining = validation.budget.remainingRtmCards;
+        team.overseasCount = retentionSelection.filter(player => player.country !== 'India').length;
+        team.indianCount = retentionSelection.length - team.overseasCount;
+        team.retentionConfirmed = true;
+        team.retentionConfirmedAt = new Date();
+        await team.save();
+        await AIBotManager.updateOne({ roomId, teamName }, { $set: {
+          retentionStatus: 'COMPLETED', retentionCompletedAt: team.retentionConfirmedAt,
+          assessment: assessFranchise({ team: team.toObject(), edition: resolveEdition(room), strategy: state.strategy })
+        } });
+        completed.push(teamName);
+      } catch (error) {
+        await AIBotManager.updateOne({ roomId, teamName }, { $set: { retentionStatus: 'FAILED', retentionErrorCode: String(error.code || 'RETENTION_FAILED').slice(0, 80) } });
+        failed.push(teamName);
+      }
+    }
+
+    const teams = await Team.find({ roomId }).select('retentionConfirmed').lean();
+    const allConfirmed = teams.length === 10 && teams.every(team => team.retentionConfirmed);
+    room.retentionStatus = allConfirmed ? 'ALL_CONFIRMED' : 'IN_PROGRESS';
+    await room.save();
+    const payload = { roomId, completed, failed, allConfirmed, confirmedTeams: teams.filter(team => team.retentionConfirmed).length };
+    req.app?.get('io')?.to(roomId).emit('botRetentionCompleted', payload);
+    req.app?.get('io')?.to(roomId).emit('retentionUpdated', payload);
+    return failed.length
+      ? res.status(422).json({ success: false, ...payload, message: 'Some AI retention choices require host review.' })
+      : res.json({ success: true, ...payload });
+  } catch (_error) {
+    return res.status(500).json({ success: false, message: 'Could not prepare AI retention selections.' });
   }
 };
 
@@ -2387,6 +2501,7 @@ module.exports = {
   getAuctionMode: exports.getAuctionMode,
   claimTeam: exports.claimTeam,
   getRetentionLobby: exports.getRetentionLobby,
+  autoBotRetention: exports.autoBotRetention,
   saveCustomRetention: exports.saveCustomRetention,
   confirmRetention: exports.confirmRetention,
   finalizeRetention: exports.finalizeRetention,

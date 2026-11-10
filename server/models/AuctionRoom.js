@@ -30,7 +30,9 @@ const AuctionRoomSchema = new mongoose.Schema({
       teamName: String,
       userType: String,
       userId: String,
-      sessionToken: String
+      sessionToken: String,
+      aiBot: { type: Boolean, default: false },
+      aiStrategy: { type: String, default: null }
     }
   ],
 
@@ -66,6 +68,7 @@ const AuctionRoomSchema = new mongoose.Schema({
     default: "WAITING"
   },
   completedAt: { type: Date, default: null },
+  aiAssignmentsLocked: { type: Boolean, default: false },
 
   tradeWindowOpen: { type: Boolean, default: true },
   allowCashTrades: { type: Boolean, default: false },

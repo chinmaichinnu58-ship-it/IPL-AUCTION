@@ -28,6 +28,8 @@ router.get("/retention/:roomId", auctionController.getRetentionLobby);
 router.get("/auction/retention/:roomId", auctionController.getRetentionLobby);
 router.post("/retention/save", requireRoomSession, auctionController.saveCustomRetention);
 router.post("/auction/retention/save", requireRoomSession, auctionController.saveCustomRetention);
+router.post("/retention/auto-bots", requireHostSession, auctionController.autoBotRetention);
+router.post("/auction/retention/auto-bots", requireHostSession, auctionController.autoBotRetention);
 router.post("/retention/confirm", requireRoomSession, auctionController.confirmRetention);
 router.post("/auction/retention/confirm", requireRoomSession, auctionController.confirmRetention);
 router.post("/retention/finalize", requireHostSession, auctionController.finalizeRetention);

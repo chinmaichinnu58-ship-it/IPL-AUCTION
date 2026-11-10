@@ -214,6 +214,9 @@ function LobbyPage({ roomCode, userTeam, isHost, onStartAuction, onGoToRetention
   const [activeTab, setActiveTab] = useState("feed");
   const [activityLogs, setActivityLogs] = useState([]);
   const [chatInput, setChatInput] = useState("");
+  const [lobbySnapshot, setLobbySnapshot] = useState({ teams: [] });
+  const [showFillBots, setShowFillBots] = useState(false);
+  const [isFillingBots, setIsFillingBots] = useState(false);
 
   const [socketOnline, setSocketOnline] = useState(!!socket.connected);
   const chatListRef = useRef(null);
@@ -254,6 +257,38 @@ function LobbyPage({ roomCode, userTeam, isHost, onStartAuction, onGoToRetention
   }, []);
 
   const inviteUrl = getRoomInviteUrl(roomCode);
+  const openFranchises = (lobbySnapshot.teams || []).filter(team => team.available);
+  const refreshLobbySnapshot = useCallback(async () => {
+    if (!roomCode) return;
+    try {
+      const response = await api.get(`/lobby/${encodeURIComponent(roomCode)}`);
+      setLobbySnapshot(response.data || { teams: [] });
+    } catch {}
+  }, [roomCode]);
+
+  useEffect(() => {
+    refreshLobbySnapshot();
+    const refresh = () => refreshLobbySnapshot();
+    socket.on("aiBotAssignmentsUpdated", refresh);
+    return () => socket.off("aiBotAssignmentsUpdated", refresh);
+  }, [refreshLobbySnapshot]);
+
+  const handleFillBots = async () => {
+    if (isFillingBots) return;
+    setIsFillingBots(true);
+    setLobbyError("");
+    try {
+      const response = await api.post(`/lobby/${encodeURIComponent(roomCode)}/fill-ai-bots`);
+      const assigned = response.data?.assigned || [];
+      setShowFillBots(false);
+      await refreshLobbySnapshot();
+      setLobbyError(assigned.length ? `AI managers assigned to ${assigned.join(", ")}.` : "All available franchises already have managers.");
+    } catch (error) {
+      setLobbyError(error.response?.data?.message || "Could not assign AI managers.");
+    } finally {
+      setIsFillingBots(false);
+    }
+  };
 
   const updateTeamManagerMap = useCallback((newEntries) => {
     if (!newEntries || Object.keys(newEntries).length === 0) return;
@@ -448,7 +483,15 @@ function LobbyPage({ roomCode, userTeam, isHost, onStartAuction, onGoToRetention
     }
   };
 
-  const handleGoToRetention = () => {
+  const handleGoToRetention = async () => {
+    if (isHost && roomCode) {
+      try {
+        await api.post(`/auction/retention/auto-bots`, { roomId: roomCode });
+      } catch (error) {
+        setLobbyError(error.response?.data?.message || "Could not prepare AI retention selections.");
+        return;
+      }
+    }
     if (isHost && roomCode) {
       socket.emit("triggerBanner", {
         roomId: roomCode,
@@ -555,16 +598,38 @@ function LobbyPage({ roomCode, userTeam, isHost, onStartAuction, onGoToRetention
               {edition === "2026-mini" ? "🏏 Retained Rosters" : "🏏 Retention Centre"}
             </button>
             {isHost ? (
-              <button type="button" className="lb-start-btn" onClick={handleHostStart} disabled={isLaunching}>
-                <Icon name="play" size={16} />
-                {isLaunching ? "Starting..." : "Start Auction"}
-              </button>
+              <>
+                <button type="button" className="lb-start-btn lb-fill-bots-btn" onClick={() => setShowFillBots(true)} disabled={isFillingBots || Boolean(lobbySnapshot.room?.aiAssignmentsLocked) || Boolean(lobbySnapshot.room?.status && lobbySnapshot.room.status !== "WAITING")}>
+                  {isFillingBots ? "Assigning…" : "Fill AI Bots"}
+                </button>
+                <button type="button" className="lb-start-btn" onClick={handleHostStart} disabled={isLaunching}>
+                  <Icon name="play" size={16} />
+                  {isLaunching ? "Starting..." : "Start Auction"}
+                </button>
+              </>
             ) : (
               <span className="lb-waiting">Waiting for host...</span>
             )}
           </div>
           {lobbyError && <p className="lb-error" role="alert">{lobbyError}</p>}
         </header>
+
+        {showFillBots && isHost && (
+          <div className="lb-bot-modal-backdrop" role="presentation" onClick={() => !isFillingBots && setShowFillBots(false)}>
+            <section className="lb-bot-modal" role="dialog" aria-modal="true" aria-labelledby="lb-bot-modal-title" onClick={event => event.stopPropagation()}>
+              <span className="lb-bot-modal-kicker">HOST CONTROL</span>
+              <h2 id="lb-bot-modal-title">Fill open franchises with AI managers?</h2>
+              <p>{openFranchises.length} franchise{openFranchises.length === 1 ? "" : "s"} will receive an AI manager. Existing human assignments stay in place.</p>
+              <div className="lb-bot-franchise-list" aria-label="Open franchises">
+                {openFranchises.length ? openFranchises.map(team => <span key={team.code}>{team.code}</span>) : <small>There are no unoccupied franchises.</small>}
+              </div>
+              <div className="lb-bot-modal-actions">
+                <button type="button" onClick={() => setShowFillBots(false)} disabled={isFillingBots}>Cancel</button>
+                <button type="button" onClick={handleFillBots} disabled={isFillingBots || !openFranchises.length}>{isFillingBots ? "Assigning…" : `Confirm · ${openFranchises.length}`}</button>
+              </div>
+            </section>
+          </div>
+        )}
 
         {/* INVITE PANEL */}
         <section className="lb-card lb-invite" aria-label="Invite managers">
@@ -614,19 +679,25 @@ function LobbyPage({ roomCode, userTeam, isHost, onStartAuction, onGoToRetention
               {ALL_IPL_TEAMS.map((team) => {
                 const isConnected = connectedTeams.includes(team.code);
                 const isMyTeam = userTeam === team.code;
-                const manager = isMyTeam
+                const lobbyTeam = (lobbySnapshot.teams || []).find(item => item.code === team.code);
+                const isBot = Boolean(lobbyTeam?.isAI);
+                const manager = isBot
+                  ? "AI Manager"
+                  : isMyTeam
                   ? myManagerName
                   : isConnected
                     ? (managerNamesByTeam[team.code] || "Joined")
-                    : null;
+                    : lobbyTeam && !lobbyTeam.available
+                      ? (lobbyTeam.managerName || "Human manager")
+                      : null;
 
                 return (
                   <div
                     key={team.code}
-                    className={`lb-tile ${isConnected ? "is-connected" : "is-open"} ${isMyTeam ? "is-mine" : ""}`}
+                    className={`lb-tile ${isConnected ? "is-connected" : manager ? "is-assigned" : "is-open"} ${isMyTeam ? "is-mine" : ""}`}
                     style={{ "--team-accent": team.color }}
                     title={team.full}
-                    aria-label={`${team.full}: ${manager ? `managed by ${manager}` : "open"}`}
+                    aria-label={`${team.full}: ${manager ? `${isBot ? "AI-controlled" : "human-controlled"}, managed by ${manager}` : "open"}`}
                   >
                     {isMyTeam && <span className="lb-tile-check" aria-hidden="true"><Icon name="check" size={12} stroke={3} /></span>}
                     <TeamLogo team={team} broken={brokenLogos[team.code]} onBroken={markBroken(team.code)} />
@@ -634,7 +705,7 @@ function LobbyPage({ roomCode, userTeam, isHost, onStartAuction, onGoToRetention
                       <span className="lb-tile-code">{team.code}</span>
                       <strong className="lb-tile-name">{team.full}</strong>
                       {manager ? (
-                        <small className="lb-tile-mgr"><span className="lb-dot lb-dot-sm" /><span>{manager}</span></small>
+                        <small className={`lb-tile-mgr ${isBot ? "is-ai" : "is-human"}`}><span className="lb-dot lb-dot-sm" /><span>{manager}{isBot ? ` · ${lobbyTeam?.strategy || "Balanced"}` : " · Human"}</span></small>
                       ) : (
                         <small className="lb-tile-open">Open</small>
                       )}

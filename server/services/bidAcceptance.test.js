@@ -10,6 +10,7 @@ describe("atomic bid state acceptance", () => {
     expect(buildBidStateFilter({ roomId: "r1", currentBid: 2, leadingTeam: "A", currentIndex: 3, unsoldCurrentIndex: 1, playerId: "p1" }, now)).toEqual({
       roomId: "r1", currentBid: 2, leadingTeam: "A", currentIndex: 3, unsoldCurrentIndex: 1,
       activePlayerId: "p1", auctionStarted: true, isPaused: { $ne: true }, rtmState: null,
+      timerStatus: { $in: ["ACTIVE", null] },
       deadlineAt: { $gt: now }
     });
   });
@@ -17,7 +18,7 @@ describe("atomic bid state acceptance", () => {
   it("writes the accepted bid with a unique operation id and renewed timer", () => {
     const deadline = new Date("2026-11-10T10:00:20Z");
     expect(buildBidStateUpdate({ newBid: 2.2, teamName: "B", timerLimit: 20, deadlineAt: deadline, operationId: "op1" })).toEqual({
-      $set: { currentBid: 2.2, leadingTeam: "B", timerLimit: 20, timeLeft: 20, deadlineAt: deadline, bidOperationId: "op1" }
+      $set: { currentBid: 2.2, leadingTeam: "B", timerLimit: 20, timeLeft: 20, deadlineAt: deadline, bidOperationId: "op1", timerStatus: "ACTIVE" }
     });
   });
 

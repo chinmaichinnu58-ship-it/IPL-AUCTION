@@ -9,6 +9,7 @@ function buildBidStateFilter({ roomId, currentBid, leadingTeam, currentIndex, un
     auctionStarted: true,
     isPaused: { $ne: true },
     rtmState: null,
+    timerStatus: { $in: ["ACTIVE", null] },
     deadlineAt: { $gt: now }
   };
 }
@@ -20,7 +21,8 @@ function buildBidStateUpdate({ newBid, teamName, timerLimit, deadlineAt, operati
     timerLimit: Number(timerLimit),
     timeLeft: Number(timerLimit),
     deadlineAt: new Date(deadlineAt),
-    bidOperationId: String(operationId)
+    bidOperationId: String(operationId),
+    timerStatus: "ACTIVE"
   } };
 }
 

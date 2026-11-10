@@ -348,6 +348,13 @@
 .ax-bid-buttons-row .ax-raise {
   flex: 1.2;
 }
+.ax-think-wrap { position: relative; display: inline-flex; flex: 0 0 auto; align-items: center; }
+.ax-think-btn { min-width: 72px; min-height: 46px; padding: 0 10px; border: 1px solid rgba(185,246,106,.35); border-radius: 11px; background: rgba(185,246,106,.08); color: #d9ff9b; font-family: inherit; font-size: 12px; font-weight: 800; line-height: 1; white-space: nowrap; cursor: pointer; transition: background .15s ease, border-color .15s ease, transform .15s ease; }
+.ax-think-btn:hover:not(:disabled) { transform: translateY(-1px); background: rgba(185,246,106,.15); border-color: rgba(185,246,106,.62); }
+.ax-think-btn:disabled { opacity: .45; cursor: not-allowed; }
+.ax-think-message { position: absolute; left: 50%; top: calc(100% + 5px); z-index: 3; width: max-content; max-width: 150px; transform: translateX(-50%); padding: 4px 7px; border: 1px solid rgba(185,246,106,.2); border-radius: 6px; background: #101510; color: #d9ff9b; font-size: 9px; text-align: center; pointer-events: none; }
+.ax-think-message.is-error { border-color: rgba(251,113,133,.25); background: #1c1115; color: #fda4af; }
+.ax-raise.is-small + .ax-rtm-btn.is-small + .ax-think-wrap .ax-think-btn { min-width: 62px; min-height: 34px; padding: 0 8px; border-radius: 9px; font-size: 10px; }
 .ax-raise {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 100%; min-height: 46px; padding: 6px 14px;
   border: 0; border-radius: 12px; color: #1b1305; background: linear-gradient(180deg, var(--gold-hi), var(--gold-lo));

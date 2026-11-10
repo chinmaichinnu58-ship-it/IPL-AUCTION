@@ -31,6 +31,10 @@ const {
 } = require("./retention/RTMEngine");
 const AuctionState = require("./models/AuctionState");
 const { acceptBidState } = require("./services/bidAcceptance");
+const { extendThinkTime } = require("./services/thinkTime");
+const AIBotManager = require("./models/AIBotManager");
+const Team = require("./models/Team");
+const { TEAM_STRATEGIES, PROFILES, decideBid, assessFranchise } = require("./services/aiAuctionManager");
 const AuctionRoom = require("./models/AuctionRoom");
 const SoldPlayer = require("./models/SoldPlayer");
 const UnsoldPlayer = require("./models/UnsoldPlayer");
@@ -96,6 +100,8 @@ app.set("io", io);
 const activeIntervals = {};
 const activeRtmIntervals = {};
 const transitionedPlayers = {};
+const aiDecisionTimers = new Map();
+let acceptBidRequestThroughEngine = null;
 
 const AUCTION_TIMER_SECONDS = 6;
 const RTM_TIMER_SECONDS = 6;
@@ -111,6 +117,15 @@ function stopRTMTimer(roomId) {
   if (activeRtmIntervals[roomId]) {
     clearInterval(activeRtmIntervals[roomId]);
     delete activeRtmIntervals[roomId];
+  }
+}
+
+function cancelAIBotDecisions(roomId) {
+  const prefix = `${roomId}:`;
+  for (const [key, timer] of aiDecisionTimers.entries()) {
+    if (!key.startsWith(prefix)) continue;
+    clearTimeout(timer);
+    aiDecisionTimers.delete(key);
   }
 }
 
@@ -148,11 +163,36 @@ async function validateCounterBid(roomId, teamName, currentBid, counterBidAmount
 
 async function handleAuctionTimerExpiry(roomId) {
   stopServerTimer(roomId);
+  cancelAIBotDecisions(roomId);
   const room = roomStates[roomId];
   if (!room) return;
+  const expiringPlayer = getActivePlayer(room);
+  const expiringPlayerId = String(expiringPlayer?._id || expiringPlayer?.id || "");
+  const expectedDeadline = Number(room.deadlineAt);
+  const now = new Date();
+  const expiryClaim = await AuctionState.findOneAndUpdate({
+    roomId,
+    activePlayerId: expiringPlayerId,
+    currentBid: Number(room.currentBid || 0),
+    leadingTeam: String(room.leadingTeam || "None"),
+    deadlineAt: { $eq: new Date(expectedDeadline), $lte: now },
+    auctionStarted: true,
+    isPaused: { $ne: true },
+    rtmState: null,
+    timerStatus: { $in: ["ACTIVE", null] }
+  }, { $set: { timerStatus: "EXPIRING", timeLeft: 0, deadlineAt: null } }, { new: true });
+  if (!expiryClaim) {
+    const latest = await AuctionState.findOne({ roomId }).select("activePlayerId deadlineAt timerStatus currentBid leadingTeam").lean();
+    if (latest?.deadlineAt && latest.timerStatus === "ACTIVE" && String(latest.activePlayerId || "") === expiringPlayerId) {
+      room.deadlineAt = new Date(latest.deadlineAt).getTime();
+      room.timeLeft = secondsRemaining(room.deadlineAt, Date.now());
+      room.expiringDeadlineAt = null;
+      startServerTimer(roomId, true);
+    }
+    return;
+  }
   room.timeLeft = 0;
   room.deadlineAt = null;
-  AuctionState.updateOne({ roomId }, { $set: { timeLeft: 0, deadlineAt: null } }, { upsert: true }).catch(() => {});
 
   // If no valid bid was placed, transition to unsold
   if (!room.currentBid || room.currentBid <= 0 || !room.leadingTeam || room.leadingTeam === "None") {
@@ -235,6 +275,7 @@ async function handleAuctionTimerExpiry(roomId) {
 function startRTMOpportunity(roomId, eligibility, player) {
   stopServerTimer(roomId);
   stopRTMTimer(roomId);
+  cancelAIBotDecisions(roomId);
 
   const room = roomStates[roomId];
   if (!room) return;
@@ -580,6 +621,7 @@ app.set("handleRTMCounterBidSubmission", handleRTMCounterBidSubmission);
 async function startPlayerAuctionRound(roomId) {
   stopServerTimer(roomId);
   stopRTMTimer(roomId);
+  cancelAIBotDecisions(roomId);
   const room = roomStates[roomId];
   if (!room) return;
 
@@ -604,6 +646,7 @@ async function startPlayerAuctionRound(roomId) {
       nextTimerLimit: limit,
       timeLeft: limit,
       deadlineAt: new Date(room.deadlineAt),
+      timerStatus: "ACTIVE",
       currentBid: 0,
       leadingTeam: "None",
       auctionStarted: true,
@@ -617,10 +660,13 @@ async function startPlayerAuctionRound(roomId) {
     timerLimit: room.timerLimit,
     isPaused: false,
     currentBid: 0,
-    leadingTeam: "None"
+    leadingTeam: "None",
+    playerId: activePlayer ? String(activePlayer._id || activePlayer.id || "") : null,
+    thinkTimeUsedTeams: (room.thinkTimeUses || []).filter(use => String(use.playerId) === String(activePlayer?._id || activePlayer?.id || "")).map(use => String(use.teamName).toUpperCase())
   });
 
   startServerTimer(roomId, false);
+  scheduleAIBotDecisions(roomId);
 }
 
 function startServerTimer(roomId, emitImmediate = true) {
@@ -663,7 +709,9 @@ function startServerTimer(roomId, emitImmediate = true) {
         isPaused: false,
         currentBid: r.currentBid,
         leadingTeam: r.leadingTeam,
-        deadlineAt: new Date(deadline).toISOString()
+        deadlineAt: new Date(deadline).toISOString(),
+        playerId: String(getActivePlayer(r)?._id || getActivePlayer(r)?.id || ""),
+        thinkTimeUsedTeams: (r.thinkTimeUses || []).filter(use => String(use.playerId) === String(getActivePlayer(r)?._id || getActivePlayer(r)?.id || "")).map(use => String(use.teamName).toUpperCase())
       });
       if (remaining <= 0) {
         if (r.expiringDeadlineAt === deadline) return true;
@@ -692,6 +740,7 @@ async function publishAuctionAdvance(roomId, transition) {
   if (!transitionedPlayers[roomId]) transitionedPlayers[roomId] = new Set();
   const playerId = String(transition.playerId);
   if (transitionedPlayers[roomId].has(playerId)) return false;
+  cancelAIBotDecisions(roomId);
   transitionedPlayers[roomId].add(playerId);
 
   stopServerTimer(roomId);
@@ -715,6 +764,7 @@ async function publishAuctionAdvance(roomId, transition) {
       nextTimerLimit: normalizeTimerLimit(room.nextTimerLimit, room.timerLimit),
       timeLeft: room.timeLeft,
       deadlineAt: null,
+      timerStatus: "RESOLVED",
       isPaused: false,
       rtmState: null,
       soldCount: room.soldCount,
@@ -744,6 +794,58 @@ async function publishAuctionAdvance(roomId, transition) {
 
 app.set("publishAuctionAdvance", publishAuctionAdvance);
 
+function scheduleAIBotDecisions(roomId) {
+  const room = roomStates[roomId];
+  if (!room?.auctionStarted || room.isPaused || room.rtmState?.active || !room.deadlineAt || !acceptBidRequestThroughEngine) return;
+  const player = getActivePlayer(room);
+  if (!player) return;
+  const playerId = String(player._id || player.id || "");
+  AuctionRoom.findOne({ roomCode: roomId }).select('teams edition').lean().then(async auctionRoom => {
+    const botMemberships = (auctionRoom?.teams || []).filter(item => item.userType === 'AI' || item.aiBot === true);
+    const states = await AIBotManager.find({ roomId, teamName: { $in: botMemberships.map(item => item.teamName) } }).lean();
+    const stateByTeam = new Map(states.map(item => [item.teamName, item]));
+    for (const membership of botMemberships) {
+      const teamName = String(membership.teamName || '').toUpperCase();
+      const key = `${roomId}:${teamName}`;
+      if (aiDecisionTimers.has(key)) continue;
+      const botState = stateByTeam.get(teamName);
+      const strategy = botState?.strategy || membership.aiStrategy || TEAM_STRATEGIES[teamName] || 'CSK_BALANCED';
+      const profile = PROFILES[strategy] || PROFILES.CSK_BALANCED;
+      const stableJitter = [...teamName].reduce((sum, char) => sum + char.charCodeAt(0), 0) % 550;
+      const delay = profile.waitMs + stableJitter;
+      const timer = setTimeout(async () => {
+        aiDecisionTimers.delete(key);
+        const liveRoom = roomStates[roomId];
+        const livePlayer = liveRoom && getActivePlayer(liveRoom);
+        if (!liveRoom?.auctionStarted || liveRoom.isPaused || liveRoom.rtmState?.active || !livePlayer || String(livePlayer._id || livePlayer.id || '') !== playerId || Number(liveRoom.deadlineAt) <= Date.now()) return;
+        try {
+          const team = await Team.findOne({ roomId, teamName }).lean();
+          if (!team || team.exitStatus !== 'ACTIVE') return;
+          const assessment = assessFranchise({ team, edition: auctionRoom.edition || liveRoom.edition, strategy });
+          const decision = decideBid({
+            team, player: livePlayer, currentBid: liveRoom.currentBid, leadingTeam: liveRoom.leadingTeam,
+            minimumBid: nextBidAmount(liveRoom.currentBid, livePlayer.basePrice), profileName: strategy,
+            edition: auctionRoom.edition || liveRoom.edition
+          });
+          const stateUpdate = {
+            $set: { assessment },
+            $push: { decisions: { $each: [{ playerId, shouldBid: decision.shouldBid, reason: decision.reason, bid: decision.bid || null, maximumBid: decision.maximumBid, decidedAt: new Date() }], $slice: -100 } }
+          };
+          if (decision.shouldBid) stateUpdate.$push.targets = { $each: [{ playerId, playerName: livePlayer.name || livePlayer.playerName, role: decision.role, priority: decision.targetPriority, score: decision.targetScore, maxBid: decision.maximumBid, decidedAt: new Date() }], $slice: -40 };
+          await AIBotManager.updateOne({ roomId, teamName }, stateUpdate).catch(() => {});
+          if (decision.shouldBid && acceptBidRequestThroughEngine) {
+            await acceptBidRequestThroughEngine({ roomId, teamName, newBid: decision.bid, playerId }, () => {});
+          }
+        } catch (_error) {
+          // Bot decision failures are isolated to this decision; the human auction continues.
+        }
+      }, delay);
+      timer.unref?.();
+      aiDecisionTimers.set(key, timer);
+    }
+  }).catch(() => {});
+}
+
 io.on("connection", (socket) => {
   const socketConnectedAt = performance.now();
   if (devPerfEnabled) {
@@ -772,6 +874,7 @@ io.on("connection", (socket) => {
     socket.roomId = roomId;
     socket.teamName = teamName;
     socket.isHost = isHost;
+    socket.userType = membership.userType;
     socket.managerName = managerName;
 
     if (!roomStates[roomId]) {
@@ -833,6 +936,7 @@ io.on("connection", (socket) => {
         if (Number.isFinite(Number(auctionState.currentBid))) roomStates[roomId].currentBid = auctionState.currentBid;
         if (auctionState.leadingTeam) roomStates[roomId].leadingTeam = auctionState.leadingTeam;
         roomStates[roomId].deadlineAt = auctionState.deadlineAt ? new Date(auctionState.deadlineAt).getTime() : null;
+        roomStates[roomId].thinkTimeUses = auctionState.thinkTimeUses || [];
         if (auctionState.rtmState) roomStates[roomId].rtmState = auctionState.rtmState;
         const activePlayer = getActivePlayer(roomStates[roomId]);
         const activePlayerId = activePlayer ? String(activePlayer._id || activePlayer.id || "") : null;
@@ -857,7 +961,9 @@ io.on("connection", (socket) => {
         activeTimerLimit: normalizeTimerLimit(room.timerLimit, AUCTION_TIMER_SECONDS),
         timeLeft: room.deadlineAt ? secondsRemaining(room.deadlineAt, Date.now()) : room.timeLeft,
         isPaused: room.isPaused,
-        deadlineAt: room.deadlineAt ? new Date(room.deadlineAt).toISOString() : null
+        deadlineAt: room.deadlineAt ? new Date(room.deadlineAt).toISOString() : null,
+        activePlayerId: (() => { const player = getActivePlayer(room); return player ? String(player._id || player.id || '') : null; })(),
+        thinkTimeUsedTeams: (room.thinkTimeUses || []).filter(use => String(use.playerId) === String(getActivePlayer(room)?._id || getActivePlayer(room)?.id || '')).map(use => String(use.teamName).toUpperCase())
       };
       if (typeof callback === "function") callback(sync);
       socket.emit("timerConfig", sync);
@@ -1090,6 +1196,10 @@ io.on("connection", (socket) => {
       return;
     }
 
+    // Serialize the bot-fill/start boundary on the room document: whichever
+    // write wins first determines the complete set of managers for this auction.
+    await AuctionRoom.updateOne({ roomCode: roomId }, { $set: { aiAssignmentsLocked: true, auctionStatus: "IN_PROGRESS" } });
+
     roomStates[roomId].auctionStarted = true;
     roomStates[roomId].isPaused = false;
     await startPlayerAuctionRound(roomId);
@@ -1097,7 +1207,7 @@ io.on("connection", (socket) => {
     io.to(roomId).emit("auctionStartedGlobally"); 
   });
 
-  socket.on("bidMade", async (data = {}, callback) => {
+  const handleBidMade = async (data = {}, callback, trustedBot = false) => {
     const bidReceivedAt = performance.now();
     const bidReceivedAtEpochMs = Date.now();
     const bidPerfId = `bid-${++bidPerfSequence}`;
@@ -1123,9 +1233,13 @@ io.on("connection", (socket) => {
       const result = { success: false, message };
       if (typeof callback === "function") callback(result);
       reportAck(false);
-      socket.emit("bidRejected", result);
+      if (!trustedBot) socket.emit("bidRejected", result);
     };
-    if (!room || socket.roomId !== roomId || socket.teamName !== teamName) return reject("Join this franchise room before bidding.");
+    if (!room || (!trustedBot && (socket.roomId !== roomId || socket.teamName !== teamName))) return reject("Join this franchise room before bidding.");
+    if (trustedBot) {
+      const membership = await AuctionRoom.findOne({ roomCode: roomId, teams: { $elemMatch: { teamName, userType: 'AI', aiBot: true } } }).select('_id').lean();
+      if (!membership) return reject("This franchise does not have an active AI manager.");
+    }
     if (devPerfEnabled) {
       console.debug("[PERF][bid-received]", { bidPerfId, bidReceivedAtEpochMs, roomId, teamName, newBid });
     }
@@ -1141,18 +1255,23 @@ io.on("connection", (socket) => {
     if (!isValidBidAmount(newBid, room.currentBid, player.basePrice)) {
       return reject(`Next valid bid is ₹${(nextBidAmount(room.currentBid, player.basePrice) / 10000000).toFixed(2)} Cr.`);
     }
+    const playerIsIndian = String(player.country || '').trim().toLowerCase() === 'india';
     const mongoTeamReadStartedAt = performance.now();
     let team;
     try {
       team = await require("./models/Team").findOneAndUpdate(
-        { roomId, teamName, exitStatus: "ACTIVE", purse: { $gte: newBid } },
+        {
+          roomId, teamName, exitStatus: "ACTIVE", purse: { $gte: newBid },
+          $expr: { $lt: [{ $size: { $ifNull: ["$squad", []] } }, { $ifNull: ["$maxSquadSize", 25] }] },
+          ...(playerIsIndian || !trustedBot ? {} : { $or: [{ overseasCount: { $lt: 8 } }, { overseasCount: { $in: [null] } }] })
+        },
         { $inc: { bidRevision: 1 } },
         { new: true }
       ).lean();
     } finally {
       perf.mongoTeamReadMs = Number((performance.now() - mongoTeamReadStartedAt).toFixed(2));
     }
-    if (!team) return reject("This franchise is frozen or the bid exceeds its remaining purse.");
+    if (!team) return reject("This franchise is frozen, full, out of overseas places, or the bid exceeds its remaining purse.");
     if (newBid > Number(team.purse || 0)) return reject("Bid exceeds this team's remaining purse.");
     const expectedBid = Number(room.currentBid || 0);
     const expectedLeader = String(room.leadingTeam || "None");
@@ -1191,11 +1310,14 @@ io.on("connection", (socket) => {
       teamName,
       timeLeft: room.timeLeft,
       timerLimit: room.timerLimit,
-      deadlineAt: new Date(room.deadlineAt).toISOString()
+      deadlineAt: new Date(room.deadlineAt).toISOString(),
+      isAIBid: trustedBot
     });
+    if (trustedBot) io.to(roomId).emit("aiBotBidUpdate", { roomId, teamName, playerId, newBid, deadlineAt: new Date(room.deadlineAt).toISOString() });
     // updateAuction now carries the immediate timer reset; the timer emits its
     // normal subsequent ticks and only emits here if its computed value differs.
     const timerBroadcasts = startServerTimer(roomId, false) || 0;
+    scheduleAIBotDecisions(roomId);
     if (devPerfEnabled) {
       console.info("[PERF][bid-broadcast]", {
         bidPerfId,
@@ -1210,6 +1332,48 @@ io.on("connection", (socket) => {
     }
     if (typeof callback === "function") callback({ success: true, newBid, teamName });
     reportAck(true);
+  };
+  socket.on("bidMade", (data = {}, callback) => handleBidMade(data, callback, false).catch(() => {
+    if (typeof callback === 'function') callback({ success: false, message: 'The bid could not be processed. Please retry.' });
+  }));
+  acceptBidRequestThroughEngine = (data, callback) => handleBidMade(data, callback, true);
+
+  socket.on("requestThinkTime", async (data = {}, callback) => {
+    const respond = payload => { if (typeof callback === 'function') callback(payload); };
+    try {
+    const roomId = String(data.roomId || '').trim().toUpperCase();
+    const teamName = String(data.teamName || '').trim().toUpperCase();
+    const playerId = String(data.playerId || '');
+    const room = roomStates[roomId];
+    if (!room || socket.roomId !== roomId || socket.teamName !== teamName || socket.userType !== 'MANAGER') {
+      return respond({ success: false, message: 'Only an authenticated human franchise manager can request Think Time.' });
+    }
+    const player = getActivePlayer(room);
+    if (!player || String(player._id || player.id || '') !== playerId) return respond({ success: false, message: 'The active player changed.' });
+    if (!room.auctionStarted || room.isPaused || room.rtmState?.active) return respond({ success: false, message: 'Think Time is unavailable in this auction state.' });
+    const team = await Team.findOne({ roomId, teamName }).select('exitStatus').lean();
+    if (!team || team.exitStatus !== 'ACTIVE') return respond({ success: false, message: 'This franchise is frozen or unavailable.' });
+    const now = new Date();
+    const extended = await extendThinkTime(AuctionState, { roomId, playerId }, teamName, now);
+    if (!extended) return respond({ success: false, message: 'Think Time was already used, the timer expired, or the player is no longer active.' });
+    if (String(getActivePlayer(room)?._id || getActivePlayer(room)?.id || '') !== playerId) return respond({ success: false, message: 'The active player changed before the extension could be applied.' });
+    room.deadlineAt = new Date(extended.deadlineAt).getTime();
+    room.timeLeft = secondsRemaining(room.deadlineAt, Date.now());
+    room.expiringDeadlineAt = null;
+    room.thinkTimeUses = extended.thinkTimeUses || [];
+    startServerTimer(roomId, false);
+    const event = {
+      roomId, teamName, playerId,
+      deadlineAt: new Date(room.deadlineAt).toISOString(),
+      timeLeft: room.timeLeft,
+      thinkTimeUsedTeams: [...new Set(room.thinkTimeUses.filter(use => String(use.playerId) === playerId).map(use => String(use.teamName).toUpperCase()))]
+    };
+    io.to(roomId).emit('thinkTimeExtended', event);
+    io.to(roomId).emit('timerTick', { timeLeft: room.timeLeft, timerLimit: room.timerLimit, isPaused: false, currentBid: room.currentBid, leadingTeam: room.leadingTeam, deadlineAt: event.deadlineAt });
+    respond({ success: true, deadlineAt: event.deadlineAt, timeLeft: room.timeLeft });
+    } catch (_error) {
+      respond({ success: false, message: 'Think Time could not be applied. The auction timer will continue normally.' });
+    }
   });
 
   socket.on("togglePauseRoom", ({ roomId, pauseState } = {}) => {
@@ -1218,6 +1382,7 @@ io.on("connection", (socket) => {
     const room = roomStates[roomId];
     if (room) {
       if (pauseState) {
+        cancelAIBotDecisions(roomId);
         if (room.deadlineAt) room.timeLeft = secondsRemaining(room.deadlineAt, Date.now());
         room.deadlineAt = null;
         room.isPaused = true;
@@ -1230,6 +1395,7 @@ io.on("connection", (socket) => {
       io.to(roomId).emit("pauseStateChanged", { isPaused: room.isPaused });
       if (!pauseState) {
         startServerTimer(roomId, true);
+        scheduleAIBotDecisions(roomId);
       } else {
         stopServerTimer(roomId);
       }
