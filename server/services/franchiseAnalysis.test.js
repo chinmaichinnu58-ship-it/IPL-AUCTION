@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import analysisModule from './franchiseAnalysis.js';
 
 const {
@@ -7,6 +7,7 @@ const {
   validateCombination,
   validateAnalysis,
   validateCustomAnalysis,
+  promptFor,
   requestAnalysis,
   createSquadSnapshot
 } = analysisModule.default || analysisModule;
@@ -86,6 +87,53 @@ describe("AI lineup validation", () => {
     const result = { ...expected, categoryScores: { batting: 8, bowling: 8, allRounders: 8, squadBalance: 8, overseasCombination: 8, benchImpact: 8 } };
     expect(validateCustomAnalysis(squad, expected, result).playingXI).toEqual(expected.playingXI);
     expect(() => validateCustomAnalysis(squad, expected, { ...result, playingXI: [...expected.playingXI].reverse() })).toThrow(/changed the manager/);
+  });
+
+  it("sends only the exact selected XI and Impact Player with available statistics to the custom rating prompt", () => {
+    const squad = makeSquad().map((player, index) => ({
+      ...player,
+      stats: index === 0 ? { matches: 42, runs: 900, wickets: 0 } : null
+    }));
+    const selection = validSelection(squad);
+    const prompt = promptFor(squad, selection);
+    const json = JSON.parse(prompt.user.slice(prompt.user.indexOf("{")));
+    expect(json.playingXI).toEqual(selection.playingXI);
+    expect(json.players).toHaveLength(12);
+    expect(json.players.map(player => player.playerId)).toEqual([...selection.playingXI, selection.impactPlayerId]);
+    expect(json.players[0].stats).toMatchObject({ matches: 42, runs: 900 });
+    expect(json.players.some(player => player.playerId === "p13")).toBe(false);
+  });
+
+  it("runs a custom XI provider response through exact-selection validation and backend weighting", async () => {
+    const squad = makeSquad().map((player, index) => ({ ...player, stats: index < 12 ? { matches: 42, runs: 900 } : null }));
+    const selection = validSelection(squad);
+    const responseScores = { batting: 8, bowling: 7, allRounders: 6, squadBalance: 9, overseasCombination: 8, benchImpact: 7 };
+    const providerResponse = { ...selection, categoryScores: responseScores, weightedScore: 10, notes: "Based on supplied profiles." };
+    vi.stubEnv("FRANCHISE_AI_ENABLED", "true");
+    vi.stubEnv("FRANCHISE_AI_BILLING_MODE", "free");
+    vi.stubEnv("GEMINI_API_KEY", "test-key");
+    vi.stubEnv("GEMINI_MODEL", "gemini-test");
+    vi.stubEnv("GROQ_API_KEY", "");
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({
+      candidates: [{ content: { parts: [{ text: JSON.stringify(providerResponse) }] } }]
+    }), { status: 200, headers: { "content-type": "application/json" } }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    try {
+      const result = await requestAnalysis(squad, selection);
+      const requestBody = JSON.parse(fetchMock.mock.calls[0][1].body);
+      const submitted = JSON.parse(requestBody.contents[0].parts[0].text.slice(requestBody.contents[0].parts[0].text.indexOf("{")));
+      expect(submitted.players).toHaveLength(12);
+      expect(submitted.players.map(player => player.playerId)).toEqual([...selection.playingXI, selection.impactPlayerId]);
+      expect(result.playingXI).toEqual(selection.playingXI);
+      expect(result.categoryScores).toEqual(responseScores);
+      expect(result.weightedScore).toBe(7.5);
+      expect(result.provider).toBe("gemini");
+      expect(result.weightedScore).not.toBe(providerResponse.weightedScore);
+    } finally {
+      vi.unstubAllGlobals();
+      vi.unstubAllEnvs();
+    }
   });
 
   it("creates repeatable legacy IDs and retains missing nationality for verification", () => {

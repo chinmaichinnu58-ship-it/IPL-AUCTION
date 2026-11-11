@@ -15,6 +15,7 @@ const retryDelayMs = attempt => Math.min(6 * 60 * 60 * 1000, 10_000 * (2 ** Math
 const normalizeTeam = value => String(value || "").trim().toUpperCase();
 const publicStatuses = new Set(["EXITED", "AUTO_COMPLETED", "HOST_COMPLETED"]);
 const socketIO = req => req.app.get("io");
+const customAnalysisHash = selection => crypto.createHash("sha256").update(JSON.stringify({ ratingVersion: "xi-v2-stats", ...selection })).digest("hex");
 
 function emit(io, roomId, event, payload) {
   io?.to(roomId).emit(event, { roomId, ...payload });
@@ -297,6 +298,18 @@ exports.getDashboard = async (req, res) => {
       const analysis = completed ? exit.analysis : null;
       const custom = team.customLineup || null;
       const locked = Number.isInteger(team.lockedLineupVersion);
+      const customAnalysisMatches = Boolean(custom && team.customLineupAnalysis
+        && custom.analysisHash === customAnalysisHash({
+          playingXI: custom.playingXI || [],
+          impactPlayerId: custom.impactPlayerId || "",
+          impactReplacesPlayerId: custom.impactReplacesPlayerId || ""
+        })
+        && JSON.stringify(team.customLineupAnalysis.playingXI || []) === JSON.stringify(custom.playingXI || [])
+        && String(team.customLineupAnalysis.impactPlayerId || "") === String(custom.impactPlayerId || "")
+        && String(team.customLineupAnalysis.impactReplacesPlayerId || "") === String(custom.impactReplacesPlayerId || ""));
+      const customAnalysisVersion = customAnalysisMatches
+        ? (team.lineupVersions || []).find(version => version.analysisHash && version.analysisHash === custom.analysisHash)?.version || null
+        : null;
       return {
         teamName: team.teamName,
         edition,
@@ -306,7 +319,7 @@ exports.getDashboard = async (req, res) => {
         squadSize: enrichedInfo.length,
         squad: enrichedInfo,
         matchDayXI: (team.battingOrder?.length ? team.battingOrder : team.playingXI || []).map(name => byName.get(normalizePlayer(name))).filter(Boolean),
-        matchDayRating: team.customLineupAnalysis?.weightedScore ?? null,
+        matchDayRating: team.matchDayAnalysis?.weightedScore ?? null,
         squadStrength: completed ? analysis.weightedScore : null,
         categoryScores: completed ? analysis.categoryScores : null,
         aiRecommendation: completed ? {
@@ -320,8 +333,10 @@ exports.getDashboard = async (req, res) => {
           playingXI: (custom.playingXI || []).map(id => ({ playerId: id, name: idToName.get(id) || null })),
           impactPlayer: { playerId: custom.impactPlayerId, name: idToName.get(custom.impactPlayerId) || null },
           impactReplacesPlayer: { playerId: custom.impactReplacesPlayerId, name: idToName.get(custom.impactReplacesPlayerId) || null },
-          rating: team.customLineupAnalysis?.weightedScore ?? custom.weightedScore ?? null,
-          categoryScores: team.customLineupAnalysis?.categoryScores ?? custom.categoryScores ?? null
+          rating: customAnalysisMatches ? team.customLineupAnalysis.weightedScore : null,
+          categoryScores: customAnalysisMatches ? team.customLineupAnalysis.categoryScores : null,
+          analysisVersion: customAnalysisVersion,
+          analysisHash: customAnalysisMatches ? custom.analysisHash || null : null
         } : null,
         finalXI: locked ? {
           version: team.lockedLineupVersion,
@@ -381,7 +396,19 @@ exports.analyseCustomLineup = async (req, res) => {
     const combination = isLockedReassessment
       ? validateCombination(roster, { playingXI: lockedVersion?.playingXI, impactPlayerId: req.body.impactPlayerId || team.finalImpactPlayerId, impactReplacesPlayerId: req.body.impactReplacesPlayerId || team.customLineup?.impactReplacesPlayerId })
       : validateCombination(roster, team.customLineup || {});
-    const requestHash = crypto.createHash("sha256").update(JSON.stringify(combination)).digest("hex");
+    const rosterNames = roster.map(player => player.name).filter(Boolean);
+    const [legacyStats, careerStats] = rosterNames.length ? await Promise.all([
+      PlayerStats.find({ playerName: { $in: rosterNames } }).lean(),
+      CareerStats.find({ playerName: { $in: rosterNames } }).lean()
+    ]) : [[], []];
+    const normalizeStatsName = value => String(value || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    const statsByName = new Map();
+    for (const stats of [...legacyStats, ...careerStats]) {
+      const key = normalizeStatsName(stats.playerName);
+      statsByName.set(key, { ...(statsByName.get(key) || {}), ...stats });
+    }
+    const analysisRoster = roster.map(player => ({ ...player, stats: statsByName.get(normalizeStatsName(player.name)) || null }));
+    const requestHash = customAnalysisHash(combination);
     const cached = (exit.customAnalyses || []).find(item => item.requestHash === requestHash && item.status === "COMPLETED");
     if (cached) {
       if (isLockedReassessment) {
@@ -410,7 +437,7 @@ exports.analyseCustomLineup = async (req, res) => {
     emit(socketIO(req), roomId, "aiAnalysisPending", { teamName, custom: true });
     let analysis;
     try {
-      analysis = await requestAnalysis(roster, combination);
+      analysis = await requestAnalysis(analysisRoster, combination);
     } catch (error) {
       await FranchiseExit.updateOne({ _id: exit._id, "customAnalyses.requestHash": requestHash }, { $set: { "customAnalyses.$.status": "FAILED", "customAnalyses.$.errorCode": String(error.code || "ANALYSIS_FAILED").slice(0, 80), "customAnalyses.$.completedAt": new Date() } });
       throw error;
@@ -443,7 +470,7 @@ exports.lockLineup = async (req, res) => {
     if (Number.isInteger(team.lockedLineupVersion)) return res.status(409).json({ success: false, message: "The final XI is already locked." });
     const roster = infoFor(team, team.edition || "2025-mega");
     const combination = validateCombination(roster, team.customLineup || {});
-    const selectedHash = crypto.createHash("sha256").update(JSON.stringify(combination)).digest("hex");
+    const selectedHash = customAnalysisHash(combination);
     const matching = (team.lineupVersions || []).find(version => version.analysisHash === selectedHash);
     if (!matching) return res.status(409).json({ success: false, message: "Analyse this exact XI and Impact Player before locking." });
     const version = team.lineupVersions.length;

@@ -7,6 +7,7 @@ import AuctionCompletionDashboard from "../components/AuctionCompletionDashboard
 import AuctionTimer, { AuctionTimerProgress } from "../components/AuctionTimer";
 import { publishAuctionTimer } from "../services/auctionTimerStore";
 import { getPlayerRichStats } from "../auction/playerStats";
+import { resolvePlayerPhoto } from "../auction/playerPhoto";
 import { getConfirmedSaleInfo, getSaleEventKey, getTeamAnthemSource, markSaleEventSeen } from "../auction/saleSound.js";
 import completeSquads from "../retention/ipl2024/completeSquads.json";
 import "./AuctionPage.css";
@@ -230,46 +231,6 @@ const getBidStepLabel = (currentBid) => {
   if (current < 10000000) return "Raises go up by ₹20 L";
   if (current < 100000000) return "Raises go up by ₹50 L";
   return "Raises go up by ₹1 Cr";
-};
-
-// Keep every candidate tied to this player's own record and try the highest
-// resolution source first. A missing optional headshot file must not block fallback.
-const resolvePlayerPhoto = (player, record) => {
-  const name = player?.name || player?.playerName || player?.fullName || "";
-  const setCode = String(player?.setName || "").split(":")[0].trim().toUpperCase();
-  const candidates = [];
-  const add = value => {
-    if (typeof value === "string" && value.trim() && !candidates.includes(value.trim())) candidates.push(value.trim());
-  };
-
-  // Sai Sudharsan's verified 750px IPL portrait is in the retained-player data.
-  if (normalizePlayerName(name) === "sai sudharsan") {
-    add("https://www.iplt20.com/_next/image?url=%2Fapi%2Fteam-assets%3Fpathname%3Dplayer%252F8903%252F2879%252F74538.png%26brand%3Dipl%26fallback%3Dfallback-player-men&w=750&q=75");
-  }
-
-  // CR1 carries room-specific release photos, so try those before shared records.
-  if (setCode === "CR1") {
-    const cr1Photo = player?.photoUrl || player?.imageUrl || player?.image;
-    add(cr1Photo);
-  }
-
-  [record?.photoUrl, record?.imageUrl, record?.image, player?.photoUrl, player?.imageUrl, player?.image].forEach(add);
-  if (normalizePlayerName(name) === "sai sudharsan") {
-    add("https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/390600/390648.2.png");
-  }
-
-  const sourceResolution = url => {
-    const width = Number(url.match(/[?&]w=(\d+)/i)?.[1]);
-    const height = Number(url.match(/t_h_(\d+)/i)?.[1]);
-    if (width) return width;
-    if (height) return height;
-    if (/fallback-player/i.test(url)) return 1;
-    return 500;
-  };
-  return candidates
-    .map((url, index) => ({ url, index, resolution: sourceResolution(url) }))
-    .sort((a, b) => b.resolution - a.resolution || a.index - b.index)
-    .map(({ url }) => url);
 };
 
 const isOverseasCountry = (country) => {

@@ -19,7 +19,7 @@ for (const teams of [completeSquads?.teams, historicalSquads?.teams]) {
 
 const saiSudharsanPortrait = 'https://www.iplt20.com/_next/image?url=%2Fapi%2Fteam-assets%3Fpathname%3Dplayer%252F8903%252F2879%252F74538.png%26brand%3Dipl%26fallback%3Dfallback-player-men&w=750&q=75';
 
-export function resolvePlayerPhotos(name, player = {}) {
+function resolvePlayerPhotos(name, player = {}) {
   const key = normalize(name || player?.playerName || player?.name);
   const lookupKey = key === 'faf du plessis' ? 'f du plessis' : key;
   const explicit = [player?.photoUrl, player?.imageUrl, player?.photo, player?.image]
@@ -29,8 +29,8 @@ export function resolvePlayerPhotos(name, player = {}) {
   return [...new Set(candidates.filter(Boolean))];
 }
 
-export default function PlayerPortrait({ name, player, className = '', alt, loading = 'lazy' }) {
-  const candidates = useMemo(() => resolvePlayerPhotos(name, player), [name, player]);
+export default function PlayerPortrait({ name, player, photoCandidates, className = '', alt, loading = 'lazy' }) {
+  const candidates = useMemo(() => photoCandidates?.length ? photoCandidates : resolvePlayerPhotos(name, player), [name, player, photoCandidates]);
   const [failedCandidate, setFailedCandidate] = useState({ key: '', index: 0 });
   const key = `${normalize(name)}:${candidates.join('|')}`;
   const index = failedCandidate.key === key ? failedCandidate.index : 0;

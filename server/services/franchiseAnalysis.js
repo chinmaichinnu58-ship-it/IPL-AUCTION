@@ -148,12 +148,29 @@ function promptFor(squad, combination = null) {
     "Treat country, role and wicketkeeper fields as authoritative. Do not infer or change these classifications.",
     "Select the strongest sensible Playing XI; do not follow fixed role quotas. Select one separate bench Impact Player and an XI player it replaces.",
     "Return JSON only. Category scores must be 0 through 10 and reflect qualitative judgement from player names and supplied basic information.",
-    "Scores: batting, bowling, allRounders, squadBalance, overseasCombination, benchImpact. Do not return a weighted total. Keep notes concise and do not include unsupported statistics."
+    "Score batting (25%), bowling (25%), allRounders (15%), squadBalance (15%), overseasCombination (10%), and benchImpact (10%). Use supplied verified IPL statistics when present; otherwise make a limited qualitative assessment from the supplied profile and say evidence is limited. Do not invent statistics. Do not return a weighted total; the server calculates it. Keep notes concise."
   ].join(" ");
-  const task = combination
-    ? `Analyse this exact custom combination without changing it. The Playing XI and Impact Player IDs are fixed. Score only this selection.\n${JSON.stringify(combination)}`
-    : "Recommend a Playing XI and separate Impact Player. Choose 11 unique IDs, at least one verified wicketkeeper, at most four overseas in the XI, and a separate Impact Player whose substitution is eligible.";
-  return { system, user: `${task}\nSquad:\n${JSON.stringify(squad)}` };
+  const profile = player => ({
+    playerId: player.playerId, name: player.name, role: player.role, country: player.country,
+    isWicketkeeper: player.isWicketkeeper, isOverseas: player.isOverseas,
+    experience: player.experience, age: player.age, cappedStatus: player.cappedStatus,
+    ipl2025Matches: player.ipl2025Matches, stats: player.stats || null
+  });
+  if (combination) {
+    const byId = new Map(squad.map(player => [String(player.playerId), player]));
+    const selectedPlayers = [...combination.playingXI, combination.impactPlayerId].map(id => profile(byId.get(String(id))));
+    return {
+      system,
+      user: `Analyse this exact manager-selected combination. Do not change player IDs or selection. Rate only the 11 selected players and the separate Impact Player.\n${JSON.stringify({
+        playingXI: combination.playingXI,
+        impactPlayerId: combination.impactPlayerId,
+        impactReplacesPlayerId: combination.impactReplacesPlayerId,
+        players: selectedPlayers
+      })}`
+    };
+  }
+  const task = "Recommend a Playing XI and separate Impact Player. Choose 11 unique IDs, at least one verified wicketkeeper, at most four overseas in the XI, and a separate Impact Player whose substitution is eligible.";
+  return { system, user: `${task}\nSquad:\n${JSON.stringify(squad.map(profile))}` };
 }
 
 async function providerRequest(provider, prompt) {
@@ -242,6 +259,7 @@ module.exports = {
   validateCombination,
   validateAnalysis,
   validateCustomAnalysis,
+  promptFor,
   requestAnalysis,
   normalize
 };
