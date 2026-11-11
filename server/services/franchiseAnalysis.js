@@ -1,4 +1,5 @@
 const crypto = require("crypto");
+const { officialProfile } = require("./playerProfile");
 
 const SCORE_WEIGHTS = Object.freeze({
   batting: 25,
@@ -36,10 +37,11 @@ function stablePlayerId(player, edition, roomId) {
 }
 
 function verifiedPlayer(player, edition, teamName) {
-  const country = String(player.country || "").trim();
-  const role = String(player.role || "").trim();
-  const wicketkeeper = typeof player.isWicketkeeper === "boolean"
-    ? player.isWicketkeeper
+  const source = officialProfile(player, edition) || player;
+  const country = String(source.country || "").trim();
+  const role = String(source.primaryRole || source.role || "").trim();
+  const wicketkeeper = typeof source.isWicketkeeper === "boolean"
+    ? source.isWicketkeeper
     : /keeper|wicket|\bWK\b/i.test(role);
   return {
     playerId: stablePlayerId(player, edition, teamName),
@@ -47,9 +49,9 @@ function verifiedPlayer(player, edition, teamName) {
     role: role || null,
     country: country || null,
     isWicketkeeper: wicketkeeper,
-    isOverseas: country ? country.toLowerCase() !== "india" : null,
-    battingStyle: player.battingStyle || null,
-    bowlingStyle: player.bowlingStyle || null,
+    isOverseas: typeof source.isOverseas === "boolean" ? source.isOverseas : country ? country.toLowerCase() !== "india" : null,
+    battingStyle: source.battingStyle || null,
+    bowlingStyle: source.bowlingStyle || null,
     experience: optionalNumber(player.experience),
     age: optionalNumber(player.age),
     cappedStatus: player.cappedStatus || null,

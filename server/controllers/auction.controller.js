@@ -18,6 +18,7 @@ const { createSessionToken, hashSessionToken } = require("../services/sessionAut
 const { validateAndPriceCustomRetentions } = require("../services/customRetention");
 const { chooseBotRetentions } = require("../services/aiBotRetention");
 const { assessFranchise } = require("../services/aiAuctionManager");
+const { officialProfile } = require("../services/playerProfile");
 const {
   EDITIONS,
   MINI_STARTING_PURSE_CRORES,
@@ -186,16 +187,18 @@ function formatActivePlayer(player) {
   if (!player) return null;
   const obj = player.toObject ? player.toObject() : (player._doc ? { ...player._doc } : { ...player });
   const is2026Catalog = obj.edition === EDITIONS.IPL_2026_MINI || (obj.serialNumber != null && Number.isFinite(Number(obj.serialNumber)));
+  const normalizedProfile = officialProfile(obj, is2026Catalog ? EDITIONS.IPL_2026_MINI : EDITIONS.IPL_2025_MEGA);
+  if (normalizedProfile) Object.assign(obj, normalizedProfile);
   if (!is2026Catalog) {
     const prev = getPreviousFranchise(obj.name || obj.playerName);
     obj.previousFranchise = prev?.previousFranchise || null;
-    const stats = playerStatsByName.get(normalizePlayerName(obj.name || obj.playerName));
-    if (stats) {
-      obj.stats = { ...stats };
-      if (stats.careerStats) obj.careerStats = { ...stats.careerStats };
-    }
   } else {
     obj.previousFranchise = null;
+  }
+  const stats = playerStatsByName.get(normalizePlayerName(obj.name || obj.playerName));
+  if (stats) {
+    obj.stats = { ...stats };
+    if (stats.careerStats) obj.careerStats = { ...stats.careerStats };
   }
 
   // Apply the dedicated JSON only to CR1. This also covers CR1 players that
@@ -621,15 +624,7 @@ exports.getCurrentPlayer = async (req, res) => {
     const room = roomStates[roomId];
 
     if (getActiveIndex(room) >= room.players.length) {
-      if (!room.acceleratedMode) {
-        const activated = await activateUnsoldRound(roomId);
-
-        if (!activated) {
-          return res.status(404).json({ message: "Auction Completed" });
-        }
-      } else {
-        return res.status(404).json({ message: "Auction Completed" });
-      }
+      return res.status(404).json({ message: "Auction Completed. The host must open unsold completion or finish the auction." });
     }
 
     const rawPlayer = getActivePlayer(room);
@@ -1061,6 +1056,7 @@ exports.markSold = async (req, res) => {
         message: "Auction is already complete."
       });
     }
+    const playerProfile = officialProfile(currentPlayer, room.edition || EDITIONS.IPL_2025_MEGA) || currentPlayer;
     if (playerId && String(currentPlayer._id) !== String(playerId)) {
       return res.status(409).json({ message: "This auction action is stale. The current player has changed." });
     }
@@ -1121,8 +1117,9 @@ exports.markSold = async (req, res) => {
       });
     }
 
-    const isIndian =
-      String(currentPlayer.country || "").toLowerCase() === "india";
+    const isIndian = playerProfile.isOverseas != null
+      ? !playerProfile.isOverseas
+      : String(playerProfile.country || "").toLowerCase() === "india";
 
     if (!isIndian && (team.overseasCount || 0) >= 8) {
       return res.status(400).json({
@@ -1157,10 +1154,17 @@ exports.markSold = async (req, res) => {
         saleTeam.squad.push({
           playerId: currentPlayer.catalogId != null ? `${room.edition || "auction"}-${currentPlayer.catalogId}` : String(currentPlayer._id || currentPlayer.id || ""),
           playerName: currentPlayer.name,
-          role: currentPlayer.role,
-          country: currentPlayer.country,
-          battingStyle: currentPlayer.battingStyle,
-          bowlingStyle: currentPlayer.bowlingStyle,
+          photoUrl: currentPlayer.photoUrl || currentPlayer.imageUrl || "",
+          role: playerProfile.role || currentPlayer.role,
+          primaryRole: playerProfile.primaryRole || playerProfile.role || currentPlayer.role,
+          secondaryRole: playerProfile.secondaryRole || null,
+          country: playerProfile.country || currentPlayer.country,
+          countryCode: playerProfile.countryCode || null,
+          isOverseas: playerProfile.isOverseas ?? null,
+          isWicketkeeper: playerProfile.isWicketkeeper ?? false,
+          battingStyle: playerProfile.battingStyle || currentPlayer.battingStyle,
+          bowlingStyle: playerProfile.bowlingStyle || currentPlayer.bowlingStyle,
+          classificationSource: playerProfile.classificationSource || null,
           dateOfBirth: currentPlayer.dateOfBirth,
           age: currentPlayer.age,
           cappedStatus: currentPlayer.cappedStatus || currentPlayer.classification,
@@ -1212,11 +1216,13 @@ exports.markSold = async (req, res) => {
       soldInfo: {
         saleId: `${roomId}|${String(currentPlayer._id || currentPlayer.id || currentPlayer.catalogId || currentPlayer.name)}`,
         playerId: String(currentPlayer._id || currentPlayer.id || currentPlayer.catalogId || ""),
+        teamId: String(team._id || ""),
+        edition: room.edition || EDITIONS.IPL_2025_MEGA,
         player: currentPlayer.name,
         team: team.teamName,
         amount: bidValue,
-        role: currentPlayer.role,
-        country: currentPlayer.country
+        role: playerProfile.role || currentPlayer.role,
+        country: playerProfile.country || currentPlayer.country
       }
     });
 
@@ -2533,6 +2539,7 @@ module.exports = {
   getPreviousFranchise,
   getActivePlayer,
   advancePlayer,
+  activateUnsoldRound,
   loadPlayers,
   formatActivePlayer
 };

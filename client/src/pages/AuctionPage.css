@@ -2087,6 +2087,10 @@
 .ax-sold-price { margin-top:14px; padding-top:10px; border-color:rgba(185,246,106,.2); color:#d9ff9b; font-size:clamp(44px,6vw,72px); text-shadow:none; }
 .ax-sold-price small { color:#bdc6bc; font-size:9px; }
 .ax-sold-rtm-note { color:#d9ff9b; }
+.ax-sold-edition { display:inline-flex; margin-top:8px; padding:4px 8px; border:1px solid rgba(255,255,255,.14); border-radius:999px; background:rgba(255,255,255,.045); color:#aeb9ac; font-size:8px; font-weight:800; letter-spacing:.13em; }
+.ax-sold-card { border-color:color-mix(in srgb,var(--team) 42%,rgba(255,255,255,.12)); box-shadow:0 32px 100px rgba(0,0,0,.82),0 0 70px color-mix(in srgb,var(--team) 16%,transparent); }
+.ax-sold-buyer .ax-logo { overflow:visible; }
+.ax-sold-buyer .ax-logo img { object-fit:contain; object-position:center; padding:3px; box-sizing:border-box; }
 
 .ax-unsold {
   position:fixed; inset:0; z-index:101; display:grid; place-items:center;
@@ -2375,7 +2379,14 @@
 
 /* Keep team marks intact and reserve the mobile app navigation space. */
 .ax-logo { overflow: visible; flex-shrink: 0; }
-.ax-logo img { object-fit: contain; object-position: center; padding: 2px; }
+.ax-logo img { object-fit: contain; object-position: center; padding: 3px; box-sizing: border-box; overflow: visible; }
+.ax-bid-buttons-row { display:grid; grid-template-columns:minmax(0,1fr) auto auto; align-items:stretch; gap:8px; min-width:0; overflow:visible; }
+.ax-bid-buttons-row .ax-raise { min-width:0; }
+.ax-bid-buttons-row .ax-rtm-btn { min-width:78px; }
+.ax-bid-buttons-row .ax-think-wrap { display:inline-flex !important; min-width:68px; visibility:visible !important; }
+.ax-bid-buttons-row .ax-think-btn { min-width:68px; min-height:46px; }
+.ax-leader .ax-logo { width:48px; height:48px; }
+.ax-screen .franchise-logo-wrap { overflow:visible; }
 .ax-think-message.is-success { border-color:rgba(185,246,106,.28); background:#101710; color:#d9ff9b; }
 @media (max-width:720px) {
   .ax-screen.is-live-auction { height:calc(100dvh - 76px); max-height:calc(100dvh - 76px); }

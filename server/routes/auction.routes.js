@@ -4,12 +4,19 @@ const auctionController = require("../controllers/auction.controller");
 const { createRoomSessionMiddleware } = require('../services/sessionAuth');
 const requireRoomSession = createRoomSessionMiddleware();
 const requireHostSession = createRoomSessionMiddleware({ hostOnly: true });
+const lifecycle = require("../controllers/auctionLifecycle.controller");
 
 // Standard Auction State Routes (Now requiring Room ID)
 router.get("/current/:roomId", auctionController.getCurrentPlayer);
 router.get("/current-set/:roomId", auctionController.getCurrentSet);
 router.get("/counts/:roomId", auctionController.getAuctionCounts);
 router.get("/pool/:roomId", auctionController.getRoomPlayerPool);
+router.get("/completion/:roomId", requireRoomSession, lifecycle.getCompletion);
+router.post("/completion/:roomId/open", requireHostSession, lifecycle.openUnsoldCompletion);
+router.post("/completion/:roomId/pause", requireHostSession, lifecycle.pauseUnsoldCompletion);
+router.post("/completion/:roomId/resume", requireHostSession, lifecycle.resumeUnsoldCompletion);
+router.post("/completion/:roomId/finish-round", requireHostSession, lifecycle.finishUnsoldCompletion);
+router.post("/completion/:roomId/finish-auction", requireHostSession, lifecycle.finishAuction);
 router.get("/players/:roomId", auctionController.getRoomPlayerPool);
 router.post("/next-set", requireHostSession, auctionController.nextSet);
 router.post("/start", auctionController.startNewAuction);

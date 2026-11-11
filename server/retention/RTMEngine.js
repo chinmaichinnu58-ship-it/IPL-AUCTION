@@ -7,6 +7,7 @@ const AuctionState = require("../models/AuctionState");
 const { isValidCounterBid } = require("../services/bidRules");
 const completeSquads = require("./ipl2024/completeSquads.json");
 const retainedPlayers = require("../retainedPlayers.json");
+const { officialProfile } = require("../services/playerProfile");
 
 // -----------------------------------------------------------------------------
 // 1. NAME NORMALIZATION & 2024 SQUAD LOOKUP
@@ -222,7 +223,8 @@ async function executeRTMMatch(roomId, player, rtmTeamName, highestBidder, amoun
   const cleanRoomId = String(roomId).trim().toUpperCase();
   const bidValue = Number(amount);
   if (!Number.isSafeInteger(bidValue) || bidValue <= 0) throw new Error("RTM sale price is invalid.");
-  const isIndian = String(player.country || "").trim().toLowerCase() === "india";
+  const profile = officialProfile(player, player.edition || "2025-mega") || player;
+  const isIndian = profile.isOverseas != null ? !profile.isOverseas : String(profile.country || "").trim().toLowerCase() === "india";
   const session = await mongoose.startSession();
   let rtmCardsRemaining = 0;
   let remainingPurse = 0;
@@ -251,10 +253,17 @@ async function executeRTMMatch(roomId, player, rtmTeamName, highestBidder, amoun
       rtmTeam.squad.push({
         playerId: player.catalogId != null ? `${player.edition || "auction"}-${player.catalogId}` : String(player._id || player.id || ""),
         playerName: player.name,
-        role: player.role,
-        country: player.country,
-        battingStyle: player.battingStyle,
-        bowlingStyle: player.bowlingStyle,
+        photoUrl: player.photoUrl || player.imageUrl || "",
+        role: profile.role || player.role,
+        primaryRole: profile.primaryRole || profile.role || player.role,
+        secondaryRole: profile.secondaryRole || null,
+        country: profile.country || player.country,
+        countryCode: profile.countryCode || null,
+        isOverseas: profile.isOverseas ?? null,
+        isWicketkeeper: profile.isWicketkeeper ?? false,
+        battingStyle: profile.battingStyle || player.battingStyle,
+        bowlingStyle: profile.bowlingStyle || player.bowlingStyle,
+        classificationSource: profile.classificationSource || null,
         dateOfBirth: player.dateOfBirth,
         age: player.age,
         cappedStatus: player.cappedStatus || player.classification,
@@ -300,7 +309,8 @@ async function executeRTMDecline(roomId, player, arg3, arg4, arg5, consumeRtmCar
   }
   const bidValue = Number(amount);
   if (!Number.isSafeInteger(bidValue) || bidValue <= 0) throw new Error("Final sale price is invalid.");
-  const isIndian = String(player.country || "").trim().toLowerCase() === "india";
+  const profile = officialProfile(player, player.edition || "2025-mega") || player;
+  const isIndian = profile.isOverseas != null ? !profile.isOverseas : String(profile.country || "").trim().toLowerCase() === "india";
   const session = await mongoose.startSession();
   let remainingPurse = 0;
   let rtmCardsRemaining;
@@ -331,8 +341,17 @@ async function executeRTMDecline(roomId, player, arg3, arg4, arg5, consumeRtmCar
       winnerTeam.purse -= bidValue;
       winnerTeam.squad.push({
         playerName: player.name,
-        role: player.role,
-        country: player.country,
+        photoUrl: player.photoUrl || player.imageUrl || "",
+        role: profile.role || player.role,
+        primaryRole: profile.primaryRole || profile.role || player.role,
+        secondaryRole: profile.secondaryRole || null,
+        country: profile.country || player.country,
+        countryCode: profile.countryCode || null,
+        isOverseas: profile.isOverseas ?? null,
+        isWicketkeeper: profile.isWicketkeeper ?? false,
+        battingStyle: profile.battingStyle || player.battingStyle,
+        bowlingStyle: profile.bowlingStyle || player.bowlingStyle,
+        classificationSource: profile.classificationSource || null,
         price: bidValue,
         acquiredVia: "BID",
         cappedStatus: player.cappedStatus

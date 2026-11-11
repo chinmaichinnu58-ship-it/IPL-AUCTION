@@ -58,6 +58,7 @@ const AuctionStateSchema = new mongoose.Schema({
   },
   soldCount: { type: Number, default: 0, min: 0 },
   unsoldCount: { type: Number, default: 0, min: 0 },
+  completionStage: { type: String, enum: ["NONE", "UNSOLD_OPEN", "UNSOLD_PAUSED", "UNSOLD_FINISHED", "COMPLETED"], default: "NONE" },
 
   isPaused: {
     type: Boolean,

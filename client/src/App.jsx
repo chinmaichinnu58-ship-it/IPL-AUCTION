@@ -10,6 +10,7 @@ const LobbyEntryPage = lazy(() => import('./pages/LobbyEntryPage'));
 const LobbyPage = lazy(() => import('./pages/LobbyPage'));
 const RetentionPage = lazy(() => import('./pages/RetentionPage'));
 const TeamHQ = lazy(() => import('./pages/TeamHQ'));
+const PlayingXIBroadcast = lazy(() => import('./pages/PlayingXIBroadcast'));
 const TradeWindow = lazy(() => import('./pages/TradeWindow'));
 const AuctionRoom3D = lazy(() => import('./components/AuctionRoom3D'));
 import './App.css';
@@ -99,7 +100,7 @@ function RoomRoute({ type, userTeam, isHost, setRoomCode, setUserTeam, setIsHost
   if (type === 'retention') page = <RetentionPage roomCode={roomCode} userTeam={team} isHost={host} edition={roomConfig?.edition} onBackToLobby={() => go('lobby')} onStartAuction={() => go('auction')} />;
   if (type === 'auction') page = <AuctionPage auctionType={roomConfig?.auctionType || safeRead('ipl_auction_type', 'mega')} edition={roomConfig?.edition} userTeam={team} roomCode={roomCode} isHost={host} />;
   if (type === 'team') page = <TeamHQ roomCode={roomCode} userTeam={team} />;
-  if (type === 'playingXI') page = <TeamHQ roomCode={roomCode} userTeam={team} playingXIOnly />;
+  if (type === 'playingXI') page = <PlayingXIBroadcast roomCode={roomCode} userTeam={team} />;
   if (type === 'trades') page = <TradeWindow roomCode={roomCode} userTeam={team} isHost={host} />;
 
   return <><RoomNav roomCode={roomCode} active={type}/>{page}</>;

@@ -1,4 +1,7 @@
 const Team = require("../models/Team");
+const PlayerStats = require("../models/PlayerStats");
+const CareerStats = require("../models/CareerStats");
+const { officialProfile } = require("../services/playerProfile");
 const { validateLineup } = require('../services/lineupService');
 const { AUCTION_TEAM_SUMMARY_SELECT, toAuctionTeamSummary } = require('../services/auctionTeamSummary');
 
@@ -88,7 +91,7 @@ exports.getTeamByName = async (req, res) => {
     const team = await Team.findOne({
       teamName: teamName,
       roomId: roomId
-    }).select("roomId teamName purse maxSquadSize squad retainedPlayers rtmCardsRemaining overseasCount indianCount playingXI wicketKeeper captain viceCaptain battingOrder bowlingOptions impactPlayer impactReplaces impactRules exitStatus squadStrength").lean();
+    }).select("edition roomId teamName purse maxSquadSize squad retainedPlayers rtmCardsRemaining overseasCount indianCount playingXI wicketKeeper captain viceCaptain battingOrder bowlingOptions impactPlayer impactReplaces impactRules exitStatus squadStrength").lean();
 
     if (!team) {
       return res.status(404).json({
@@ -96,6 +99,24 @@ exports.getTeamByName = async (req, res) => {
       });
     }
 
+    const names = (team.squad || []).map(player => player.playerName || player.name).filter(Boolean);
+    const [legacy, career] = names.length ? await Promise.all([
+      PlayerStats.find({ playerName: { $in: names } }).lean(),
+      CareerStats.find({ playerName: { $in: names } }).lean()
+    ]) : [[], []];
+    const normalize = value => String(value || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    const statsByName = new Map();
+    for (const row of legacy) statsByName.set(normalize(row.playerName), { ...(statsByName.get(normalize(row.playerName)) || {}), ...row });
+    for (const row of career) statsByName.set(normalize(row.playerName), { ...(statsByName.get(normalize(row.playerName)) || {}), ...row });
+    team.squad = (team.squad || []).map(player => {
+      const profile = officialProfile(player, team.edition || "2025-mega");
+      return {
+        ...player,
+        ...(profile || {}),
+        role: profile?.role || player.role,
+        stats: statsByName.get(normalize(player.playerName || player.name)) || null
+      };
+    });
     res.json(team);
   } catch (error) {
     res.status(500).json({

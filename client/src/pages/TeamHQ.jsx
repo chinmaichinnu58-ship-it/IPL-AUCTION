@@ -151,7 +151,7 @@ export default function TeamHQ({ roomCode, userTeam, playingXIOnly = false }) {
           <div className="teamhq-player-list">{visibleSquad.map((player, index) => {
             const name = playerName(player); const active = selectedKeys.has(keyName(name));
             return <button key={`${keyName(name)}-${index}`} className={`teamhq-player ${active ? 'is-active' : ''}`} type="button" onClick={() => toggleXI(player)}>
-              <PlayerPortrait name={name} player={player} className="teamhq-player-photo"/><span className="teamhq-player-copy"><strong>{name}</strong><small>{player.role || 'Player'} · {player.country || 'N/A'}</small></span><span className="teamhq-price">{money(player.price)}</span><span className="teamhq-check">{active ? <Check size={15} /> : '+'}</span>
+              <PlayerPortrait name={name} player={player} className="teamhq-player-photo"/><span className="teamhq-player-copy"><strong>{name}</strong><small>{player.role || 'Player'} · {player.country || 'N/A'}</small><small className="teamhq-statline">IPL {player.stats?.matches ?? 'N/A'} M · {player.stats?.runs ?? 'N/A'} R · Avg {player.stats?.average ?? 'N/A'} · SR {player.stats?.strikeRate ?? 'N/A'} · {player.stats?.wickets ?? 'N/A'} W · Econ {player.stats?.economy ?? 'N/A'}</small></span><span className="teamhq-price">{money(player.price)}</span><span className="teamhq-check">{active ? <Check size={15} /> : '+'}</span>
             </button>;
           })}{!visibleSquad.length && <p className="teamhq-empty">{squad.length ? 'No players match these filters.' : 'No players have been added to this team yet.'}</p>}</div>
         </section>

@@ -3,6 +3,7 @@ import api from "../services/api";
 import socket from "../services/socket";
 import SquadIntelligence from "../components/SquadIntelligence";
 import TeamDashboard from "../components/TeamDashboard";
+import AuctionCompletionDashboard from "../components/AuctionCompletionDashboard";
 import AuctionTimer, { AuctionTimerProgress } from "../components/AuctionTimer";
 import { publishAuctionTimer } from "../services/auctionTimerStore";
 import { getPlayerRichStats } from "../auction/playerStats";
@@ -407,6 +408,7 @@ function AuctionPage({ userTeam, roomCode, isHost, edition }) {
 
   const [currentPlayer, setCurrentPlayer] = useState(null);
   const [auctionComplete, setAuctionComplete] = useState(false);
+  const [showCompletion, setShowCompletion] = useState(false);
   const [currentBid, setCurrentBid] = useState(0);
   const [leadingTeam, setLeadingTeam] = useState("None");
   const [timerBoundary, setTimerBoundary] = useState(6);
@@ -1579,6 +1581,7 @@ const handleTeamBid = (teamName) => {
     });
 
     socket.on('timerTick', (d) => {
+      setAuctionComplete(false);
       const tickSeconds = Number(d?.timeLeft);
       if (import.meta.env.DEV && Number.isFinite(tickSeconds)) {
         pendingTimerRenderRef.current = {
@@ -1743,6 +1746,9 @@ const handleTeamBid = (teamName) => {
 
         setSoldBanner({
           anthemEventKey: celebrationKey,
+          playerId: sInfo.playerId || '',
+          teamId: sInfo.teamId || '',
+          edition: sInfo.edition || edition || (auctionType === 'mini' ? '2026-mini' : '2025-mega'),
           player: sInfo.player,
           team: sInfo.team,
           amount: Number(sInfo.amount),
@@ -2098,7 +2104,7 @@ const handleTeamBid = (teamName) => {
     );
   };
 
-  if (auctionComplete) return <div className="aww-container" style={{ justifyContent: 'center' }}><h1 className="aww-headline">AUCTION CONCLUDED</h1></div>;
+  if (auctionComplete) return <AuctionCompletionDashboard roomCode={roomCode} isHost={isHost} onRoundOpened={() => setAuctionComplete(false)} />;
 
   if (arenaError) {
     return (
@@ -2718,7 +2724,7 @@ const handleTeamBid = (teamName) => {
 
       {/* SOLD ANNOUNCEMENT (timed; clears itself after SOLD_CELEBRATION_MS) */}
       {soldBanner && (
-        <div className="ax-sold" role="status" style={{ "--team": teamThemes[soldBanner.team]?.primary || "#d9ac53" }}>
+        <div className="ax-sold" role="status" data-sale-id={soldBanner.anthemEventKey} style={{ "--team": teamThemes[soldBanner.team]?.primary || "#d9ac53" }}>
           <div className="ax-confetti" aria-hidden="true">
             {getFullscreenConfetti(soldBanner.team).map(piece => (
               <i key={piece.id} className={`ax-conf is-${piece.shape}`} style={piece.style} />
@@ -2736,6 +2742,7 @@ const handleTeamBid = (teamName) => {
               <PlayerPhoto src={soldBanner.photo} name={soldBanner.player} className="is-sold" />
               <div className="ax-sold-info">
                 <h2>{soldBanner.player}</h2>
+                <span className="ax-sold-edition">{soldBanner.edition === '2026-mini' ? '2026 MINI AUCTION' : '2025 MEGA AUCTION'}</span>
                 <p className="ax-sold-meta">
                   {soldBanner.role && <span>{soldBanner.role}</span>}
                   {soldBanner.country && <span>{getFlagEmoji(soldBanner.country)} {getShortCountry(soldBanner.country)}</span>}
@@ -2963,6 +2970,7 @@ const handleTeamBid = (teamName) => {
                 <button type="button" className="ax-pop-item" onClick={handleCopyLink}>Copy room invite link</button>
                 <button type="button" className="ax-pop-item" onClick={() => { setIsAllTeamsOpen(true); setIsSettingsOpen(false); }}>Standings table</button>
                 <button type="button" className="ax-pop-item" onClick={() => { setIsCompletedSetsOpen(true); setIsSettingsOpen(false); }}>Sold / unsold log ({completedLogs.length})</button>
+                <button type="button" className="ax-pop-item" onClick={() => { setShowCompletion(true); setIsSettingsOpen(false); }}>Auction completion & squads</button>
               </div>
             </>
           )}
@@ -3431,6 +3439,7 @@ const handleTeamBid = (teamName) => {
           </div>
         </div>
       )}
+      {showCompletion && <AuctionCompletionDashboard roomCode={roomCode} isHost={isHost} onClose={() => setShowCompletion(false)} />}
     </div>
   );
 }

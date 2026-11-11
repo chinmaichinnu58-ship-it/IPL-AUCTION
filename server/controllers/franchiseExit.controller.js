@@ -3,9 +3,12 @@ const AuctionRoom = require("../models/AuctionRoom");
 const FranchiseExit = require("../models/FranchiseExit");
 const Team = require("../models/Team");
 const AuctionState = require("../models/AuctionState");
+const PlayerStats = require("../models/PlayerStats");
+const CareerStats = require("../models/CareerStats");
 const { roomStates, getActivePlayer } = require("./auction.controller");
 const { resolveEdition } = require("../services/auctionEdition");
 const { createSquadSnapshot, requestAnalysis, validateCombination, stablePlayerId, exitTriggerFor } = require("../services/franchiseAnalysis");
+const { officialProfile } = require("../services/playerProfile");
 
 const MAX_RETRIES = 8;
 const retryDelayMs = attempt => Math.min(6 * 60 * 60 * 1000, 10_000 * (2 ** Math.max(0, attempt - 1)));
@@ -18,23 +21,33 @@ function emit(io, roomId, event, payload) {
 }
 
 function infoFor(team, edition) {
-  return (team.squad || []).map(player => ({
-    playerId: stablePlayerId(player.toObject ? player.toObject() : player, edition, team.roomId),
-    name: player.playerName || player.name,
-    role: player.role || null,
-    country: player.country || null,
-    isWicketkeeper: typeof player.isWicketkeeper === "boolean" ? player.isWicketkeeper : /keeper|wicket|\bWK\b/i.test(String(player.role || "")),
-    isOverseas: player.country ? String(player.country).toLowerCase() !== "india" : null,
-    battingStyle: player.battingStyle || null,
-    bowlingStyle: player.bowlingStyle || null,
-    age: player.age == null ? null : Number(player.age),
-    cappedStatus: player.cappedStatus || null,
-    testCaps: player.testCaps == null ? null : Number(player.testCaps),
-    odiCaps: player.odiCaps == null ? null : Number(player.odiCaps),
-    t20Caps: player.t20Caps == null ? null : Number(player.t20Caps),
-    ipl2025Matches: player.ipl2025Matches == null ? null : Number(player.ipl2025Matches),
-    price: player.price == null ? null : Number(player.price)
-  }));
+  return (team.squad || []).map(raw => {
+    const player = raw.toObject ? raw.toObject() : raw;
+    const profile = officialProfile(player, edition) || player;
+    const role = profile.primaryRole || profile.role || player.role || null;
+    return {
+      playerId: stablePlayerId(player, edition, team.roomId),
+      name: player.playerName || player.name,
+      photoUrl: player.photoUrl || null,
+      role,
+      primaryRole: role,
+      secondaryRole: profile.secondaryRole || null,
+      country: profile.country || player.country || null,
+      countryCode: profile.countryCode || null,
+      isWicketkeeper: typeof profile.isWicketkeeper === "boolean" ? profile.isWicketkeeper : /keeper|wicket|\bWK\b/i.test(String(role || "")),
+      isOverseas: typeof profile.isOverseas === "boolean" ? profile.isOverseas : (profile.country || player.country) ? String(profile.country || player.country).toLowerCase() !== "india" : null,
+      battingStyle: profile.battingStyle || null,
+      bowlingStyle: profile.bowlingStyle || null,
+      classificationSource: profile.classificationSource || player.classificationSource || null,
+      age: player.age == null ? null : Number(player.age),
+      cappedStatus: player.cappedStatus || null,
+      testCaps: player.testCaps == null ? null : Number(player.testCaps),
+      odiCaps: player.odiCaps == null ? null : Number(player.odiCaps),
+      t20Caps: player.t20Caps == null ? null : Number(player.t20Caps),
+      ipl2025Matches: player.ipl2025Matches == null ? null : Number(player.ipl2025Matches),
+      price: player.price == null ? null : Number(player.price)
+    };
+  });
 }
 
 async function finishRoomIfReady(roomId, io) {
@@ -264,20 +277,36 @@ exports.getDashboard = async (req, res) => {
     ]);
     if (!room) return res.status(404).json({ success: false, message: "Auction room not found." });
     const edition = resolveEdition(room);
+    const playerNames = [...new Set(teams.flatMap(team => (team.squad || []).map(player => player.playerName || player.name).filter(Boolean)))];
+    const [legacyStats, careerStats] = playerNames.length ? await Promise.all([
+      PlayerStats.find({ playerName: { $in: playerNames } }).lean(),
+      CareerStats.find({ playerName: { $in: playerNames } }).lean()
+    ]) : [[], []];
+    const normalizePlayer = value => String(value || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    const statsByName = new Map();
+    for (const stats of legacyStats) statsByName.set(normalizePlayer(stats.playerName), { ...(statsByName.get(normalizePlayer(stats.playerName)) || {}), ...stats });
+    for (const stats of careerStats) statsByName.set(normalizePlayer(stats.playerName), { ...(statsByName.get(normalizePlayer(stats.playerName)) || {}), ...stats });
     const exitByTeam = new Map(exits.map(exit => [exit.teamName, exit]));
     const records = teams.map(team => {
       const exit = exitByTeam.get(team.teamName);
       const completed = Boolean(exit && publicStatuses.has(exit.status) && exit.analysis);
       const info = infoFor(team, edition);
       const idToName = new Map(info.map(player => [player.playerId, player.name]));
+      const enrichedInfo = info.map(player => ({ ...player, stats: statsByName.get(normalizePlayer(player.name)) || null }));
+      const byName = new Map(enrichedInfo.map(player => [normalizePlayer(player.name), player]));
       const analysis = completed ? exit.analysis : null;
       const custom = team.customLineup || null;
       const locked = Number.isInteger(team.lockedLineupVersion);
       return {
         teamName: team.teamName,
+        edition,
+        purse: team.purse,
+        rtmCardsRemaining: team.rtmCardsRemaining,
         status: completed ? exit.status : team.exitStatus || exit?.status || "ACTIVE",
-        squadSize: info.length,
-        squad: info,
+        squadSize: enrichedInfo.length,
+        squad: enrichedInfo,
+        matchDayXI: (team.battingOrder?.length ? team.battingOrder : team.playingXI || []).map(name => byName.get(normalizePlayer(name))).filter(Boolean),
+        matchDayRating: team.customLineupAnalysis?.weightedScore ?? null,
         squadStrength: completed ? analysis.weightedScore : null,
         categoryScores: completed ? analysis.categoryScores : null,
         aiRecommendation: completed ? {

@@ -42,6 +42,7 @@ const { isValidRoomSession } = require("./services/sessionAuth");
 const { secondsRemaining, canActivateRtm, normalizeTimerLimit, configureNextTimer } = require("./services/auctionTimer");
 const { shouldConsumeRtmCard } = require("./services/rtmRules");
 const { nextBidAmount, isValidBidAmount } = require("./services/bidRules");
+const { officialProfile } = require("./services/playerProfile");
 
 const devPerfEnabled = process.env.NODE_ENV !== "production" && (
   process.env.NODE_ENV === "development" ||
@@ -552,16 +553,22 @@ async function resolveRTMDecision(roomId, decision, triggerReason = "MANUAL", ma
       triggerReason
     });
 
-    // Broadcast triggerBanner so winning team's sold anthem and banner fire
+    // This room-wide event is emitted only after the RTM sale transaction commits.
+    const winningTeamRecord = await Team.findOne({ roomId, teamName: result.winningTeam }).select("_id").lean();
+    const soldProfile = officialProfile(player, room.edition || "2025-mega") || player;
     io.to(roomId).emit("triggerBanner", {
       roomId,
       saleConfirmed: true,
       soldInfo: {
+        saleId: `${roomId}|${String(player._id || player.id || player.catalogId || player.name)}`,
+        playerId: String(player._id || player.id || player.catalogId || ""),
+        teamId: String(winningTeamRecord?._id || ""),
+        edition: room.edition || "2025-mega",
         player: player.name,
         team: result.winningTeam,
         amount: result.amount,
-        role: player.role,
-        country: player.country,
+        role: soldProfile.role || player.role,
+        country: soldProfile.country || player.country,
         isRtm: result.isRtm,
         matchedFrom: result.isRtm ? highestBidder : null
       }
@@ -669,6 +676,43 @@ async function startPlayerAuctionRound(roomId) {
   startServerTimer(roomId, false);
   scheduleAIBotDecisions(roomId);
 }
+
+app.set("startPlayerAuctionRound", startPlayerAuctionRound);
+
+app.set("pauseUnsoldCompletion", async roomId => {
+  const room = roomStates[roomId];
+  if (!room) throw new Error("Auction room is not loaded.");
+  cancelAIBotDecisions(roomId);
+  if (room.deadlineAt) room.timeLeft = secondsRemaining(room.deadlineAt, Date.now());
+  room.deadlineAt = null;
+  room.isPaused = true;
+  stopServerTimer(roomId);
+  await AuctionState.updateOne({ roomId }, { $set: {
+    isPaused: true,
+    timeLeft: room.timeLeft,
+    deadlineAt: null,
+    completionStage: "UNSOLD_PAUSED"
+  } });
+  io.to(roomId).emit("pauseStateChanged", { isPaused: true, completionStage: "UNSOLD_PAUSED" });
+});
+
+app.set("resumeUnsoldCompletion", async roomId => {
+  const room = roomStates[roomId];
+  if (!room) throw new Error("Auction room is not loaded.");
+  room.isPaused = false;
+  room.deadlineAt = Date.now() + Math.max(0, Number(room.timeLeft) || 0) * 1000;
+  const activePlayer = getActivePlayer(room);
+  await AuctionState.updateOne({ roomId }, { $set: {
+    isPaused: false,
+    deadlineAt: new Date(room.deadlineAt),
+    timerStatus: "ACTIVE",
+    completionStage: "UNSOLD_OPEN",
+    activePlayerId: activePlayer ? String(activePlayer._id || activePlayer.id || "") : null
+  } });
+  io.to(roomId).emit("pauseStateChanged", { isPaused: false, completionStage: "UNSOLD_OPEN" });
+  startServerTimer(roomId, true);
+  scheduleAIBotDecisions(roomId);
+});
 
 function startServerTimer(roomId, emitImmediate = true) {
   stopServerTimer(roomId);
@@ -794,6 +838,41 @@ async function publishAuctionAdvance(roomId, transition) {
 }
 
 app.set("publishAuctionAdvance", publishAuctionAdvance);
+
+app.set("closeAuctionForFinalAnalysis", async roomId => {
+  const room = roomStates[roomId];
+  if (!room) throw new Error("Auction room is not loaded.");
+  stopServerTimer(roomId);
+  stopRTMTimer(roomId);
+  cancelAIBotDecisions(roomId);
+  if (!room.acceleratedMode) room.currentIndex = room.players.length;
+  room.unsoldCurrentIndex = 0;
+  room.acceleratedMode = false;
+  room.currentBid = 0;
+  room.leadingTeam = "None";
+  room.rtmState = null;
+  room.isPaused = false;
+  room.deadlineAt = null;
+  room.expiringDeadlineAt = null;
+  room.auctionStarted = true;
+  await AuctionState.updateOne({ roomId }, { $set: {
+    currentIndex: room.currentIndex,
+    unsoldCurrentIndex: 0,
+    acceleratedMode: false,
+    currentBid: 0,
+    leadingTeam: "None",
+    activePlayerId: null,
+    bidOperationId: null,
+    rtmState: null,
+    isPaused: false,
+    deadlineAt: null,
+    timerStatus: "RESOLVED",
+    auctionStarted: true,
+    completionStage: "COMPLETED"
+  } }, { upsert: true });
+  io.to(roomId).emit("auctionClosureStarted", { roomId, remainingOriginal: 0 });
+  return true;
+});
 
 function scheduleAIBotDecisions(roomId) {
   const room = roomStates[roomId];
