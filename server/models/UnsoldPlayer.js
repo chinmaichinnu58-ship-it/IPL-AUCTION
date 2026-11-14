@@ -19,5 +19,9 @@ const UnsoldPlayerSchema = new mongoose.Schema({
 });
 
 UnsoldPlayerSchema.index({ roomId: 1, recalled: 1, name: 1 });
+UnsoldPlayerSchema.index(
+  { roomId: 1, catalogId: 1 },
+  { unique: true, partialFilterExpression: { catalogId: { $type: "number" } } }
+);
 
 module.exports = mongoose.model("UnsoldPlayer", UnsoldPlayerSchema);

@@ -21,6 +21,23 @@ async function isValidRoomSession(roomId, teamName, managerName, token) {
   return { userType: membership.userType, teamName: membership.teamName, managerName: membership.userId };
 }
 
+async function findRoomSessionMembership(roomId, token) {
+  if (!roomId || !token) return null;
+  const room = await AuctionRoom.findOne({ roomCode: roomId }).lean();
+  if (!room) return null;
+  const supplied = Buffer.from(hashSessionToken(token));
+  const membership = (room.teams || []).find(item => {
+    if (!item.sessionToken) return false;
+    const expected = Buffer.from(item.sessionToken);
+    return expected.length === supplied.length && crypto.timingSafeEqual(expected, supplied);
+  });
+  return membership ? {
+    userType: membership.userType,
+    teamName: membership.teamName,
+    managerName: membership.userId
+  } : null;
+}
+
 function createRoomSessionMiddleware({ hostOnly = false } = {}) {
   return async (req, res, next) => {
     try {
@@ -40,4 +57,4 @@ function createRoomSessionMiddleware({ hostOnly = false } = {}) {
   };
 }
 
-module.exports = { createSessionToken, hashSessionToken, isValidRoomSession, createRoomSessionMiddleware };
+module.exports = { createSessionToken, hashSessionToken, isValidRoomSession, findRoomSessionMembership, createRoomSessionMiddleware };

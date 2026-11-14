@@ -14,4 +14,8 @@ describe('room invitation URL', () => {
   it('keeps official retention invitations on the lobby route', () => {
     expect(getInviteDestination({ retentionMode: 'OFFICIAL_2025' })).toBe('lobby');
   });
+
+  it('sends an invitation to the live auction once the room has started', () => {
+    expect(getInviteDestination({ retentionMode: 'CUSTOM_2024', status: 'IN_PROGRESS' })).toBe('auction');
+  });
 });

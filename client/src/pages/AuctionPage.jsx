@@ -2761,7 +2761,7 @@ const handleTeamBid = (teamName) => {
         <button type="button" className="ax-room" title="Copy room code" aria-label={`Copy room code ${roomCode || "LIVE"}`} onClick={handleCopyRoomCode}><span>Room</span><strong>{roomCode || "LIVE"}</strong><small>Copy</small></button>
         <span className={`ax-live ${isPaused ? "is-paused" : ""}`}><i />{isPaused ? "PAUSED" : "LIVE AUCTION"}</span>
         <button type="button" className="ax-chip" onClick={() => setIsAllTeamsOpen(true)} title="Participants">
-          <i className="ax-dot" />{activeManagersCount}/10<span className="ax-hide-sm"> managers</span>
+              <i className="ax-dot" />{activeManagersCount}/10<span className="ax-hide-sm"> online</span>
         </button>
 
         <div className="ax-header-spacer" />

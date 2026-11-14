@@ -43,6 +43,7 @@ describe('auction edition room APIs with mocked persistence', () => {
     vi.spyOn(PlayerStats, 'find').mockReturnValue({ lean: async () => [] });
     vi.spyOn(CareerStats, 'find').mockReturnValue({ lean: async () => [] });
     vi.spyOn(SoldPlayer, 'countDocuments').mockResolvedValue(0);
+    vi.spyOn(UnsoldPlayer, 'countDocuments').mockResolvedValue(0);
     vi.spyOn(UnsoldPlayer, 'distinct').mockResolvedValue([]);
   });
 
@@ -113,10 +114,21 @@ describe('auction edition room APIs with mocked persistence', () => {
     vi.spyOn(AuctionRoom, 'findOneAndUpdate').mockResolvedValue({ ...roomDoc, teams: [{ teamName: 'RCB', userId: 'Manager' }] });
 
     const res = mockResponse();
-    await controller.claimTeam({ body: { roomId: 'ABC123', teamName: 'RCB', managerName: 'Manager' } }, res);
+    await controller.claimTeam({ body: { roomId: 'ABC123', teamName: 'RCB', managerName: 'Manager' }, get: () => '' }, res);
 
     expect(res.statusCode).toBe(200);
     expect(res.body.edition).toBe('2026-mini');
+  });
+
+  it('does not allow a new manager to claim a franchise after the auction starts', async () => {
+    roomDoc = {
+      roomCode: 'ABC123', auctionType: 'mini', edition: '2026-mini', auctionStatus: 'IN_PROGRESS',
+      teams: [{ teamName: 'RCB', userId: '', userType: 'MANAGER' }]
+    };
+    const res = mockResponse();
+    await controller.claimTeam({ body: { roomId: 'ABC123', teamName: 'RCB', managerName: 'Manager' }, get: () => '' }, res);
+    expect(res.statusCode).toBe(409);
+    expect(res.body.message).toMatch(/already started/i);
   });
 
   it('publishes the next 2026 catalog player with its serial metadata after an auction action', async () => {

@@ -14,7 +14,9 @@ const retainedPlayers = require("../retainedPlayers.json");
 const completeSquads = require("../retention/ipl2024/completeSquads.json");
 const { processRetentions } = require("../retention/RetentionEngine");
 const { RETENTION_RULES } = require("../retention/RetentionRules");
-const { createSessionToken, hashSessionToken } = require("../services/sessionAuth");
+const { createSessionToken, hashSessionToken, isValidRoomSession, findRoomSessionMembership } = require("../services/sessionAuth");
+const { auctionRecordFilter, catalogIdFor } = require("../services/auctionPlayerIdentity");
+const { countHumanParticipants } = require("../services/roomParticipants");
 const { validateAndPriceCustomRetentions } = require("../services/customRetention");
 const { chooseBotRetentions } = require("../services/aiBotRetention");
 const { assessFranchise } = require("../services/aiAuctionManager");
@@ -286,7 +288,7 @@ if (
   room.nextTimerLimit = [5, 6, 10].includes(Number(state.nextTimerLimit)) ? Number(state.nextTimerLimit) : room.timerLimit;
   room.timeLeft = Math.min(Number(room.timeLeft || room.timerLimit), room.timerLimit);
   room.soldCount = await SoldPlayer.countDocuments({ roomId });
-  room.unsoldCount = await UnsoldPlayer.distinct("name", { roomId, recalled: { $ne: true } }).then(names => names.filter(Boolean).length);
+  room.unsoldCount = await UnsoldPlayer.countDocuments({ roomId, recalled: { $ne: true } });
   await AuctionState.updateOne({ roomId }, { $set: { soldCount: room.soldCount, unsoldCount: room.unsoldCount } });
 
   await ensurePlayerStatsCache();
@@ -656,7 +658,7 @@ exports.getAuctionCounts = async (req, res) => {
     if (!roomId) return res.status(400).json({ message: "Room ID is required." });
     const [soldCount, unsoldCount, auctionState] = await Promise.all([
       SoldPlayer.countDocuments({ roomId }),
-      UnsoldPlayer.distinct("name", { roomId, recalled: { $ne: true } }).then(names => names.filter(Boolean).length),
+      UnsoldPlayer.countDocuments({ roomId, recalled: { $ne: true } }),
       AuctionState.findOne({ roomId }).select("timerLimit nextTimerLimit")
     ]);
     const activeTimerLimit = [5, 6, 10].includes(Number(auctionState?.timerLimit)) ? Number(auctionState.timerLimit) : 6;
@@ -1092,10 +1094,7 @@ exports.markSold = async (req, res) => {
       return res.status(409).json({ message: "The server has not finalized this player's timer expiry." });
     }
 
-    const existingSale = await SoldPlayer.findOne({
-      roomId,
-      playerName: currentPlayer.name
-    });
+    const existingSale = await SoldPlayer.findOne(auctionRecordFilter({ roomId, player: currentPlayer, nameField: 'playerName' }));
 
     if (existingSale) {
       return res.status(409).json({
@@ -1134,7 +1133,7 @@ exports.markSold = async (req, res) => {
     const session = await mongoose.startSession();
     try {
       await session.withTransaction(async () => {
-        const existingSale = await SoldPlayer.findOne({ roomId, playerName: currentPlayer.name }).session(session);
+        const existingSale = await SoldPlayer.findOne(auctionRecordFilter({ roomId, player: currentPlayer, nameField: 'playerName' })).session(session);
         if (existingSale) throw Object.assign(new Error("This player has already been sold in this room."), { code: 11000 });
         const saleTeam = await Team.findOne({ roomId, teamName }).session(session);
         if (!saleTeam) throw new Error("Team not found in this room.");
@@ -1146,7 +1145,8 @@ exports.markSold = async (req, res) => {
         await SoldPlayer.create([{
           roomId,
           playerName: currentPlayer.name,
-          ...(room.edition === EDITIONS.IPL_2026_MINI ? { edition: room.edition, catalogId: currentPlayer.catalogId } : {}),
+          ...(room.edition === EDITIONS.IPL_2026_MINI || room.edition === EDITIONS.IPL_2025_MEGA ? { edition: room.edition } : {}),
+          ...(catalogIdFor(currentPlayer) != null ? { catalogId: catalogIdFor(currentPlayer) } : {}),
           teamName,
           soldPrice: bidValue
         }], { session });
@@ -1181,7 +1181,7 @@ exports.markSold = async (req, res) => {
 
         if (room.acceleratedMode) {
           await UnsoldPlayer.updateOne(
-            { roomId, name: currentPlayer.name, recalled: { $ne: true } },
+            { ...auctionRecordFilter({ roomId, player: currentPlayer }), recalled: { $ne: true } },
             { $set: { recalled: true } },
             { session }
           );
@@ -1194,7 +1194,7 @@ exports.markSold = async (req, res) => {
     await advancePlayer(roomId);
     room.rtmState = null;
     room.soldCount = await SoldPlayer.countDocuments({ roomId });
-    room.unsoldCount = await UnsoldPlayer.distinct("name", { roomId, recalled: { $ne: true } }).then(names => names.filter(Boolean).length);
+    room.unsoldCount = await UnsoldPlayer.countDocuments({ roomId, recalled: { $ne: true } });
     await AuctionState.updateOne({ roomId }, { $set: { rtmState: null, soldCount: room.soldCount, unsoldCount: room.unsoldCount } });
 
     const nextPlayer = formatActivePlayer(getActivePlayer(room)) || null;
@@ -1301,10 +1301,7 @@ exports.markUnsold = async (req, res) => {
 
     if (!room.acceleratedMode) {
       // Store a player once in the unsold queue during the main round.
-      const existing = await UnsoldPlayer.findOne({
-        roomId,
-        name: currentPlayer.name
-      });
+      const existing = await UnsoldPlayer.findOne(auctionRecordFilter({ roomId, player: currentPlayer }));
 
       if (existing) {
         return res.status(409).json({ message: "This player has already been marked unsold in this round." });
@@ -1318,11 +1315,11 @@ exports.markUnsold = async (req, res) => {
           basePrice: currentPlayer.basePrice,
           setName: currentPlayer.setName,
           setNumber: currentPlayer.setNumber,
-          ...(room.edition === EDITIONS.IPL_2026_MINI ? {
+          ...(room.edition === EDITIONS.IPL_2026_MINI || room.edition === EDITIONS.IPL_2025_MEGA ? {
             edition: room.edition,
-            catalogId: currentPlayer.catalogId,
             catalogSnapshot: currentPlayer
-          } : {})
+          } : {}),
+          ...(catalogIdFor(currentPlayer) != null ? { catalogId: catalogIdFor(currentPlayer) } : {})
         });
 
         await AuctionState.updateOne(
@@ -1337,7 +1334,7 @@ exports.markUnsold = async (req, res) => {
     await advancePlayer(roomId);
     room.rtmState = null;
     room.soldCount = await SoldPlayer.countDocuments({ roomId });
-    room.unsoldCount = await UnsoldPlayer.distinct("name", { roomId, recalled: { $ne: true } }).then(names => names.filter(Boolean).length);
+    room.unsoldCount = await UnsoldPlayer.countDocuments({ roomId, recalled: { $ne: true } });
     await AuctionState.updateOne({ roomId }, { $set: { rtmState: null, soldCount: room.soldCount, unsoldCount: room.unsoldCount } });
 
     const nextPlayer = formatActivePlayer(getActivePlayer(room)) || null;
@@ -1356,6 +1353,7 @@ exports.markUnsold = async (req, res) => {
       unsoldCount: room.unsoldCount
     });
   } catch (error) {
+    if (error?.code === 11000) return res.status(409).json({ message: "This player has already been marked unsold in this round." });
     return res.status(500).json({ message: error.message });
   }
 };
@@ -1400,12 +1398,46 @@ exports.claimTeam = async (req, res) => {
 
     const roomId = String(rawRoomId).trim().toUpperCase();
 
+    // An authenticated participant returning from Back/refresh resumes their
+    // existing franchise. A valid token cannot be used to claim a second one.
+    const sessionTokenHeader = req.get?.('x-session-token');
+    const existingMembership = await isValidRoomSession(
+      roomId,
+      String(req.get?.('x-team-name') || '').trim().toUpperCase(),
+      String(req.get?.('x-manager-name') || '').trim(),
+      sessionTokenHeader
+    ) || await findRoomSessionMembership(roomId, sessionTokenHeader);
+    if (existingMembership) {
+      if (existingMembership.teamName !== teamName) {
+        return res.status(409).json({ success: false, message: `This room session already controls ${existingMembership.teamName}.` });
+      }
+      const existingRoom = await AuctionRoom.findOne({ roomCode: roomId }).lean();
+      return res.json({
+        success: true,
+        message: 'Your existing franchise was restored.',
+        auctionType: existingRoom.auctionType,
+        edition: resolveEdition(existingRoom),
+        retentionMode: existingRoom.retentionMode,
+        retentionFinalized: Boolean(existingRoom.retentionFinalized),
+        sessionToken: sessionTokenHeader
+      });
+    }
+
     const room = await AuctionRoom.findOne({ roomCode: roomId });
 
     if (!room) {
       return res.status(404).json({
         success: false,
         message: "Auction room not found."
+      });
+    }
+
+    if (['IN_PROGRESS', 'EXIT_PROCESSING', 'COMPLETED'].includes(room.auctionStatus)) {
+      return res.status(409).json({
+        success: false,
+        message: room.auctionStatus === 'COMPLETED'
+          ? 'This auction has completed. New franchise assignments are closed.'
+          : 'The auction has already started. New franchise assignments are closed.'
       });
     }
 
@@ -1444,6 +1476,9 @@ exports.claimTeam = async (req, res) => {
       return res.status(409).json({ success: false, message: "This franchise has already been claimed." });
     }
 
+    const io = req.app?.get('io');
+    const participantCount = countHumanParticipants(claimedRoom.teams || []);
+    io?.to(roomId).emit('roomParticipantsUpdated', { participantCount, participantCapacity: (claimedRoom.teams || []).length });
     return res.json({
       success: true,
       message: "Team claimed successfully.",
@@ -2248,7 +2283,7 @@ exports.submitRTMDecision = async (req, res) => {
 
     const [soldCount, unsoldCount] = await Promise.all([
       SoldPlayer.countDocuments({ roomId }),
-      UnsoldPlayer.distinct("name", { roomId, recalled: { $ne: true } }).then(names => names.filter(Boolean).length)
+      UnsoldPlayer.countDocuments({ roomId, recalled: { $ne: true } })
     ]);
     room.soldCount = soldCount;
     room.unsoldCount = unsoldCount;

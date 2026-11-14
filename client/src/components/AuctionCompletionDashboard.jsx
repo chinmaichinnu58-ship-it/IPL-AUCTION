@@ -61,6 +61,14 @@ export default function AuctionCompletionDashboard({ roomCode, isHost, onClose, 
   };
 
   const stage = summary?.completionStage || "NONE";
+  const readyCount = summary?.franchises?.filter(team => team.complete).length || 0;
+  const franchiseCount = summary?.franchises?.length || 0;
+  const readyPercent = franchiseCount ? Math.round((readyCount / franchiseCount) * 100) : 0;
+  const nextAction = !summary ? 'Checking room progress…'
+    : summary.canFinishAuction ? 'Every franchise meets the squad rules. The host can finish the auction.'
+      : summary.remainingOriginal > 0 ? `${summary.remainingOriginal} main-auction player${summary.remainingOriginal === 1 ? '' : 's'} remain.`
+        : summary.unsoldCount > 0 ? 'Open the unsold completion round to continue building squads.'
+          : 'Franchises still need eligible squad players before the auction can finish.';
   return (
     <div className="ac-backdrop" role="presentation">
       <section className="ac-dashboard" role="dialog" aria-modal="true" aria-labelledby="ac-title">
@@ -75,11 +83,16 @@ export default function AuctionCompletionDashboard({ roomCode, isHost, onClose, 
             <div><small>Unsold pool</small><strong>{summary.unsoldCount}</strong><span>eligible players</span></div>
             <div><small>Franchises ready</small><strong>{summary.franchises.filter(team => team.complete).length}/{summary.franchises.length}</strong><span>18–25 players each</span></div>
           </div>
+          <section className="ac-readiness" aria-label="Auction completion readiness">
+            <div><span>COMPLETION READINESS</span><strong>{readyCount}/{franchiseCount} franchises eligible</strong><small>{nextAction}</small></div>
+            <div className="ac-readiness-meter" aria-hidden="true"><i style={{ width: `${readyPercent}%` }} /></div>
+            <b>{readyPercent}%</b>
+          </section>
 
           <div className="ac-team-list">
-            <div className="ac-section-title"><h2>Franchise squads</h2><span>Purse shown in Cr</span></div>
+            <div className="ac-section-title"><div><span>HOST CHECKLIST</span><h2>Franchise squads</h2></div><span>Purse shown in Cr</span></div>
             {summary.franchises.map(team => <div className="ac-team-row" key={team.teamName}>
-              <b>{team.teamName}</b><span className={team.complete ? "is-ready" : "is-short"}>{team.squadSize}/18 minimum</span><span>{money(team.purse)}</span><small>{team.maximumAdditional} places left</small>
+              <b><i className={team.complete ? 'is-ready-dot' : 'is-short-dot'} />{team.teamName}</b><span className={team.complete ? "is-ready" : "is-short"}>{team.squadSize}/18 minimum</span><span>{money(team.purse)}</span><small>{team.maximumAdditional} places left</small>
             </div>)}
           </div>
 

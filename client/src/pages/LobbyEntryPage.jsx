@@ -18,13 +18,18 @@ export default function LobbyEntryPage({ roomCode, onJoined }) {
         if (!live) return;
         setLobby(data);
         setTeamCode(data.teams?.find(team => team.available)?.code || '');
+        if (data.membership?.teamCode) {
+          try { sessionStorage.setItem('ipl_room_welcome', `Welcome back! Your ${data.membership.teamCode} franchise is ready.`); } catch { /* Session storage is optional. */ }
+          onJoined({ ...data.membership, roomCode, restored: true, sessionToken: sessionStorage.getItem('ipl_session_token') });
+        }
       })
       .catch((requestError) => setError(requestError.response?.data?.message || 'This invitation is unavailable.'))
       .finally(() => { if (live) setLoading(false); });
     return () => { live = false; };
-  }, [roomCode]);
+  }, [roomCode, onJoined]);
 
   const availableCount = useMemo(() => lobby?.teams?.filter(team => team.available).length || 0, [lobby]);
+  const selectedTeam = lobby?.teams?.find(team => team.code === teamCode);
 
   const joinRoom = async (event) => {
     event.preventDefault();
@@ -48,6 +53,7 @@ export default function LobbyEntryPage({ roomCode, onJoined }) {
 
   if (loading) return <main className="lobby-entry"><div className="lobby-entry-card"><LoaderCircle className="spin" /> Connecting to room {roomCode}…</div></main>;
   if (!lobby) return <main className="lobby-entry"><section className="lobby-entry-card"><LockKeyhole /><h1>Invitation unavailable</h1><p>{error || 'This room could not be found.'}</p><a href="/">Return to simulator</a></section></main>;
+  if (lobby.room?.status === 'COMPLETED') return <main className="lobby-entry"><section className="lobby-entry-card"><LockKeyhole /><h1>Auction completed</h1><p>This room has finished and is no longer accepting new franchise managers.</p><a href="/">Return to simulator</a></section></main>;
 
   return (
     <main className="lobby-entry">
@@ -55,7 +61,7 @@ export default function LobbyEntryPage({ roomCode, onJoined }) {
       <section className="lobby-entry-card">
         <div className="entry-eyebrow"><span className="entry-brand-mark">IPL</span> IPL ARENA <span className="entry-eyebrow-divider">/</span> <Radio size={15} /> LIVE ROOM ACCESS</div>
         <div className="entry-title-row"><div><span className="entry-kicker">INVITATION / {lobby.room.roomId}</span><h1>{lobby.room.roomName || 'IPL Auction Lobby'}</h1><p>Hosted by <strong>{lobby.room.host || 'Auction host'}</strong> · {lobby.room.auctionType?.toUpperCase()} format</p></div><div className="entry-host-mark"><Crown size={22} /></div></div>
-        <div className="entry-room-summary"><span><Users size={16} /> {10 - availableCount}/10 franchises claimed</span><span>Choose a franchise to join the room</span></div>
+        <div className="entry-room-summary"><span><Users size={16} /> {lobby.room.participantCount ?? (10 - availableCount)}/{lobby.room.participantCapacity || 10} people joined</span><span>Choose an available franchise to join</span></div>
         <form onSubmit={joinRoom}>
           <label className="entry-label">MANAGER NAME<input value={managerName} maxLength={32} onChange={event => setManagerName(event.target.value)} placeholder="Enter your name" autoComplete="name" /></label>
           <fieldset className="entry-team-grid"><legend>SELECT AN AVAILABLE FRANCHISE</legend>
@@ -65,8 +71,11 @@ export default function LobbyEntryPage({ roomCode, onJoined }) {
               </button>
             ))}
           </fieldset>
+          {selectedTeam && <p className="entry-selected-confirm" role="status">Selected: <strong>{selectedTeam.name} ({selectedTeam.code})</strong></p>}
+          {availableCount === 0 && <p className="entry-error" role="status">All franchises are occupied. Ask the host to open a slot or share another room code.</p>}
+          <p className="entry-recovery">Returning from another device? Use the original browser where you joined. If its storage was cleared, ask the host to release the franchise before joining again.</p>
           {error && <p className="entry-error" role="alert">{error}</p>}
-          <button className="entry-join" type="submit" disabled={joining || !teamCode}>{joining ? <LoaderCircle className="spin" size={18} /> : <ArrowRight size={18} />} {joining ? 'CONNECTING' : 'JOIN AUCTION ROOM'}</button>
+          <button className="entry-join" type="submit" disabled={joining || !teamCode || availableCount === 0}>{joining ? <LoaderCircle className="spin" size={18} /> : <ArrowRight size={18} />} {joining ? 'CONNECTING' : 'JOIN AUCTION ROOM'}</button>
         </form>
       </section>
     </main>

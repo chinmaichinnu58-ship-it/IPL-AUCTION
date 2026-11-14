@@ -16,6 +16,8 @@ const { roomStates } = require("./controllers/auction.controller");
 const AuctionState = require("./models/AuctionState");
 const SoldPlayer = require("./models/SoldPlayer");
 const UnsoldPlayer = require("./models/UnsoldPlayer");
+const { isValidRoomSession } = require("./services/sessionAuth");
+const { RoomConnectionTracker } = require("./services/roomConnectionTracker");
 
 const app = express();
 const analysisRoutes = require('./routes/analysis.routes');
@@ -36,6 +38,27 @@ app.set("io", io);
 
 const activeIntervals = {};
 const transitionedPlayers = {};
+const roomConnections = new RoomConnectionTracker();
+
+function publishRoomConnections(roomId) {
+  const room = roomStates[roomId];
+  const connectionSnapshot = roomConnections.snapshot(roomId);
+  if (room) {
+    room.connectedManagers = connectionSnapshot.connectedList;
+    room.hostOnline = connectionSnapshot.hostOnline;
+  }
+  io.to(roomId).emit("activeManagersUpdate", connectionSnapshot);
+}
+
+function removeRoomConnection(socket) {
+  const { roomId, teamName } = socket;
+  if (!roomId || !teamName) return;
+  roomConnections.leave(roomId, teamName, socket.id);
+  publishRoomConnections(roomId);
+  socket.leave(roomId);
+  socket.roomId = undefined;
+  socket.teamName = undefined;
+};
 
 function stopServerTimer(roomId) {
   if (activeIntervals[roomId]) {
@@ -82,15 +105,27 @@ function startServerTimer(roomId) {
 io.on("connection", (socket) => {
   console.log("Player connected via Socket:", socket.id);
 
-  socket.on("joinRoom", (data, callback) => {
-    const roomId = typeof data === "string" ? data : data.roomId;
-    const teamName = data?.teamName || "None";
-    const isHost = data?.isHost || false; 
+  socket.on("joinRoom", async (data, callback) => {
+    const roomId = String(typeof data === "string" ? data : data?.roomId || "").trim().toUpperCase();
+    const teamName = String(data?.teamName || "").trim().toUpperCase();
+    const managerName = String(data?.managerName || "").trim();
+    const token = String(data?.sessionToken || "");
+    const membership = await isValidRoomSession(roomId, teamName, managerName, token).catch(() => null);
+    if (!membership) {
+      const error = { success: false, message: "A valid room session is required to join live updates." };
+      if (typeof callback === "function") callback(error);
+      socket.emit("roomAccessDenied", error);
+      return;
+    }
+    removeRoomConnection(socket);
+    const isHost = membership.userType === "HOST";
 
     socket.join(roomId);
     socket.roomId = roomId;
     socket.teamName = teamName;
     socket.isHost = isHost;
+    socket.managerName = membership.managerName;
+    socket.userType = membership.userType;
 
     if (!roomStates[roomId]) {
       roomStates[roomId] = { 
@@ -115,19 +150,14 @@ io.on("connection", (socket) => {
       roomStates[roomId].hostOnline = true;
     }
 
-    if (teamName && teamName !== "None" && !roomStates[roomId].connectedManagers.includes(teamName)) {
-      roomStates[roomId].connectedManagers.push(teamName);
-    }
-
-    io.to(roomId).emit("activeManagersUpdate", {
-      count: roomStates[roomId].connectedManagers.length,
-      connectedList: roomStates[roomId].connectedManagers,
-      hostOnline: roomStates[roomId].hostOnline 
-    });
+    // Keep a distinct socket set per franchise. An old socket disconnecting
+    // after reconnection must not mark the new connection offline.
+    roomConnections.join(roomId, teamName, membership.userType, socket.id);
+    publishRoomConnections(roomId);
 
     Promise.all([
       SoldPlayer.countDocuments({ roomId }),
-      UnsoldPlayer.distinct("name", { roomId }).then(names => names.filter(Boolean).length)
+      UnsoldPlayer.countDocuments({ roomId, recalled: { $ne: true } })
     ]).then(([soldCount, unsoldCount]) => {
       const room = roomStates[roomId];
       if (!room) return;
@@ -250,7 +280,7 @@ io.on("connection", (socket) => {
       // from this socket event (which may be retried or emitted more than once).
       Promise.all([
         SoldPlayer.countDocuments({ roomId }),
-        UnsoldPlayer.distinct("name", { roomId }).then(names => names.filter(Boolean).length)
+        UnsoldPlayer.countDocuments({ roomId, recalled: { $ne: true } })
       ]).then(([soldCount, unsoldCount]) => {
         const room = roomStates[roomId];
         if (!room) return;
@@ -273,20 +303,7 @@ io.on("connection", (socket) => {
   });
 
   socket.on("disconnect", () => {
-    const { roomId, teamName, isHost } = socket;
-    if (roomId && roomStates[roomId]) {
-      roomStates[roomId].connectedManagers = roomStates[roomId].connectedManagers.filter(t => t !== teamName);
-      
-      if (isHost) {
-        roomStates[roomId].hostOnline = false;
-      }
-      
-      io.to(roomId).emit("activeManagersUpdate", {
-        count: roomStates[roomId].connectedManagers.length,
-        connectedList: roomStates[roomId].connectedManagers,
-        hostOnline: roomStates[roomId].hostOnline
-      });
-    }
+    removeRoomConnection(socket);
     console.log("Player disconnected:", socket.id);
   });
 });

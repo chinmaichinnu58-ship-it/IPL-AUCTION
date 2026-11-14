@@ -1,0 +1,5 @@
+:root { --ui-focus:#b9f66a; --ui-focus-ring:0 0 0 3px rgba(185,246,106,.24); }
+button,a,input,select,summary{-webkit-tap-highlight-color:transparent}button,select,input{font:inherit}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--ui-focus);outline-offset:3px;box-shadow:var(--ui-focus-ring)}
+.ax-screen button,.trade-window-page button,.xi-broadcast button,.teamhq-page button,.retention-page button,.fx-dashboard button,.ac-dashboard button{touch-action:manipulation}.trade-window-page img,.xi-broadcast img,.teamhq-page img,.fx-dashboard img,.ac-dashboard img{max-width:100%}
+@media(max-width:760px){.v2-room-nav{padding-bottom:env(safe-area-inset-bottom)}.trade-window-page,.xi-broadcast,.teamhq-page,.retention-page{overflow-x:clip}.trade-window-page button,.xi-broadcast button,.teamhq-page button,.fx-dashboard button,.ac-dashboard button{min-height:36px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}

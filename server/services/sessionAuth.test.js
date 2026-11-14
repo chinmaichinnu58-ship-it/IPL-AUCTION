@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 const require = createRequire(import.meta.url);
 const AuctionRoom = require("../models/AuctionRoom.js");
-const { createRoomSessionMiddleware, hashSessionToken } = require("./sessionAuth.js");
+const { createRoomSessionMiddleware, findRoomSessionMembership, hashSessionToken } = require("./sessionAuth.js");
 
 function response() {
   return { statusCode: 200, body: null, status(code) { this.statusCode = code; return this; }, json(body) { this.body = body; return this; } };
@@ -34,5 +34,13 @@ describe("host-protected AI lobby actions", () => {
     await middleware(req, res, () => { nextCalled = true; });
     expect(nextCalled).toBe(false);
     expect(res.statusCode).toBe(403);
+  });
+
+  it("restores a participant from the bearer session token when local identity fields are missing", async () => {
+    const token = "participant-session-token";
+    vi.spyOn(AuctionRoom, "findOne").mockReturnValue({ lean: async () => ({ teams: [{ teamName: "MI", userId: "Manager", userType: "MANAGER", sessionToken: hashSessionToken(token) }] }) });
+    await expect(findRoomSessionMembership("R123", token)).resolves.toEqual({
+      teamName: "MI", managerName: "Manager", userType: "MANAGER"
+    });
   });
 });

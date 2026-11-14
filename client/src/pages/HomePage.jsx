@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import api from "../services/api";
 import socket from "../services/socket";
+import { applyRoomSession, saveRoomSession } from '../services/roomSession';
 import "./HomePage.css";
 
 // chant: only verified franchise chants are listed (user-supplied, plus KKR's official
@@ -445,6 +446,7 @@ function HomePage({
       sessionStorage.setItem("ipl_user_team", userTeam);
       sessionStorage.setItem("ipl_manager_name", cleanName);
       sessionStorage.setItem("ipl_is_host", "true");
+      applyRoomSession(saveRoomSession({ roomCode: createdRoom, teamCode: userTeam, managerName: cleanName, sessionToken: response.data.sessionToken, isHost: true }));
       saveManagerIdentity(createdRoom, userTeam);
       socket.emit("triggerBanner", {
         roomId: createdRoom,
@@ -481,6 +483,7 @@ function HomePage({
       sessionStorage.setItem("ipl_user_team", userTeam);
       sessionStorage.setItem("ipl_manager_name", cleanName);
       sessionStorage.setItem("ipl_is_host", "false");
+      applyRoomSession(saveRoomSession({ roomCode: formattedCode, teamCode: userTeam, managerName: cleanName, sessionToken: claimRes.data.sessionToken }));
       socket.emit("triggerBanner", {
         roomId: formattedCode,
         syncManager: { teamCode: userTeam, managerName: cleanName }

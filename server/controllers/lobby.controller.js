@@ -7,6 +7,8 @@ const AuctionState = require('../models/AuctionState');
 const { TEAM_STRATEGIES, PROFILES, assessFranchise } = require('../services/aiAuctionManager');
 const { buildAssignmentFilter, buildAssignmentPipeline } = require('../services/aiBotAssignment');
 const { resolveEdition: getEdition, EDITIONS } = require('../services/auctionEdition');
+const { isValidRoomSession, findRoomSessionMembership } = require('../services/sessionAuth');
+const { countHumanParticipants } = require('../services/roomParticipants');
 
 exports.getLobby = async (req, res) => {
   try {
@@ -32,9 +34,18 @@ exports.getLobby = async (req, res) => {
         purse: team?.purse || 0
       };
     });
+    const token = req.get('x-session-token');
+    const membership = await isValidRoomSession(
+      roomId,
+      String(req.get('x-team-name') || '').trim().toUpperCase(),
+      String(req.get('x-manager-name') || '').trim(),
+      token
+    ) || await findRoomSessionMembership(roomId, token);
+    const humanParticipantCount = countHumanParticipants(room.teams || []);
     return res.json({
       success: true,
-      room: { roomId, roomName: room.roomName, auctionType: room.auctionType, edition: resolveEdition(room), retentionMode: room.retentionMode, host: room.host, status: room.auctionStatus, aiAssignmentsLocked: Boolean(room.aiAssignmentsLocked) },
+      room: { roomId, roomName: room.roomName, auctionType: room.auctionType, edition: resolveEdition(room), retentionMode: room.retentionMode, host: room.host, status: room.auctionStatus, aiAssignmentsLocked: Boolean(room.aiAssignmentsLocked), participantCount: humanParticipantCount, participantCapacity: (room.teams || []).length },
+      membership: membership ? { teamCode: membership.teamName, managerName: membership.managerName, userType: membership.userType } : null,
       teams: participants
     });
   } catch (_error) {

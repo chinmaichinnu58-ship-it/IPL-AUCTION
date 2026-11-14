@@ -4,6 +4,7 @@ import { BrowserRouter, Link, Route, Routes, useLocation, useNavigate, useParams
 import { ArrowLeftRight, Gavel, Shield, Swords, Users } from 'lucide-react';
 import api from './services/api';
 import { getInviteDestination } from './services/roomInvite';
+import { applyRoomSession, getRoomSession, saveRoomSession } from './services/roomSession';
 const AuctionPage = lazy(() => import('./pages/AuctionPage'));
 const HomePage = lazy(() => import('./pages/HomePage'));
 const LobbyEntryPage = lazy(() => import('./pages/LobbyEntryPage'));
@@ -17,6 +18,7 @@ import './App.css';
 import './VisualRefresh.css';
 import './ArenaProOverrides.css';
 import './ArenaFinal2026.css';
+import './ProductPolish.css';
 
 function safeRead(key, fallback = '') {
   try { return sessionStorage.getItem(key) || fallback; } catch { return fallback; }
@@ -42,13 +44,15 @@ function RoomRoute({ type, userTeam, isHost, setRoomCode, setUserTeam, setIsHost
   const { roomId = '' } = useParams();
   const navigate = useNavigate();
   const roomCode = roomId.toUpperCase();
-  const sameSession = safeRead('ipl_room_code').toUpperCase() === roomCode && Boolean(safeRead('ipl_session_token')) && Boolean(safeRead('ipl_user_team'));
-  const team = safeRead('ipl_user_team', userTeam);
-  const host = safeRead('ipl_is_host') === 'true' || isHost;
+  const persistedSession = getRoomSession(roomCode);
+  const sameSession = Boolean(persistedSession) || (safeRead('ipl_room_code').toUpperCase() === roomCode && Boolean(safeRead('ipl_session_token')) && Boolean(safeRead('ipl_user_team')));
+  const team = persistedSession?.teamCode || safeRead('ipl_user_team', userTeam);
+  const host = Boolean(persistedSession?.isHost) || safeRead('ipl_is_host') === 'true' || isHost;
   const [inviteRoomMode, setInviteRoomMode] = useState('checking');
   const [roomConfig, setRoomConfig] = useState(null);
 
   useEffect(() => { setRoomCode(roomCode); }, [roomCode, setRoomCode]);
+  useEffect(() => { if (persistedSession) applyRoomSession(persistedSession); }, [persistedSession]);
 
   useEffect(() => {
     let live = true;
@@ -70,7 +74,17 @@ function RoomRoute({ type, userTeam, isHost, setRoomCode, setUserTeam, setIsHost
     if (type === 'lobby' && inviteRoomMode === 'retention') {
       navigate(`/retention/${encodeURIComponent(roomCode)}`, { replace: true });
     }
+    if (type === 'lobby' && inviteRoomMode === 'auction') {
+      navigate(`/auction/${encodeURIComponent(roomCode)}`, { replace: true });
+    }
   }, [inviteRoomMode, navigate, roomCode, type]);
+
+  useEffect(() => {
+    if (!sameSession || !roomConfig || type === 'auction') return;
+    if (roomConfig.status === 'IN_PROGRESS' || roomConfig.status === 'EXIT_PROCESSING' || roomConfig.status === 'COMPLETED') {
+      navigate(`/auction/${encodeURIComponent(roomCode)}`, { replace: true });
+    }
+  }, [navigate, roomCode, roomConfig, sameSession, type]);
 
   const go = (next) => {
     setScreen(next);
@@ -81,16 +95,18 @@ function RoomRoute({ type, userTeam, isHost, setRoomCode, setUserTeam, setIsHost
     const next = joined?.auctionType === 'mega' && joined?.retentionMode === 'CUSTOM_2024' && !joined?.retentionFinalized
       ? 'retention'
       : 'lobby';
+    const roomSession = saveRoomSession({ roomCode, teamCode: joined.teamCode, managerName: joined.managerName, sessionToken: joined.sessionToken || persistedSession?.sessionToken, userType: joined.userType, isHost: joined.isHost });
+    applyRoomSession(roomSession);
     setRoomCode(roomCode);
     setUserTeam(joined.teamCode);
-    setIsHost(false);
+    setIsHost(Boolean(joined?.userType === 'HOST' || joined?.isHost));
     setScreen(next);
     navigate(routeFor(next, roomCode), { replace: true });
   };
 
   // Check the database-backed mode before rendering the lobby route. The claim
   // screen remains the only path into the room for managers without a session.
-  if (type === 'lobby' && (inviteRoomMode === 'checking' || inviteRoomMode === 'retention')) {
+  if (type === 'lobby' && (inviteRoomMode === 'checking' || inviteRoomMode === 'retention' || inviteRoomMode === 'auction')) {
     return <div className="v2-loading" role="status">Checking room invitation…</div>;
   }
   if (!sameSession) return <LobbyEntryPage roomCode={roomCode} onJoined={onJoined} />;

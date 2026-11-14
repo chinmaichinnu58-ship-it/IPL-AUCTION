@@ -43,8 +43,8 @@ const SoldPlayerSchema = new mongoose.Schema({
 });
 
 SoldPlayerSchema.index(
-  { roomId: 1, playerName: 1 },
-  { unique: true }
+  { roomId: 1, catalogId: 1 },
+  { unique: true, partialFilterExpression: { catalogId: { $type: "number" } } }
 );
 
 module.exports = mongoose.model("SoldPlayer", SoldPlayerSchema);

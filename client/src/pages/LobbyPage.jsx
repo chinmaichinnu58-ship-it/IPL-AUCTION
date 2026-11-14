@@ -217,6 +217,13 @@ function LobbyPage({ roomCode, userTeam, isHost, onStartAuction, onGoToRetention
   const [lobbySnapshot, setLobbySnapshot] = useState({ teams: [] });
   const [showFillBots, setShowFillBots] = useState(false);
   const [isFillingBots, setIsFillingBots] = useState(false);
+  const [welcomeBack, setWelcomeBack] = useState(() => {
+    try {
+      const message = sessionStorage.getItem('ipl_room_welcome') || '';
+      sessionStorage.removeItem('ipl_room_welcome');
+      return message;
+    } catch { return ''; }
+  });
 
   const [socketOnline, setSocketOnline] = useState(!!socket.connected);
   const chatListRef = useRef(null);
@@ -270,7 +277,11 @@ function LobbyPage({ roomCode, userTeam, isHost, onStartAuction, onGoToRetention
     refreshLobbySnapshot();
     const refresh = () => refreshLobbySnapshot();
     socket.on("aiBotAssignmentsUpdated", refresh);
-    return () => socket.off("aiBotAssignmentsUpdated", refresh);
+    socket.on("roomParticipantsUpdated", refresh);
+    return () => {
+      socket.off("aiBotAssignmentsUpdated", refresh);
+      socket.off("roomParticipantsUpdated", refresh);
+    };
   }, [refreshLobbySnapshot]);
 
   const handleFillBots = async () => {
@@ -579,8 +590,9 @@ function LobbyPage({ roomCode, userTeam, isHost, onStartAuction, onGoToRetention
               <strong>{roomCode || "----"}</strong>
             </span>
             <span className="lb-chip">
-              <strong>{connectedTeams.length}/10</strong> managers connected
+              <strong>{lobbySnapshot.room ? lobbySnapshot.room.participantCount : "…"}/{lobbySnapshot.room?.participantCapacity || 10}</strong> participants joined
             </span>
+            <span className="lb-chip"><strong>{connectedTeams.length}</strong> managers online</span>
             <span className={`lb-chip lb-chip-online ${socketOnline ? "" : "is-off"}`}>
               <span className="lb-dot" />
               {socketOnline ? "Online" : "Reconnecting…"}
@@ -612,6 +624,7 @@ function LobbyPage({ roomCode, userTeam, isHost, onStartAuction, onGoToRetention
             )}
           </div>
           {lobbyError && <p className="lb-error" role="alert">{lobbyError}</p>}
+          {welcomeBack && <p className="lb-welcome" role="status">{welcomeBack}<button type="button" aria-label="Dismiss welcome message" onClick={() => setWelcomeBack('')}>×</button></p>}
         </header>
 
         {showFillBots && isHost && (
@@ -720,7 +733,7 @@ function LobbyPage({ roomCode, userTeam, isHost, onStartAuction, onGoToRetention
           <section className="lb-card lb-activity">
             <div className="lb-tabs" role="tablist">
               {[
-                ["managers", <>Managers <span className="lb-tab-badge">{connectedTeams.length}/10</span></>],
+                ["managers", <>Online <span className="lb-tab-badge">{connectedTeams.length}/10</span></>],
                 ["feed", "Room Chat"],
                 ["settings", "Rules"]
               ].map(([id, label]) => (
