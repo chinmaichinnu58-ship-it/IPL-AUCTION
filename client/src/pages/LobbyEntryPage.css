@@ -38,3 +38,8 @@
 .spin{animation:entry-spin 1s linear infinite}
 @keyframes entry-spin{to{transform:rotate(360deg)}}
 @media(max-width:600px){.lobby-entry{padding:18px 12px}.entry-team-grid{grid-template-columns:1fr}.entry-team i{font-size:7px}.entry-room-summary{align-items:flex-start;flex-direction:column}.entry-host-mark{width:48px;height:48px}.entry-eyebrow{flex-wrap:wrap;font-size:9px}}
+
+/* Shared HOME button placement */
+.lobby-entry{padding-top:76px}
+.lobby-entry-topnav{position:absolute;top:18px;left:clamp(14px,3vw,28px);z-index:3;display:flex;align-items:center}
+@media(max-width:600px){.lobby-entry{padding-top:66px}.lobby-entry-topnav{top:14px;left:12px}}

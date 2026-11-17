@@ -4,8 +4,9 @@ import socket from "../services/socket";
 import { getRoomInviteUrl } from "../services/roomInvite";
 import completeSquads from "../retention/ipl2024/completeSquads.json";
 import retainedPlayersJson from "../retainedPlayers.json";
+import usePlayerRatings from "../hooks/usePlayerRatings";
 import "./RetentionPage.css";
-import "./RetentionDraftRoom.css";
+import HomeButton from "../components/navigation/HomeButton";
 
 const ALL_IPL_TEAMS = [
   { code: "CSK", name: "Chennai", full: "Chennai Super Kings", chant: "WHISTLE PODU", color: "#F5A623", logo: "/logos/csk.png" },
@@ -49,7 +50,7 @@ const MAX_UNCAPPED_INDIAN = 2;
 const formatCr = (rupees) => `₹${((Number(rupees) || 0) / 10000000).toFixed(2)} Cr`;
 
 /* ==========================================================================
-   RESILIENT LOGO COMPONENT — NO TEXT OVERLAP, CLEAN FALLBACK
+   TEAM LOGO — local asset first, remote fallback, then team-colour monogram
    ========================================================================== */
 function TeamLogo({ code, size = 48, className = "" }) {
   const [failed, setFailed] = useState(false);
@@ -58,32 +59,13 @@ function TeamLogo({ code, size = 48, className = "" }) {
 
   return (
     <div
-      className={`ret-team-logo-frame ${className}`}
-      style={{
-        width: size,
-        height: size,
-        minWidth: size,
-        minHeight: size,
-        borderRadius: size > 44 ? 14 : 9,
-        background: failed ? meta.color : "rgba(255, 255, 255, 0.05)",
-        border: "1px solid rgba(255, 255, 255, 0.12)",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        overflow: "hidden",
-        flexShrink: 0
-      }}
+      className={`rp-logo ${failed ? "is-fallback" : ""} ${className}`}
+      style={{ "--rp-logo-size": `${size}px`, "--rp-logo-color": meta.color }}
     >
       {!failed ? (
         <img
           src={localSrc}
-          alt={code}
-          style={{
-            width: "82%",
-            height: "82%",
-            objectFit: "contain",
-            display: "block"
-          }}
+          alt={`${meta.full || code} logo`}
           onError={(e) => {
             if (REMOTE_LOGOS[code] && e.target.src !== REMOTE_LOGOS[code]) {
               e.target.src = REMOTE_LOGOS[code];
@@ -93,17 +75,17 @@ function TeamLogo({ code, size = 48, className = "" }) {
           }}
         />
       ) : (
-        <span style={{ fontWeight: 900, fontSize: Math.max(10, Math.round(size * 0.32)), color: "#FFFFFF" }}>
-          {code}
-        </span>
+        <span>{code}</span>
       )}
     </div>
   );
 }
 
 /* ==========================================================================
-   RESILIENT PLAYER AVATAR — RELIABLE HEADSHOT OR STYLISH INITIALS
+   PLAYER AVATAR — headshot or deterministic initials
    ========================================================================== */
+const AVATAR_TONES = ["#2B4C9B", "#1F6F5C", "#8A4B1C", "#5B3A8C", "#8C2F55", "#1E5F74"];
+
 function PlayerAvatar({ name, photoUrl, size = 44, className = "" }) {
   const [failed, setFailed] = useState(false);
   useEffect(() => { setFailed(false); }, [photoUrl, name]);
@@ -116,70 +98,58 @@ function PlayerAvatar({ name, photoUrl, size = 44, className = "" }) {
     .join("")
     .toUpperCase() || "PL";
 
-  // Deterministic gradient from name
-  const getGradient = (str) => {
+  const tone = (() => {
+    const str = name || "P";
     let hash = 0;
     for (let i = 0; i < str.length; i++) hash = str.charCodeAt(i) + ((hash << 5) - hash);
-    const hues = [
-      "linear-gradient(135deg, #1E3A8A, #3B82F6)",
-      "linear-gradient(135deg, #065F46, #10B981)",
-      "linear-gradient(135deg, #7C2D12, #F97316)",
-      "linear-gradient(135deg, #581C87, #8B5CF6)",
-      "linear-gradient(135deg, #831843, #EC4899)",
-      "linear-gradient(135deg, #164E63, #06B6D4)"
-    ];
-    return hues[Math.abs(hash) % hues.length];
-  };
+    return AVATAR_TONES[Math.abs(hash) % AVATAR_TONES.length];
+  })();
 
   const srcToTry = photoUrl || localSrc;
+  const showImage = !failed && srcToTry;
 
   return (
     <div
-      className={`ret-player-avatar ${className}`}
-      style={{
-        width: size,
-        height: size,
-        minWidth: size,
-        minHeight: size,
-        borderRadius: "50%",
-        overflow: "hidden",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        background: failed || !srcToTry ? getGradient(name || "P") : "rgba(255, 255, 255, 0.08)",
-        border: "1.5px solid rgba(255, 255, 255, 0.14)",
-        boxShadow: "0 2px 8px rgba(0, 0, 0, 0.35)",
-        flexShrink: 0
-      }}
+      className={`rp-avatar ${showImage ? "" : "is-initials"} ${className}`}
+      style={{ "--rp-avatar-size": `${size}px`, "--rp-avatar-tone": tone }}
     >
-      {!failed && srcToTry ? (
-        <img
-          src={srcToTry}
-          alt={name}
-          style={{
-            width: "100%",
-            height: "100%",
-            objectFit: "cover",
-            display: "block"
-          }}
-          onError={() => setFailed(true)}
-        />
+      {showImage ? (
+        <img src={srcToTry} alt={name} loading="lazy" onError={() => setFailed(true)} />
       ) : (
-        <span
-          style={{
-            fontFamily: "'Space Grotesk', sans-serif",
-            fontWeight: 800,
-            fontSize: Math.max(10, Math.round(size * 0.34)),
-            color: "#FFFFFF",
-            letterSpacing: "0.04em"
-          }}
-        >
-          {initial}
-        </span>
+        <span>{initial}</span>
       )}
     </div>
   );
 }
+
+/* Rating badge — colour tier only; the value comes from usePlayerRatings. */
+function RatingBadge({ value }) {
+  const n = value == null ? null : Math.round(value);
+  const tier = n == null ? "is-none" : n >= 85 ? "is-elite" : n >= 75 ? "is-strong" : "is-standard";
+  return (
+    <span className={`rp-rating ${tier}`} title="Player rating">
+      <strong>{n == null ? "—" : n}</strong>
+      <small>OVR</small>
+    </span>
+  );
+}
+
+const roleShort = (role) => {
+  const r = String(role || "").toUpperCase();
+  if (r.includes("KEEP") || r === "WK") return "WK";
+  if (r.includes("ROUND")) return "AR";
+  if (r.includes("BOWL")) return "BOWL";
+  if (r.includes("BAT")) return "BAT";
+  return r.slice(0, 4) || "—";
+};
+
+const ROLE_FILTERS = [
+  { key: "ALL", label: "All" },
+  { key: "BATTER", label: "Batters" },
+  { key: "BOWLER", label: "Bowlers" },
+  { key: "ALL-ROUNDER", label: "All-rounders" },
+  { key: "WICKETKEEPER", label: "Keepers" }
+];
 
 const getSimulatorRtmCards = (count) => {
   const n = Math.max(0, Number(count) || 0);
@@ -191,7 +161,7 @@ const getSimulatorRtmCards = (count) => {
 /* ==========================================================================
    MAIN COMPONENT: RETENTION COMMAND CENTRE (FULL SCREEN VERTICAL EXPERIENCE)
    ========================================================================== */
-function RetentionPage({ roomCode, userTeam = "RCB", isHost = false, edition, onBackToLobby, onStartAuction }) {
+function RetentionPage({ roomCode, userTeam = "RCB", isHost = false, edition, onBackToLobby, onStartAuction, onGoHome }) {
   const myManagerName = (() => {
     try {
       return localStorage.getItem("ipl_manager_name") || "Manager";
@@ -729,6 +699,8 @@ function RetentionPage({ roomCode, userTeam = "RCB", isHost = false, edition, on
   const availableRtmCards = isCustomMode
     ? liveBudgetCalculation.rtmCards
     : (currentTeamStatus?.rtmCardsRemaining ?? officialRtmCards);
+  const { ratingFor } = usePlayerRatings([...availableRoster, ...officialTeamRetentions]);
+  const overallFor = (player) => ratingFor(player)?.ratings?.overall;
 
   if (lobbyData?.edition === "2026-mini" || edition === "2026-mini") {
     const franchiseRows = ALL_IPL_TEAMS.map(meta => ({
@@ -737,33 +709,87 @@ function RetentionPage({ roomCode, userTeam = "RCB", isHost = false, edition, on
     }));
     const totalRetained = franchiseRows.reduce((sum, row) => sum + (row.team.retainedPlayers?.length || 0), 0);
     return (
-      <div className="ret-draft-page" style={{ "--team-accent": teamMeta.color }}>
-        <header className="draft-topbar">
-          <div className="draft-topbar-main">
-            <button type="button" className="draft-back" onClick={onBackToLobby}>← <span>Back to Lobby</span></button>
-            <h1>IPL 2026 Retained Rosters</h1>
-            <span className="draft-format">MINI AUCTION · SOURCE DATA</span>
+      <div className="rp" style={{ "--team-accent": teamMeta.color }}>
+        <nav className="rp-nav" aria-label="Main navigation">
+          <span className="rp-brand">
+            <span className="rp-brand__mark">IPL</span>
+            <span className="rp-brand__name">Auction Simulator</span>
+          </span>
+          <div className="rp-nav__links">
+            <HomeButton onHome={onGoHome} className="rp-nav__link rp-home" />
+            <button type="button" className="rp-nav__link" onClick={onBackToLobby}>
+              <span aria-hidden="true">←</span> Back to Lobby
+            </button>
           </div>
-          <div className="draft-topbar-tools"><div className="draft-room-code"><span>ROOM</span><strong>{roomCode || "------"}</strong></div></div>
+          <span className="rp-nav__live is-on">
+            <span className="rp-live-dot" aria-hidden="true" />
+            Retained rosters
+          </span>
+        </nav>
+        <header className="rp-bar">
+          <div className="rp-bar__title">
+            <span className="rp-eyebrow">Mini auction · Source data</span>
+            <h1>IPL 2026 Retained Rosters</h1>
+          </div>
+          <div className="rp-bar__tools">
+            <div className="rp-room">
+              <span className="rp-room__label">Room</span>
+              <strong className="rp-room__code">{roomCode || "------"}</strong>
+            </div>
+          </div>
         </header>
-        <main className="draft-main">
-          <section className="draft-team-strip">
-            <div className="draft-team-identity"><TeamLogo code={teamMeta.code} size={54}/><div><span className="draft-eyebrow">SUPPLIED RETENTION LIST</span><h2>{totalRetained} listed players</h2><span className="draft-manager">Salary amounts shown as supplied, in INR crore</span></div></div>
-            <div className="draft-team-metrics"><div><span>FRANCHISES</span><strong>{franchiseRows.length}</strong></div><div><span>RETAINED PLAYERS</span><strong>{totalRetained}</strong></div><div><span>STARTING PURSE</span><strong>₹125 Cr</strong></div><div><span>RTM RULE</span><strong>Not enabled</strong></div></div>
+
+        <main className="rp-main">
+          <section className="rp-franchise">
+            <div className="rp-franchise__id">
+              <TeamLogo code={teamMeta.code} size={64} className="rp-franchise__logo" />
+              <div className="rp-franchise__text">
+                <span className="rp-eyebrow">Supplied retention list</span>
+                <h2>{totalRetained} listed players</h2>
+                <p className="rp-franchise__meta">Salary amounts shown as supplied, in INR crore</p>
+              </div>
+            </div>
+            <dl className="rp-metrics">
+              <div className="rp-metric"><dt>Franchises</dt><dd>{franchiseRows.length}</dd></div>
+              <div className="rp-metric"><dt>Retained players</dt><dd>{totalRetained}</dd></div>
+              <div className="rp-metric"><dt>Starting purse</dt><dd>₹125 Cr</dd></div>
+              <div className="rp-metric"><dt>RTM rule</dt><dd className="rp-metric__small">Not enabled</dd></div>
+            </dl>
           </section>
-          {loading ? <div className="draft-loading" role="status">Loading retained rosters…</div> : (
-            <div className="draft-franchise-list">
+
+          {loading ? (
+            <div className="rp-loading" role="status"><span className="rp-spinner" aria-hidden="true" />Loading retained rosters…</div>
+          ) : (
+            <div className="rp-mini-grid">
               {franchiseRows.map(({ meta, team }) => (
-                <section key={meta.code} className="draft-panel" style={{ marginBottom: 16 }}>
-                  <div className="draft-panel-heading"><div><span className="draft-eyebrow">{meta.code}</span><h2>{meta.full}</h2></div><span className="draft-count">{team.retainedPlayers?.length || 0} retained</span></div>
-                  <div className="draft-slot-summary"><div><span>Retained salaries</span><strong>{formatCr(team.retainedSalaryTotalRupees)}</strong></div><div><span>Remaining purse</span><strong>{formatCr(team.remainingPurse)}</strong></div></div>
-                  <div className="draft-player-list draft-official-list">
+                <section key={meta.code} className="rp-panel rp-mini-team" style={{ "--team-accent": meta.color }}>
+                  <header className="rp-panel__head">
+                    <div className="rp-panel__title">
+                      <TeamLogo code={meta.code} size={40} />
+                      <div>
+                        <span className="rp-eyebrow">{meta.code}</span>
+                        <h2>{meta.full}</h2>
+                      </div>
+                    </div>
+                    <span className="rp-count">{team.retainedPlayers?.length || 0} retained</span>
+                  </header>
+                  <div className="rp-summary">
+                    <div><span>Retained salaries</span><strong>{formatCr(team.retainedSalaryTotalRupees)}</strong></div>
+                    <div><span>Remaining purse</span><strong>{formatCr(team.remainingPurse)}</strong></div>
+                  </div>
+                  <div className="rp-mini-list">
                     {(team.retainedPlayers || []).map(player => (
-                      <article key={`${meta.code}-${player.playerName}`} className="draft-player-row">
-                        <PlayerAvatar name={player.playerName} size={38}/>
-                        <div className="draft-player-details"><strong>{player.playerName}</strong><div className="draft-player-meta"><span>{player.role}</span></div></div>
-                        <div className="draft-player-price"><span>SUPPLIED SALARY</span><strong>₹{Number(player.salaryCrores).toFixed(2)} Cr</strong></div>
-                        <span className="draft-retained-mark">Listed</span>
+                      <article key={`${meta.code}-${player.playerName}`} className="rp-mini-row">
+                        <PlayerAvatar name={player.playerName} size={34} />
+                        <div className="rp-player__id">
+                          <strong>{player.playerName}</strong>
+                          <span>{player.role}</span>
+                        </div>
+                        <div className="rp-price">
+                          <span>Salary</span>
+                          <strong>₹{Number(player.salaryCrores).toFixed(2)} Cr</strong>
+                        </div>
+                        <RatingBadge value={overallFor(player)} />
                       </article>
                     ))}
                   </div>
@@ -771,47 +797,72 @@ function RetentionPage({ roomCode, userTeam = "RCB", isHost = false, edition, on
               ))}
             </div>
           )}
-          <div className="draft-toast is-notice" role="note">Each team starts with ₹125 Cr. Its supplied retained-player salaries are deducted from its purse. No 2026 RTM cards are enabled.</div>
+          <div className="rp-toast is-info" role="note">Each team starts with ₹125 Cr. Its supplied retained-player salaries are deducted from its purse. No 2026 RTM cards are enabled.</div>
         </main>
       </div>
     );
   }
 
+  const auctionLabel = String(lobbyData?.auctionType || "MEGA AUCTION").replaceAll("_", " ");
+  const purseUsedPct = Math.min(100, Math.max(0, (retentionExpenditure / STARTING_PURSE) * 100));
+  const confirmPct = Math.min(100, (totalConfirmed / 10) * 100);
+
   return (
-    <div className="ret-draft-page" style={{ "--team-accent": teamMeta.color }}>
-      <header className="draft-topbar">
-        <div className="draft-topbar-main">
-          <button type="button" className="draft-back" onClick={onBackToLobby}>← <span>Back to Lobby</span></button>
-          <h1>Franchise Retention</h1>
-          <span className="draft-format">{String(lobbyData?.auctionType || "MEGA AUCTION").replaceAll("_", " ").toUpperCase()}</span>
+    <div className="rp" style={{ "--team-accent": teamMeta.color }}>
+      {/* App navigation (same as homepage) followed by the retention header — both in normal flow, so nothing overlaps. */}
+      <nav className="rp-nav" aria-label="Main navigation">
+        <span className="rp-brand">
+          <span className="rp-brand__mark">IPL</span>
+          <span className="rp-brand__name">Auction Simulator</span>
+        </span>
+        <div className="rp-nav__links">
+          <HomeButton onHome={onGoHome} className="rp-nav__link rp-home" />
+          <button type="button" className="rp-nav__link" onClick={onBackToLobby}>
+            <span aria-hidden="true">←</span> Back to Lobby
+          </button>
         </div>
-        <div className="draft-topbar-tools">
-          <div className="draft-room-code">
-            <span>ROOM</span>
-            <strong>{roomCode || "------"}</strong>
-            <button type="button" onClick={handleCopyCode}>{copyState}</button>
+        <span className="rp-nav__live is-on">
+          <span className="rp-live-dot" aria-hidden="true" />
+          Retention phase
+        </span>
+      </nav>
+
+      <header className="rp-bar">
+        <div className="rp-bar__title">
+          <span className="rp-eyebrow">{auctionLabel}</span>
+          <h1>Franchise Retention</h1>
+        </div>
+
+        <div className="rp-bar__tools">
+          <div className="rp-room">
+            <span className="rp-room__label">Room</span>
+            <strong className="rp-room__code">{roomCode || "------"}</strong>
+            <button type="button" className="rp-room__copy" onClick={handleCopyCode}>{copyState}</button>
           </div>
+
           {isCustomMode && (
-            <div className="draft-room-invite">
-              <span>SHARE ROOM</span>
-              <button type="button" className="draft-secondary-action" onClick={handleCopyInvite} aria-live="polite">
-                {inviteCopyState}
-              </button>
-            </div>
+            <button type="button" className="rp-btn rp-btn--outline" onClick={handleCopyInvite} aria-live="polite">
+              {inviteCopyState}
+            </button>
           )}
-          <div className="draft-progress" aria-label={`${totalConfirmed} of 10 franchises confirmed`}>
-            <div className="draft-progress-label"><span>CONFIRMATIONS</span><strong>{totalConfirmed}<i>/10</i></strong></div>
-            <span className="draft-progress-track"><i style={{ width: `${Math.min(100, (totalConfirmed / 10) * 100)}%` }} /></span>
+
+          <div className="rp-confirms" aria-label={`${totalConfirmed} of 10 franchises confirmed`}>
+            <div className="rp-confirms__label">
+              <span>Confirmed</span>
+              <strong>{totalConfirmed}<i>/10</i></strong>
+            </div>
+            <span className="rp-confirms__track"><i style={{ width: `${confirmPct}%` }} /></span>
           </div>
+
           {isHost && !isAllConfirmed && (
-            <button type="button" className="draft-secondary-action" onClick={handleAutoConfirmUnclaimed} disabled={confirming}>
+            <button type="button" className="rp-btn rp-btn--outline" onClick={handleAutoConfirmUnclaimed} disabled={confirming}>
               {confirming ? "Confirming…" : "Auto-confirm unclaimed"}
             </button>
           )}
           {isHost && (
             <button
               type="button"
-              className="draft-launch-action"
+              className="rp-btn rp-btn--primary"
               onClick={handleFinalizeRetention}
               disabled={!isAllConfirmed || finalizing}
               title={isAllConfirmed ? "Lock retentions and launch Mega Auction" : "Requires all 10 franchises confirmed"}
@@ -822,189 +873,264 @@ function RetentionPage({ roomCode, userTeam = "RCB", isHost = false, edition, on
         </div>
       </header>
 
-      {notice && <div className="draft-toast is-notice" role="status">✓ {notice}</div>}
-      {error && <div className="draft-toast is-error" role="alert">{error}</div>}
+      <main className="rp-main">
+        {(notice || error) && (
+          <div className="rp-toasts">
+            {notice && <div className="rp-toast is-success" role="status">✓ {notice}</div>}
+            {error && <div className="rp-toast is-error" role="alert">{error}</div>}
+          </div>
+        )}
 
-      <main className="draft-main">
-        <section className="draft-team-strip" aria-label="Franchise summary">
-          <div className="draft-team-identity">
-            <TeamLogo code={teamMeta.code} size={54} />
-            <div>
-              <span className="draft-eyebrow">{teamMeta.code} · {isCustomMode ? "CUSTOM 2024" : "OFFICIAL 2025"}</span>
+        {/* ---------------- Franchise identity ---------------- */}
+        <section className="rp-franchise" aria-label="Franchise summary">
+          <div className="rp-franchise__id">
+            <TeamLogo code={teamMeta.code} size={68} className="rp-franchise__logo" />
+            <div className="rp-franchise__text">
+              <div className="rp-franchise__chips">
+                <span className="rp-chip rp-chip--team">{teamMeta.code}</span>
+                <span className="rp-chip">{isCustomMode ? "Custom 2024 retention" : "Official 2025 retention"}</span>
+                <span className={`rp-status ${isConfirmedMyTeam ? "is-confirmed" : ""}`}>
+                  {isConfirmedMyTeam ? "Confirmed" : "Draft"}
+                </span>
+              </div>
               <h2>{teamMeta.full}</h2>
-              <span className="draft-manager">Manager <strong>{myManagerName}</strong></span>
+              <p className="rp-franchise__meta">Manager <strong>{myManagerName}</strong></p>
             </div>
           </div>
-          <div className="draft-team-metrics">
-            <div><span>REMAINING PURSE</span><strong>{formatCr(remainingPurse)}</strong></div>
-            <div><span>RETENTION SPEND</span><strong>{formatCr(retentionExpenditure)}</strong></div>
-            <div><span>RETAINED</span><strong>{retainedCount}<i> / 6</i></strong></div>
-            <div><span>RTM AVAILABLE</span><strong>{availableRtmCards}</strong></div>
-          </div>
-          <span className={`draft-team-status ${isConfirmedMyTeam ? "is-confirmed" : ""}`}>
-            {isConfirmedMyTeam ? "Confirmed" : "Draft"}
-          </span>
+
+          <dl className="rp-metrics">
+            <div className="rp-metric rp-metric--purse">
+              <dt>Remaining purse</dt>
+              <dd>{formatCr(remainingPurse)}</dd>
+              <span className="rp-meter" aria-hidden="true"><i style={{ width: `${100 - purseUsedPct}%` }} /></span>
+            </div>
+            <div className="rp-metric">
+              <dt>Retention spend</dt>
+              <dd>{formatCr(retentionExpenditure)}</dd>
+            </div>
+            <div className="rp-metric">
+              <dt>Retained</dt>
+              <dd>{retainedCount}<i> / 6</i></dd>
+              <span className="rp-pips" aria-hidden="true">
+                {[0, 1, 2, 3, 4, 5].map((i) => <i key={i} className={i < retainedCount ? "is-on" : ""} />)}
+              </span>
+            </div>
+            <div className="rp-metric">
+              <dt>RTM cards</dt>
+              <dd>{availableRtmCards}</dd>
+              <span className="rp-pips rp-pips--rtm" aria-hidden="true">
+                {[0, 1].map((i) => <i key={i} className={i < availableRtmCards ? "is-on" : ""} />)}
+              </span>
+            </div>
+          </dl>
         </section>
 
         {loading ? (
-          <div className="draft-loading" role="status">Loading franchise retention…</div>
+          <div className="rp-loading" role="status"><span className="rp-spinner" aria-hidden="true" />Loading franchise retention…</div>
         ) : (
-          <section className={`draft-workspace ${isCustomMode ? "is-custom" : "is-official"}`}>
-            <div className="draft-panel draft-player-panel">
-              <div className="draft-panel-heading">
+          <section className={`rp-workspace ${isCustomMode ? "is-custom" : "is-official"}`}>
+            {/* ---------------- Player pool ---------------- */}
+            <div className="rp-panel rp-pool">
+              <header className="rp-panel__head">
                 <div>
-                  <span className="draft-eyebrow">{isCustomMode ? `${teamMeta.code} · 2024 SQUAD` : "LOCKED ROSTER"}</span>
+                  <span className="rp-eyebrow">{isCustomMode ? `${teamMeta.code} · 2024 squad` : "Locked roster"}</span>
                   <h2>{isCustomMode ? "Available players" : "Official retentions"}</h2>
                 </div>
-                <span className="draft-count">{isCustomMode ? `${availableRoster.length} players` : `${officialTeamRetentions.length} retained`}</span>
-              </div>
+                <span className="rp-count">{isCustomMode ? `${availableRoster.length} players` : `${officialTeamRetentions.length} retained`}</span>
+              </header>
 
-              {isCustomMode ? (
-                <>
-                  <label className="draft-search">
-                    <span className="draft-search-icon" aria-hidden="true">⌕</span>
+              {isCustomMode && (
+                <div className="rp-toolbar">
+                  <label className="rp-search">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
                     <input
                       type="search"
                       placeholder="Search this squad"
                       value={searchQuery}
                       onChange={(event) => setSearchQuery(event.target.value)}
+                      aria-label="Search players"
                     />
                     {searchQuery && <button type="button" aria-label="Clear player search" onClick={() => setSearchQuery("")}>×</button>}
                   </label>
-                  <div className="draft-role-filters" aria-label="Filter by role">
-                    {["ALL", "BATTER", "BOWLER", "ALL-ROUNDER", "WICKETKEEPER"].map((role) => (
-                      <button key={role} type="button" className={roleFilter === role ? "is-active" : ""} onClick={() => setRoleFilter(role)}>
-                        {role === "ALL-ROUNDER" ? "ALL-ROUNDERS" : role === "WICKETKEEPER" ? "KEEPERS" : role}
+                  <div className="rp-segment" role="group" aria-label="Filter by role">
+                    {ROLE_FILTERS.map(({ key, label }) => (
+                      <button key={key} type="button" className={roleFilter === key ? "is-active" : ""} aria-pressed={roleFilter === key} onClick={() => setRoleFilter(key)}>
+                        {label}
                       </button>
                     ))}
                   </div>
-                  <div className="draft-player-list">
-                    {availableRoster.length === 0 ? (
-                      <div className="draft-empty">No matching players in this squad.</div>
-                    ) : availableRoster.map((player) => {
-                      const isSelected = customSelected.some((p) => (p.name || p.playerName) === player.name);
-                      const listedValue = player.basePrice ?? player.historicalRetentionPrice;
-                      return (
-                        <article key={player.name} className={`draft-player-row ${isSelected ? "is-selected" : ""}`}>
-                          <PlayerAvatar name={player.name} photoUrl={player.photoUrl} size={38} />
-                          <div className="draft-player-details">
+                </div>
+              )}
+
+              <div className="rp-list-head" aria-hidden="true">
+                <span>Player</span>
+                <span>Profile</span>
+                <span className="is-right">{isCustomMode ? "Value" : "Retention"}</span>
+                <span className="is-center">Rating</span>
+                <span />
+              </div>
+
+              <div className="rp-list">
+                {isCustomMode ? (
+                  availableRoster.length === 0 ? (
+                    <div className="rp-empty">No matching players in this squad.</div>
+                  ) : availableRoster.map((player) => {
+                    const isSelected = customSelected.some((p) => (p.name || p.playerName) === player.name);
+                    const listedValue = player.basePrice ?? player.historicalRetentionPrice;
+                    return (
+                      <article key={player.name} className={`rp-player ${isSelected ? "is-selected" : ""}`}>
+                        <div className="rp-player__main">
+                          <PlayerAvatar name={player.name} photoUrl={player.photoUrl} size={40} />
+                          <div className="rp-player__id">
                             <strong>{player.name}</strong>
-                            <div className="draft-player-meta">
-                              <span>{player.role}</span>
-                              {player.country && <span>{player.country}</span>}
-                              {player.cappedStatus && <span className={player.cappedStatus === "Uncapped" ? "is-uncapped" : ""}>{player.cappedStatus}</span>}
-                            </div>
+                            <span>{player.role}</span>
                           </div>
-                          <div className="draft-player-price">
-                            {listedValue != null && listedValue > 0 ? <><span>{player.basePrice != null ? "BASE PRICE" : "PRIOR RETENTION"}</span><strong>{formatCr(listedValue)}</strong></> : <span>—</span>}
-                          </div>
+                        </div>
+                        <div className="rp-player__tags">
+                          <span className="rp-tag rp-tag--role">{roleShort(player.role)}</span>
+                          {player.country && <span className="rp-tag">{player.country}</span>}
+                          {player.cappedStatus && (
+                            <span className={`rp-tag ${player.cappedStatus === "Uncapped" ? "rp-tag--uncapped" : "rp-tag--capped"}`}>{player.cappedStatus}</span>
+                          )}
+                        </div>
+                        <div className="rp-price">
+                          {listedValue != null && listedValue > 0 ? (
+                            <><span>{player.basePrice != null ? "Base price" : "Prior retention"}</span><strong>{formatCr(listedValue)}</strong></>
+                          ) : <strong className="is-muted">—</strong>}
+                        </div>
+                        <RatingBadge value={overallFor(player)} />
+                        <div className="rp-player__action">
                           {isSelected ? (
-                            <span className="draft-retained-mark">✓ Retained</span>
+                            <span className="rp-retained">✓ Retained</span>
                           ) : (
                             <button
                               type="button"
-                              className="draft-retain-button"
+                              className="rp-btn rp-btn--retain"
                               onClick={() => handleAddPlayer(player)}
                               disabled={isConfirmedMyTeam || customSelected.length >= MAX_TOTAL_RETENTIONS}
                             >
                               Retain <span aria-hidden="true">+</span>
                             </button>
                           )}
-                        </article>
-                      );
-                    })}
-                  </div>
-                </>
-              ) : (
-                <div className="draft-player-list draft-official-list">
-                  {officialTeamRetentions.length === 0 ? (
-                    <div className="draft-empty">No official retentions recorded for this franchise.</div>
+                        </div>
+                      </article>
+                    );
+                  })
+                ) : (
+                  officialTeamRetentions.length === 0 ? (
+                    <div className="rp-empty">No official retentions recorded for this franchise.</div>
                   ) : officialTeamRetentions.map((player, idx) => (
-                    <article key={player.playerName || idx} className="draft-player-row">
-                      <PlayerAvatar name={player.playerName} photoUrl={player.photoUrl} size={38} />
-                      <div className="draft-player-details">
-                        <strong>{player.playerName}</strong>
-                        <div className="draft-player-meta">
+                    <article key={player.playerName || idx} className="rp-player">
+                      <div className="rp-player__main">
+                        <PlayerAvatar name={player.playerName} photoUrl={player.photoUrl} size={40} />
+                        <div className="rp-player__id">
+                          <strong>{player.playerName}</strong>
                           <span>{player.role}</span>
-                          {player.country && <span>{player.country}</span>}
-                          <span className={player.cappedStatus === "Uncapped" ? "is-uncapped" : ""}>{player.cappedStatus}</span>
                         </div>
                       </div>
-                      <div className="draft-player-price"><span>RETENTION PRICE</span><strong>{formatCr(player.simulatorRetentionPrice)}</strong></div>
-                      <span className="draft-retained-mark">Locked</span>
+                      <div className="rp-player__tags">
+                        <span className="rp-tag rp-tag--role">{roleShort(player.role)}</span>
+                        {player.country && <span className="rp-tag">{player.country}</span>}
+                        <span className={`rp-tag ${player.cappedStatus === "Uncapped" ? "rp-tag--uncapped" : "rp-tag--capped"}`}>{player.cappedStatus}</span>
+                      </div>
+                      <div className="rp-price"><span>Retention price</span><strong>{formatCr(player.simulatorRetentionPrice)}</strong></div>
+                      <RatingBadge value={overallFor(player)} />
+                      <div className="rp-player__action"><span className="rp-locked">Locked</span></div>
                     </article>
-                  ))}
-                </div>
-              )}
+                  ))
+                )}
+              </div>
             </div>
 
-            <aside className="draft-panel draft-slot-panel">
-              <div className="draft-panel-heading">
+            {/* ---------------- Retention slots ---------------- */}
+            <aside className="rp-panel rp-slots">
+              <header className="rp-panel__head">
                 <div>
-                  <span className="draft-eyebrow">SALARY ORDER</span>
+                  <span className="rp-eyebrow">Salary order</span>
                   <h2>Retention slots</h2>
                 </div>
-                <span className="draft-count">{retainedCount} / 6</span>
-              </div>
-              <div className="draft-slot-list">
+                <span className="rp-count">{retainedCount} / 6</span>
+              </header>
+
+              <ol className="rp-slot-list">
                 {[0, 1, 2, 3, 4, 5].map((slotIdx) => {
                   const item = isCustomMode ? liveBudgetCalculation.slots[slotIdx] : officialTeamRetentions[slotIdx];
                   const itemName = item?.name || item?.playerName;
                   const itemPrice = isCustomMode ? item?.price : item?.simulatorRetentionPrice;
                   const rtmCount = availableRtmCards;
                   const rtmSlot = !item && slotIdx >= retainedCount && slotIdx < retainedCount + rtmCount;
+                  const state = item ? "is-filled" : rtmSlot ? "is-rtm" : "is-open";
 
                   return (
-                    <article key={slotIdx} className={`draft-slot-row ${item ? "is-filled" : "is-empty"}`}>
-                      <span className={`draft-slot-number ${item ? "is-filled" : ""}`}>{String(slotIdx + 1).padStart(2, "0")}</span>
+                    <li key={slotIdx} className={`rp-slot ${state}`}>
+                      <span className="rp-slot__no">{String(slotIdx + 1).padStart(2, "0")}</span>
                       {item ? (
                         <>
-                          <PlayerAvatar name={itemName} photoUrl={item.photoUrl} size={36} />
-                          <div className="draft-slot-player">
-                            <span>{isCustomMode ? item.slotLabel : item.cappedStatus}</span>
+                          <PlayerAvatar name={itemName} photoUrl={item.photoUrl} size={38} />
+                          <div className="rp-slot__body">
+                            <span className="rp-slot__label">{isCustomMode ? item.slotLabel : item.cappedStatus}</span>
                             <strong>{itemName}</strong>
                             <small>{item.role}{item.country ? ` · ${item.country}` : ""}</small>
                           </div>
-                          <strong className="draft-slot-price">{formatCr(itemPrice)}</strong>
-                          {isCustomMode && !isConfirmedMyTeam && (
-                            <div className="draft-slot-actions">
-                              <button type="button" onClick={() => handleMoveUp(slotIdx)} disabled={slotIdx === 0} title="Move retention priority up" aria-label={`Move ${itemName} up`}>↑</button>
-                              <button type="button" onClick={() => handleMoveDown(slotIdx)} disabled={slotIdx === customSelected.length - 1} title="Move retention priority down" aria-label={`Move ${itemName} down`}>↓</button>
-                              <button type="button" onClick={() => handleRemovePlayer(slotIdx)} title="Remove retention" aria-label={`Remove ${itemName}`}>×</button>
-                            </div>
-                          )}
+                          <div className="rp-slot__side">
+                            <strong className="rp-slot__price">{formatCr(itemPrice)}</strong>
+                            {isCustomMode && !isConfirmedMyTeam && (
+                              <div className="rp-slot__actions">
+                                <button type="button" onClick={() => handleMoveUp(slotIdx)} disabled={slotIdx === 0} title="Move up (earlier salary slab)" aria-label={`Move ${itemName} up`}>
+                                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6" /></svg>
+                                </button>
+                                <button type="button" onClick={() => handleMoveDown(slotIdx)} disabled={slotIdx === customSelected.length - 1} title="Move down (later salary slab)" aria-label={`Move ${itemName} down`}>
+                                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+                                </button>
+                                <button type="button" className="is-remove" onClick={() => handleRemovePlayer(slotIdx)} title="Remove retention" aria-label={`Remove ${itemName}`}>
+                                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+                                </button>
+                              </div>
+                            )}
+                          </div>
+                        </>
+                      ) : rtmSlot ? (
+                        <>
+                          <span className="rp-slot__rtm-icon" aria-hidden="true">RTM</span>
+                          <div className="rp-slot__body">
+                            <strong>RTM card available</strong>
+                            <small>Can be used during the auction</small>
+                          </div>
                         </>
                       ) : (
-                        <div className="draft-slot-empty-copy">
-                          <strong>{rtmSlot ? "RTM card available" : "Open retention slot"}</strong>
-                          <span>{rtmSlot ? "Can be used during the auction" : "No player assigned"}</span>
-                        </div>
+                        <>
+                          <span className="rp-slot__open-icon" aria-hidden="true">+</span>
+                          <div className="rp-slot__body">
+                            <strong>Open retention slot</strong>
+                            <small>No player assigned</small>
+                          </div>
+                        </>
                       )}
-                    </article>
+                    </li>
                   );
                 })}
-              </div>
+              </ol>
 
-              <div className="draft-slot-summary">
+              <div className="rp-summary">
                 <div><span>Retention expenditure</span><strong>{formatCr(retentionExpenditure)}</strong></div>
-                <div><span>Remaining purse</span><strong>{formatCr(remainingPurse)}</strong></div>
+                <div><span>Remaining purse</span><strong className="is-accent">{formatCr(remainingPurse)}</strong></div>
                 <div><span>RTM cards</span><strong>{availableRtmCards} available</strong></div>
               </div>
 
-              <div className="draft-confirm-area">
+              <div className="rp-actions">
                 {isConfirmedMyTeam ? (
-                  <div className="draft-confirmed-message">✓ Franchise retention confirmed and locked</div>
+                  <div className="rp-confirmed">✓ Franchise retention confirmed and locked</div>
                 ) : isCustomMode ? (
                   <>
-                    <button type="button" className="draft-save-button" onClick={handleSaveCustom} disabled={saving || confirming}>
+                    <button type="button" className="rp-btn rp-btn--outline rp-btn--block" onClick={handleSaveCustom} disabled={saving || confirming}>
                       {saving ? "Saving…" : "Save draft"}
                     </button>
-                    <button type="button" className="draft-confirm-button" onClick={() => handleConfirmRetention(userTeam)} disabled={confirming || saving || !liveBudgetCalculation.isValid}>
+                    <button type="button" className="rp-btn rp-btn--primary rp-btn--block" onClick={() => handleConfirmRetention(userTeam)} disabled={confirming || saving || !liveBudgetCalculation.isValid}>
                       {confirming ? "Confirming…" : "Confirm retention"}
                     </button>
                   </>
                 ) : (
-                  <button type="button" className="draft-confirm-button" onClick={() => handleConfirmRetention(userTeam)} disabled={confirming}>
+                  <button type="button" className="rp-btn rp-btn--primary rp-btn--block rp-btn--span" onClick={() => handleConfirmRetention(userTeam)} disabled={confirming}>
                     {confirming ? "Confirming…" : "Confirm official retentions"}
                   </button>
                 )}
@@ -1013,9 +1139,13 @@ function RetentionPage({ roomCode, userTeam = "RCB", isHost = false, edition, on
           </section>
         )}
 
-        <details className="draft-details">
-          <summary>All franchises <span>{totalConfirmed} of 10 confirmed</span></summary>
-          <div className="draft-franchise-list">
+        {/* ---------------- All franchises ---------------- */}
+        <details className="rp-details">
+          <summary>
+            <span className="rp-details__title">All franchises</span>
+            <span className="rp-details__meta">{totalConfirmed} of 10 confirmed</span>
+          </summary>
+          <div className="rp-franchise-grid">
             {ALL_IPL_TEAMS.map((meta) => {
               const team = (lobbyData?.teams || []).find((entry) => entry.teamName === meta.code) || {};
               const isTeamConfirmed = Boolean(team.retentionConfirmed);
@@ -1025,29 +1155,41 @@ function RetentionPage({ roomCode, userTeam = "RCB", isHost = false, edition, on
                 : (retainedPlayersJson[meta.code] || []);
               const purseVal = team.remainingPurse ?? (STARTING_PURSE - (team.retentionCost || 0));
               return (
-                <div key={meta.code} className="draft-franchise-row">
-                  <TeamLogo code={meta.code} size={34} />
-                  <strong>{meta.full}</strong>
-                  <span>{isClaimed ? team.managerName || "Manager assigned" : "Unclaimed / AI"}</span>
-                  <span className={isTeamConfirmed ? "is-confirmed" : ""}>{isTeamConfirmed ? "Confirmed" : "In draft"}</span>
-                  <span>{formatCr(purseVal)} left</span>
-                  <span>{retainedList.length} retained · {getSimulatorRtmCards(retainedList.length)} RTM</span>
-                  {isHost && !isTeamConfirmed && <button type="button" onClick={() => handleConfirmRetention(meta.code)} disabled={confirming}>Confirm team</button>}
+                <div key={meta.code} className={`rp-fr ${meta.code === userTeam ? "is-mine" : ""}`} style={{ "--team-accent": meta.color }}>
+                  <TeamLogo code={meta.code} size={38} />
+                  <div className="rp-fr__id">
+                    <strong>{meta.full}</strong>
+                    <span>{isClaimed ? team.managerName || "Manager assigned" : "Unclaimed / AI"}</span>
+                  </div>
+                  <div className="rp-fr__stats">
+                    <span><b>{formatCr(purseVal)}</b> left</span>
+                    <span>{retainedList.length} retained · {getSimulatorRtmCards(retainedList.length)} RTM</span>
+                  </div>
+                  <span className={`rp-status ${isTeamConfirmed ? "is-confirmed" : ""}`}>{isTeamConfirmed ? "Confirmed" : "In draft"}</span>
+                  {isHost && !isTeamConfirmed && (
+                    <button type="button" className="rp-btn rp-btn--outline rp-btn--sm" onClick={() => handleConfirmRetention(meta.code)} disabled={confirming}>Confirm team</button>
+                  )}
                 </div>
               );
             })}
           </div>
         </details>
 
-        <details className="draft-details">
-          <summary>Retention rules & salary slabs</summary>
-          <div className="draft-rules-content">
-            <div className="draft-rule-slabs">
+        {/* ---------------- Rules ---------------- */}
+        <details className="rp-details">
+          <summary>
+            <span className="rp-details__title">Retention rules &amp; salary slabs</span>
+            <span className="rp-details__meta">Purse ₹120 Cr · Max 6</span>
+          </summary>
+          <div className="rp-rules">
+            <div className="rp-slabs">
               <h3>Capped salary slabs</h3>
-              {CAPPED_SLABS.map((amount, idx) => <div key={`${amount}-${idx}`}><span>Slot {idx + 1}</span><strong>{formatCr(amount)}</strong></div>)}
-              <div><span>Uncapped Indian</span><strong>{formatCr(UNCAPPED_INDIAN_PRICE)}</strong></div>
+              {CAPPED_SLABS.map((amount, idx) => (
+                <div key={`${amount}-${idx}`}><span>Slot {idx + 1}</span><strong>{formatCr(amount)}</strong></div>
+              ))}
+              <div className="is-uncapped"><span>Uncapped Indian</span><strong>{formatCr(UNCAPPED_INDIAN_PRICE)}</strong></div>
             </div>
-            <ul>
+            <ul className="rp-rule-list">
               <li>Starting purse: ₹120.00 Cr per franchise.</li>
               <li>Maximum 6 total retentions, including RTM allocation.</li>
               <li>Maximum 4 capped players and 2 uncapped Indian players.</li>

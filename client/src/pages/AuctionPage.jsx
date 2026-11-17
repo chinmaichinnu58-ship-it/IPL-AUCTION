@@ -1,10 +1,14 @@
 import { useState, useEffect, useCallback, useRef, useLayoutEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import api from "../services/api";
 import socket from "../services/socket";
 import SquadIntelligence from "../components/SquadIntelligence";
 import TeamDashboard from "../components/TeamDashboard";
 import AuctionCompletionDashboard from "../components/AuctionCompletionDashboard";
 import AuctionTimer, { AuctionTimerProgress } from "../components/AuctionTimer";
+import GlobalRatingSummary from "../components/GlobalRatingSummary";
+import FranchiseRankingsPanel from "../components/FranchiseRankingsPanel";
+import usePlayerRatings from "../hooks/usePlayerRatings";
 import { publishAuctionTimer } from "../services/auctionTimerStore";
 import { getPlayerRichStats } from "../auction/playerStats";
 import { resolvePlayerPhoto } from "../auction/playerPhoto";
@@ -94,7 +98,7 @@ const REMOTE_LOGOS = {
   SRH: 'https://upload.wikimedia.org/wikipedia/en/thumb/5/51/Sunrisers_Hyderabad_Logo.svg/500px-Sunrisers_Hyderabad_Logo.svg.png'
 };
 
-const SOLD_CELEBRATION_MS = 4800;
+const SOLD_CELEBRATION_MS = 3200;
 const RTM_TIMER_SECONDS = 6;
 
 const TEAM_SLOGANS = {
@@ -357,6 +361,7 @@ function AmbientBackdrop() {
 }
 
 function AuctionPage({ userTeam, roomCode, isHost, edition }) {
+  const navigate = useNavigate();
   const renderPerfRef = useRef({
     windowStartedAt: performance.now(),
     renderCount: 0,
@@ -418,6 +423,12 @@ function AuctionPage({ userTeam, roomCode, isHost, edition }) {
   const [thinkTimeMessage, setThinkTimeMessage] = useState("");
   const [thinkTimeSeconds, setThinkTimeSeconds] = useState(6);
   const [counterBidInput, setCounterBidInput] = useState("");
+  const squadForRatings = [
+    ...(allTeamsData.find(team => team.teamName === userTeam)?.squad || []),
+    ...(allTeamsData.find(team => team.teamName === (selectedSquadTeam || userTeam))?.squad || [])
+  ];
+  const { ratingFor: ratingForSquad } = usePlayerRatings(squadForRatings);
+  const { ratingFor: ratingForSold } = usePlayerRatings(soldBanner?.player ? [soldBanner.player] : []);
 
   useEffect(() => {
     setThinkTimeUsedTeams([]);
@@ -1311,7 +1322,7 @@ const handleTeamBid = (teamName) => {
   if (
     isPaused ||
     leadingTeam === teamName ||
-    soldBanner ||
+    isCurrentPlayerSold ||
     rtmOpportunity ||
     !userTeamInfo ||
     exceedsPurse ||
@@ -2129,7 +2140,7 @@ const handleTeamBid = (teamName) => {
   const richStats = getPlayerRichStats(enrichedCurrentPlayer);
   const currentRoleBucket = roleBucket(currentPlayer);
   const statProfile = currentRoleBucket === "Bowlers"
-    ? ["matches", "wickets", "economy"]
+    ? ["matches", "wickets", "economy", "average"]
     : currentRoleBucket === "All-rounders"
       ? ["matches", "runs", "wickets", "economy"]
       : ["matches", "runs", "average", "strike rate", "50s"];
@@ -2156,9 +2167,12 @@ const handleTeamBid = (teamName) => {
     : (leadingTeam === userTeam ? myManagerName : (managerNamesByTeam[leadingTeam] || ""));
   const nextBidAmount = getNextBidAmount(currentBid, currentPlayer.basePrice);
   const exceedsPurse = userTeamInfo?.purse !== undefined && nextBidAmount > Number(userTeamInfo.purse);
+  const isCurrentPlayerSold = Boolean(
+    soldBanner && normalizePlayerName(soldBanner.player) === normalizePlayerName(currentPlayer?.name || currentPlayer?.playerName)
+  );
   const bidDisabled =
     isPaused ||
-    Boolean(soldBanner) ||
+    isCurrentPlayerSold ||
     Boolean(rtmOpportunity) ||
     leadingTeam === userTeam ||
     !userTeamInfo ||
@@ -2203,19 +2217,32 @@ const handleTeamBid = (teamName) => {
   const bowlingDepth = (userRoleCounts.Bowlers || 0) + (userRoleCounts["All-rounders"] || 0);
 
   const navItems = [
-    { key: "live", label: "Live auction" },
-    { key: "mysquad", label: "My squad" },
-    { key: "allsquads", label: "All squads" },
-    { key: "xi", label: "Playing XI" },
-    { key: "hq", label: "Franchise HQ" },
-    { key: "history", label: "Auction history" }
+    { key: "live", label: "Arena", icon: "◆" },
+    { key: "mysquad", label: "Squads", icon: "♙" },
+    { key: "allsquads", label: "Franchises" },
+    { key: "xi", label: "Playing XI", icon: "Ⅺ" },
+    { key: "hq", label: "Team HQ", icon: "⌂" },
+    { key: "trades", label: "Trades", icon: "⇄" },
+    { key: "logs", label: "Logs", icon: "◷" }
   ];
   const handleNav = (key) => {
     if (key === "history") return setIsCompletedSetsOpen(true);
+    const roomPath = encodeURIComponent(roomCode || "");
+    const destinations = {
+      hq: `/team/${roomPath}`,
+      xi: `/playing-xi/${roomPath}`,
+      trades: `/trades/${roomPath}`
+    };
+    if (destinations[key]) {
+      navigate(destinations[key]);
+      return;
+    }
     setActiveView(key);
   };
 
   const activityItems = liveFeed.filter(item => item.type !== "chat");
+  const bidItems = liveFeed.filter(item => item.type === "bid");
+  const roomEventItems = liveFeed.filter(item => item.type !== "chat" && item.type !== "bid");
   const chatItems = liveFeed.filter(item => item.type === "chat");
 
   const renderFeedItem = (item) => (
@@ -2243,6 +2270,7 @@ const handleTeamBid = (teamName) => {
           const name = p?.playerName || p?.name || "Unknown player";
           const record = playerRecordsByName[String(name).trim().toLowerCase()];
           const country = p?.country || p?.nationality || "India";
+          const overallRating = ratingForSquad(p)?.ratings?.overall;
           return (
             <li key={`${name}-${i}`} className="ax-squad-row" style={{ "--team": accent }}>
               <PlayerPhoto src={resolvePlayerPhoto({ name, photoUrl: p?.photoUrl, imageUrl: p?.imageUrl, image: p?.image }, record)} name={name} />
@@ -2251,6 +2279,11 @@ const handleTeamBid = (teamName) => {
                 <span>{p?.role || "Player"} · {getFlagEmoji(country)} {country}{isOverseasCountry(country) ? " · Overseas" : ""}</span>
               </div>
               <b className="ax-squad-price">{toCr(p?.price)}</b>
+              {overallRating != null && (
+                <span className="ax-squad-rating" aria-label={`Player rating ${Math.round(overallRating)} out of 100`}>
+                  {Math.round(overallRating)}<small>OVR</small>
+                </span>
+              )}
             </li>
           );
         })}
@@ -2274,12 +2307,24 @@ const handleTeamBid = (teamName) => {
       onClick={() => handleTeamBid(userTeam)}
       disabled={bidDisabled}
     >
-      <span className="ax-raise-main">{leadingTeam === userTeam ? "You hold the bid" : "Raise paddle"}</span>
+      <span className="ax-raise-main">{leadingTeam === userTeam ? "You hold the bid" : "Place bid"}</span>
       {!small && (
         <span className="ax-raise-sub">
           {leadingTeam === userTeam ? `${toCr(currentBid)} · waiting for a counter` : `Bid ${toCr(nextBidAmount)}`}
         </span>
       )}
+    </button>
+  );
+
+  const renderPassButton = () => (
+    <button
+      type="button"
+      className="ax-pass"
+      onClick={() => handleUnsold()}
+      disabled={!isHost || isPaused || isCurrentPlayerSold || Boolean(rtmOpportunity) || !currentPlayer}
+      title={isHost ? "Mark this player unsold and advance the auction" : "Only the host can pass a player"}
+    >
+      <span aria-hidden="true">×</span> Pass
     </button>
   );
 
@@ -2343,7 +2388,7 @@ const handleTeamBid = (teamName) => {
       buttonState = "disabled";
       title = `Only the ${cleanPrev} manager can exercise RTM`;
       disabled = true;
-    } else if (isPaused || timerBoundary > 0 || timerBoundary === 0 || soldBanner) {
+    } else if (isPaused || timerBoundary > 0 || timerBoundary === 0 || isCurrentPlayerSold) {
       buttonState = "disabled";
       title = isPaused ? "Auction is paused" : (timerBoundary > 0 ? "RTM unlocks when the server countdown reaches zero" : (timerBoundary === 0 ? "Waiting for server RTM confirmation" : "Sale in progress"));
       disabled = true;
@@ -2406,7 +2451,7 @@ const handleTeamBid = (teamName) => {
     if (!currentPlayer || isHost || !userTeam) return null;
     const used = thinkTimeUsedTeams.includes(userTeam);
     const finalSeconds = thinkTimeSeconds > 0 && thinkTimeSeconds <= 3;
-    const disabled = used || isRequestingThinkTime || !finalSeconds || isPaused || Boolean(rtmOpportunity?.active) || Boolean(soldBanner) || auctionComplete;
+    const disabled = used || isRequestingThinkTime || !finalSeconds || isPaused || Boolean(rtmOpportunity?.active) || isCurrentPlayerSold || auctionComplete;
     return (
       <span className="ax-think-wrap">
         <button type="button" className="ax-think-btn" onClick={handleThinkTime} disabled={disabled} title={used ? "Your franchise used its extension for this player" : "Add one 4 second extension during the final seconds"}>
@@ -2726,6 +2771,7 @@ const handleTeamBid = (teamName) => {
                   </div>
                 </div>
                 <div className="ax-sold-price"><small>Final price</small>₹{(soldBanner.amount / 10000000).toFixed(2)} Cr</div>
+                <GlobalRatingSummary rating={ratingForSold(soldBanner.player)} />
               </div>
             </div>
           </div>
@@ -2756,44 +2802,8 @@ const handleTeamBid = (teamName) => {
       )}
 
       {/* HEADER */}
-      <header className="ax-header">
-        <div className="ax-brand"><span className="ax-brand-mark">IPL</span><span className="ax-brand-word">Auction</span></div>
-        <button type="button" className="ax-room" title="Copy room code" aria-label={`Copy room code ${roomCode || "LIVE"}`} onClick={handleCopyRoomCode}><span>Room</span><strong>{roomCode || "LIVE"}</strong><small>Copy</small></button>
-        <span className={`ax-live ${isPaused ? "is-paused" : ""}`}><i />{isPaused ? "PAUSED" : "LIVE AUCTION"}</span>
-        <button type="button" className="ax-chip" onClick={() => setIsAllTeamsOpen(true)} title="Participants">
-              <i className="ax-dot" />{activeManagersCount}/10<span className="ax-hide-sm"> online</span>
-        </button>
-
-        <div className="ax-header-spacer" />
-
-        <div className="ax-audio-controls">
-          {!audioUnlocked && <button type="button" className="ax-chip ax-audio-unlock" onClick={handleEnableAudio} title="Allow countdown and celebration sounds">Enable sound</button>}
-          <button
-            type="button"
-            className={`ax-chip ax-audio-toggle ${isSoundMuted ? "is-muted" : "is-active"}`}
-            onClick={() => {
-              if (isSoundMuted) handleEnableAudio();
-              setIsSoundMuted(prev => !prev);
-            }}
-            title={isSoundMuted ? "Unmute Audio" : "Mute Audio"}
-          >
-            {isSoundMuted ? "🔇 Muted" : "🔊 Audio ON"}
-          </button>
-          {!isSoundMuted && (
-            <input
-              type="range"
-              min="0"
-              max="1"
-              step="0.05"
-              value={audioVolume}
-              onChange={(e) => setAudioVolume(parseFloat(e.target.value))}
-              className="ax-volume-slider"
-              title={`Volume: ${Math.round(audioVolume * 100)}%`}
-              aria-label="Volume slider"
-            />
-          )}
-        </div>
-
+      <header className="ax-header ax-header-minimal">
+        <div className="ax-room" aria-label={`Room ID ${roomCode || "LIVE"}`}><span>Room ID</span><strong>{roomCode || "LIVE"}</strong></div>
         {isHost && (
           <button
             type="button"
@@ -2910,7 +2920,7 @@ const handleTeamBid = (teamName) => {
       </div>
 
 
-        <div className="ax-pop-anchor">
+        <div className="ax-pop-anchor" hidden>
           <button type="button" className="ax-chip" onClick={() => setIsSettingsOpen(v => !v)} aria-expanded={isSettingsOpen}>Settings</button>
           {isSettingsOpen && (
             <>
@@ -2937,7 +2947,7 @@ const handleTeamBid = (teamName) => {
           )}
         </div>
 
-        <div className="ax-pop-anchor">
+        <div className="ax-pop-anchor" hidden>
           <button type="button" className="ax-chip ax-chip-team-btn" style={{ "--team": myTheme.primary }} onClick={() => setIsFranchiseOpen(v => !v)} aria-expanded={isFranchiseOpen} aria-haspopup="dialog" title="Open your franchise overview">
             <TeamLogo code={userTeam} logo={myTheme.logo} color={myTheme.primary} size={22} /><span>{userTeam}</span><span aria-hidden="true">▾</span>
           </button>
@@ -2969,7 +2979,7 @@ const handleTeamBid = (teamName) => {
           </>}
         </div>
 
-        <div className="ax-pop-anchor">
+        <div className="ax-pop-anchor" hidden>
           <button type="button" className="ax-chip" aria-expanded={isBoardOpen} onClick={() => setIsBoardOpen(v => !v)}>Teams</button>
           {isBoardOpen && <>
             <div className="ax-pop-scrim" onClick={() => setIsBoardOpen(false)} />
@@ -3051,6 +3061,7 @@ const handleTeamBid = (teamName) => {
                     </div>
                     <h1 className={`ax-player-name ${pFullName.length > 22 ? "is-long" : ""}`}>{pFullName}</h1>
                     <dl className="ax-meta">
+                      {Number(currentPlayer.age) > 0 && <div><dt>Age</dt><dd>{currentPlayer.age}</dd></div>}
                       <div><dt>Auction set</dt><dd>{setCode || "—"}{setLabelText ? ` · ${setLabelText}` : ""}</dd></div>
                       <div><dt>Base price</dt><dd>₹{basePriceLakhsToCrores(currentPlayer.basePrice).toFixed(2)} Cr</dd></div>
                     </dl>
@@ -3061,7 +3072,7 @@ const handleTeamBid = (teamName) => {
                   <header><h2>IPL CAREER</h2><span>{currentRoleBucket === "Bowlers" ? "BOWLING RECORD" : currentRoleBucket === "All-rounders" ? "ALL-ROUND RECORD" : "BATTING RECORD"}</span></header>
                   {compactStatEntries.length > 0 ? (
                     <dl className="ax-stat-grid ax-stat-grid-compact">
-                      {compactStatEntries.map(([label, value]) => (
+                      {compactStatEntries.slice(0, 4).map(([label, value]) => (
                         <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
                       ))}
                     </dl>
@@ -3103,6 +3114,7 @@ const handleTeamBid = (teamName) => {
 
                   <div className="ax-bid-actions">
                     <div className="ax-bid-buttons-row">
+                      {renderPassButton()}
                       {renderRaiseButton()}
                       {renderRTMButton()}
                       {renderThinkTimeButton()}
@@ -3110,6 +3122,8 @@ const handleTeamBid = (teamName) => {
                     <div className="ax-bid-meta">
                       <span className="ax-step">{getBidStepLabel(currentBid)} · next {toCr(nextBidAmount)}</span>
                       <span>Your purse <b>₹{userPurseCr} Cr</b></span>
+                      <span>Squad <b>{userSquadList.length}/{FRANCHISE_SQUAD_LIMIT}</b></span>
+                      <span>Overseas <b>{userOverseas}/8</b></span>
                       {exceedsPurse && leadingTeam !== userTeam && <span className="ax-warn">Next bid is above your purse</span>}
                       {userTeamInfo && userSquadList.length >= FRANCHISE_SQUAD_LIMIT && <span className="ax-warn">Squad is full ({FRANCHISE_SQUAD_LIMIT}/{FRANCHISE_SQUAD_LIMIT})</span>}
                     </div>
@@ -3118,46 +3132,10 @@ const handleTeamBid = (teamName) => {
               </div>
             </section>
 
-            {/* RIGHT: ACTIVITY / CHAT */}
-            <aside className={`ax-side ${isSideCollapsed ? "is-collapsed" : ""}`}>
-              <div className="ax-tabs">
-                <div className="ax-tab-group" role="tablist" aria-label="Auction updates">
-                  <button type="button" role="tab" aria-selected={activeBottomTab === "feed"} className={activeBottomTab === "feed" ? "active" : ""} onClick={() => { setActiveBottomTab("feed"); setIsSideCollapsed(false); }}>Activity <b>{activityItems.length}</b></button>
-                  <button type="button" role="tab" aria-selected={activeBottomTab === "chat"} className={activeBottomTab === "chat" ? "active" : ""} onClick={() => { setActiveBottomTab("chat"); setIsSideCollapsed(false); }}>Chat <b>{chatItems.length}</b></button>
-                </div>
-                <button type="button" className="ax-panel-toggle" aria-expanded={!isSideCollapsed} onClick={() => setIsSideCollapsed(v => !v)}>{isSideCollapsed ? "Open" : "Hide"}</button>
-              </div>
-
-              <div className="ax-side-body">
-                {activeBottomTab === "feed" && (
-                  <>
-                    <div className="ax-feed-head">{setCode || "Live auction"} · Sold {soldCount} · Unsold {unsoldCount} · Timer {bidTimerLimit}s</div>
-                    <ul className="ax-feed" ref={feedEndRef}>
-                      {activityItems.length === 0 ? <li className="ax-empty">Bids, sales and unsold players will appear here.</li> : activityItems.map(renderFeedItem)}
-                    </ul>
-                  </>
-                )}
-
-                {activeBottomTab === "chat" && (
-                  <>
-                    <ul className="ax-feed" ref={feedEndRef}>
-                      {chatItems.length === 0 ? <li className="ax-empty">No messages yet. Say hello to the room.</li> : chatItems.map(renderFeedItem)}
-                    </ul>
-                    <form className="ax-chatbox" onSubmit={handleSendChat}>
-                      <input
-                        type="text"
-                        placeholder={`Message as ${myManagerName}…`}
-                        value={chatMessage}
-                        onChange={(e) => setChatMessage(e.target.value)}
-                        aria-label="Chat message"
-                      />
-                      <button type="submit" aria-label="Send message">Send</button>
-                    </form>
-                  </>
-                )}
-
-              </div>
+            <aside className="ax-live-rankings" aria-label="Team rankings">
+              <FranchiseRankingsPanel roomCode={roomCode} userTeam={userTeam} />
             </aside>
+
           </div>
         )}
 
@@ -3270,9 +3248,48 @@ const handleTeamBid = (teamName) => {
                 {renderSquadRows(userSquadList, myTheme.primary)}
               </div>
             </div>
+        </section>
+      )}
+
+        {activeView === "logs" && (
+          <section className="ax-view ax-logs-view">
+            <div className="ax-logs-heading">
+              <div><h2 className="ax-view-title">Logs</h2><p>Live bids, room events and messages for this auction.</p></div>
+              <button type="button" className="ax-ghost" onClick={() => setIsCompletedSetsOpen(true)}>Completed sets</button>
+            </div>
+            <aside className={`ax-side ${isSideCollapsed ? "is-collapsed" : ""}`}>
+              <div className="ax-tabs">
+                <div className="ax-tab-group" role="tablist" aria-label="Auction logs">
+                  <button type="button" role="tab" aria-selected={activeBottomTab === "feed"} className={activeBottomTab === "feed" ? "active" : ""} onClick={() => { setActiveBottomTab("feed"); setIsSideCollapsed(false); }}>Activity <b>{activityItems.length}</b></button>
+                  <button type="button" role="tab" aria-selected={activeBottomTab === "bids"} className={activeBottomTab === "bids" ? "active" : ""} onClick={() => { setActiveBottomTab("bids"); setIsSideCollapsed(false); }}>Bids <b>{bidItems.length}</b></button>
+                  <button type="button" role="tab" aria-selected={activeBottomTab === "events"} className={activeBottomTab === "events" ? "active" : ""} onClick={() => { setActiveBottomTab("events"); setIsSideCollapsed(false); }}>Events <b>{roomEventItems.length}</b></button>
+                  <button type="button" role="tab" aria-selected={activeBottomTab === "chat"} className={activeBottomTab === "chat" ? "active" : ""} onClick={() => { setActiveBottomTab("chat"); setIsSideCollapsed(false); }}>Chat <b>{chatItems.length}</b></button>
+                </div>
+                <button type="button" className="ax-panel-toggle" aria-expanded={!isSideCollapsed} onClick={() => setIsSideCollapsed(v => !v)}>{isSideCollapsed ? "Open" : "Hide"}</button>
+              </div>
+              <div className="ax-side-body">
+                {activeBottomTab === "feed" && (
+                  <>
+                    <div className="ax-feed-head">{setCode || "Live auction"} · Sold {soldCount} · Unsold {unsoldCount} · Timer {bidTimerLimit}s</div>
+                    <ul className="ax-feed" ref={feedEndRef}>{activityItems.length === 0 ? <li className="ax-empty">Bids, sales and unsold players will appear here.</li> : activityItems.map(renderFeedItem)}</ul>
+                  </>
+                )}
+                {activeBottomTab === "bids" && <ul className="ax-feed" ref={feedEndRef}>{bidItems.length === 0 ? <li className="ax-empty">No bids have been placed yet.</li> : bidItems.map(renderFeedItem)}</ul>}
+                {activeBottomTab === "events" && <ul className="ax-feed" ref={feedEndRef}>{roomEventItems.length === 0 ? <li className="ax-empty">Room events will appear here.</li> : roomEventItems.map(renderFeedItem)}</ul>}
+                {activeBottomTab === "chat" && (
+                  <>
+                    <ul className="ax-feed" ref={feedEndRef}>{chatItems.length === 0 ? <li className="ax-empty">No messages yet. Say hello to the room.</li> : chatItems.map(renderFeedItem)}</ul>
+                    <form className="ax-chatbox" onSubmit={handleSendChat}>
+                      <input type="text" placeholder={`Message as ${myManagerName}…`} value={chatMessage} onChange={(e) => setChatMessage(e.target.value)} aria-label="Chat message" />
+                      <button type="submit" aria-label="Send message">Send</button>
+                    </form>
+                  </>
+                )}
+              </div>
+            </aside>
           </section>
         )}
-      </main>
+    </main>
 
       {/* ALL FRANCHISES MODAL */}
       {isAllTeamsOpen && (
@@ -3385,7 +3402,7 @@ const handleTeamBid = (teamName) => {
       <footer className="ax-footer">
         <span>Made with ❤️ by <strong>CHINMAY N</strong></span>
         <nav className="ax-footer-nav" aria-label="Auction page navigation">
-          {navItems.map(item => <button type="button" key={item.key} className={activeView === item.key ? "active" : ""} aria-current={activeView === item.key ? "page" : undefined} onClick={() => handleNav(item.key)}>{item.label}</button>)}
+          {navItems.filter(item => ["mysquad", "live", "hq", "xi", "trades", "logs"].includes(item.key)).map(item => <button type="button" key={item.key} className={activeView === item.key ? "active" : ""} aria-current={activeView === item.key ? "page" : undefined} onClick={() => handleNav(item.key)}><i aria-hidden="true">{item.icon}</i><span>{item.label}</span></button>)}
         </nav>
         <button type="button" className="ax-link" onClick={() => setShowDevModal(true)}>System Info</button>
       </footer>

@@ -350,3 +350,4 @@
   .draft-player-list,
   .draft-slot-list { flex: initial; max-height: 56vh; }
 }
+.draft-rating{display:grid;justify-items:center;gap:2px;min-width:42px;color:#baf18c;font-size:16px;font-weight:900}.draft-rating small{font-size:7px;letter-spacing:.08em;color:#aebed0}@media(max-width:620px){.draft-rating{font-size:13px;min-width:34px}.draft-rating small{font-size:6px}}

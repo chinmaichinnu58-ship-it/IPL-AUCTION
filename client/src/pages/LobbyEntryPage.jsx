@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Crown, LoaderCircle, LockKeyhole, Radio, Users } from 'lucide-react';
 import api from '../services/api';
+import HomeButton from '../components/navigation/HomeButton';
 import './LobbyEntryPage.css';
 
-export default function LobbyEntryPage({ roomCode, onJoined }) {
+export default function LobbyEntryPage({ roomCode, onJoined, onGoHome }) {
+  const topNav = <nav className="lobby-entry-topnav" aria-label="Primary"><HomeButton onHome={onGoHome} /></nav>;
   const [lobby, setLobby] = useState(null);
   const [teamCode, setTeamCode] = useState('');
   const [managerName, setManagerName] = useState(() => localStorage.getItem('ipl_manager_name') || '');
@@ -51,12 +53,13 @@ export default function LobbyEntryPage({ roomCode, onJoined }) {
     }
   };
 
-  if (loading) return <main className="lobby-entry"><div className="lobby-entry-card"><LoaderCircle className="spin" /> Connecting to room {roomCode}…</div></main>;
-  if (!lobby) return <main className="lobby-entry"><section className="lobby-entry-card"><LockKeyhole /><h1>Invitation unavailable</h1><p>{error || 'This room could not be found.'}</p><a href="/">Return to simulator</a></section></main>;
-  if (lobby.room?.status === 'COMPLETED') return <main className="lobby-entry"><section className="lobby-entry-card"><LockKeyhole /><h1>Auction completed</h1><p>This room has finished and is no longer accepting new franchise managers.</p><a href="/">Return to simulator</a></section></main>;
+  if (loading) return <main className="lobby-entry">{topNav}<div className="lobby-entry-card"><LoaderCircle className="spin" /> Connecting to room {roomCode}…</div></main>;
+  if (!lobby) return <main className="lobby-entry">{topNav}<section className="lobby-entry-card"><LockKeyhole /><h1>Invitation unavailable</h1><p>{error || 'This room could not be found.'}</p><a href="/">Return to simulator</a></section></main>;
+  if (lobby.room?.status === 'COMPLETED') return <main className="lobby-entry">{topNav}<section className="lobby-entry-card"><LockKeyhole /><h1>Auction completed</h1><p>This room has finished and is no longer accepting new franchise managers.</p><a href="/">Return to simulator</a></section></main>;
 
   return (
     <main className="lobby-entry">
+      {topNav}
       <div className="lobby-entry-orbit orbit-one" /><div className="lobby-entry-orbit orbit-two" />
       <section className="lobby-entry-card">
         <div className="entry-eyebrow"><span className="entry-brand-mark">IPL</span> IPL ARENA <span className="entry-eyebrow-divider">/</span> <Radio size={15} /> LIVE ROOM ACCESS</div>

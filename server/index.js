@@ -83,6 +83,7 @@ if (devPerfEnabled) {
 
 const app = express();
 const analysisRoutes = require('./routes/analysis.routes');
+const ratingRoutes = require('./routes/rating.routes');
 
 
 const allowedOrigins = (process.env.CLIENT_ORIGIN || "http://localhost:5173")
@@ -1603,6 +1604,7 @@ app.use("/api/report", reportRoutes);
 app.use("/api/trades", tradeRoutes);
 app.use("/api/franchise-exits", franchiseExitRoutes);
 app.use('/api/analysis', analysisRoutes);
+app.use('/api/ratings', ratingRoutes);
 
 app.get("/health", (_req, res) => {
   res.status(200).json({ status: "ok" });

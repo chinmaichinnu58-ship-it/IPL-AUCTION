@@ -974,3 +974,11 @@
 @media(max-height:760px) and (min-width:951px){.lb-shell{padding-top:7px;padding-bottom:6px;gap:7px}.lb-brand-mark{margin-bottom:2px}.lb-brand-ball{width:21px;height:21px}.lb-title{font-size:27px}.lb-status-row{margin-top:6px}.lb-chip,.lb-start-btn,.lb-waiting{height:34px;min-height:34px}.lb-invite{padding:7px 10px;gap:5px}.lb-invite-input,.lb-copy-btn,.lb-share-btn{height:35px;min-height:35px}.lb-icon-btn{width:35px;height:35px}.lb-teams,.lb-activity{padding:10px}}
 @media(max-width:950px){.lb-shell{min-height:100dvh;height:auto;padding:16px 14px 18px;overflow:visible}.lb-grid{flex:initial;overflow:visible}.lb-teams,.lb-activity{overflow:visible}}
 @media(max-width:620px){.lb-brand-mark{font-size:8px}.lb-title{font-size:clamp(27px,8vw,36px)}.lb-status-row{gap:7px}.lb-chip{height:35px;padding:0 10px;font-size:11px}.lb-start-btn{height:38px}.lb-invite-row{flex-wrap:wrap}.lb-invite-input{flex-basis:100%}.lb-invite-actions{width:100%}.lb-copy-btn,.lb-share-btn{flex:1}.lb-grid{grid-template-columns:1fr}.lb-teams,.lb-activity{padding:12px}}
+
+/* Shared HOME button placement — top-left of the lobby header, away from Start/Fill actions */
+.lb-topnav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;margin-bottom:6px}
+.lb-topnav .ipl-home-btn{justify-self:start}
+.lb-topnav .lb-brand-mark{margin:0;min-width:0}
+.lb-topnav .lb-brand-mark>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb-topnav-spacer{justify-self:end}
+@media(max-width:600px){.lb-topnav{grid-template-columns:auto 1fr;gap:10px}.lb-topnav .lb-brand-mark{justify-self:end;font-size:8px;letter-spacing:.14em}.lb-topnav-spacer{display:none}}

@@ -1,0 +1,4919 @@
+{
+  "sourceWorkbook": "player_overall_rating_entry_sheet_matched.xlsx UPDATED.xlsx",
+  "ratingScale": {
+    "min": 0,
+    "max": 100
+  },
+  "auctionPlayers": [
+    {
+      "auctionNumber": 1,
+      "playerName": "Jos Buttler",
+      "country": "England",
+      "overall": 90
+    },
+    {
+      "auctionNumber": 2,
+      "playerName": "Shreyas Iyer",
+      "country": "India",
+      "overall": 80
+    },
+    {
+      "auctionNumber": 3,
+      "playerName": "Rishabh Pant",
+      "country": "India",
+      "overall": 78
+    },
+    {
+      "auctionNumber": 4,
+      "playerName": "Kagiso Rabada",
+      "country": "South Africa",
+      "overall": 82
+    },
+    {
+      "auctionNumber": 5,
+      "playerName": "Arshdeep Singh",
+      "country": "India",
+      "overall": 80
+    },
+    {
+      "auctionNumber": 6,
+      "playerName": "Mitchell Starc",
+      "country": "Australia",
+      "overall": 78
+    },
+    {
+      "auctionNumber": 7,
+      "playerName": "Yuzvendra Chahal",
+      "country": "India",
+      "overall": 85
+    },
+    {
+      "auctionNumber": 8,
+      "playerName": "Liam Livingstone",
+      "country": "England",
+      "overall": 70
+    },
+    {
+      "auctionNumber": 9,
+      "playerName": "David Miller",
+      "country": "South Africa",
+      "overall": 78
+    },
+    {
+      "auctionNumber": 10,
+      "playerName": "KL Rahul",
+      "country": "India",
+      "overall": 80
+    },
+    {
+      "auctionNumber": 11,
+      "playerName": "Mohammad Shami",
+      "country": "India",
+      "overall": 75
+    },
+    {
+      "auctionNumber": 12,
+      "playerName": "Mohammad Siraj",
+      "country": "India",
+      "overall": 75
+    },
+    {
+      "auctionNumber": 13,
+      "playerName": "Harry Brook",
+      "country": "England",
+      "overall": 75
+    },
+    {
+      "auctionNumber": 14,
+      "playerName": "Devon Conway",
+      "country": "New Zealand",
+      "overall": 70
+    },
+    {
+      "auctionNumber": 15,
+      "playerName": "Jake Fraser-Mcgurk",
+      "country": "Australia",
+      "overall": 70
+    },
+    {
+      "auctionNumber": 16,
+      "playerName": "Aiden Markram",
+      "country": "South Africa",
+      "overall": 75
+    },
+    {
+      "auctionNumber": 17,
+      "playerName": "Devdutt Padikkal",
+      "country": "India",
+      "overall": 70
+    },
+    {
+      "auctionNumber": 18,
+      "playerName": "Rahul Tripathi",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 19,
+      "playerName": "David Warner",
+      "country": "Australia",
+      "overall": 88
+    },
+    {
+      "auctionNumber": 20,
+      "playerName": "Ravichandaran Ashwin",
+      "country": "India",
+      "overall": 75
+    },
+    {
+      "auctionNumber": 21,
+      "playerName": "Venkatesh Iyer",
+      "country": "India",
+      "overall": 75
+    },
+    {
+      "auctionNumber": 22,
+      "playerName": "Mitchell Marsh",
+      "country": "Australia",
+      "overall": 75
+    },
+    {
+      "auctionNumber": 23,
+      "playerName": "Glenn Maxwell",
+      "country": "Australia",
+      "overall": 75
+    },
+    {
+      "auctionNumber": 24,
+      "playerName": "Harshal Patel",
+      "country": "India",
+      "overall": 70
+    },
+    {
+      "auctionNumber": 25,
+      "playerName": "Rachin Ravindra",
+      "country": "New Zealand",
+      "overall": 75
+    },
+    {
+      "auctionNumber": 26,
+      "playerName": "Marcus Stoinis",
+      "country": "Australia",
+      "overall": 75
+    },
+    {
+      "auctionNumber": 27,
+      "playerName": "Jonny Bairstow",
+      "country": "England",
+      "overall": 75
+    },
+    {
+      "auctionNumber": 28,
+      "playerName": "Quinton De Kock",
+      "country": "South Africa",
+      "overall": 75
+    },
+    {
+      "auctionNumber": 29,
+      "playerName": "Rahmanullah Gurbaz",
+      "country": "Afghanistan",
+      "overall": 75
+    },
+    {
+      "auctionNumber": 30,
+      "playerName": "Ishan Kishan",
+      "country": "India",
+      "overall": 80
+    },
+    {
+      "auctionNumber": 31,
+      "playerName": "Phil Salt",
+      "country": "England",
+      "overall": 80
+    },
+    {
+      "auctionNumber": 32,
+      "playerName": "Jitesh Sharma",
+      "country": "India",
+      "overall": 70
+    },
+    {
+      "auctionNumber": 33,
+      "playerName": "Syed Khaleel Ahmed",
+      "country": "India",
+      "overall": 68
+    },
+    {
+      "auctionNumber": 34,
+      "playerName": "Trent Boult",
+      "country": "New Zealand",
+      "overall": 80
+    },
+    {
+      "auctionNumber": 35,
+      "playerName": "Josh Hazlewood",
+      "country": "Australia",
+      "overall": 82
+    },
+    {
+      "auctionNumber": 36,
+      "playerName": "Avesh Khan",
+      "country": "India",
+      "overall": 70
+    },
+    {
+      "auctionNumber": 37,
+      "playerName": "Prasidh Krishna",
+      "country": "India",
+      "overall": 75
+    },
+    {
+      "auctionNumber": 38,
+      "playerName": "T. Natarajan",
+      "country": "India",
+      "overall": 75
+    },
+    {
+      "auctionNumber": 39,
+      "playerName": "Anrich Nortje",
+      "country": "South Africa",
+      "overall": 68
+    },
+    {
+      "auctionNumber": 40,
+      "playerName": "Noor Ahmad",
+      "country": "Afghanistan",
+      "overall": 75
+    },
+    {
+      "auctionNumber": 41,
+      "playerName": "Rahul Chahar",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 42,
+      "playerName": "Wanindu Hasaranga",
+      "country": "Sri Lanka",
+      "overall": 72
+    },
+    {
+      "auctionNumber": 43,
+      "playerName": "Waqar Salamkheil",
+      "country": "Afghanistan",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 44,
+      "playerName": "Maheesh Theekshana",
+      "country": "Sri Lanka",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 45,
+      "playerName": "Adam Zampa",
+      "country": "Australia",
+      "overall": 75
+    },
+    {
+      "auctionNumber": 46,
+      "playerName": "Yash Dhull",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 47,
+      "playerName": "Abhinav Manohar",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 48,
+      "playerName": "Karun Nair",
+      "country": "India",
+      "overall": 75
+    },
+    {
+      "auctionNumber": 49,
+      "playerName": "Angkrish Raghuvanshi",
+      "country": "India",
+      "overall": 68
+    },
+    {
+      "auctionNumber": 50,
+      "playerName": "Anmolpreet Singh",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 51,
+      "playerName": "Atharva Taide",
+      "country": "India",
+      "overall": 60
+    },
+    {
+      "auctionNumber": 52,
+      "playerName": "Nehal Wadhera",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 53,
+      "playerName": "Harpreet Brar",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 54,
+      "playerName": "Naman Dhir",
+      "country": "India",
+      "overall": 70
+    },
+    {
+      "auctionNumber": 55,
+      "playerName": "Mahipal Lomror",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 56,
+      "playerName": "Sameer Rizvi",
+      "country": "India",
+      "overall": 75
+    },
+    {
+      "auctionNumber": 57,
+      "playerName": "Abdul Samad",
+      "country": "India",
+      "overall": 68
+    },
+    {
+      "auctionNumber": 58,
+      "playerName": "Vijay Shankar",
+      "country": "India",
+      "overall": 60
+    },
+    {
+      "auctionNumber": 59,
+      "playerName": "Ashutosh Sharma",
+      "country": "India",
+      "overall": 70
+    },
+    {
+      "auctionNumber": 60,
+      "playerName": "Nishant Sindhu",
+      "country": "India",
+      "overall": 60
+    },
+    {
+      "auctionNumber": 61,
+      "playerName": "Utkarsh Singh",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 62,
+      "playerName": "Aryan Juyal",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 63,
+      "playerName": "Kumar Kushagra",
+      "country": "India",
+      "overall": 60
+    },
+    {
+      "auctionNumber": 64,
+      "playerName": "Robin Minz",
+      "country": "India",
+      "overall": 60
+    },
+    {
+      "auctionNumber": 65,
+      "playerName": "Anuj Rawat",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 66,
+      "playerName": "Luvnith Sisodia",
+      "country": "India",
+      "overall": 70
+    },
+    {
+      "auctionNumber": 67,
+      "playerName": "Vishnu Vinod",
+      "country": "India",
+      "overall": 60
+    },
+    {
+      "auctionNumber": 68,
+      "playerName": "Upendra Singh Yadav",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 69,
+      "playerName": "Vaibhav Arora",
+      "country": "India",
+      "overall": 60
+    },
+    {
+      "auctionNumber": 70,
+      "playerName": "Rasikh Dar",
+      "country": "India",
+      "overall": 70
+    },
+    {
+      "auctionNumber": 71,
+      "playerName": "Akash Madhwal",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 72,
+      "playerName": "Mohit Sharma",
+      "country": "India",
+      "overall": 68
+    },
+    {
+      "auctionNumber": 73,
+      "playerName": "Simarjeet Singh",
+      "country": "India",
+      "overall": 60
+    },
+    {
+      "auctionNumber": 74,
+      "playerName": "Yash Thakur",
+      "country": "India",
+      "overall": 60
+    },
+    {
+      "auctionNumber": 75,
+      "playerName": "Kartik Tyagi",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 76,
+      "playerName": "Vyshak Vijaykumar",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 77,
+      "playerName": "Piyush Chawla",
+      "country": "India",
+      "overall": 70
+    },
+    {
+      "auctionNumber": 78,
+      "playerName": "Shreyas Gopal",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 79,
+      "playerName": "Mayank Markande",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 80,
+      "playerName": "Suyash Sharma",
+      "country": "India",
+      "overall": 68
+    },
+    {
+      "auctionNumber": 81,
+      "playerName": "Karn Sharma",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 82,
+      "playerName": "Kumar Kartikeya Singh",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 83,
+      "playerName": "Manav Suthar",
+      "country": "India",
+      "overall": 60
+    },
+    {
+      "auctionNumber": 84,
+      "playerName": "Mayank Agarawal",
+      "country": "India",
+      "overall": 75
+    },
+    {
+      "auctionNumber": 85,
+      "playerName": "Faf Du Plessis",
+      "country": "South Africa",
+      "overall": 82
+    },
+    {
+      "auctionNumber": 86,
+      "playerName": "Glenn Phillips",
+      "country": "New Zealand",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 87,
+      "playerName": "Rovman Powell",
+      "country": "West Indies",
+      "overall": 70
+    },
+    {
+      "auctionNumber": 88,
+      "playerName": "Ajinkya Rahane",
+      "country": "India",
+      "overall": 75
+    },
+    {
+      "auctionNumber": 89,
+      "playerName": "Prithvi Shaw",
+      "country": "India",
+      "overall": 72
+    },
+    {
+      "auctionNumber": 90,
+      "playerName": "Kane Williamson",
+      "country": "New Zealand",
+      "overall": 70
+    },
+    {
+      "auctionNumber": 91,
+      "playerName": "Sam Curran",
+      "country": "England",
+      "overall": 70
+    },
+    {
+      "auctionNumber": 92,
+      "playerName": "Marco Jansen",
+      "country": "South Africa",
+      "overall": 75
+    },
+    {
+      "auctionNumber": 93,
+      "playerName": "Daryl Mitchell",
+      "country": "New Zealand",
+      "overall": 80
+    },
+    {
+      "auctionNumber": 94,
+      "playerName": "Krunal Pandya",
+      "country": "India",
+      "overall": 72
+    },
+    {
+      "auctionNumber": 95,
+      "playerName": "Nitish Rana",
+      "country": "India",
+      "overall": 70
+    },
+    {
+      "auctionNumber": 96,
+      "playerName": "Washington Sundar",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 97,
+      "playerName": "Shardul Thakur",
+      "country": "India",
+      "overall": 70
+    },
+    {
+      "auctionNumber": 98,
+      "playerName": "K.S Bharat",
+      "country": "India",
+      "overall": 60
+    },
+    {
+      "auctionNumber": 99,
+      "playerName": "Alex Carey",
+      "country": "Australia",
+      "overall": 70
+    },
+    {
+      "auctionNumber": 100,
+      "playerName": "Donovan Ferreira",
+      "country": "South Africa",
+      "overall": 75
+    },
+    {
+      "auctionNumber": 101,
+      "playerName": "Shai Hope",
+      "country": "West Indies",
+      "overall": 78
+    },
+    {
+      "auctionNumber": 102,
+      "playerName": "Josh Inglis",
+      "country": "Australia",
+      "overall": 75
+    },
+    {
+      "auctionNumber": 103,
+      "playerName": "Ryan Rickelton",
+      "country": "South Africa",
+      "overall": 75
+    },
+    {
+      "auctionNumber": 104,
+      "playerName": "Deepak Chahar",
+      "country": "India",
+      "overall": 75
+    },
+    {
+      "auctionNumber": 105,
+      "playerName": "Gerald Coetzee",
+      "country": "South Africa",
+      "overall": 60
+    },
+    {
+      "auctionNumber": 106,
+      "playerName": "Akash Deep",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 107,
+      "playerName": "Tushar Deshpande",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 108,
+      "playerName": "Lockie Ferguson",
+      "country": "New Zealand",
+      "overall": 70
+    },
+    {
+      "auctionNumber": 109,
+      "playerName": "Bhuvneshwar Kumar",
+      "country": "India",
+      "overall": 88
+    },
+    {
+      "auctionNumber": 110,
+      "playerName": "Mukesh Kumar",
+      "country": "India",
+      "overall": 68
+    },
+    {
+      "auctionNumber": 111,
+      "playerName": "Allah Ghazanfar",
+      "country": "Afghanistan",
+      "overall": 68
+    },
+    {
+      "auctionNumber": 112,
+      "playerName": "Akeal Hosein",
+      "country": "West Indies",
+      "overall": 70
+    },
+    {
+      "auctionNumber": 113,
+      "playerName": "Keshav Maharaj",
+      "country": "South Africa",
+      "overall": 70
+    },
+    {
+      "auctionNumber": 114,
+      "playerName": "Mujeeb Ur Rahman",
+      "country": "Afghanistan",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 115,
+      "playerName": "Adil Rashid",
+      "country": "England",
+      "overall": 75
+    },
+    {
+      "auctionNumber": 116,
+      "playerName": "Vijayakanth Viyaskanth",
+      "country": "Sri Lanka",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 117,
+      "playerName": "Ricky Bhui",
+      "country": "India",
+      "overall": 60
+    },
+    {
+      "auctionNumber": 118,
+      "playerName": "Swastik Chhikara",
+      "country": "India",
+      "overall": 60
+    },
+    {
+      "auctionNumber": 119,
+      "playerName": "Aarya Desai",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 120,
+      "playerName": "Shubham Dubey",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 121,
+      "playerName": "Madhav Kaushik",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 122,
+      "playerName": "Pukhraj Mann",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 123,
+      "playerName": "Shaik Rasheed",
+      "country": "India",
+      "overall": 61
+    },
+    {
+      "auctionNumber": 124,
+      "playerName": "Himmat Singh",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 125,
+      "playerName": "Mayank Dagar",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 126,
+      "playerName": "Anshul Kamboj",
+      "country": "India",
+      "overall": 70
+    },
+    {
+      "auctionNumber": 127,
+      "playerName": "Mohd. Arshad Khan",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 128,
+      "playerName": "Darshan Nalkande",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 129,
+      "playerName": "Suyash Prabhudessai",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 130,
+      "playerName": "Anukul Roy",
+      "country": "India",
+      "overall": 60
+    },
+    {
+      "auctionNumber": 131,
+      "playerName": "Swapnil Singh",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 132,
+      "playerName": "Sanvir Singh",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 133,
+      "playerName": "Avanish Aravelly",
+      "country": "India",
+      "overall": 55
+    },
+    {
+      "auctionNumber": 134,
+      "playerName": "Vansh Bedi",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 135,
+      "playerName": "Saurav Chauhan",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 136,
+      "playerName": "Harvik Desai",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 137,
+      "playerName": "Tom Kohler-Cadmore",
+      "country": "England",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 138,
+      "playerName": "Kunal Rathore",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 139,
+      "playerName": "B.R Sharath",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 140,
+      "playerName": "Gurnoor Singh Brar",
+      "country": "India",
+      "overall": 70
+    },
+    {
+      "auctionNumber": 141,
+      "playerName": "Mukesh Choudhary",
+      "country": "India",
+      "overall": 60
+    },
+    {
+      "auctionNumber": 142,
+      "playerName": "Sakib Hussain",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 143,
+      "playerName": "Vidwath Kaverappa",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 144,
+      "playerName": "Rajan Kumar",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 145,
+      "playerName": "Sushant Mishra",
+      "country": "India",
+      "overall": 60
+    },
+    {
+      "auctionNumber": 146,
+      "playerName": "Arjun Tendulkar",
+      "country": "India",
+      "overall": 60
+    },
+    {
+      "auctionNumber": 147,
+      "playerName": "Zeeshan Ansari",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 148,
+      "playerName": "Prince Choudhary",
+      "country": "India",
+      "overall": 60
+    },
+    {
+      "auctionNumber": 149,
+      "playerName": "Himanshu Sharma",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 150,
+      "playerName": "M. Siddharth",
+      "country": "India",
+      "overall": 60
+    },
+    {
+      "auctionNumber": 151,
+      "playerName": "Digvesh Rathi Singh",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 152,
+      "playerName": "Prashant Solanki",
+      "country": "India",
+      "overall": 60
+    },
+    {
+      "auctionNumber": 153,
+      "playerName": "Jhathavedh Subramanyan",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 154,
+      "playerName": "Finn Allen",
+      "country": "New Zealand",
+      "overall": 75
+    },
+    {
+      "auctionNumber": 155,
+      "playerName": "Dewald Brevis",
+      "country": "South Africa",
+      "overall": 70
+    },
+    {
+      "auctionNumber": 156,
+      "playerName": "Ben Duckett",
+      "country": "England",
+      "overall": 75
+    },
+    {
+      "auctionNumber": 157,
+      "playerName": "Manish Pandey",
+      "country": "India",
+      "overall": 70
+    },
+    {
+      "auctionNumber": 158,
+      "playerName": "Rilee Rossouw",
+      "country": "South Africa",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 159,
+      "playerName": "Sherfane Rutherford",
+      "country": "West Indies",
+      "overall": 75
+    },
+    {
+      "auctionNumber": 160,
+      "playerName": "Ashton Turner",
+      "country": "Australia",
+      "overall": 60
+    },
+    {
+      "auctionNumber": 161,
+      "playerName": "James Vince",
+      "country": "England",
+      "overall": 68
+    },
+    {
+      "auctionNumber": 162,
+      "playerName": "Shahbaz Ahamad",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 163,
+      "playerName": "Moeen Ali",
+      "country": "England",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 164,
+      "playerName": "Tim David",
+      "country": "Australia",
+      "overall": 70
+    },
+    {
+      "auctionNumber": 165,
+      "playerName": "Deepak Hooda",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 166,
+      "playerName": "Will Jacks",
+      "country": "England",
+      "overall": 70
+    },
+    {
+      "auctionNumber": 167,
+      "playerName": "Azmatullah Omarzai",
+      "country": "Afghanistan",
+      "overall": 70
+    },
+    {
+      "auctionNumber": 168,
+      "playerName": "R. Sai Kishore",
+      "country": "India",
+      "overall": 68
+    },
+    {
+      "auctionNumber": 169,
+      "playerName": "Romario Shepherd",
+      "country": "West Indies",
+      "overall": 60
+    },
+    {
+      "auctionNumber": 170,
+      "playerName": "Tom Banton",
+      "country": "England",
+      "overall": 70
+    },
+    {
+      "auctionNumber": 171,
+      "playerName": "Sam Billings",
+      "country": "England",
+      "overall": 70
+    },
+    {
+      "auctionNumber": 172,
+      "playerName": "Jordan Cox",
+      "country": "England",
+      "overall": 70
+    },
+    {
+      "auctionNumber": 173,
+      "playerName": "Ben McDermott",
+      "country": "Australia",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 174,
+      "playerName": "Kusal Mendis",
+      "country": "Sri Lanka",
+      "overall": 70
+    },
+    {
+      "auctionNumber": 175,
+      "playerName": "Kusal Perera",
+      "country": "Sri Lanka",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 176,
+      "playerName": "Josh Philippe",
+      "country": "Australia",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 177,
+      "playerName": "Tim Seifert",
+      "country": "New Zealand",
+      "overall": 70
+    },
+    {
+      "auctionNumber": 178,
+      "playerName": "Nandre Burger",
+      "country": "South Africa",
+      "overall": 64
+    },
+    {
+      "auctionNumber": 179,
+      "playerName": "Spencer Johnson",
+      "country": "Australia",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 180,
+      "playerName": "Umran Malik",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 181,
+      "playerName": "Mustafizur Rahman",
+      "country": "Bangladesh",
+      "overall": 72
+    },
+    {
+      "auctionNumber": 182,
+      "playerName": "Ishant Sharma",
+      "country": "India",
+      "overall": 70
+    },
+    {
+      "auctionNumber": 183,
+      "playerName": "Nuwan Thushara",
+      "country": "Sri Lanka",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 184,
+      "playerName": "Naveen Ul Haq",
+      "country": "Afghanistan",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 185,
+      "playerName": "Jaydev Unadkat",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 186,
+      "playerName": "Umesh Yadav",
+      "country": "India",
+      "overall": 69
+    },
+    {
+      "auctionNumber": 187,
+      "playerName": "Rishad Hossain",
+      "country": "Bangladesh",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 188,
+      "playerName": "Zahir Khan Pakten",
+      "country": "Afghanistan",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 189,
+      "playerName": "Nqabayomzi Peter",
+      "country": "South Africa",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 190,
+      "playerName": "Tanveer Sangha",
+      "country": "Australia",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 191,
+      "playerName": "Tabraiz Shamsi",
+      "country": "South Africa",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 192,
+      "playerName": "Jeffery Vandersay",
+      "country": "Sri Lanka",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 193,
+      "playerName": "Sachin Baby",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 194,
+      "playerName": "Priyam Garg",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 195,
+      "playerName": "Harnoor Pannu",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 196,
+      "playerName": "Smaran Ravichandran",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 197,
+      "playerName": "Shashwat Rawat",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 198,
+      "playerName": "Andre Siddarth",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 199,
+      "playerName": "Avneesh Sudha",
+      "country": "India",
+      "overall": 64
+    },
+    {
+      "auctionNumber": 200,
+      "playerName": "Apoorv Wankhade",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 201,
+      "playerName": "Yudhvir Charak",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 202,
+      "playerName": "Rishi Dhawan",
+      "country": "India",
+      "overall": 60
+    },
+    {
+      "auctionNumber": 203,
+      "playerName": "Rajvardhan Hangargekar",
+      "country": "India",
+      "overall": 55
+    },
+    {
+      "auctionNumber": 204,
+      "playerName": "Tanush Kotian",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 205,
+      "playerName": "Arshin Kulkarni",
+      "country": "India",
+      "overall": 60
+    },
+    {
+      "auctionNumber": 206,
+      "playerName": "Shams Mulani",
+      "country": "India",
+      "overall": 60
+    },
+    {
+      "auctionNumber": 207,
+      "playerName": "Shivam Singh",
+      "country": "India",
+      "overall": 64
+    },
+    {
+      "auctionNumber": 208,
+      "playerName": "Lalit Yadav",
+      "country": "India",
+      "overall": 60
+    },
+    {
+      "auctionNumber": 209,
+      "playerName": "Mohammed Azharuddeen",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 210,
+      "playerName": "L.R Chethan",
+      "country": "India",
+      "overall": 68
+    },
+    {
+      "auctionNumber": 211,
+      "playerName": "Aryaman Singh Dhaliwal",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 212,
+      "playerName": "Urvil Patel",
+      "country": "India",
+      "overall": 70
+    },
+    {
+      "auctionNumber": 213,
+      "playerName": "Sanskar Rawat",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 214,
+      "playerName": "Bipin Saurabh",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 215,
+      "playerName": "Tanay Thyagarajan",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 216,
+      "playerName": "Money Grewal",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 217,
+      "playerName": "Ashwani Kumar",
+      "country": "India",
+      "overall": 68
+    },
+    {
+      "auctionNumber": 218,
+      "playerName": "Ishan Porel",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 219,
+      "playerName": "Abhilash Shetty",
+      "country": "India",
+      "overall": 70
+    },
+    {
+      "auctionNumber": 220,
+      "playerName": "Akash Singh",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 221,
+      "playerName": "Gurjapneet Singh",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 222,
+      "playerName": "Basil Thampi",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 223,
+      "playerName": "Murugan Ashwin",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 224,
+      "playerName": "Shreyas Chavan",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 225,
+      "playerName": "Chintal Gandhi",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 226,
+      "playerName": "Raghav Goyal",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 227,
+      "playerName": "Jagadeesha Suchith",
+      "country": "India",
+      "overall": 60
+    },
+    {
+      "auctionNumber": 228,
+      "playerName": "Roshan Waghsare",
+      "country": "India",
+      "overall": 60
+    },
+    {
+      "auctionNumber": 229,
+      "playerName": "Bailapudi Yeswanth",
+      "country": "India",
+      "overall": 60
+    },
+    {
+      "auctionNumber": 230,
+      "playerName": "Sediqullah Atal",
+      "country": "Afghanistan",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 231,
+      "playerName": "Matthew Breetzke",
+      "country": "South Africa",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 232,
+      "playerName": "Mark Chapman",
+      "country": "New Zealand",
+      "overall": 64
+    },
+    {
+      "auctionNumber": 233,
+      "playerName": "Brandon King",
+      "country": "West Indies",
+      "overall": 60
+    },
+    {
+      "auctionNumber": 234,
+      "playerName": "Evin Lewis",
+      "country": "West Indies",
+      "overall": 70
+    },
+    {
+      "auctionNumber": 235,
+      "playerName": "Pathum Nissanka",
+      "country": "Sri Lanka",
+      "overall": 75
+    },
+    {
+      "auctionNumber": 236,
+      "playerName": "Bhanuka Rajapaksa",
+      "country": "Sri Lanka",
+      "overall": 60
+    },
+    {
+      "auctionNumber": 237,
+      "playerName": "Steve Smith",
+      "country": "Australia",
+      "overall": 75
+    },
+    {
+      "auctionNumber": 238,
+      "playerName": "Gus Atkinson",
+      "country": "England",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 239,
+      "playerName": "Tom Curran",
+      "country": "England",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 240,
+      "playerName": "Krishnappa Gowtham",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 241,
+      "playerName": "Mohammad Nabi",
+      "country": "Afghanistan",
+      "overall": 70
+    },
+    {
+      "auctionNumber": 242,
+      "playerName": "Gulbadin Naib",
+      "country": "Afghanistan",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 243,
+      "playerName": "Sikandar Raza",
+      "country": "Zimbabwe",
+      "overall": 70
+    },
+    {
+      "auctionNumber": 244,
+      "playerName": "Mitchell Santner",
+      "country": "New Zealand",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 245,
+      "playerName": "Jayant Yadav",
+      "country": "India",
+      "overall": 60
+    },
+    {
+      "auctionNumber": 246,
+      "playerName": "Johnson Charles",
+      "country": "West Indies",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 247,
+      "playerName": "Litton Das",
+      "country": "Bangladesh",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 248,
+      "playerName": "Andre Fletcher",
+      "country": "West Indies",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 249,
+      "playerName": "Tom Latham",
+      "country": "New Zealand",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 250,
+      "playerName": "Ollie Pope",
+      "country": "England",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 251,
+      "playerName": "Kyle Verreynne",
+      "country": "South Africa",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 252,
+      "playerName": "Fazalhaq Farooqi",
+      "country": "Afghanistan",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 253,
+      "playerName": "Richard Gleeson",
+      "country": "England",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 254,
+      "playerName": "Matt Henry",
+      "country": "New Zealand",
+      "overall": 75
+    },
+    {
+      "auctionNumber": 255,
+      "playerName": "Alzarri Joseph",
+      "country": "West Indies",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 256,
+      "playerName": "Kwena Maphaka",
+      "country": "South Africa",
+      "overall": 60
+    },
+    {
+      "auctionNumber": 257,
+      "playerName": "Kuldeep Sen",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 258,
+      "playerName": "Reece Topley",
+      "country": "England",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 259,
+      "playerName": "Lizaad Williams",
+      "country": "South Africa",
+      "overall": 60
+    },
+    {
+      "auctionNumber": 260,
+      "playerName": "Luke Wood",
+      "country": "England",
+      "overall": 60
+    },
+    {
+      "auctionNumber": 261,
+      "playerName": "Sachin Dhas",
+      "country": "India",
+      "overall": 60
+    },
+    {
+      "auctionNumber": 262,
+      "playerName": "Leus Du Plooy",
+      "country": "England",
+      "overall": 60
+    },
+    {
+      "auctionNumber": 263,
+      "playerName": "Ashwin Hebbar",
+      "country": "India",
+      "overall": 60
+    },
+    {
+      "auctionNumber": 264,
+      "playerName": "Rohan Kunnummal",
+      "country": "India",
+      "overall": 60
+    },
+    {
+      "auctionNumber": 265,
+      "playerName": "Ayush Pandey",
+      "country": "India",
+      "overall": 60
+    },
+    {
+      "auctionNumber": 266,
+      "playerName": "Akshat Raghuwanshi",
+      "country": "India",
+      "overall": 60
+    },
+    {
+      "auctionNumber": 267,
+      "playerName": "Shoun Roger",
+      "country": "India",
+      "overall": 60
+    },
+    {
+      "auctionNumber": 268,
+      "playerName": "Virat Singh",
+      "country": "India",
+      "overall": 60
+    },
+    {
+      "auctionNumber": 269,
+      "playerName": "Priyansh Arya",
+      "country": "India",
+      "overall": 75
+    },
+    {
+      "auctionNumber": 270,
+      "playerName": "Manoj Bhandage",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 271,
+      "playerName": "Pravin Dubey",
+      "country": "India",
+      "overall": 60
+    },
+    {
+      "auctionNumber": 272,
+      "playerName": "Ajay Mandal",
+      "country": "India",
+      "overall": 60
+    },
+    {
+      "auctionNumber": 273,
+      "playerName": "Prerak Mankad",
+      "country": "India",
+      "overall": 60
+    },
+    {
+      "auctionNumber": 274,
+      "playerName": "Vipraj Nigam",
+      "country": "India",
+      "overall": 68
+    },
+    {
+      "auctionNumber": 275,
+      "playerName": "Vicky Ostwal",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 276,
+      "playerName": "Shivalik Sharma",
+      "country": "India",
+      "overall": 60
+    },
+    {
+      "auctionNumber": 277,
+      "playerName": "Salil Arora",
+      "country": "India",
+      "overall": 70
+    },
+    {
+      "auctionNumber": 278,
+      "playerName": "Dinesh Bana",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 279,
+      "playerName": "Ajitesh Guruswamy",
+      "country": "India",
+      "overall": 64
+    },
+    {
+      "auctionNumber": 280,
+      "playerName": "Narayan Jagadeesan",
+      "country": "India",
+      "overall": 64
+    },
+    {
+      "auctionNumber": 281,
+      "playerName": "Shrijith Krishnan",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 282,
+      "playerName": "Michael Pepper",
+      "country": "England",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 283,
+      "playerName": "Vishnu Solanki",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 284,
+      "playerName": "K.M Asif",
+      "country": "India",
+      "overall": 64
+    },
+    {
+      "auctionNumber": 285,
+      "playerName": "Akhil Chaudhary",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 286,
+      "playerName": "Himanshu Chauhan",
+      "country": "India",
+      "overall": 64
+    },
+    {
+      "auctionNumber": 287,
+      "playerName": "Arpit Guleria",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 288,
+      "playerName": "Nishanth Saranu",
+      "country": "India",
+      "overall": 64
+    },
+    {
+      "auctionNumber": 289,
+      "playerName": "Kuldip Yadav",
+      "country": "India",
+      "overall": 64
+    },
+    {
+      "auctionNumber": 290,
+      "playerName": "Prithviraj Yarra",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 291,
+      "playerName": "Shubham Agrawal",
+      "country": "India",
+      "overall": 64
+    },
+    {
+      "auctionNumber": 292,
+      "playerName": "Jass Inder Baidwan",
+      "country": "India",
+      "overall": 64
+    },
+    {
+      "auctionNumber": 293,
+      "playerName": "Jasmer Dhankhar",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 294,
+      "playerName": "Pulkit Narang",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 295,
+      "playerName": "Saumy Pandey",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 296,
+      "playerName": "Mohit Rathee",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 297,
+      "playerName": "Himanshu Singh",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 298,
+      "playerName": "Towhid Hridoy",
+      "country": "Bangladesh",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 299,
+      "playerName": "Mikyle Louis",
+      "country": "West Indies",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 300,
+      "playerName": "Harry Tector",
+      "country": "Ireland",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 301,
+      "playerName": "Rassie Van Der Dussen",
+      "country": "South Africa",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 302,
+      "playerName": "Will Young",
+      "country": "New Zealand",
+      "overall": 70
+    },
+    {
+      "auctionNumber": 303,
+      "playerName": "Najibullah Zadran",
+      "country": "Afghanistan",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 304,
+      "playerName": "Ibrahim Zadran",
+      "country": "Afghanistan",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 305,
+      "playerName": "Sean Abbott",
+      "country": "Australia",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 306,
+      "playerName": "Jacob Bethell",
+      "country": "England",
+      "overall": 70
+    },
+    {
+      "auctionNumber": 307,
+      "playerName": "Brydon Carse",
+      "country": "England",
+      "overall": 70
+    },
+    {
+      "auctionNumber": 308,
+      "playerName": "Aaron Hardie",
+      "country": "Australia",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 309,
+      "playerName": "Sarfaraz Khan",
+      "country": "India",
+      "overall": 70
+    },
+    {
+      "auctionNumber": 310,
+      "playerName": "Kyle Mayers",
+      "country": "West Indies",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 311,
+      "playerName": "Kamindu Mendis",
+      "country": "Sri Lanka",
+      "overall": 68
+    },
+    {
+      "auctionNumber": 312,
+      "playerName": "Matthew Short",
+      "country": "Australia",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 313,
+      "playerName": "Jason Behrendorff",
+      "country": "Australia",
+      "overall": 60
+    },
+    {
+      "auctionNumber": 314,
+      "playerName": "Dushmantha Chameera",
+      "country": "Sri Lanka",
+      "overall": 68
+    },
+    {
+      "auctionNumber": 315,
+      "playerName": "Nathan Ellis",
+      "country": "Australia",
+      "overall": 75
+    },
+    {
+      "auctionNumber": 316,
+      "playerName": "Shamar Joseph",
+      "country": "West Indies",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 317,
+      "playerName": "Josh Little",
+      "country": "Ireland",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 318,
+      "playerName": "Shivam Mavi",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 319,
+      "playerName": "Jhye Richardson",
+      "country": "Australia",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 320,
+      "playerName": "Navdeep Saini",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 321,
+      "playerName": "Tanmay Agarwal",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 322,
+      "playerName": "Amandeep Khare",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 323,
+      "playerName": "Ayush Mhatre",
+      "country": "India",
+      "overall": 78
+    },
+    {
+      "auctionNumber": 324,
+      "playerName": "Salman Nizar",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 325,
+      "playerName": "Aniket Verma",
+      "country": "India",
+      "overall": 75
+    },
+    {
+      "auctionNumber": 326,
+      "playerName": "Sumeet Verma",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 327,
+      "playerName": "Manan Vohra",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 328,
+      "playerName": "Samarth Vyas",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 329,
+      "playerName": "Raj Angad Bawa",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 330,
+      "playerName": "Emanjot Chahal",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 331,
+      "playerName": "Musheer Khan",
+      "country": "India",
+      "overall": 64
+    },
+    {
+      "auctionNumber": 332,
+      "playerName": "Manvanth Kumar L",
+      "country": "India",
+      "overall": 64
+    },
+    {
+      "auctionNumber": 333,
+      "playerName": "Mayank Rawat",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 334,
+      "playerName": "Suryansh Shedge",
+      "country": "India",
+      "overall": 75
+    },
+    {
+      "auctionNumber": 335,
+      "playerName": "Hritik Shokeen",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 336,
+      "playerName": "Sonu Yadav",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 337,
+      "playerName": "S. Rithik Easwaran",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 338,
+      "playerName": "Anmol Malhotra",
+      "country": "India",
+      "overall": 64
+    },
+    {
+      "auctionNumber": 339,
+      "playerName": "Pradosh Paul",
+      "country": "India",
+      "overall": 64
+    },
+    {
+      "auctionNumber": 340,
+      "playerName": "Karteek Sharma",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 341,
+      "playerName": "Akash Singh",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 342,
+      "playerName": "Tejasvi Singh",
+      "country": "India",
+      "overall": 64
+    },
+    {
+      "auctionNumber": 343,
+      "playerName": "Siddharth Yadav",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 344,
+      "playerName": "Saurabh Dubey",
+      "country": "India",
+      "overall": 64
+    },
+    {
+      "auctionNumber": 345,
+      "playerName": "Aaqib Khan",
+      "country": "India",
+      "overall": 64
+    },
+    {
+      "auctionNumber": 346,
+      "playerName": "Kulwant Khejroliya",
+      "country": "India",
+      "overall": 68
+    },
+    {
+      "auctionNumber": 347,
+      "playerName": "Ankit Singh Rajpoot",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 348,
+      "playerName": "Divesh Sharma",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 349,
+      "playerName": "Naman Tiwari",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 350,
+      "playerName": "Prince Yadav",
+      "country": "India",
+      "overall": 70
+    },
+    {
+      "auctionNumber": 351,
+      "playerName": "Kunal Singh Chibb",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 352,
+      "playerName": "Yuvraj Chudasama",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 353,
+      "playerName": "Deepak Devadiga",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 354,
+      "playerName": "Ramesh Prasad",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 355,
+      "playerName": "Shivam Shukla",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 356,
+      "playerName": "Himanshu Singh",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 357,
+      "playerName": "Tejpreet Singh",
+      "country": "India",
+      "overall": 64
+    },
+    {
+      "auctionNumber": 358,
+      "playerName": "Qais Ahmad",
+      "country": "Afghanistan",
+      "overall": 64
+    },
+    {
+      "auctionNumber": 359,
+      "playerName": "Charith Asalanka",
+      "country": "Sri Lanka",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 360,
+      "playerName": "Michael Bracewell",
+      "country": "New Zealand",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 361,
+      "playerName": "Gudakesh Motie",
+      "country": "West Indies",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 362,
+      "playerName": "Daniel Mousley",
+      "country": "England",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 363,
+      "playerName": "Jamie Overton",
+      "country": "England",
+      "overall": 70
+    },
+    {
+      "auctionNumber": 364,
+      "playerName": "Dunith Wellalage",
+      "country": "Sri Lanka",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 365,
+      "playerName": "Ottneil Baartman",
+      "country": "South Africa",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 366,
+      "playerName": "Xavier Bartlett",
+      "country": "Australia",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 367,
+      "playerName": "Dilshan Madushanka",
+      "country": "Sri Lanka",
+      "overall": 60
+    },
+    {
+      "auctionNumber": 368,
+      "playerName": "Adam Milne",
+      "country": "New Zealand",
+      "overall": 68
+    },
+    {
+      "auctionNumber": 369,
+      "playerName": "Lungisani Ngidi",
+      "country": "South Africa",
+      "overall": 68
+    },
+    {
+      "auctionNumber": 370,
+      "playerName": "William O'Rourke",
+      "country": "New Zealand",
+      "overall": 68
+    },
+    {
+      "auctionNumber": 371,
+      "playerName": "Chetan Sakariya",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 372,
+      "playerName": "Sandeep Warrier",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 373,
+      "playerName": "Musaif Ajaz",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 374,
+      "playerName": "Agni Chopra",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 375,
+      "playerName": "Abhimanyu Easwaran",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 376,
+      "playerName": "Sudip Gharami",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 377,
+      "playerName": "Shubham Khajuria",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 378,
+      "playerName": "Akhil Rawat",
+      "country": "India",
+      "overall": 64
+    },
+    {
+      "auctionNumber": 379,
+      "playerName": "Prateek Yadav",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 380,
+      "playerName": "Abdul Bazith",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 381,
+      "playerName": "K.C Cariappa",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 382,
+      "playerName": "Yuvraj Chaudhary",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 383,
+      "playerName": "Aman Khan",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 384,
+      "playerName": "Sumit Kumar",
+      "country": "India",
+      "overall": 60
+    },
+    {
+      "auctionNumber": 385,
+      "playerName": "Kamlesh Nagarkoti",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 386,
+      "playerName": "Hardik Raj",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 387,
+      "playerName": "Harsh Tyagi",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 388,
+      "playerName": "M. Ajnas",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 389,
+      "playerName": "Unmukt Chand",
+      "country": "USA",
+      "overall": 64
+    },
+    {
+      "auctionNumber": 390,
+      "playerName": "Tejasvi Dahiya",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 391,
+      "playerName": "Sumit Ghadigaonkar",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 392,
+      "playerName": "Baba Indrajith",
+      "country": "India",
+      "overall": 64
+    },
+    {
+      "auctionNumber": 393,
+      "playerName": "Muhammed Khan",
+      "country": "India",
+      "overall": 64
+    },
+    {
+      "auctionNumber": 394,
+      "playerName": "Bhagmender Lather",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 395,
+      "playerName": "Baltej Dhanda",
+      "country": "India",
+      "overall": 64
+    },
+    {
+      "auctionNumber": 396,
+      "playerName": "Ali Khan",
+      "country": "USA",
+      "overall": 64
+    },
+    {
+      "auctionNumber": 397,
+      "playerName": "Ravi Kumar",
+      "country": "India",
+      "overall": 64
+    },
+    {
+      "auctionNumber": 398,
+      "playerName": "Vineet Panwar",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 399,
+      "playerName": "Vidyadhar Patil",
+      "country": "India",
+      "overall": 64
+    },
+    {
+      "auctionNumber": 400,
+      "playerName": "Aradhya Shukla",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 401,
+      "playerName": "Abhinandan Singh",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 402,
+      "playerName": "Cooper Connolly",
+      "country": "Australia",
+      "overall": 75
+    },
+    {
+      "auctionNumber": 403,
+      "playerName": "Dushan Hemantha",
+      "country": "Sri Lanka",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 404,
+      "playerName": "Jason Holder",
+      "country": "West Indies",
+      "overall": 75
+    },
+    {
+      "auctionNumber": 405,
+      "playerName": "Karim Janat",
+      "country": "Afghanistan",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 406,
+      "playerName": "Jimmy Neesham",
+      "country": "New Zealand",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 407,
+      "playerName": "Daniel Sams",
+      "country": "Australia",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 408,
+      "playerName": "William Sutherland",
+      "country": "Australia",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 409,
+      "playerName": "Taskin Ahmed",
+      "country": "Bangladesh",
+      "overall": 64
+    },
+    {
+      "auctionNumber": 410,
+      "playerName": "Ben Dwarshuis",
+      "country": "Australia",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 411,
+      "playerName": "Obed McCoy",
+      "country": "West Indies",
+      "overall": 64
+    },
+    {
+      "auctionNumber": 412,
+      "playerName": "Riley Meredith",
+      "country": "Australia",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 413,
+      "playerName": "Lance Morris",
+      "country": "Australia",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 414,
+      "playerName": "Olly Stone",
+      "country": "England",
+      "overall": 64
+    },
+    {
+      "auctionNumber": 415,
+      "playerName": "Daniel Worrall",
+      "country": "England",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 416,
+      "playerName": "Pyla Avinash",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 417,
+      "playerName": "Kiran Chormale",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 418,
+      "playerName": "Ashish Dahariya",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 419,
+      "playerName": "Tushar Raheja",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 420,
+      "playerName": "Sarthak Ranjan",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 421,
+      "playerName": "Abhijeet Tomar",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 422,
+      "playerName": "Krish Bhagat",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 423,
+      "playerName": "Sohraab Dhaliwal",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 424,
+      "playerName": "Harsh Dubey",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 425,
+      "playerName": "Ramakrishna Ghosh",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 426,
+      "playerName": "Raj Limbani",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 427,
+      "playerName": "Ninad Rathva",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 428,
+      "playerName": "Vivrant Sharma",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 429,
+      "playerName": "Shiva Singh",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 430,
+      "playerName": "Sayed Irfan Aftab",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 431,
+      "playerName": "Anirudh Chowdhary",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 432,
+      "playerName": "Anshuman Hooda",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 433,
+      "playerName": "Siddharth Kaul",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 434,
+      "playerName": "Prashant Sai Painkra",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 435,
+      "playerName": "Venkata Satyanarayana Penmetsa",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 436,
+      "playerName": "Yeddala Reddy",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 437,
+      "playerName": "Zak Foulkes",
+      "country": "New Zealand",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 438,
+      "playerName": "Chris Green",
+      "country": "Australia",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 439,
+      "playerName": "Shakib Al Hasan",
+      "country": "Bangladesh",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 440,
+      "playerName": "Mehidy Hasan Miraz",
+      "country": "Bangladesh",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 441,
+      "playerName": "Wiaan Mulder",
+      "country": "South Africa",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 442,
+      "playerName": "Dwaine Pretorius",
+      "country": "South Africa",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 443,
+      "playerName": "Dasun Shanaka",
+      "country": "Sri Lanka",
+      "overall": 70
+    },
+    {
+      "auctionNumber": 444,
+      "playerName": "Shoriful Islam",
+      "country": "Bangladesh",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 445,
+      "playerName": "Blessing Muzarabani",
+      "country": "Zimbabwe",
+      "overall": 68
+    },
+    {
+      "auctionNumber": 446,
+      "playerName": "Matthew Potts",
+      "country": "England",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 447,
+      "playerName": "Tanzim Hasan Sakib",
+      "country": "Bangladesh",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 448,
+      "playerName": "Benjamin Sears",
+      "country": "New Zealand",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 449,
+      "playerName": "Tim Southee",
+      "country": "New Zealand",
+      "overall": 70
+    },
+    {
+      "auctionNumber": 450,
+      "playerName": "John Turner",
+      "country": "England",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 451,
+      "playerName": "Joshua Brown",
+      "country": "Australia",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 452,
+      "playerName": "Oliver Davies",
+      "country": "Australia",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 453,
+      "playerName": "Bevan John Jacobs",
+      "country": "New Zealand",
+      "overall": 68
+    },
+    {
+      "auctionNumber": 454,
+      "playerName": "Atharva Kale",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 455,
+      "playerName": "Abhishek Nair",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 456,
+      "playerName": "Vishwanath Pratap Singh",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 457,
+      "playerName": "Nasir Lone",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 458,
+      "playerName": "Brandon McMullen",
+      "country": "Scotland",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 459,
+      "playerName": "S. Midhun",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 460,
+      "playerName": "Abid Mushtaq",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 461,
+      "playerName": "Mahesh Pithiya",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 462,
+      "playerName": "Maramreddy Reddy",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 463,
+      "playerName": "Atit Sheth",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 464,
+      "playerName": "Jonty Sidhu",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 465,
+      "playerName": "Mohit Avasthi",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 466,
+      "playerName": "Faridoon Dawoodzai",
+      "country": "Afghanistan",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 467,
+      "playerName": "Praful Hinge",
+      "country": "India",
+      "overall": 70
+    },
+    {
+      "auctionNumber": 468,
+      "playerName": "Pankaj Jaswal",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 469,
+      "playerName": "Vijay Kumar",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 470,
+      "playerName": "Ashok Sharma",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 471,
+      "playerName": "Mujtaba Yousuf",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 472,
+      "playerName": "Ashton Agar",
+      "country": "Australia",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 473,
+      "playerName": "Roston Chase",
+      "country": "West Indies",
+      "overall": 68
+    },
+    {
+      "auctionNumber": 474,
+      "playerName": "Junior Dala",
+      "country": "South Africa",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 475,
+      "playerName": "Mahedi Hasan",
+      "country": "Bangladesh",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 476,
+      "playerName": "Nangeyalia Kharote",
+      "country": "Afghanistan",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 477,
+      "playerName": "Dan Lawrence",
+      "country": "England",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 478,
+      "playerName": "Nathan Smith",
+      "country": "New Zealand",
+      "overall": 64
+    },
+    {
+      "auctionNumber": 479,
+      "playerName": "James Anderson",
+      "country": "England",
+      "overall": 78
+    },
+    {
+      "auctionNumber": 480,
+      "playerName": "Kyle Jamieson",
+      "country": "New Zealand",
+      "overall": 70
+    },
+    {
+      "auctionNumber": 481,
+      "playerName": "Chris Jordan",
+      "country": "England",
+      "overall": 70
+    },
+    {
+      "auctionNumber": 482,
+      "playerName": "Hasan Mahmud",
+      "country": "Bangladesh",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 483,
+      "playerName": "Tymal Mills",
+      "country": "England",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 484,
+      "playerName": "David Payne",
+      "country": "England",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 485,
+      "playerName": "Nahid Rana",
+      "country": "Bangladesh",
+      "overall": 70
+    },
+    {
+      "auctionNumber": 486,
+      "playerName": "Prayas Ray Barman",
+      "country": "India",
+      "overall": 60
+    },
+    {
+      "auctionNumber": 487,
+      "playerName": "Jafar Jamal",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 488,
+      "playerName": "Ayaz Khan",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 489,
+      "playerName": "Kaushik Maity",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 490,
+      "playerName": "Rituraj Sharma",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 491,
+      "playerName": "Vaibhav Suryavanshi",
+      "country": "India",
+      "overall": 85
+    },
+    {
+      "auctionNumber": 492,
+      "playerName": "Kartik Chadha",
+      "country": "India",
+      "overall": 70
+    },
+    {
+      "auctionNumber": 493,
+      "playerName": "Writtick Chatterjee",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 494,
+      "playerName": "Prerit Dutta",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 495,
+      "playerName": "Rajneesh Gurbani",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 496,
+      "playerName": "Shubhang Hegde",
+      "country": "India",
+      "overall": 68
+    },
+    {
+      "auctionNumber": 497,
+      "playerName": "Saransh Jain",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 498,
+      "playerName": "Ripal Patel",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 499,
+      "playerName": "Akash Vashisht",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 500,
+      "playerName": "Anirudh Kanwar",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 501,
+      "playerName": "Shubham Kapse",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 502,
+      "playerName": "Atif Mushtaq",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 503,
+      "playerName": "Dipesh Parwani",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 504,
+      "playerName": "Manish Reddy",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 505,
+      "playerName": "Chetan Sharma",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 506,
+      "playerName": "Avinash Singh",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 507,
+      "playerName": "Alick Athanaze",
+      "country": "West Indies",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 508,
+      "playerName": "Hilton Cartwright",
+      "country": "Australia",
+      "overall": 64
+    },
+    {
+      "auctionNumber": 509,
+      "playerName": "Dominic Drakes",
+      "country": "West Indies",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 510,
+      "playerName": "Daryn Dupavillon",
+      "country": "South Africa",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 511,
+      "playerName": "Matthew Forde",
+      "country": "West Indies",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 512,
+      "playerName": "Patrick Kruger",
+      "country": "South Africa",
+      "overall": 64
+    },
+    {
+      "auctionNumber": 513,
+      "playerName": "Lahiru Kumara",
+      "country": "Sri Lanka",
+      "overall": 64
+    },
+    {
+      "auctionNumber": 514,
+      "playerName": "Michael Neser",
+      "country": "Australia",
+      "overall": 64
+    },
+    {
+      "auctionNumber": 515,
+      "playerName": "Richard Ngarava",
+      "country": "Zimbabwe",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 516,
+      "playerName": "Wayne Parnell",
+      "country": "South Africa",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 517,
+      "playerName": "Keemo Paul",
+      "country": "West Indies",
+      "overall": 68
+    },
+    {
+      "auctionNumber": 518,
+      "playerName": "Odean Smith",
+      "country": "West Indies",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 519,
+      "playerName": "Andrew Tye",
+      "country": "Australia",
+      "overall": 69
+    },
+    {
+      "auctionNumber": 520,
+      "playerName": "Ajay Ahlawat",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 521,
+      "playerName": "Corbin Bosch",
+      "country": "South Africa",
+      "overall": 70
+    },
+    {
+      "auctionNumber": 522,
+      "playerName": "Mayank Gusain",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 523,
+      "playerName": "Mukhtar Hussain",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 524,
+      "playerName": "Girinath Reddy",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 525,
+      "playerName": "Jalaj Saxena",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 526,
+      "playerName": "Yajas Sharma",
+      "country": "India",
+      "overall": 64
+    },
+    {
+      "auctionNumber": 527,
+      "playerName": "Sanjay Yadav",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 528,
+      "playerName": "Vishal Godara",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 529,
+      "playerName": "Eshan Malinga",
+      "country": "Sri Lanka",
+      "overall": 75
+    },
+    {
+      "auctionNumber": 530,
+      "playerName": "Samarth Nagraj",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 531,
+      "playerName": "Abhishek Saini",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 532,
+      "playerName": "Dumindu Sewmina",
+      "country": "Sri Lanka",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 533,
+      "playerName": "Pradyuman Kumar Singh",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 534,
+      "playerName": "Vasu Vats",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 535,
+      "playerName": "Umang Kumar",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 536,
+      "playerName": "Mohamed Ali",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 537,
+      "playerName": "Atharva Ankolekar",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 538,
+      "playerName": "Vaisakh Chandran",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 539,
+      "playerName": "Auqib Dar",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 540,
+      "playerName": "Rohit Rayudu",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 541,
+      "playerName": "Uday Saharan",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 542,
+      "playerName": "Ayush Vartak",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 543,
+      "playerName": "Baba Aparajith",
+      "country": "India",
+      "overall": 64
+    },
+    {
+      "auctionNumber": 544,
+      "playerName": "Sumit Kumar Beniwal",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 545,
+      "playerName": "Nishunk Birla",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 546,
+      "playerName": "Digvijay Deshmukh",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 547,
+      "playerName": "Lakshay Jain",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 548,
+      "playerName": "Duan Jansen",
+      "country": "South Africa",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 549,
+      "playerName": "Kritagya Singh",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 550,
+      "playerName": "P. Vignesh",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 551,
+      "playerName": "Sabhay Chadha",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 552,
+      "playerName": "Ben Howell",
+      "country": "England",
+      "overall": 62
+    },
+    {
+      "auctionNumber": 553,
+      "playerName": "Hemanth Kumar",
+      "country": "India",
+      "overall": 64
+    },
+    {
+      "auctionNumber": 554,
+      "playerName": "Rohan Rana",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 555,
+      "playerName": "Bharat Sharma",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 556,
+      "playerName": "Pratham Singh",
+      "country": "India",
+      "overall": 62
+    },
+    {
+      "auctionNumber": 557,
+      "playerName": "Tripurana Vijay",
+      "country": "India",
+      "overall": 64
+    },
+    {
+      "auctionNumber": 558,
+      "playerName": "Ravi Yadav",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 559,
+      "playerName": "Arjun Azad",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 560,
+      "playerName": "Abhay Choudhary",
+      "country": "India",
+      "overall": 62
+    },
+    {
+      "auctionNumber": 561,
+      "playerName": "Gaurav Gambhir",
+      "country": "India",
+      "overall": 64
+    },
+    {
+      "auctionNumber": 562,
+      "playerName": "Shubham Garhwal",
+      "country": "India",
+      "overall": 64
+    },
+    {
+      "auctionNumber": 563,
+      "playerName": "Tejasvi Jaiswal",
+      "country": "India",
+      "overall": 64
+    },
+    {
+      "auctionNumber": 564,
+      "playerName": "Sairaj Patil",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 565,
+      "playerName": "Madhav Tiwari",
+      "country": "India",
+      "overall": 68
+    },
+    {
+      "auctionNumber": 566,
+      "playerName": "Kamal Tripathi",
+      "country": "India",
+      "overall": 62
+    },
+    {
+      "auctionNumber": 567,
+      "playerName": "Prashant Chauhan",
+      "country": "India",
+      "overall": 64
+    },
+    {
+      "auctionNumber": 568,
+      "playerName": "Yash Dabas",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 569,
+      "playerName": "Dhruv Kaushik",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 570,
+      "playerName": "Khrievitso Kense",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 571,
+      "playerName": "Akash Parkar",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 572,
+      "playerName": "Vignesh Puthur",
+      "country": "India",
+      "overall": 65
+    },
+    {
+      "auctionNumber": 573,
+      "playerName": "Tripuresh Singh",
+      "country": "India",
+      "overall": 64
+    },
+    {
+      "auctionNumber": 574,
+      "playerName": "Vijay Yadav",
+      "country": "India",
+      "overall": 64
+    }
+  ],
+  "squadPlayers": [
+    {
+      "franchise": "Chennai Super Kings",
+      "team": "CSK",
+      "playerName": "MS Dhoni",
+      "overall": 78
+    },
+    {
+      "franchise": "Chennai Super Kings",
+      "team": "CSK",
+      "playerName": "Ravindra Jadeja",
+      "overall": 80
+    },
+    {
+      "franchise": "Chennai Super Kings",
+      "team": "CSK",
+      "playerName": "Ruturaj Gaikwad",
+      "overall": 76
+    },
+    {
+      "franchise": "Chennai Super Kings",
+      "team": "CSK",
+      "playerName": "Ajinkya Rahane",
+      "overall": 75
+    },
+    {
+      "franchise": "Chennai Super Kings",
+      "team": "CSK",
+      "playerName": "Deepak Chahar",
+      "overall": 75
+    },
+    {
+      "franchise": "Chennai Super Kings",
+      "team": "CSK",
+      "playerName": "Devon Conway",
+      "overall": 70
+    },
+    {
+      "franchise": "Chennai Super Kings",
+      "team": "CSK",
+      "playerName": "Moeen Ali",
+      "overall": 65
+    },
+    {
+      "franchise": "Chennai Super Kings",
+      "team": "CSK",
+      "playerName": "Shivam Dube",
+      "overall": 75
+    },
+    {
+      "franchise": "Chennai Super Kings",
+      "team": "CSK",
+      "playerName": "Maheesh Theekshana",
+      "overall": 65
+    },
+    {
+      "franchise": "Chennai Super Kings",
+      "team": "CSK",
+      "playerName": "Mitchell Santner",
+      "overall": 65
+    },
+    {
+      "franchise": "Chennai Super Kings",
+      "team": "CSK",
+      "playerName": "Matheesha Pathirana",
+      "overall": 72
+    },
+    {
+      "franchise": "Chennai Super Kings",
+      "team": "CSK",
+      "playerName": "Tushar Deshpande",
+      "overall": 65
+    },
+    {
+      "franchise": "Chennai Super Kings",
+      "team": "CSK",
+      "playerName": "Rajvardhan Hangargekar",
+      "overall": 55
+    },
+    {
+      "franchise": "Chennai Super Kings",
+      "team": "CSK",
+      "playerName": "Mukesh Choudhary",
+      "overall": 60
+    },
+    {
+      "franchise": "Chennai Super Kings",
+      "team": "CSK",
+      "playerName": "Simarjeet Singh",
+      "overall": 60
+    },
+    {
+      "franchise": "Chennai Super Kings",
+      "team": "CSK",
+      "playerName": "Shaik Rasheed",
+      "overall": 61
+    },
+    {
+      "franchise": "Chennai Super Kings",
+      "team": "CSK",
+      "playerName": "Nishant Sindhu",
+      "overall": 60
+    },
+    {
+      "franchise": "Chennai Super Kings",
+      "team": "CSK",
+      "playerName": "Prashant Solanki",
+      "overall": 60
+    },
+    {
+      "franchise": "Chennai Super Kings",
+      "team": "CSK",
+      "playerName": "Ajay Mandal",
+      "overall": 60
+    },
+    {
+      "franchise": "Chennai Super Kings",
+      "team": "CSK",
+      "playerName": "Rachin Ravindra",
+      "overall": 75
+    },
+    {
+      "franchise": "Chennai Super Kings",
+      "team": "CSK",
+      "playerName": "Shardul Thakur",
+      "overall": 70
+    },
+    {
+      "franchise": "Chennai Super Kings",
+      "team": "CSK",
+      "playerName": "Daryl Mitchell",
+      "overall": 80
+    },
+    {
+      "franchise": "Chennai Super Kings",
+      "team": "CSK",
+      "playerName": "Sameer Rizvi",
+      "overall": 75
+    },
+    {
+      "franchise": "Chennai Super Kings",
+      "team": "CSK",
+      "playerName": "Avanish Rao Aravelly",
+      "overall": 55
+    },
+    {
+      "franchise": "Chennai Super Kings",
+      "team": "CSK",
+      "playerName": "Mustafizur Rahman",
+      "overall": 72
+    },
+    {
+      "franchise": "Delhi Capitals",
+      "team": "DC",
+      "playerName": "Rishabh Pant",
+      "overall": 78
+    },
+    {
+      "franchise": "Delhi Capitals",
+      "team": "DC",
+      "playerName": "Pravin Dubey",
+      "overall": 60
+    },
+    {
+      "franchise": "Delhi Capitals",
+      "team": "DC",
+      "playerName": "David Warner",
+      "overall": 88
+    },
+    {
+      "franchise": "Delhi Capitals",
+      "team": "DC",
+      "playerName": "Vicky Ostwal",
+      "overall": 65
+    },
+    {
+      "franchise": "Delhi Capitals",
+      "team": "DC",
+      "playerName": "Prithvi Shaw",
+      "overall": 72
+    },
+    {
+      "franchise": "Delhi Capitals",
+      "team": "DC",
+      "playerName": "Anrich Nortje",
+      "overall": 68
+    },
+    {
+      "franchise": "Delhi Capitals",
+      "team": "DC",
+      "playerName": "Abishek Porel",
+      "overall": 68
+    },
+    {
+      "franchise": "Delhi Capitals",
+      "team": "DC",
+      "playerName": "Kuldeep Yadav",
+      "overall": 75
+    },
+    {
+      "franchise": "Delhi Capitals",
+      "team": "DC",
+      "playerName": "Axar Patel",
+      "overall": 75
+    },
+    {
+      "franchise": "Delhi Capitals",
+      "team": "DC",
+      "playerName": "Lungi Ngidi",
+      "overall": 68
+    },
+    {
+      "franchise": "Delhi Capitals",
+      "team": "DC",
+      "playerName": "Lalit Yadav",
+      "overall": 60
+    },
+    {
+      "franchise": "Delhi Capitals",
+      "team": "DC",
+      "playerName": "Khaleel Ahmed",
+      "overall": 68
+    },
+    {
+      "franchise": "Delhi Capitals",
+      "team": "DC",
+      "playerName": "Mitchell Marsh",
+      "overall": 75
+    },
+    {
+      "franchise": "Delhi Capitals",
+      "team": "DC",
+      "playerName": "Ishant Sharma",
+      "overall": 70
+    },
+    {
+      "franchise": "Delhi Capitals",
+      "team": "DC",
+      "playerName": "Yash Dhull",
+      "overall": 65
+    },
+    {
+      "franchise": "Delhi Capitals",
+      "team": "DC",
+      "playerName": "Mukesh Kumar",
+      "overall": 68
+    },
+    {
+      "franchise": "Delhi Capitals",
+      "team": "DC",
+      "playerName": "Harry Brook",
+      "overall": 75
+    },
+    {
+      "franchise": "Delhi Capitals",
+      "team": "DC",
+      "playerName": "Tristan Stubbs",
+      "overall": 75
+    },
+    {
+      "franchise": "Delhi Capitals",
+      "team": "DC",
+      "playerName": "Ricky Bhui",
+      "overall": 60
+    },
+    {
+      "franchise": "Delhi Capitals",
+      "team": "DC",
+      "playerName": "Kumar Kushagra",
+      "overall": 60
+    },
+    {
+      "franchise": "Delhi Capitals",
+      "team": "DC",
+      "playerName": "Rasikh Dar",
+      "overall": 70
+    },
+    {
+      "franchise": "Delhi Capitals",
+      "team": "DC",
+      "playerName": "Jhye Richardson",
+      "overall": 65
+    },
+    {
+      "franchise": "Delhi Capitals",
+      "team": "DC",
+      "playerName": "Sumit Kumar",
+      "overall": 60
+    },
+    {
+      "franchise": "Delhi Capitals",
+      "team": "DC",
+      "playerName": "Shai Hope",
+      "overall": 78
+    },
+    {
+      "franchise": "Delhi Capitals",
+      "team": "DC",
+      "playerName": "Swastik Chhikara",
+      "overall": 60
+    },
+    {
+      "franchise": "Gujarat Titans",
+      "team": "GT",
+      "playerName": "Shubman Gill",
+      "overall": 86
+    },
+    {
+      "franchise": "Gujarat Titans",
+      "team": "GT",
+      "playerName": "Matthew Wade",
+      "overall": 70
+    },
+    {
+      "franchise": "Gujarat Titans",
+      "team": "GT",
+      "playerName": "Wriddhiman Saha",
+      "overall": 70
+    },
+    {
+      "franchise": "Gujarat Titans",
+      "team": "GT",
+      "playerName": "Kane Williamson",
+      "overall": 70
+    },
+    {
+      "franchise": "Gujarat Titans",
+      "team": "GT",
+      "playerName": "David Miller",
+      "overall": 78
+    },
+    {
+      "franchise": "Gujarat Titans",
+      "team": "GT",
+      "playerName": "Abhinav Manohar",
+      "overall": 65
+    },
+    {
+      "franchise": "Gujarat Titans",
+      "team": "GT",
+      "playerName": "Sai Sudharsan",
+      "overall": 70
+    },
+    {
+      "franchise": "Gujarat Titans",
+      "team": "GT",
+      "playerName": "Darshan Nalkande",
+      "overall": 65
+    },
+    {
+      "franchise": "Gujarat Titans",
+      "team": "GT",
+      "playerName": "Vijay Shankar",
+      "overall": 60
+    },
+    {
+      "franchise": "Gujarat Titans",
+      "team": "GT",
+      "playerName": "Jayant Yadav",
+      "overall": 60
+    },
+    {
+      "franchise": "Gujarat Titans",
+      "team": "GT",
+      "playerName": "Rahul Tewatia",
+      "overall": 70
+    },
+    {
+      "franchise": "Gujarat Titans",
+      "team": "GT",
+      "playerName": "Mohammed Shami",
+      "overall": 75
+    },
+    {
+      "franchise": "Gujarat Titans",
+      "team": "GT",
+      "playerName": "Noor Ahmad",
+      "overall": 75
+    },
+    {
+      "franchise": "Gujarat Titans",
+      "team": "GT",
+      "playerName": "R Sai Kishore",
+      "overall": 68
+    },
+    {
+      "franchise": "Gujarat Titans",
+      "team": "GT",
+      "playerName": "Rashid Khan",
+      "overall": 80
+    },
+    {
+      "franchise": "Gujarat Titans",
+      "team": "GT",
+      "playerName": "Josh Little",
+      "overall": 65
+    },
+    {
+      "franchise": "Gujarat Titans",
+      "team": "GT",
+      "playerName": "Mohit Sharma",
+      "overall": 68
+    },
+    {
+      "franchise": "Gujarat Titans",
+      "team": "GT",
+      "playerName": "Azmatullah Omarzai",
+      "overall": 70
+    },
+    {
+      "franchise": "Gujarat Titans",
+      "team": "GT",
+      "playerName": "Umesh Yadav",
+      "overall": 69
+    },
+    {
+      "franchise": "Gujarat Titans",
+      "team": "GT",
+      "playerName": "Manav Suthar",
+      "overall": 60
+    },
+    {
+      "franchise": "Gujarat Titans",
+      "team": "GT",
+      "playerName": "Shahrukh Khan",
+      "overall": 65
+    },
+    {
+      "franchise": "Gujarat Titans",
+      "team": "GT",
+      "playerName": "Sushant Mishra",
+      "overall": 60
+    },
+    {
+      "franchise": "Gujarat Titans",
+      "team": "GT",
+      "playerName": "Kartik Tyagi",
+      "overall": 65
+    },
+    {
+      "franchise": "Gujarat Titans",
+      "team": "GT",
+      "playerName": "Spencer Johnson",
+      "overall": 65
+    },
+    {
+      "franchise": "Gujarat Titans",
+      "team": "GT",
+      "playerName": "Robin Minz",
+      "overall": 60
+    },
+    {
+      "franchise": "Kolkata Knight Riders",
+      "team": "KKR",
+      "playerName": "Shreyas Iyer",
+      "overall": 80
+    },
+    {
+      "franchise": "Kolkata Knight Riders",
+      "team": "KKR",
+      "playerName": "Nitish Rana",
+      "overall": 70
+    },
+    {
+      "franchise": "Kolkata Knight Riders",
+      "team": "KKR",
+      "playerName": "Rinku Singh",
+      "overall": 75
+    },
+    {
+      "franchise": "Kolkata Knight Riders",
+      "team": "KKR",
+      "playerName": "Rahmanullah Gurbaz",
+      "overall": 75
+    },
+    {
+      "franchise": "Kolkata Knight Riders",
+      "team": "KKR",
+      "playerName": "Sunil Narine",
+      "overall": 85
+    },
+    {
+      "franchise": "Kolkata Knight Riders",
+      "team": "KKR",
+      "playerName": "Jason Roy",
+      "overall": 75
+    },
+    {
+      "franchise": "Kolkata Knight Riders",
+      "team": "KKR",
+      "playerName": "Suyash Sharma",
+      "overall": 68
+    },
+    {
+      "franchise": "Kolkata Knight Riders",
+      "team": "KKR",
+      "playerName": "Anukul Roy",
+      "overall": 60
+    },
+    {
+      "franchise": "Kolkata Knight Riders",
+      "team": "KKR",
+      "playerName": "Andre Russell",
+      "overall": 82
+    },
+    {
+      "franchise": "Kolkata Knight Riders",
+      "team": "KKR",
+      "playerName": "Venkatesh Iyer",
+      "overall": 75
+    },
+    {
+      "franchise": "Kolkata Knight Riders",
+      "team": "KKR",
+      "playerName": "Harshit Rana",
+      "overall": 70
+    },
+    {
+      "franchise": "Kolkata Knight Riders",
+      "team": "KKR",
+      "playerName": "Vaibhav Arora",
+      "overall": 60
+    },
+    {
+      "franchise": "Kolkata Knight Riders",
+      "team": "KKR",
+      "playerName": "Varun Chakravarthy",
+      "overall": 80
+    },
+    {
+      "franchise": "Kolkata Knight Riders",
+      "team": "KKR",
+      "playerName": "KS Bharat",
+      "overall": 60
+    },
+    {
+      "franchise": "Kolkata Knight Riders",
+      "team": "KKR",
+      "playerName": "Chetan Sakariya",
+      "overall": 65
+    },
+    {
+      "franchise": "Kolkata Knight Riders",
+      "team": "KKR",
+      "playerName": "Mitchell Starc",
+      "overall": 78
+    },
+    {
+      "franchise": "Kolkata Knight Riders",
+      "team": "KKR",
+      "playerName": "Angkrish Raghuvanshi",
+      "overall": 68
+    },
+    {
+      "franchise": "Kolkata Knight Riders",
+      "team": "KKR",
+      "playerName": "Ramandeep Singh",
+      "overall": 72
+    },
+    {
+      "franchise": "Kolkata Knight Riders",
+      "team": "KKR",
+      "playerName": "Sherfane Rutherford",
+      "overall": 75
+    },
+    {
+      "franchise": "Kolkata Knight Riders",
+      "team": "KKR",
+      "playerName": "Manish Pandey",
+      "overall": 70
+    },
+    {
+      "franchise": "Kolkata Knight Riders",
+      "team": "KKR",
+      "playerName": "Mujeeb Rahman",
+      "overall": 65
+    },
+    {
+      "franchise": "Kolkata Knight Riders",
+      "team": "KKR",
+      "playerName": "Gus Atkinson",
+      "overall": 65
+    },
+    {
+      "franchise": "Kolkata Knight Riders",
+      "team": "KKR",
+      "playerName": "Sakib Hussain",
+      "overall": 65
+    },
+    {
+      "franchise": "Lucknow Super Giants",
+      "team": "LSG",
+      "playerName": "KL Rahul",
+      "overall": 80
+    },
+    {
+      "franchise": "Lucknow Super Giants",
+      "team": "LSG",
+      "playerName": "Quinton de Kock",
+      "overall": 75
+    },
+    {
+      "franchise": "Lucknow Super Giants",
+      "team": "LSG",
+      "playerName": "Nicholas Pooran",
+      "overall": 75
+    },
+    {
+      "franchise": "Lucknow Super Giants",
+      "team": "LSG",
+      "playerName": "Ayush Badoni",
+      "overall": 70
+    },
+    {
+      "franchise": "Lucknow Super Giants",
+      "team": "LSG",
+      "playerName": "Kyle Mayers",
+      "overall": 65
+    },
+    {
+      "franchise": "Lucknow Super Giants",
+      "team": "LSG",
+      "playerName": "Marcus Stoinis",
+      "overall": 75
+    },
+    {
+      "franchise": "Lucknow Super Giants",
+      "team": "LSG",
+      "playerName": "Deepak Hooda",
+      "overall": 65
+    },
+    {
+      "franchise": "Lucknow Super Giants",
+      "team": "LSG",
+      "playerName": "Ravi Bishnoi",
+      "overall": 68
+    },
+    {
+      "franchise": "Lucknow Super Giants",
+      "team": "LSG",
+      "playerName": "Naveen-ul-Haq",
+      "overall": 65
+    },
+    {
+      "franchise": "Lucknow Super Giants",
+      "team": "LSG",
+      "playerName": "Krunal Pandya",
+      "overall": 72
+    },
+    {
+      "franchise": "Lucknow Super Giants",
+      "team": "LSG",
+      "playerName": "Yudhvir Singh",
+      "overall": 65
+    },
+    {
+      "franchise": "Lucknow Super Giants",
+      "team": "LSG",
+      "playerName": "Prerak Mankad",
+      "overall": 60
+    },
+    {
+      "franchise": "Lucknow Super Giants",
+      "team": "LSG",
+      "playerName": "Yash Thakur",
+      "overall": 60
+    },
+    {
+      "franchise": "Lucknow Super Giants",
+      "team": "LSG",
+      "playerName": "Amit Mishra",
+      "overall": 65
+    },
+    {
+      "franchise": "Lucknow Super Giants",
+      "team": "LSG",
+      "playerName": "Mark Wood",
+      "overall": 65
+    },
+    {
+      "franchise": "Lucknow Super Giants",
+      "team": "LSG",
+      "playerName": "Mayank Yadav",
+      "overall": 68
+    },
+    {
+      "franchise": "Lucknow Super Giants",
+      "team": "LSG",
+      "playerName": "Mohsin Khan",
+      "overall": 65
+    },
+    {
+      "franchise": "Lucknow Super Giants",
+      "team": "LSG",
+      "playerName": "Devdutt Padikall",
+      "overall": 70
+    },
+    {
+      "franchise": "Lucknow Super Giants",
+      "team": "LSG",
+      "playerName": "Shivam Mavi",
+      "overall": 65
+    },
+    {
+      "franchise": "Lucknow Super Giants",
+      "team": "LSG",
+      "playerName": "Arshin Kulkarni",
+      "overall": 60
+    },
+    {
+      "franchise": "Lucknow Super Giants",
+      "team": "LSG",
+      "playerName": "M Siddharth",
+      "overall": 60
+    },
+    {
+      "franchise": "Lucknow Super Giants",
+      "team": "LSG",
+      "playerName": "Ashton Turner",
+      "overall": 60
+    },
+    {
+      "franchise": "Lucknow Super Giants",
+      "team": "LSG",
+      "playerName": "David Willey",
+      "overall": 65
+    },
+    {
+      "franchise": "Lucknow Super Giants",
+      "team": "LSG",
+      "playerName": "Mohd. Arshad Khan",
+      "overall": 65
+    },
+    {
+      "franchise": "Mumbai Indians",
+      "team": "MI",
+      "playerName": "Hardik Pandya",
+      "overall": 80
+    },
+    {
+      "franchise": "Mumbai Indians",
+      "team": "MI",
+      "playerName": "Rohit Sharma",
+      "overall": 84
+    },
+    {
+      "franchise": "Mumbai Indians",
+      "team": "MI",
+      "playerName": "Dewald Brevis",
+      "overall": 70
+    },
+    {
+      "franchise": "Mumbai Indians",
+      "team": "MI",
+      "playerName": "Suryakumar Yadav",
+      "overall": 80
+    },
+    {
+      "franchise": "Mumbai Indians",
+      "team": "MI",
+      "playerName": "Ishan Kishan",
+      "overall": 80
+    },
+    {
+      "franchise": "Mumbai Indians",
+      "team": "MI",
+      "playerName": "Tilak Varma",
+      "overall": 80
+    },
+    {
+      "franchise": "Mumbai Indians",
+      "team": "MI",
+      "playerName": "Tim David",
+      "overall": 70
+    },
+    {
+      "franchise": "Mumbai Indians",
+      "team": "MI",
+      "playerName": "Vishnu Vinod",
+      "overall": 60
+    },
+    {
+      "franchise": "Mumbai Indians",
+      "team": "MI",
+      "playerName": "Arjun Tendulkar",
+      "overall": 60
+    },
+    {
+      "franchise": "Mumbai Indians",
+      "team": "MI",
+      "playerName": "Shams Mulani",
+      "overall": 60
+    },
+    {
+      "franchise": "Mumbai Indians",
+      "team": "MI",
+      "playerName": "Nehal Wadhera",
+      "overall": 65
+    },
+    {
+      "franchise": "Mumbai Indians",
+      "team": "MI",
+      "playerName": "Jasprit Bumrah",
+      "overall": 95
+    },
+    {
+      "franchise": "Mumbai Indians",
+      "team": "MI",
+      "playerName": "Kumar Kartikeya",
+      "overall": 65
+    },
+    {
+      "franchise": "Mumbai Indians",
+      "team": "MI",
+      "playerName": "Piyush Chawla",
+      "overall": 70
+    },
+    {
+      "franchise": "Mumbai Indians",
+      "team": "MI",
+      "playerName": "Akash Madhwal",
+      "overall": 65
+    },
+    {
+      "franchise": "Mumbai Indians",
+      "team": "MI",
+      "playerName": "Jason Behrendorff",
+      "overall": 60
+    },
+    {
+      "franchise": "Mumbai Indians",
+      "team": "MI",
+      "playerName": "Romario Shepherd",
+      "overall": 60
+    },
+    {
+      "franchise": "Mumbai Indians",
+      "team": "MI",
+      "playerName": "Gerald Coetzee",
+      "overall": 60
+    },
+    {
+      "franchise": "Mumbai Indians",
+      "team": "MI",
+      "playerName": "Dilshan Madhushanka",
+      "overall": 60
+    },
+    {
+      "franchise": "Mumbai Indians",
+      "team": "MI",
+      "playerName": "Shreyas Gopal",
+      "overall": 65
+    },
+    {
+      "franchise": "Mumbai Indians",
+      "team": "MI",
+      "playerName": "Nuwan Thushara",
+      "overall": 65
+    },
+    {
+      "franchise": "Mumbai Indians",
+      "team": "MI",
+      "playerName": "Naman dhir",
+      "overall": 70
+    },
+    {
+      "franchise": "Mumbai Indians",
+      "team": "MI",
+      "playerName": "Anshul Kamboj",
+      "overall": 70
+    },
+    {
+      "franchise": "Mumbai Indians",
+      "team": "MI",
+      "playerName": "Mohammad Nabi",
+      "overall": 70
+    },
+    {
+      "franchise": "Mumbai Indians",
+      "team": "MI",
+      "playerName": "Shivalik Sharma",
+      "overall": 60
+    },
+    {
+      "franchise": "Punjab Kings",
+      "team": "PBKS",
+      "playerName": "Shikhar Dhawan",
+      "overall": 78
+    },
+    {
+      "franchise": "Punjab Kings",
+      "team": "PBKS",
+      "playerName": "Matthew Short",
+      "overall": 65
+    },
+    {
+      "franchise": "Punjab Kings",
+      "team": "PBKS",
+      "playerName": "Prabhsimran Singh",
+      "overall": 75
+    },
+    {
+      "franchise": "Punjab Kings",
+      "team": "PBKS",
+      "playerName": "Jitesh Sharma",
+      "overall": 70
+    },
+    {
+      "franchise": "Punjab Kings",
+      "team": "PBKS",
+      "playerName": "Sikandar Raza",
+      "overall": 70
+    },
+    {
+      "franchise": "Punjab Kings",
+      "team": "PBKS",
+      "playerName": "Rishi Dhawan",
+      "overall": 60
+    },
+    {
+      "franchise": "Punjab Kings",
+      "team": "PBKS",
+      "playerName": "Liam Livingstone",
+      "overall": 70
+    },
+    {
+      "franchise": "Punjab Kings",
+      "team": "PBKS",
+      "playerName": "Atharva Taide",
+      "overall": 60
+    },
+    {
+      "franchise": "Punjab Kings",
+      "team": "PBKS",
+      "playerName": "Arshdeep Singh",
+      "overall": 80
+    },
+    {
+      "franchise": "Punjab Kings",
+      "team": "PBKS",
+      "playerName": "Nathan Ellis",
+      "overall": 75
+    },
+    {
+      "franchise": "Punjab Kings",
+      "team": "PBKS",
+      "playerName": "Sam Curran",
+      "overall": 70
+    },
+    {
+      "franchise": "Punjab Kings",
+      "team": "PBKS",
+      "playerName": "Kagiso Rabada",
+      "overall": 82
+    },
+    {
+      "franchise": "Punjab Kings",
+      "team": "PBKS",
+      "playerName": "Harpreet Brar",
+      "overall": 65
+    },
+    {
+      "franchise": "Punjab Kings",
+      "team": "PBKS",
+      "playerName": "Rahul Chahar",
+      "overall": 65
+    },
+    {
+      "franchise": "Punjab Kings",
+      "team": "PBKS",
+      "playerName": "Harpreet Bhatia",
+      "overall": 65
+    },
+    {
+      "franchise": "Punjab Kings",
+      "team": "PBKS",
+      "playerName": "Vidwath Kaverappa",
+      "overall": 65
+    },
+    {
+      "franchise": "Punjab Kings",
+      "team": "PBKS",
+      "playerName": "Shivam Singh",
+      "overall": 64
+    },
+    {
+      "franchise": "Punjab Kings",
+      "team": "PBKS",
+      "playerName": "Harshal Patel",
+      "overall": 70
+    },
+    {
+      "franchise": "Punjab Kings",
+      "team": "PBKS",
+      "playerName": "Chris Woakes",
+      "overall": 70
+    },
+    {
+      "franchise": "Punjab Kings",
+      "team": "PBKS",
+      "playerName": "Ashutosh Sharma",
+      "overall": 70
+    },
+    {
+      "franchise": "Punjab Kings",
+      "team": "PBKS",
+      "playerName": "Vishwanath Pratap Singh",
+      "overall": 65
+    },
+    {
+      "franchise": "Punjab Kings",
+      "team": "PBKS",
+      "playerName": "Shashank Singh",
+      "overall": 70
+    },
+    {
+      "franchise": "Punjab Kings",
+      "team": "PBKS",
+      "playerName": "Tanay Thyagarajan",
+      "overall": 65
+    },
+    {
+      "franchise": "Punjab Kings",
+      "team": "PBKS",
+      "playerName": "Prince Choudhary",
+      "overall": 60
+    },
+    {
+      "franchise": "Punjab Kings",
+      "team": "PBKS",
+      "playerName": "Rilee Rossouw",
+      "overall": 65
+    },
+    {
+      "franchise": "Royal Challengers Bangalore",
+      "team": "RCB",
+      "playerName": "Faf du Plessis",
+      "overall": 82
+    },
+    {
+      "franchise": "Royal Challengers Bangalore",
+      "team": "RCB",
+      "playerName": "Glenn Maxwell",
+      "overall": 75
+    },
+    {
+      "franchise": "Royal Challengers Bangalore",
+      "team": "RCB",
+      "playerName": "Virat Kohli",
+      "overall": 92
+    },
+    {
+      "franchise": "Royal Challengers Bangalore",
+      "team": "RCB",
+      "playerName": "Rajat Patidar",
+      "overall": 82
+    },
+    {
+      "franchise": "Royal Challengers Bangalore",
+      "team": "RCB",
+      "playerName": "Anuj Rawat",
+      "overall": 65
+    },
+    {
+      "franchise": "Royal Challengers Bangalore",
+      "team": "RCB",
+      "playerName": "Dinesh Karthik",
+      "overall": 75
+    },
+    {
+      "franchise": "Royal Challengers Bangalore",
+      "team": "RCB",
+      "playerName": "Suyash Prabhudessai",
+      "overall": 65
+    },
+    {
+      "franchise": "Royal Challengers Bangalore",
+      "team": "RCB",
+      "playerName": "Will Jacks",
+      "overall": 70
+    },
+    {
+      "franchise": "Royal Challengers Bangalore",
+      "team": "RCB",
+      "playerName": "Mahipal Lomror",
+      "overall": 65
+    },
+    {
+      "franchise": "Royal Challengers Bangalore",
+      "team": "RCB",
+      "playerName": "Karn Sharma",
+      "overall": 65
+    },
+    {
+      "franchise": "Royal Challengers Bangalore",
+      "team": "RCB",
+      "playerName": "Manoj Bhandage",
+      "overall": 65
+    },
+    {
+      "franchise": "Royal Challengers Bangalore",
+      "team": "RCB",
+      "playerName": "Mayank Dagar",
+      "overall": 65
+    },
+    {
+      "franchise": "Royal Challengers Bangalore",
+      "team": "RCB",
+      "playerName": "Vyshak Vijay Kumar",
+      "overall": 65
+    },
+    {
+      "franchise": "Royal Challengers Bangalore",
+      "team": "RCB",
+      "playerName": "Akash Deep",
+      "overall": 65
+    },
+    {
+      "franchise": "Royal Challengers Bangalore",
+      "team": "RCB",
+      "playerName": "Mohammed Siraj",
+      "overall": 75
+    },
+    {
+      "franchise": "Royal Challengers Bangalore",
+      "team": "RCB",
+      "playerName": "Reece Topley",
+      "overall": 65
+    },
+    {
+      "franchise": "Royal Challengers Bangalore",
+      "team": "RCB",
+      "playerName": "Himanshu Sharma",
+      "overall": 65
+    },
+    {
+      "franchise": "Royal Challengers Bangalore",
+      "team": "RCB",
+      "playerName": "Rajan Kumar",
+      "overall": 65
+    },
+    {
+      "franchise": "Royal Challengers Bangalore",
+      "team": "RCB",
+      "playerName": "Cameron Green",
+      "overall": 75
+    },
+    {
+      "franchise": "Royal Challengers Bangalore",
+      "team": "RCB",
+      "playerName": "Alzarri Joseph",
+      "overall": 65
+    },
+    {
+      "franchise": "Royal Challengers Bangalore",
+      "team": "RCB",
+      "playerName": "Yash Dayal",
+      "overall": 70
+    },
+    {
+      "franchise": "Royal Challengers Bangalore",
+      "team": "RCB",
+      "playerName": "Tom Curran",
+      "overall": 65
+    },
+    {
+      "franchise": "Royal Challengers Bangalore",
+      "team": "RCB",
+      "playerName": "Lockie Ferguson",
+      "overall": 70
+    },
+    {
+      "franchise": "Royal Challengers Bangalore",
+      "team": "RCB",
+      "playerName": "Swapnil Singh",
+      "overall": 65
+    },
+    {
+      "franchise": "Royal Challengers Bangalore",
+      "team": "RCB",
+      "playerName": "Saurav Chauhan",
+      "overall": 65
+    },
+    {
+      "franchise": "Rajasthan Royals",
+      "team": "RR",
+      "playerName": "Sanju Samson",
+      "overall": 80
+    },
+    {
+      "franchise": "Rajasthan Royals",
+      "team": "RR",
+      "playerName": "Jos Buttler",
+      "overall": 90
+    },
+    {
+      "franchise": "Rajasthan Royals",
+      "team": "RR",
+      "playerName": "Shimron Hetmyer",
+      "overall": 65
+    },
+    {
+      "franchise": "Rajasthan Royals",
+      "team": "RR",
+      "playerName": "Yashasvi Jaiswal",
+      "overall": 80
+    },
+    {
+      "franchise": "Rajasthan Royals",
+      "team": "RR",
+      "playerName": "Dhruv Jurel",
+      "overall": 80
+    },
+    {
+      "franchise": "Rajasthan Royals",
+      "team": "RR",
+      "playerName": "Riyan Parag",
+      "overall": 75
+    },
+    {
+      "franchise": "Rajasthan Royals",
+      "team": "RR",
+      "playerName": "Donovan Ferreira",
+      "overall": 75
+    },
+    {
+      "franchise": "Rajasthan Royals",
+      "team": "RR",
+      "playerName": "Kunal Rathore",
+      "overall": 65
+    },
+    {
+      "franchise": "Rajasthan Royals",
+      "team": "RR",
+      "playerName": "Ravichandran Ashwin",
+      "overall": 75
+    },
+    {
+      "franchise": "Rajasthan Royals",
+      "team": "RR",
+      "playerName": "Kuldeep Sen",
+      "overall": 65
+    },
+    {
+      "franchise": "Rajasthan Royals",
+      "team": "RR",
+      "playerName": "Navdeep Saini",
+      "overall": 65
+    },
+    {
+      "franchise": "Rajasthan Royals",
+      "team": "RR",
+      "playerName": "Prasidh Krishna",
+      "overall": 75
+    },
+    {
+      "franchise": "Rajasthan Royals",
+      "team": "RR",
+      "playerName": "Sandeep Sharma",
+      "overall": 70
+    },
+    {
+      "franchise": "Rajasthan Royals",
+      "team": "RR",
+      "playerName": "Trent Boult",
+      "overall": 80
+    },
+    {
+      "franchise": "Rajasthan Royals",
+      "team": "RR",
+      "playerName": "Yuzvendra Chahal",
+      "overall": 85
+    },
+    {
+      "franchise": "Rajasthan Royals",
+      "team": "RR",
+      "playerName": "Adam Zampa",
+      "overall": 75
+    },
+    {
+      "franchise": "Rajasthan Royals",
+      "team": "RR",
+      "playerName": "Avesh Khan",
+      "overall": 70
+    },
+    {
+      "franchise": "Rajasthan Royals",
+      "team": "RR",
+      "playerName": "Rovman Powell",
+      "overall": 70
+    },
+    {
+      "franchise": "Rajasthan Royals",
+      "team": "RR",
+      "playerName": "Shubham Dubey",
+      "overall": 65
+    },
+    {
+      "franchise": "Rajasthan Royals",
+      "team": "RR",
+      "playerName": "Tom Kohler-Cadmore",
+      "overall": 65
+    },
+    {
+      "franchise": "Rajasthan Royals",
+      "team": "RR",
+      "playerName": "Abid Mushtaq",
+      "overall": 65
+    },
+    {
+      "franchise": "Rajasthan Royals",
+      "team": "RR",
+      "playerName": "Nandre Burger",
+      "overall": 64
+    },
+    {
+      "franchise": "Sunrisers Hyderabad",
+      "team": "SRH",
+      "playerName": "Aiden Markram",
+      "overall": 75
+    },
+    {
+      "franchise": "Sunrisers Hyderabad",
+      "team": "SRH",
+      "playerName": "Abdul Samad",
+      "overall": 68
+    },
+    {
+      "franchise": "Sunrisers Hyderabad",
+      "team": "SRH",
+      "playerName": "Rahul Tripathi",
+      "overall": 65
+    },
+    {
+      "franchise": "Sunrisers Hyderabad",
+      "team": "SRH",
+      "playerName": "Glenn Phillips",
+      "overall": 65
+    },
+    {
+      "franchise": "Sunrisers Hyderabad",
+      "team": "SRH",
+      "playerName": "Heinrich Klaasen",
+      "overall": 85
+    },
+    {
+      "franchise": "Sunrisers Hyderabad",
+      "team": "SRH",
+      "playerName": "Mayank Agarwal",
+      "overall": 75
+    },
+    {
+      "franchise": "Sunrisers Hyderabad",
+      "team": "SRH",
+      "playerName": "Anmolpreet Singh",
+      "overall": 65
+    },
+    {
+      "franchise": "Sunrisers Hyderabad",
+      "team": "SRH",
+      "playerName": "Upendra Yadav",
+      "overall": 65
+    },
+    {
+      "franchise": "Sunrisers Hyderabad",
+      "team": "SRH",
+      "playerName": "Nitish Kumar Reddy",
+      "overall": 75
+    },
+    {
+      "franchise": "Sunrisers Hyderabad",
+      "team": "SRH",
+      "playerName": "Shahbaz Ahmed",
+      "overall": 65
+    },
+    {
+      "franchise": "Sunrisers Hyderabad",
+      "team": "SRH",
+      "playerName": "Abhishek Sharma",
+      "overall": 88
+    },
+    {
+      "franchise": "Sunrisers Hyderabad",
+      "team": "SRH",
+      "playerName": "Marco Jansen",
+      "overall": 75
+    },
+    {
+      "franchise": "Sunrisers Hyderabad",
+      "team": "SRH",
+      "playerName": "Washington Sundar",
+      "overall": 65
+    },
+    {
+      "franchise": "Sunrisers Hyderabad",
+      "team": "SRH",
+      "playerName": "Sanvir Singh",
+      "overall": 65
+    },
+    {
+      "franchise": "Sunrisers Hyderabad",
+      "team": "SRH",
+      "playerName": "Bhuvneshwar Kumar",
+      "overall": 88
+    },
+    {
+      "franchise": "Sunrisers Hyderabad",
+      "team": "SRH",
+      "playerName": "Mayank Markande",
+      "overall": 65
+    },
+    {
+      "franchise": "Sunrisers Hyderabad",
+      "team": "SRH",
+      "playerName": "Umran Malik",
+      "overall": 65
+    },
+    {
+      "franchise": "Sunrisers Hyderabad",
+      "team": "SRH",
+      "playerName": "T Natarajan",
+      "overall": 75
+    },
+    {
+      "franchise": "Sunrisers Hyderabad",
+      "team": "SRH",
+      "playerName": "Fazahaq Farooqi",
+      "overall": 65
+    },
+    {
+      "franchise": "Sunrisers Hyderabad",
+      "team": "SRH",
+      "playerName": "Travis Head",
+      "overall": 82
+    },
+    {
+      "franchise": "Sunrisers Hyderabad",
+      "team": "SRH",
+      "playerName": "Wanindu Hasaranga",
+      "overall": 72
+    },
+    {
+      "franchise": "Sunrisers Hyderabad",
+      "team": "SRH",
+      "playerName": "Pat Cummins",
+      "overall": 80
+    },
+    {
+      "franchise": "Sunrisers Hyderabad",
+      "team": "SRH",
+      "playerName": "Jaydev Unadkat",
+      "overall": 65
+    },
+    {
+      "franchise": "Sunrisers Hyderabad",
+      "team": "SRH",
+      "playerName": "Akash Maharaj Singh",
+      "overall": 65
+    },
+    {
+      "franchise": "Sunrisers Hyderabad",
+      "team": "SRH",
+      "playerName": "Jhathavedh Subramanyam",
+      "overall": 65
+    }
+  ]
+}

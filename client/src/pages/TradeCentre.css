@@ -1,0 +1,6 @@
+/* TradeCentre.css - Premium IPL Transfer Marketplace */
+.trade-centre-overlay { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; background: rgba(4, 7, 17, 0.8); backdrop-filter: blur(8px); padding: 16px; overflow-y: auto; }
+.trade-centre-modal { width: min(1550px, 100%); max-height: calc(100vh - 32px); display: flex; flex-direction: column; background: linear-gradient(145deg, #101624, #0a0e17); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 20px; box-shadow: 0 25px 80px rgba(0, 0, 0, 0.7); overflow: hidden; }
+.tc-picker-filters { display: flex; gap: 8px; margin-bottom: 8px; }
+.tc-mini-search { flex: 1; height: 32px; padding: 0 10px; background: #080b12; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 8px; color: #f8fafc; font-size: 11px; }
+.tc-mini-search:focus { outline: none; border-color: #38bdf8; }

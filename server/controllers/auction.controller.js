@@ -18,6 +18,7 @@ const { createSessionToken, hashSessionToken, isValidRoomSession, findRoomSessio
 const { auctionRecordFilter, catalogIdFor } = require("../services/auctionPlayerIdentity");
 const { countHumanParticipants } = require("../services/roomParticipants");
 const { validateAndPriceCustomRetentions } = require("../services/customRetention");
+const { canonicalName } = require("../services/globalPlayerIdentity");
 const { chooseBotRetentions } = require("../services/aiBotRetention");
 const { assessFranchise } = require("../services/aiAuctionManager");
 const { officialProfile } = require("../services/playerProfile");
@@ -91,7 +92,7 @@ function getRetainedNameSet(auctionType = "mega") {
 
 function removeRetainedPlayers(players, retainedNameSet) {
   return players.filter(player =>
-    !retainedNameSet.has(normalizePlayerName(player.name || player.playerName))
+    !retainedNameSet.has(canonicalName(player.name || player.playerName))
   );
 }
 
@@ -99,7 +100,7 @@ function removeDuplicatePlayers(players) {
   const seen = new Set();
 
   return players.filter(player => {
-    const name = normalizePlayerName(player.name || player.playerName);
+    const name = canonicalName(player.name || player.playerName);
 
     // Ignore records without a usable name and keep only the first copy.
     if (!name || seen.has(name)) return false;
@@ -334,12 +335,14 @@ if (
   }
 
   const retentionTeams = await Team.find({ roomId });
+  // Use reviewed canonical aliases for identity matching, while preserving the
+  // original player names everywhere they are displayed or stored.
   const retainedNameSet = new Set(
     retentionTeams.flatMap(team =>
       (team.retentionSelection || []).map(player =>
-        normalizePlayerName(player.playerName)
+        canonicalName(player.playerName)
       )
-    )
+    ).filter(Boolean)
   );
 
   // If mega auction: identify any officially retained players who were released in this room.
@@ -353,7 +356,7 @@ if (
 
     const existingReleasedNames = new Set(
       existingReleasedDocs
-        .map(player => normalizePlayerName(player.name))
+        .map(player => canonicalName(player.name))
         .filter(Boolean)
     );
 
@@ -365,7 +368,7 @@ if (
 
     for (const [teamCode, list] of Object.entries(retainedPlayers)) {
       for (const officialPlayer of list) {
-        const norm = normalizePlayerName(officialPlayer.playerName);
+        const norm = canonicalName(officialPlayer.playerName);
 
         if (!norm || retainedNameSet.has(norm) || existingReleasedNames.has(norm)) {
           continue;
@@ -415,7 +418,7 @@ if (
     // player entries while keeping the first occurrence and its original order.
     state.playerQueue.forEach((id, index) => {
       const player = byId.get(String(id));
-      const normalizedName = normalizePlayerName(player?.name || player?.playerName);
+      const normalizedName = canonicalName(player?.name || player?.playerName);
 
       const shouldRemove =
         !player ||

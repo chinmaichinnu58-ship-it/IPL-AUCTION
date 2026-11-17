@@ -1,0 +1,28 @@
+{
+  "generatedAt": "2026-11-16T17:18:04.120Z",
+  "methodologyVersion": "manual-overall-v1.0",
+  "manualInput": {
+    "workbook": "player_overall_rating_entry_sheet_matched.xlsx UPDATED.xlsx",
+    "auctionEntries": 574,
+    "squadEntries": 244,
+    "matchedRatedIdentities": 638,
+    "unratedIdentities": 1
+  },
+  "canonicalIdentities": 639,
+  "sourceLinks": 815,
+  "unmatchedAuction": [],
+  "unmatchedSquad": [
+    {
+      "franchise": "SRH",
+      "playerName": "Akash Singh"
+    }
+  ],
+  "identityReview": [
+    {
+      "sourceRecordId": "2024-squad-SRH-24",
+      "playerName": "Akash Singh",
+      "reason": "Multiple compatible canonical identities"
+    }
+  ],
+  "ratingRule": "The manually entered Excel overall score is the sole player-rating value. No batting, bowling, fielding, form, role, data-quality or statistics formula contributes to it."
+}

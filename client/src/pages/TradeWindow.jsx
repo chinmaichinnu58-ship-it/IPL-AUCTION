@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
-  ArrowLeft, LoaderCircle, RefreshCw, Scale, ShieldCheck,
+  ArrowLeft, Home, LoaderCircle, RefreshCw, Scale, ShieldCheck,
   ArrowLeftRight, Users, Wallet, Sparkles
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -92,9 +92,15 @@ export default function TradeWindow({ roomCode, userTeam, isHost = false }) {
 
       <header className="trade-window-header">
         <div className="trade-heading-main">
-          <Link className="trade-back-link" to={`/auction/${roomCode}`}>
-            <ArrowLeft size={15} /> BACK TO AUCTION
-          </Link>
+          <div className="trade-nav-buttons-row">
+            <Link className="trade-back-link" to="/">
+              <Home size={15} /> HOME
+            </Link>
+            <span className="trade-nav-divider">/</span>
+            <Link className="trade-back-link" to={`/auction/${roomCode}`}>
+              <ArrowLeft size={15} /> BACK TO AUCTION
+            </Link>
+          </div>
           <span className="trade-window-kicker">
             <span className="trade-kicker-line" /> IPL AUCTION <span>/</span> TRANSFER MARKET
           </span>

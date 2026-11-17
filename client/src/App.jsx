@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { BrowserRouter, Link, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeftRight, Gavel, Shield, Swords, Users } from 'lucide-react';
+import { Gavel, Users } from 'lucide-react';
 import api from './services/api';
 import { getInviteDestination } from './services/roomInvite';
 import { applyRoomSession, getRoomSession, saveRoomSession } from './services/roomSession';
@@ -19,6 +19,8 @@ import './VisualRefresh.css';
 import './ArenaProOverrides.css';
 import './ArenaFinal2026.css';
 import './ProductPolish.css';
+import './UXClarity.css';
+import './PremiumUI2026.css';
 
 function safeRead(key, fallback = '') {
   try { return sessionStorage.getItem(key) || fallback; } catch { return fallback; }
@@ -34,9 +36,6 @@ function RoomNav({ roomCode, active }) {
   return <nav className="v2-room-nav" aria-label="Room pages">
     <Link className={active === 'lobby' ? 'is-active' : ''} to={`/lobby/${roomCode}`} title="Lobby"><Users size={16}/><span>Lobby</span></Link>
     <Link className={active === 'auction' ? 'is-active' : ''} to={`/auction/${roomCode}`} title="Auction"><Gavel size={16}/><span>Auction</span></Link>
-    <Link className={active === 'team' ? 'is-active' : ''} to={`/team/${roomCode}`} title="Team HQ"><Shield size={16}/><span>Team HQ</span></Link>
-    <Link className={active === 'playingXI' ? 'is-active' : ''} to={`/playing-xi/${roomCode}`} title="Playing XI"><Swords size={16}/><span>Playing XI</span></Link>
-    <Link className={active === 'trades' ? 'is-active' : ''} to={`/trades/${roomCode}`} title="Trade window"><ArrowLeftRight size={16}/><span>Trades</span></Link>
   </nav>;
 }
 
@@ -71,20 +70,16 @@ function RoomRoute({ type, userTeam, isHost, setRoomCode, setUserTeam, setIsHost
   }, [roomCode, type]);
 
   useEffect(() => {
-    if (type === 'lobby' && inviteRoomMode === 'retention') {
+    // A manager who already belongs to this room can still open the lobby
+    // during retention or a live auction. Invitees without a session keep the
+    // direct-to-current-phase behaviour.
+    if (!sameSession && type === 'lobby' && inviteRoomMode === 'retention') {
       navigate(`/retention/${encodeURIComponent(roomCode)}`, { replace: true });
     }
-    if (type === 'lobby' && inviteRoomMode === 'auction') {
+    if (!sameSession && type === 'lobby' && inviteRoomMode === 'auction') {
       navigate(`/auction/${encodeURIComponent(roomCode)}`, { replace: true });
     }
-  }, [inviteRoomMode, navigate, roomCode, type]);
-
-  useEffect(() => {
-    if (!sameSession || !roomConfig || type === 'auction') return;
-    if (roomConfig.status === 'IN_PROGRESS' || roomConfig.status === 'EXIT_PROCESSING' || roomConfig.status === 'COMPLETED') {
-      navigate(`/auction/${encodeURIComponent(roomCode)}`, { replace: true });
-    }
-  }, [navigate, roomCode, roomConfig, sameSession, type]);
+  }, [inviteRoomMode, navigate, roomCode, sameSession, type]);
 
   const go = (next) => {
     setScreen(next);
@@ -106,13 +101,13 @@ function RoomRoute({ type, userTeam, isHost, setRoomCode, setUserTeam, setIsHost
 
   // Check the database-backed mode before rendering the lobby route. The claim
   // screen remains the only path into the room for managers without a session.
-  if (type === 'lobby' && (inviteRoomMode === 'checking' || inviteRoomMode === 'retention' || inviteRoomMode === 'auction')) {
+  if (type === 'lobby' && (inviteRoomMode === 'checking' || (!sameSession && (inviteRoomMode === 'retention' || inviteRoomMode === 'auction')))) {
     return <div className="v2-loading" role="status">Checking room invitation…</div>;
   }
   if (!sameSession) return <LobbyEntryPage roomCode={roomCode} onJoined={onJoined} />;
 
   let page;
-  if (type === 'lobby') page = <LobbyPage roomCode={roomCode} userTeam={team} isHost={host} edition={roomConfig?.edition} onGoToRetention={() => go('retention')} onStartAuction={() => go('auction')} />;
+  if (type === 'lobby') page = <LobbyPage roomCode={roomCode} userTeam={team} isHost={host} edition={roomConfig?.edition} stayInActiveRoom={roomConfig?.status === 'IN_PROGRESS'} onGoToRetention={() => go('retention')} onStartAuction={() => go('auction')} />;
   if (type === 'retention') page = <RetentionPage roomCode={roomCode} userTeam={team} isHost={host} edition={roomConfig?.edition} onBackToLobby={() => go('lobby')} onStartAuction={() => go('auction')} />;
   if (type === 'auction') page = <AuctionPage auctionType={roomConfig?.auctionType || safeRead('ipl_auction_type', 'mega')} edition={roomConfig?.edition} userTeam={team} roomCode={roomCode} isHost={host} />;
   if (type === 'team') page = <TeamHQ roomCode={roomCode} userTeam={team} />;

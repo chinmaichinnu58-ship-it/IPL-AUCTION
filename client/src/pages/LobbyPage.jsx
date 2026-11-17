@@ -2,6 +2,7 @@ import React, { useEffect, useState, useRef, useCallback } from 'react';
 import api from '../services/api';
 import socket from '../services/socket';
 import { getRoomInviteUrl } from '../services/roomInvite';
+import HomeButton from '../components/navigation/HomeButton';
 import './LobbyPage.css';
 
 const ALL_IPL_TEAMS = [
@@ -187,7 +188,7 @@ const formatTime = (ts) => {
   { format, purse, squadLimit, minSquad, overseasLimit, rtmCards }
   Only fields that are actually provided are rendered; nothing is invented.
 */
-function LobbyPage({ roomCode, userTeam, isHost, onStartAuction, onGoToRetention, auctionConfig, edition }) {
+function LobbyPage({ roomCode, userTeam, isHost, onStartAuction, onGoToRetention, auctionConfig, edition, onGoHome, stayInActiveRoom = false }) {
   const myManagerName = (() => {
     try {
       return localStorage.getItem("ipl_manager_name") || "Manager";
@@ -347,7 +348,7 @@ function LobbyPage({ roomCode, userTeam, isHost, onStartAuction, onGoToRetention
           "joinRoom",
           { roomId: roomCode, teamName: userTeam, isHost, managerName: myManagerName, sessionToken: sessionStorage.getItem("ipl_session_token") || "" },
           (response) => {
-            if (response && response.auctionStarted) {
+            if (response && response.auctionStarted && !stayInActiveRoom) {
               onStartAuction();
             }
           }
@@ -359,7 +360,10 @@ function LobbyPage({ roomCode, userTeam, isHost, onStartAuction, onGoToRetention
 
     joinRoomAgain();
     socket.on("connect", joinRoomAgain);
-    socket.on("auctionStartedGlobally", () => onStartAuction());
+    const handleAuctionStarted = () => {
+      if (!stayInActiveRoom) onStartAuction();
+    };
+    socket.on("auctionStartedGlobally", handleAuctionStarted);
 
     socket.on("activeManagersUpdate", (data = {}) => {
       const teams = Array.isArray(data.connectedList) ? data.connectedList : [];
@@ -412,13 +416,13 @@ function LobbyPage({ roomCode, userTeam, isHost, onStartAuction, onGoToRetention
 
     return () => {
       socket.off("connect", joinRoomAgain);
-      socket.off("auctionStartedGlobally");
+      socket.off("auctionStartedGlobally", handleAuctionStarted);
       socket.off("activeManagersUpdate");
       socket.off("triggerBanner", handleBannerRelay);
       socket.off("showBanner", handleBannerRelay);
       socket.off("bannerTriggered", handleBannerRelay);
     };
-  }, [roomCode, userTeam, isHost, myManagerName, onStartAuction, broadcastMyIdentity, fetchRoomTeamNames, updateTeamManagerMap]);
+  }, [roomCode, userTeam, isHost, myManagerName, onStartAuction, broadcastMyIdentity, fetchRoomTeamNames, stayInActiveRoom, updateTeamManagerMap]);
 
   // Keep existing join logs updated whenever a team's real manager name arrives over the socket
   useEffect(() => {
@@ -581,7 +585,11 @@ function LobbyPage({ roomCode, userTeam, isHost, onStartAuction, onGoToRetention
 
       <div className="lb-shell">
         <header className="lb-hero">
-          <div className="lb-brand-mark"><span className="lb-brand-ball">IPL</span><span>ARENA <i>•</i> LIVE AUCTION</span></div>
+          <nav className="lb-topnav" aria-label="Primary">
+            <HomeButton onHome={onGoHome} />
+            <div className="lb-brand-mark"><span className="lb-brand-ball">IPL</span><span>ARENA <i>•</i> LIVE AUCTION</span></div>
+            <span className="lb-topnav-spacer" aria-hidden="true" />
+          </nav>
           <h1 className="lb-title">AUCTION <span className="lb-gold">LOBBY</span></h1>
 
           <div className="lb-status-row">
@@ -597,31 +605,14 @@ function LobbyPage({ roomCode, userTeam, isHost, onStartAuction, onGoToRetention
               <span className="lb-dot" />
               {socketOnline ? "Online" : "Reconnecting…"}
             </span>
-            <button
-              type="button"
-              className="lb-start-btn"
-              style={{
-                background: "linear-gradient(135deg, rgba(245, 166, 35, 0.2), rgba(217, 119, 6, 0.2))",
-                border: "1px solid rgba(245, 166, 35, 0.5)",
-                color: "#F5A623"
-              }}
-              onClick={handleGoToRetention}
-            >
-              {edition === "2026-mini" ? "🏏 Retained Rosters" : "🏏 Retention Centre"}
-            </button>
-            {isHost ? (
-              <>
-                <button type="button" className="lb-start-btn lb-fill-bots-btn" onClick={() => setShowFillBots(true)} disabled={isFillingBots || Boolean(lobbySnapshot.room?.aiAssignmentsLocked) || Boolean(lobbySnapshot.room?.status && lobbySnapshot.room.status !== "WAITING")}>
-                  {isFillingBots ? "Assigning…" : "Fill AI Bots"}
-                </button>
-                <button type="button" className="lb-start-btn" onClick={handleHostStart} disabled={isLaunching}>
-                  <Icon name="play" size={16} />
-                  {isLaunching ? "Starting..." : "Start Auction"}
-                </button>
-              </>
-            ) : (
-              <span className="lb-waiting">Waiting for host...</span>
-            )}
+          </div>
+          <div className="lb-room-actions" aria-label="Room actions">
+            <div><span>Next step</span><strong>{edition === "2026-mini" ? "Review retained rosters" : "Complete retentions"}</strong></div>
+            <button type="button" className="lb-retention-btn" onClick={handleGoToRetention}>{edition === "2026-mini" ? "View retained rosters" : "Open retention centre"}</button>
+            {isHost ? <div className="lb-host-actions">
+              <button type="button" className="lb-start-btn lb-fill-bots-btn" onClick={() => setShowFillBots(true)} disabled={isFillingBots || Boolean(lobbySnapshot.room?.aiAssignmentsLocked) || Boolean(lobbySnapshot.room?.status && lobbySnapshot.room.status !== "WAITING")}>{isFillingBots ? "Assigning…" : "Fill AI Bots"}</button>
+              <button type="button" className="lb-start-btn" onClick={handleHostStart} disabled={isLaunching}><Icon name="play" size={16} />{isLaunching ? "Starting..." : "Start Auction"}</button>
+            </div> : <span className="lb-waiting">The host starts the auction when the room is ready.</span>}
           </div>
           {lobbyError && <p className="lb-error" role="alert">{lobbyError}</p>}
           {welcomeBack && <p className="lb-welcome" role="status">{welcomeBack}<button type="button" aria-label="Dismiss welcome message" onClick={() => setWelcomeBack('')}>×</button></p>}

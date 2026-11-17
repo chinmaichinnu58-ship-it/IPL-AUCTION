@@ -106,3 +106,4 @@
  .teamhq-squad-tools>div{overflow-x:auto}.teamhq-xi-panel .teamhq-lineup-simple .teamhq-lineup-row{grid-template-columns:26px 30px minmax(0,1fr) auto;gap:5px}
  .teamhq-xi-tags{grid-column:3;grid-row:2;justify-self:start}.teamhq-xi-actions{grid-column:4;grid-row:1 / span 2}
 }
+.teamhq-rankings{margin:0 auto 14px;width:min(1200px,calc(100% - 32px));padding:10px 12px;border:1px solid rgba(255,255,255,.12);border-radius:15px;background:rgba(9,15,26,.68)}.teamhq-rankings .frp ol{grid-template-columns:repeat(auto-fit,minmax(180px,1fr));max-height:none}.teamhq-rating{display:grid;justify-items:center;gap:1px;color:#9cf0c8;font-size:16px;font-weight:900}.teamhq-rating small{font-size:7px;letter-spacing:.08em;color:#9eb1c7}@media(max-width:700px){.teamhq-rankings{width:calc(100% - 20px);margin-bottom:10px}.teamhq-rankings .frp ol{grid-template-columns:1fr}.teamhq-rating{font-size:13px}}

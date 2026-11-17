@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowDown, ArrowLeft, ArrowUp, Check, CircleHelp, LoaderCircle, Save, Shield, Swords, Trophy, Users, Volleyball } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowUp, Check, CircleHelp, Home, LoaderCircle, Save, Shield, Swords, Trophy, Users, Volleyball } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import api from '../services/api';
 import useRoomSocket from '../hooks/useRoomSocket';
 import PlayerPortrait from '../components/PlayerPortrait';
 import FranchiseExitDashboard from '../components/FranchiseExitDashboard';
+import FranchiseRankingsPanel from '../components/FranchiseRankingsPanel';
+import usePlayerRatings from '../hooks/usePlayerRatings';
 import './TeamHQ.css';
 
 const playerName = player => player?.playerName || player?.name || '';
@@ -26,6 +28,7 @@ export default function TeamHQ({ roomCode, userTeam, playingXIOnly = false }) {
   const [message, setMessage] = useState('');
   const [squadSearch, setSquadSearch] = useState('');
   const [roleFilter, setRoleFilter] = useState('ALL');
+  const { ratingFor } = usePlayerRatings(team?.squad || []);
 
   const load = useCallback(async (silent = false) => {
     if (!silent) setLoading(true);
@@ -135,28 +138,67 @@ export default function TeamHQ({ roomCode, userTeam, playingXIOnly = false }) {
 
   const teamCode = String(team.teamName || userTeam).toLowerCase();
   const xiOverseas = selected.filter(name => String(byName.get(keyName(name))?.country || '').toLowerCase() !== 'india').length;
+  const ratedSquad = squad.map(player => ratingFor(player)).filter(rating => rating?.ratings?.overall != null);
+  const averageRating = ratedSquad.length ? (ratedSquad.reduce((total, rating) => total + rating.ratings.overall, 0) / ratedSquad.length).toFixed(1) : '—';
 
   return (
     <main className="teamhq-page">
       <div className="teamhq-glow" />
       <header className="teamhq-header">
-        <div className="teamhq-identity"><Link to={`/auction/${roomCode}`} className="teamhq-back"><ArrowLeft size={16} /> BACK TO AUCTION</Link><div className="teamhq-title-row"><img src={`/logos/${teamCode}.png`} alt={`${team.teamName} logo`} /><div><span className="teamhq-kicker">FRANCHISE COMMAND / {roomCode}</span><h1>{team.teamName} <em>{playingXIOnly ? 'PLAYING XI' : 'TEAM HQ'}</em></h1><p>{sessionStorage.getItem('ipl_manager_name') || 'Franchise Manager'} · {playingXIOnly ? 'Saved recommendations and match-day lineups' : 'Squad and match-day selection'}</p></div></div></div>
-        <div className="teamhq-purse"><div><span>AVAILABLE PURSE</span><strong>{money(team.purse)}</strong></div><div><span>SQUAD</span><strong>{squad.length}<small> / {team.maxSquadSize || 25}</small></strong></div><div><span>RTM CARDS</span><strong>{team.rtmCardsRemaining ?? 0}</strong></div></div>
+        <div className="teamhq-identity">
+          <div className="teamhq-nav-row">
+            <Link to="/" className="teamhq-back"><Home size={15} /> HOME</Link>
+            <span className="teamhq-nav-divider">/</span>
+            <Link to={`/auction/${roomCode}`} className="teamhq-back"><ArrowLeft size={16} /> BACK TO AUCTION</Link>
+          </div>
+          <div className="teamhq-title-row">
+            <img src={`/logos/${teamCode}.png`} alt={`${team.teamName} logo`} />
+            <div>
+              <span className="teamhq-kicker">FRANCHISE COMMAND / {roomCode}</span>
+              <h1>{team.teamName} <em>{playingXIOnly ? 'PLAYING XI' : 'TEAM HQ'}</em></h1>
+              <p>{sessionStorage.getItem('ipl_manager_name') || 'Franchise Manager'} · {playingXIOnly ? 'Saved recommendations and match-day lineups' : 'Squad and match-day selection'}</p>
+            </div>
+          </div>
+        </div>
+        <div className="teamhq-purse">
+          <div><span>AVAILABLE PURSE</span><strong>{money(team.purse)}</strong></div>
+          <div><span>SQUAD</span><strong>{squad.length}<small> / {team.maxSquadSize || 25}</small></strong></div>
+          <div><span>AVG RATING</span><strong>{averageRating}<small> / 100</small></strong></div>
+          <div><span>RTM CARDS</span><strong>{team.rtmCardsRemaining ?? 0}</strong></div>
+        </div>
       </header>
+      <section className="teamhq-rankings"><FranchiseRankingsPanel roomCode={roomCode} userTeam={userTeam} /></section>
       <FranchiseExitDashboard roomCode={roomCode} userTeam={userTeam} socket={socket} isHost={sessionStorage.getItem('ipl_is_host') === 'true'} onRefreshTeam={() => load(true)} />
       {(!team.exitStatus || team.exitStatus === 'ACTIVE') && <div className="teamhq-layout">
         <section className="teamhq-panel teamhq-squad-panel">
-          <div className="teamhq-panel-heading"><div><span>ROSTER</span><h2><Users size={19} /> My squad <small>{squad.length}/{team.maxSquadSize || 25}</small></h2></div><span className="teamhq-pill">{selected.length}/11 SELECTED</span></div>
-          <div className="teamhq-squad-tools"><input value={squadSearch} onChange={e => setSquadSearch(e.target.value)} placeholder="Search your squad" aria-label="Search squad"/><div>{[['ALL','All'],['BATTER','Bat'],['BOWLER','Bowl'],['ALL-ROUNDER','All-round'],['KEEPER','WK']].map(([value,label])=><button type="button" key={value} className={roleFilter===value?'is-active':''} onClick={()=>setRoleFilter(value)}>{label}</button>)}</div></div>
+          <div className="teamhq-panel-heading">
+            <div><span>ROSTER</span><h2><Users size={19} /> My squad <small>{squad.length}/{team.maxSquadSize || 25}</small></h2></div>
+            <span className="teamhq-pill">{selected.length}/11 SELECTED</span>
+          </div>
+          <div className="teamhq-squad-tools">
+            <input value={squadSearch} onChange={e => setSquadSearch(e.target.value)} placeholder="Search your squad" aria-label="Search squad"/>
+            <div>{[['ALL','All'],['BATTER','Bat'],['BOWLER','Bowl'],['ALL-ROUNDER','All-round'],['KEEPER','WK']].map(([value,label])=><button type="button" key={value} className={roleFilter===value?'is-active':''} onClick={()=>setRoleFilter(value)}>{label}</button>)}</div>
+          </div>
           <div className="teamhq-player-list">{visibleSquad.map((player, index) => {
-            const name = playerName(player); const active = selectedKeys.has(keyName(name));
+            const name = playerName(player); const active = selectedKeys.has(keyName(name)); const rating = ratingFor(player);
             return <button key={`${keyName(name)}-${index}`} className={`teamhq-player ${active ? 'is-active' : ''}`} type="button" onClick={() => toggleXI(player)}>
-              <PlayerPortrait name={name} player={player} className="teamhq-player-photo"/><span className="teamhq-player-copy"><strong>{name}</strong><small>{player.role || 'Player'} · {player.country || 'N/A'}</small><small className="teamhq-statline">IPL {player.stats?.matches ?? 'N/A'} M · {player.stats?.runs ?? 'N/A'} R · Avg {player.stats?.average ?? 'N/A'} · SR {player.stats?.strikeRate ?? 'N/A'} · {player.stats?.wickets ?? 'N/A'} W · Econ {player.stats?.economy ?? 'N/A'}</small></span><span className="teamhq-price">{money(player.price)}</span><span className="teamhq-check">{active ? <Check size={15} /> : '+'}</span>
+              <PlayerPortrait name={name} player={player} className="teamhq-player-photo"/>
+              <span className="teamhq-player-copy">
+                <strong>{name}</strong>
+                <small>{player.role || 'Player'} · {player.country || 'N/A'}</small>
+                <small className="teamhq-statline">IPL {player.stats?.matches ?? 'N/A'} M · {player.stats?.runs ?? 'N/A'} R · Avg {player.stats?.average ?? 'N/A'} · SR {player.stats?.strikeRate ?? 'N/A'} · {player.stats?.wickets ?? 'N/A'} W · Econ {player.stats?.economy ?? 'N/A'}</small>
+              </span>
+              <span className="teamhq-rating">{rating?.ratings?.overall == null ? '—' : Math.round(rating.ratings.overall)}<small>RATING</small></span>
+              <span className="teamhq-price">{money(player.price)}</span>
+              <span className="teamhq-check">{active ? <Check size={15} /> : '+'}</span>
             </button>;
           })}{!visibleSquad.length && <p className="teamhq-empty">{squad.length ? 'No players match these filters.' : 'No players have been added to this team yet.'}</p>}</div>
         </section>
         <section className="teamhq-panel teamhq-xi-panel">
-          <div className="teamhq-panel-heading"><div><span>MATCH DAY</span><h2><Swords size={19} /> Playing XI</h2></div><span className="teamhq-overseas">{xiOverseas}/{lineup.impactRules?.maxOverseasPlayers ?? 4} OVERSEAS</span></div>
+          <div className="teamhq-panel-heading">
+            <div><span>MATCH DAY</span><h2><Swords size={19} /> Playing XI</h2></div>
+            <span className="teamhq-overseas">{xiOverseas}/{lineup.impactRules?.maxOverseasPlayers ?? 4} OVERSEAS</span>
+          </div>
           <div className="teamhq-lineup-list teamhq-lineup-simple">
             {selected.map((name, index) => {
               const player = byName.get(keyName(name));
@@ -168,7 +210,7 @@ export default function TeamHQ({ roomCode, userTeam, playingXIOnly = false }) {
                 <PlayerPortrait name={name} player={player} className="teamhq-xi-photo"/>
                 <div className="teamhq-xi-player">
                   <strong>{name}</strong>
-                  <small>{player?.role || 'Player'} · {player?.country || 'N/A'}</small>
+                  <small>{player?.role || 'Player'} · {player?.country || 'N/A'} · Rating {ratingFor(player)?.ratings?.overall == null ? '—' : Math.round(ratingFor(player).ratings.overall)}</small>
                 </div>
                 <div className="teamhq-xi-tags">
                   <button type="button" className={isCaptain?'is-selected':''} aria-pressed={isCaptain} title="Set captain" onClick={()=>selectCaptain(name)}>C</button>
@@ -183,13 +225,20 @@ export default function TeamHQ({ roomCode, userTeam, playingXIOnly = false }) {
             })}
             {selected.length === 0 && <p className="teamhq-empty">Select players from your squad to build your match XI.</p>}
           </div>
-          <div className="teamhq-impact-block"><div className="teamhq-impact-heading"><div><span>TACTICAL CHANGE</span><strong>Impact Player</strong></div><small>Choose the bench player and the XI player they replace.</small></div><div className="teamhq-impact-selectors">
-            <div className="teamhq-impact-choice"><PlayerPortrait name={impact} player={availableBench.find(p=>keyName(playerName(p))===keyName(impact))} className="teamhq-impact-photo"/><label>IMPACT PLAYER<select value={impact} onChange={e => setLineup({...lineup,impactPlayer:e.target.value})}><option value="">Select bench player</option>{availableBench.map(player=><option key={keyName(playerName(player))} value={playerName(player)}>{playerName(player)} · {player.country || 'N/A'}</option>)}</select></label></div>
-            <span className="teamhq-impact-arrow">→</span>
-            <div className="teamhq-impact-choice"><PlayerPortrait name={lineup.impactReplaces || ''} player={byName.get(keyName(lineup.impactReplaces))} className="teamhq-impact-photo"/><label>REPLACES<select value={lineup.impactReplaces || ''} onChange={e=>setLineup({...lineup,impactReplaces:e.target.value})}><option value="">Select XI player</option>{selected.map(name=><option key={keyName(name)} value={name}>{name}</option>)}</select></label></div>
-          </div></div>
+          <div className="teamhq-impact-block">
+            <div className="teamhq-impact-heading"><div><span>TACTICAL CHANGE</span><strong>Impact Player</strong></div><small>Choose the bench player and the XI player they replace.</small></div>
+            <div className="teamhq-impact-selectors">
+              <div className="teamhq-impact-choice"><PlayerPortrait name={impact} player={availableBench.find(p=>keyName(playerName(p))===keyName(impact))} className="teamhq-impact-photo"/><label>IMPACT PLAYER<select value={impact} onChange={e => setLineup({...lineup,impactPlayer:e.target.value})}><option value="">Select bench player</option>{availableBench.map(player=><option key={keyName(playerName(player))} value={playerName(player)}>{playerName(player)} · {player.country || 'N/A'}</option>)}</select></label></div>
+              <span className="teamhq-impact-arrow">→</span>
+              <div className="teamhq-impact-choice"><PlayerPortrait name={lineup.impactReplaces || ''} player={byName.get(keyName(lineup.impactReplaces))} className="teamhq-impact-photo"/><label>REPLACES<select value={lineup.impactReplaces || ''} onChange={e=>setLineup({...lineup,impactReplaces:e.target.value})}><option value="">Select XI player</option>{selected.map(name=><option key={keyName(name)} value={name}>{name}</option>)}</select></label></div>
+            </div>
+          </div>
           <div className="teamhq-bowling"><div><Volleyball size={16}/><span><strong>Bowling options</strong><small>Choose players available to bowl</small></span></div><div className="bowling-chips">{selected.map(name=><button key={keyName(name)} type="button" className={(lineup.bowlingOptions||[]).some(item=>keyName(item)===keyName(name))?'is-on':''} onClick={()=>{const has=(lineup.bowlingOptions||[]).some(item=>keyName(item)===keyName(name));setLineup({...lineup,bowlingOptions:has?lineup.bowlingOptions.filter(item=>keyName(item)!==keyName(name)):[...(lineup.bowlingOptions||[]),name]})}}>{name.split(' ').slice(-1)[0]}</button>)}</div></div>
-          <div className="teamhq-summary"><div className="teamhq-summary-chips"><span>{selected.length}/11 selected</span><span>{xiOverseas}/{lineup.impactRules?.maxOverseasPlayers ?? 4} overseas</span><span>C: {lineup.captain || '—'}</span><span>VC: {lineup.viceCaptain || '—'}</span><span>WK: {lineup.wicketKeeper || '—'}</span><span>Impact: {impact || '—'}</span></div><div className="teamhq-validation" aria-live="polite">{selected.length!==11 && <span><Shield size={13}/> Playing XI requires 11 players.</span>}{xiOverseas>(lineup.impactRules?.maxOverseasPlayers ?? 4)&&<span><Shield size={13}/> Overseas player limit exceeded.</span>}{!lineup.captain&&<span><Shield size={13}/> Select a captain.</span>}{!lineup.viceCaptain&&<span><Shield size={13}/> Select a vice-captain.</span>}{!lineup.wicketKeeper&&<span><Shield size={13}/> Select a wicketkeeper.</span>}{(!impact||!lineup.impactReplaces)&&<span><Shield size={13}/> Complete the Impact Player selection.</span>}</div><small><Shield size={13}/> Existing server validation remains authoritative for overseas and substitution rules.</small></div>
+          <div className="teamhq-summary">
+            <div className="teamhq-summary-chips"><span>{selected.length}/11 selected</span><span>{xiOverseas}/{lineup.impactRules?.maxOverseasPlayers ?? 4} overseas</span><span>C: {lineup.captain || '—'}</span><span>VC: {lineup.viceCaptain || '—'}</span><span>WK: {lineup.wicketKeeper || '—'}</span><span>Impact: {impact || '—'}</span></div>
+            <div className="teamhq-validation" aria-live="polite">{selected.length!==11 && <span><Shield size={13}/> Playing XI requires 11 players.</span>}{xiOverseas>(lineup.impactRules?.maxOverseasPlayers ?? 4)&&<span><Shield size={13}/> Overseas player limit exceeded.</span>}{!lineup.captain&&<span><Shield size={13}/> Select a captain.</span>}{!lineup.viceCaptain&&<span><Shield size={13}/> Select a vice-captain.</span>}{!lineup.wicketKeeper&&<span><Shield size={13}/> Select a wicketkeeper.</span>}{(!impact||!lineup.impactReplaces)&&<span><Shield size={13}/> Complete the Impact Player selection.</span>}</div>
+            <small><Shield size={13}/> Existing server validation remains authoritative for overseas and substitution rules.</small>
+          </div>
           <div className="teamhq-save-row">{message && <p role="status">{message}</p>}<button type="button" onClick={save} disabled={saving}><Save size={16}/>{saving ? 'SAVING…' : 'SAVE MATCH SQUAD'}</button></div>
         </section>
       </div>}

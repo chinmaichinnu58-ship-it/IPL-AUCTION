@@ -8,8 +8,8 @@ import "./HomePage.css";
 // motto and GT's team anthem). Franchises without a verified chant simply omit the line.
 const IPL_FRANCHISES = [
   { code: "CSK", name: "Chennai", full: "Chennai Super Kings", chant: "WHISTLE PODU", color: "#F5A623", logo: "/logos/csk.png" },
-  { code: "MI", name: "Mumbai", full: "Mumbai Indians", chant: "AALA RE", color: "#1E6FD9", logo: "/logos/mi.png" },
-  { code: "RCB", name: "Bangalore", full: "RC Bengaluru", chant: "PLAY BOLD", color: "#E11D48", logo: "/logos/rcb.png" },
+  { code: "MI", name: "Mumbai", full: "Mumbai Indians", chant: "AALA RE", color: "#1E6FD9", logo: "/logos/mi_official.png" },
+  { code: "RCB", name: "Bangalore", full: "RC Bengaluru", chant: "PLAY BOLD", color: "#E11D48", logo: "/logos/rcb_official.png" },
   { code: "KKR", name: "Kolkata", full: "Kolkata Knight Riders", chant: "KORBO LORBO JEETBO", color: "#7B3FC4", logo: "/logos/kkr.png" },
   { code: "SRH", name: "Hyderabad", full: "Sunrisers Hyderabad", chant: "ORANGE ARMY", color: "#EA580C", logo: "/logos/srh.png" },
   { code: "RR", name: "Rajasthan", full: "Rajasthan Royals", chant: "HALLA BOL", color: "#F472B6", logo: "/logos/rr.png" },
@@ -25,9 +25,10 @@ const REMOTE_LOGOS = {
   GT: 'https://img1.hscicdn.com/image/upload/f_auto,t_ds_square_w_160,q_50/lsci/db/PICTURES/CMS/334700/334707.png',
   KKR: 'https://img1.hscicdn.com/image/upload/f_auto,t_ds_square_w_160,q_50/lsci/db/PICTURES/CMS/313400/313419.logo.png',
   LSG: 'https://images.seeklogo.com/logo-png/46/1/lucknow-super-giants-logo-png_seeklogo-465449.png',
-  MI: 'https://upload.wikimedia.org/wikipedia/en/thumb/c/cd/Mumbai_Indians_Logo.svg/500px-Mumbai_Indians_Logo.svg.png',
+  MI: 'https://upload.wikimedia.org/wikipedia/en/thumb/c/cd/Mumbai_Indians_Logo.svg/500px-Mumbai_Indians_Logo.svg.png', // official MI emblem
   PBKS: 'https://img1.hscicdn.com/image/upload/f_auto,t_ds_square_w_160,q_50/lsci/db/PICTURES/CMS/317000/317003.png',
-  RCB: 'https://img1.hscicdn.com/image/upload/f_auto,t_ds_square_w_160,q_50/lsci/db/PICTURES/CMS/313400/313418.logo.png',
+  // Current Royal Challengers Bengaluru crest (the old 'Bangalore' crest is no longer used).
+  RCB: 'https://upload.wikimedia.org/wikipedia/en/thumb/d/d4/Royal_Challengers_Bengaluru_Logo.svg/500px-Royal_Challengers_Bengaluru_Logo.svg.png',
   RR: 'https://img1.hscicdn.com/image/upload/f_auto,t_ds_square_w_160,q_50/lsci/db/PICTURES/CMS/313400/313423.logo.png',
   SRH: 'https://upload.wikimedia.org/wikipedia/en/thumb/5/51/Sunrisers_Hyderabad_Logo.svg/500px-Sunrisers_Hyderabad_Logo.svg.png'
 };
@@ -95,129 +96,237 @@ const teamVars = (team) => ({
 });
 
 /* ------------------------------------------------------------------ */
-/* Animated cricket background: line-art SVG symbols, CSS-only drift,  */
-/* sway and breathing, light pointer parallax. Pure decoration.        */
+/* Background: near-black charcoal with faint cricket-equipment line   */
+/* art (bats, stumps, gloves, helmets, pads, bails) tiled across the   */
+/* page, soft lime ambient light and occasional gold highlights.       */
+/* Pure decoration, hidden from assistive technology.                  */
 /* ------------------------------------------------------------------ */
-const BG_ICONS = [
-  // s = symbol, x/y = % of viewport, z = px size, r = rotation, l = parallax layer, c = colour, m = show on mobile
-  { s: "bat", x: 3, y: 9, z: 112, r: -28, l: 2, c: "gold", m: 1 },
-  { s: "ball", x: 17, y: 5, z: 62, r: 0, l: 3, c: "orange" },
-  { s: "stumps", x: 30, y: 13, z: 92, r: 8, l: 1, c: "gold", m: 1 },
-  { s: "batter", x: 45, y: 3, z: 124, r: 0, l: 2, c: "slate", m: 1 },
-  { s: "helmet", x: 62, y: 9, z: 92, r: -10, l: 3, c: "gold" },
-  { s: "trophy", x: 77, y: 4, z: 100, r: 10, l: 1, c: "gold", m: 1 },
-  { s: "bowler", x: 90, y: 13, z: 124, r: 0, l: 2, c: "slate" },
-  { s: "gavel", x: 7, y: 34, z: 92, r: -15, l: 3, c: "orange", m: 1 },
-  { s: "ball", x: 23, y: 41, z: 52, r: 0, l: 1, c: "gold" },
-  { s: "gloves", x: 37, y: 56, z: 86, r: 18, l: 2, c: "orange" },
-  { s: "pads", x: 55, y: 32, z: 102, r: -14, l: 1, c: "slate" },
-  { s: "bat", x: 91, y: 40, z: 104, r: 35, l: 1, c: "gold", m: 1 },
-  { s: "helmet", x: 2, y: 60, z: 100, r: 12, l: 2, c: "slate" },
-  { s: "stumps", x: 14, y: 74, z: 100, r: -8, l: 3, c: "gold", m: 1 },
-  { s: "bowler", x: 29, y: 84, z: 124, r: 0, l: 1, c: "slate" },
-  { s: "bat", x: 46, y: 87, z: 112, r: 62, l: 2, c: "gold", m: 1 },
-  { s: "ball", x: 61, y: 80, z: 70, r: 0, l: 3, c: "orange" },
-  { s: "batter", x: 72, y: 76, z: 124, r: 0, l: 2, c: "slate", m: 1 },
-  { s: "trophy", x: 86, y: 66, z: 92, r: -12, l: 3, c: "gold" },
-  { s: "gavel", x: 93, y: 87, z: 92, r: 20, l: 1, c: "orange", m: 1 }
-];
-
-function CricketBackground({ bgRef }) {
+function StadiumBackground({ bgRef }) {
   return (
     <div className="hp-bg" ref={bgRef} aria-hidden="true">
-      <svg width="0" height="0" style={{ position: "absolute" }} focusable="false">
+      <div className="hp-bg-sky" />
+      <svg className="hp-ground" width="100%" height="100%" focusable="false">
         <defs>
-          <symbol id="hp-ic-bat" viewBox="0 0 100 100">
-            <path d="M43 40h14l3 46c0 6-5 9-10 9s-10-3-10-9z" />
-            <path d="M50 46v42M47 40V12M53 40V12M46 12h8" />
-          </symbol>
-          <symbol id="hp-ic-ball" viewBox="0 0 100 100">
-            <circle cx="50" cy="50" r="32" />
-            <path d="M24 34c16 10 16 22 0 32M76 34c-16 10-16 22 0 32" />
-            <path d="M30 40l5 2M32 50h6M30 60l5-2M70 40l-5 2M68 50h-6M70 60l-5-2" />
-          </symbol>
-          <symbol id="hp-ic-gloves" viewBox="0 0 100 100">
-            <path d="M22 56V32c0-5 7-5 7 0v15-25c0-5 8-5 8 0v23-28c0-5 8-5 8 0v28-24c0-5 8-5 8 0v27l7-13c3-5 10-1 7 4L57 68l-6 17c-2 6-7 9-14 7-11-3-18-15-15-26z" />
-            <path d="M63 47 75 36c4-4 10 2 6 6L68 57M30 74c5 4 10 6 16 6" />
-          </symbol>
-          <symbol id="hp-ic-pads" viewBox="0 0 100 100">
-            <path d="M28 15h44l8 16-5 56H55l-5-33-5 33H25l-5-56z" />
-            <path d="M28 15 39 7h22l11 8M26 41h48M23 67h27M54 67h24M28 31h44" />
-          </symbol>
-          <symbol id="hp-ic-stumps" viewBox="0 0 100 100">
-            <path d="M32 26v62M50 26v62M68 26v62" />
-            <path d="M30 22h19M51 22h19M20 90h60" />
-          </symbol>
-          <symbol id="hp-ic-helmet" viewBox="0 0 100 100">
-            <path d="M18 62C18 36 36 22 56 24c18 2 28 18 26 38z" />
-            <path d="M18 62h16M56 62v20M66 62v20M76 62v16M52 70h28M52 80h26M42 62v14" />
-          </symbol>
-          <symbol id="hp-ic-trophy" viewBox="0 0 100 100">
-            <path d="M34 16h32v22c0 12-8 20-16 20s-16-8-16-20z" />
-            <path d="M34 22H22c0 12 6 18 14 20M66 22h12c0 12-6 18-14 20" />
-            <path d="M50 58v14M38 72h24v12H38zM32 88h36" />
-          </symbol>
-          <symbol id="hp-ic-gavel" viewBox="0 0 100 100">
-            <path d="M28 30L50 14l16 24-22 16z" />
-            <path d="M52 46l30 38M58 90h34" />
-          </symbol>
-          <symbol id="hp-ic-batter" viewBox="0 0 100 100">
-            <circle cx="46" cy="16" r="7" fill="currentColor" stroke="none" />
-            <path d="M40 26h16l6 28H36z" fill="currentColor" stroke="none" />
-            <path d="M42 52l-8 38M54 52l4 38" strokeWidth="7" />
-            <path d="M54 32l22 16M76 48l8 34" strokeWidth="5" />
-          </symbol>
-          <symbol id="hp-ic-bowler" viewBox="0 0 100 100">
-            <circle cx="44" cy="18" r="7" fill="currentColor" stroke="none" />
-            <path d="M36 27l18 3-4 28H38z" fill="currentColor" stroke="none" />
-            <path d="M52 30L66 6M38 30L22 46" strokeWidth="6" />
-            <path d="M50 58l20 18 2 16M42 58L30 76 16 86" strokeWidth="7" />
-          </symbol>
+          <pattern id="hp-p-gear" width="560" height="520" patternUnits="userSpaceOnUse" patternTransform="rotate(-8)">
+            {/* bat */}
+            <g className="hp-gear" transform="translate(60 40) rotate(28)">
+              <rect x="-6" y="0" width="12" height="70" rx="5" />
+              <path d="M-4 12h8M-4 24h8M-4 36h8M-4 48h8" />
+              <path d="M-6 70 L-20 82 L-20 250 Q0 266 20 250 L20 82 L6 70 Z" />
+              <path d="M0 96 V236" />
+            </g>
+            {/* stumps and bails */}
+            <g className="hp-gear" transform="translate(300 60)">
+              <path d="M0 14 V150M26 14 V150M52 14 V150" />
+              <path d="M-4 10 h28M26 10 h30" />
+              <path d="M-10 156 h72" />
+            </g>
+            {/* helmet */}
+            <g className="hp-gear hp-gear-gold" transform="translate(440 250)">
+              <path d="M-50 20 Q-50 -42 0 -46 Q52 -44 54 14 L54 26 L-56 26 Z" />
+              <path d="M-56 26 L-62 34 L58 34" />
+              <path d="M-30 34 V64 Q0 76 34 64 V34M-30 48 H34M-2 34 V72" />
+              <path d="M-36 -10 Q0 -30 38 -8" />
+            </g>
+            {/* glove */}
+            <g className="hp-gear" transform="translate(130 340)">
+              <path d="M-30 60 V0 Q-30 -10 -22 -10 Q-14 -10 -14 0 V-20 Q-14 -30 -6 -30 Q2 -30 2 -20 V-24 Q2 -34 10 -34 Q18 -34 18 -24 V-14 Q18 -24 26 -24 Q34 -24 34 -14 V40 Q34 60 14 64 L-30 60 Z" />
+              <path d="M-30 30 L-46 14 Q-54 6 -46 0 Q-40 -4 -32 4" />
+              <path d="M-34 60 h72 v26 h-72 Z" />
+              <path d="M-14 4 V40M2 0 V40M18 0 V40" />
+            </g>
+            {/* pad */}
+            <g className="hp-gear" transform="translate(380 390) rotate(-12)">
+              <rect x="-26" y="-60" width="52" height="150" rx="20" />
+              <path d="M-9 -54 V84M9 -54 V84" />
+              <path d="M-34 -30 h68M-34 20 h68M-34 64 h68" />
+            </g>
+            {/* small stumps, gold */}
+            <g className="hp-gear hp-gear-gold" transform="translate(240 300) scale(0.6)">
+              <path d="M0 14 V150M26 14 V150M52 14 V150M-4 10 h28M26 10 h30" />
+            </g>
+          </pattern>
         </defs>
+        <rect width="100%" height="100%" fill="url(#hp-p-gear)" />
       </svg>
-
-      {[1, 2, 3].map((layer) => (
-        <div key={layer} className={`hp-layer hp-layer-${layer}`}>
-          {BG_ICONS.map((ic, i) =>
-            ic.l === layer ? (
-              <span
-                key={i}
-                className={`hp-ic hp-ic-${ic.c} ${ic.m ? "" : "hp-ic-desktop"}`}
-                style={{
-                  left: `${ic.x}%`,
-                  top: `${ic.y}%`,
-                  width: ic.z,
-                  height: ic.z,
-                  "--rot": `${ic.r}deg`,
-                  "--dur": `${34 + ((i * 7) % 22)}s`,
-                  "--sway": `${20 + ((i * 3) % 14)}s`,
-                  "--delay": `${-((i * 5) % 30)}s`,
-                  "--dir": i % 2 ? 1 : -1
-                }}
-              >
-                <svg viewBox="0 0 100 100" width="100%" height="100%">
-                  <use href={`#hp-ic-${ic.s}`} />
-                </svg>
-              </span>
-            ) : null
-          )}
-        </div>
-      ))}
+      <div className="hp-bg-glow hp-bg-glow-a" />
+      <div className="hp-bg-glow hp-bg-glow-b" />
+      <div className="hp-bg-glow hp-bg-glow-c" />
       <div className="hp-bg-vignette" />
     </div>
   );
 }
 
+
+/* ------------------------------------------------------------------ */
+/* Logo clean-up. Some franchise PNGs ship with an opaque white square */
+/* behind the crest, and some carry uneven padding. Each logo is drawn */
+/* once to a canvas: a white background connected to the image border  */
+/* is made transparent (logos that are already transparent are left    */
+/* untouched), then the crest is centred and scaled so its farthest     */
+/* pixel sits inside the round badge, so no logo is cropped or          */
+/* stretched. If a logo cannot be read (e.g. a CDN without CORS), the   */
+/* original image is shown inset so the circle cannot clip it.          */
+/* ------------------------------------------------------------------ */
+const LOGO_OUT = 256;
+const logoCache = new Map(); // src -> processed data URL, or null = use original
+const logoJobs = new Map();
+
+function cleanLogoImage(img) {
+  const scale = Math.min(1, 512 / Math.max(img.naturalWidth, img.naturalHeight));
+  const w = Math.max(1, Math.round(img.naturalWidth * scale));
+  const h = Math.max(1, Math.round(img.naturalHeight * scale));
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  ctx.drawImage(img, 0, 0, w, h);
+  const image = ctx.getImageData(0, 0, w, h); // throws when the image is cross-origin tainted
+  const px = image.data;
+
+  const isWhite = (p) => {
+    const i = p * 4;
+    const mn = Math.min(px[i], px[i + 1], px[i + 2]);
+    const mx = Math.max(px[i], px[i + 1], px[i + 2]);
+    return px[i + 3] > 200 && mn >= 226 && mx - mn <= 30;
+  };
+  const isClear = (p) => px[p * 4 + 3] < 10;
+
+  // Only strip white when the border is mostly opaque white (a real white backdrop).
+  const border = [];
+  for (let x = 0; x < w; x++) border.push(x, (h - 1) * w + x);
+  for (let y = 1; y < h - 1; y++) border.push(y * w, y * w + w - 1);
+  const whiteEdge = border.filter(isWhite).length;
+  if (whiteEdge / border.length > 0.4) {
+    const removed = new Uint8Array(w * h);
+    const stack = [];
+    for (const p of border) {
+      if (!removed[p] && (isWhite(p) || isClear(p))) { removed[p] = 1; stack.push(p); }
+    }
+    while (stack.length) {
+      const p = stack.pop();
+      px[p * 4 + 3] = 0;
+      const x = p % w;
+      const y = (p - x) / w;
+      const next = [x > 0 ? p - 1 : -1, x < w - 1 ? p + 1 : -1, y > 0 ? p - w : -1, y < h - 1 ? p + w : -1];
+      for (const n of next) {
+        if (n >= 0 && !removed[n] && (isWhite(n) || isClear(n))) { removed[n] = 1; stack.push(n); }
+      }
+    }
+    // Soften the light anti-aliased fringe left next to the removed backdrop.
+    for (let p = 0; p < w * h; p++) {
+      if (removed[p]) continue;
+      const x = p % w;
+      const touches = (x > 0 && removed[p - 1]) || (x < w - 1 && removed[p + 1]) || (p >= w && removed[p - w]) || (p < w * (h - 1) && removed[p + w]);
+      if (!touches) continue;
+      const i = p * 4;
+      const mn = Math.min(px[i], px[i + 1], px[i + 2]);
+      const mx = Math.max(px[i], px[i + 1], px[i + 2]);
+      if (mx - mn > 60) continue;
+      const lightness = Math.min(1, Math.max(0, (mn - 150) / 76));
+      px[i + 3] = Math.round(px[i + 3] * (1 - lightness));
+    }
+    ctx.putImageData(image, 0, 0);
+  }
+
+  // Bounding box of the visible crest.
+  let minX = w, minY = h, maxX = -1, maxY = -1;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      if (px[(y * w + x) * 4 + 3] > 24) {
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+      }
+    }
+  }
+  if (maxX < 0) return null;
+  const cx = (minX + maxX + 1) / 2;
+  const cy = (minY + maxY + 1) / 2;
+  let r2 = 0;
+  for (let y = minY; y <= maxY; y++) {
+    for (let x = minX; x <= maxX; x++) {
+      if (px[(y * w + x) * 4 + 3] > 24) {
+        const dx = Math.abs(x + 0.5 - cx) + 0.5;
+        const dy = Math.abs(y + 0.5 - cy) + 0.5;
+        const d = dx * dx + dy * dy;
+        if (d > r2) r2 = d;
+      }
+    }
+  }
+  const fit = LOGO_OUT / 2 / Math.sqrt(r2);
+  const out = document.createElement("canvas");
+  out.width = LOGO_OUT;
+  out.height = LOGO_OUT;
+  const octx = out.getContext("2d");
+  octx.imageSmoothingQuality = "high";
+  octx.drawImage(canvas, LOGO_OUT / 2 - cx * fit, LOGO_OUT / 2 - cy * fit, w * fit, h * fit);
+  return out.toDataURL("image/png");
+}
+
+function processLogo(src) {
+  if (logoJobs.has(src)) return logoJobs.get(src);
+  const job = new Promise((resolve) => {
+    const done = (value) => {
+      logoCache.set(src, value);
+      resolve(value);
+    };
+    if (typeof window === "undefined" || !src) return done(null);
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.decoding = "async";
+    img.onload = () => {
+      let value = null;
+      try {
+        value = cleanLogoImage(img);
+      } catch {
+        value = null;
+      }
+      done(value);
+    };
+    img.onerror = () => done(null);
+    img.src = src;
+  });
+  logoJobs.set(src, job);
+  return job;
+}
+
+function useCleanLogo(src) {
+  const [result, setResult] = useState(() => ({ src, ready: logoCache.has(src), url: logoCache.get(src) || null }));
+  useEffect(() => {
+    let alive = true;
+    if (logoCache.has(src)) {
+      setResult({ src, ready: true, url: logoCache.get(src) || null });
+      return undefined;
+    }
+    processLogo(src).then((url) => {
+      if (alive) setResult({ src, ready: true, url: url || null });
+    });
+    return () => {
+      alive = false;
+    };
+  }, [src]);
+  if (result.src !== src) return { ready: logoCache.has(src), url: logoCache.get(src) || null };
+  return result;
+}
+
 function TeamMark({ team, size = 36, broken, onError }) {
+  const [useRemote, setUseRemote] = useState({});
+  const remote = REMOTE_LOGOS[team.code];
+  const src = useRemote[team.code] && remote ? remote : team.logo;
+  const logo = useCleanLogo(src);
   return (
     <span className="hp-team-mark" style={{ background: team.color, width: size, height: size }}>
       {!broken ? (
         <img
-          src={team.logo}
+          src={logo.url || src}
           alt=""
-          onError={(e) => {
-            if (team && REMOTE_LOGOS[team.code] && e.target.src !== REMOTE_LOGOS[team.code]) {
-              e.target.src = REMOTE_LOGOS[team.code];
+          draggable="false"
+          className={`${logo.url ? "is-fitted" : ""} ${logo.ready ? "is-ready" : ""}`}
+          onError={() => {
+            if (remote && src !== remote) {
+              setUseRemote((prev) => ({ ...prev, [team.code]: true }));
             } else if (onError) {
               onError(team.code);
             }
@@ -350,8 +459,9 @@ function HomePage({
       return "";
     }
   });
-  const [roomName, setRoomName] = useState("");
-  const [timerLimit, setTimerLimit] = useState(6);
+  // Room name and bid timer are no longer shown; their defaults are still sent on room creation.
+  const [roomName] = useState("");
+  const [timerLimit] = useState(6);
   const [allowCashTrades, setAllowCashTrades] = useState(false);
   const [joinCodeInput, setJoinCodeInput] = useState(() => {
     try {
@@ -544,26 +654,44 @@ function HomePage({
     }
   };
 
+  const stepIndex = step - 1;
+  const progressPct = (stepIndex / (STEPS.length - 1)) * 100;
+  const retentionLabel = auctionType === "mini" ? "Supplied IPL 2026 retained players" : effectiveRetentionMode === "CUSTOM_2024" ? "Custom IPL 2024 Strategy" : "Official IPL 2025 Retentions";
+
+  const renderRuleLine = (rules) => (
+    <dl className="hp-ruleline">
+      {rules.map((r) => (
+        <div className="hp-ruleline-item" key={r.key}>
+          <span className="hp-ruleline-icon" aria-hidden="true"><RuleIcon name={r.key} size={16} /></span>
+          <dt>{r.label}</dt>
+          <dd>{r.value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+
   return (
     <div className="pro-home-screen" id="top">
-      <CricketBackground bgRef={bgRef} />
+      <StadiumBackground bgRef={bgRef} />
 
       <div className="hp-shell">
         <nav className="hp-nav" aria-label="Main navigation">
+          <a className="hp-brand" href="#top" aria-label="IPL Auction Simulator home">
+            <span className="hp-brand-mark">IPL</span>
+            <span className="hp-brand-name">Auction Simulator</span>
+          </a>
           <div className="hp-nav-links">
             <a className="hp-nav-link" href="#top" aria-current="page">Home</a>
+            <button type="button" className="hp-nav-link" onClick={() => setShowDevModal(true)}>About</button>
           </div>
+          <span className={`hp-nav-live ${hasRooms ? "is-on" : ""}`}>
+            <span className="hp-live-dot" aria-hidden="true" />
+            {hasRooms ? `${publicRooms.length} live room${publicRooms.length === 1 ? "" : "s"}` : "Season 2025 · 2026"}
+          </span>
         </nav>
 
-        <header className="hp-hero">
-          <p className="hp-hero-kicker"><span /> THE GAME BEGINS HERE</p>
-          <h1 className="hp-title-main">
-            <span className="hp-ipl">IPL</span> <span className="hp-title-secondary">AUCTION SIMULATOR</span>
-          </h1>
-          <p className="hp-tagline">BUILD YOUR TEAM. MASTER THE AUCTION. WIN THE CHAMPIONSHIP.</p>
-        </header>
-
-        <ol className="hp-stepper" aria-label="Progress">
+        <ol className="hp-stepper" aria-label="Progress" style={{ "--progress": `${progressPct}%` }}>
+          <span className="hp-stepper-track" aria-hidden="true"><span className="hp-stepper-fill" /></span>
           {STEPS.map((label, i) => {
             const n = i + 1;
             const state = n < step ? "is-done" : n === step ? "is-active" : n <= maxStep ? "is-visited" : "";
@@ -594,13 +722,15 @@ function HomePage({
 
         {hasInviteCodeInUrl && (
           <div className="pro-invite-banner">
+            <span className="hp-live-dot is-on" aria-hidden="true" />
             Invite for room <strong>{joinCodeInput}</strong> detected. Enter your name and pick a franchise to join.
           </div>
         )}
 
         <section className="hp-stage" aria-live="polite">
-          <div className="hp-stage-body" key={step}>
+          <div className={`hp-stage-body is-step-${step}`} key={step}>
             <div className="hp-stage-head">
+              <span className="hp-stage-count">Step {`0${step}`} <i>/ 04</i></span>
               <h2 className="hp-stage-title">
                 {step === 1 && "Choose your auction edition"}
                 {step === 2 && (auctionType === "mini" ? "IPL 2026 retained rosters" : "Choose your retention mode")}
@@ -608,205 +738,222 @@ function HomePage({
                 {step === 4 && "Review and create your room"}
               </h2>
               <p className="hp-stage-sub">{STEP_SUBTITLES[step]}</p>
-            </div>
 
-            {/* STEP 1: AUCTION EDITION */}
-            {step === 1 && (
-              <>
-                <div className="hp-auction-cards" role="radiogroup" aria-label="Auction edition">
-                  {AUCTIONS.map((auction) => {
-                    const chosen = auctionType === auction.id;
-                    return <button key={auction.id} type="button" role="radio" aria-checked={chosen}
-                      className={`hp-auction-card ${chosen ? "is-selected" : ""}`}
-                      onClick={() => setAuctionType(auction.id)}>
-                      <span className="hp-auction-badge" aria-hidden="true"><RuleIcon name="format" size={24} /></span>
-                      <span className="hp-auction-card-text"><strong>{auction.title}</strong><small>{auction.blurb}</small></span>
-                      <span className="hp-auction-action">{chosen ? "SELECTED" : "Select"}</span>
-                    </button>;
-                  })}
-                </div>
-                <button type="button" className="hp-btn hp-btn-primary hp-btn-narrow hp-retention-continue" onClick={() => setStep(2)}>
+              {step === 1 && (
+                <button type="button" className="hp-btn hp-btn-primary" onClick={() => setStep(2)}>
                   Continue
                 </button>
-              </>
-            )}
-
-            {/* STEP 2: EDITION RETENTION SETUP */}
-            {step === 2 && (
-              <>
-                {auctionType === "mega" ? <>
-                  <div className="hp-retention-grid" role="radiogroup" aria-label="Retention mode">
-                    <button type="button" role="radio" aria-checked={effectiveRetentionMode === "OFFICIAL_2025"}
-                      className={`hp-retention-choice is-official ${effectiveRetentionMode === "OFFICIAL_2025" ? "is-selected" : ""}`}
-                      onClick={() => setEffectiveRetentionMode("OFFICIAL_2025")}>
-                      <span className="hp-retention-art" aria-hidden="true"><RuleIcon name="rtm" size={34} /></span>
-                      <span className="hp-retention-copy"><small>01 / VERIFIED ROSTERS</small><strong>OFFICIAL RETENTION</strong><span>Use the supplied IPL 2025 retentions and existing 2025 rules.</span></span>
-                      <span className="hp-retention-choose">{effectiveRetentionMode === "OFFICIAL_2025" ? "SELECTED" : "CHOOSE OFFICIAL"}</span>
-                    </button>
-                    <button type="button" role="radio" aria-checked={effectiveRetentionMode === "CUSTOM_2024"}
-                      className={`hp-retention-choice is-custom ${effectiveRetentionMode === "CUSTOM_2024" ? "is-selected" : ""}`}
-                      onClick={() => setEffectiveRetentionMode("CUSTOM_2024")}>
-                      <span className="hp-retention-art" aria-hidden="true"><RuleIcon name="format" size={34} /></span>
-                      <span className="hp-retention-copy"><small>02 / BUILD YOUR OWN SQUAD</small><strong>CUSTOM RETENTION</strong><span>Choose from the existing 2024 franchise squads.</span></span>
-                      <span className="hp-retention-choose">{effectiveRetentionMode === "CUSTOM_2024" ? "SELECTED" : "CHOOSE CUSTOM"}</span>
-                    </button>
-                  </div>
-                  <div className="hp-rules-grid">{selectedAuction.rules.map((r) => <div className="hp-rule" key={r.key}><span className="hp-rule-icon"><RuleIcon name={r.key} /></span><strong>{r.value}</strong><small>{r.label}</small></div>)}</div>
-                </> : <>
-                  <div className="hp-rules-grid">{selectedAuction.rules.map((r) => <div className="hp-rule" key={r.key}><span className="hp-rule-icon"><RuleIcon name={r.key} /></span><strong>{r.value}</strong><small>{r.label}</small></div>)}</div>
-                  <div className="hp-retention-summary">The room loads the dedicated 2026 player catalog and franchise-wise retained list automatically. No player upload is needed. Each franchise starts with ₹125 Cr; its listed retained salaries are deducted from that purse.</div>
-                </>}
-                <button type="button" className="hp-btn hp-btn-primary hp-btn-narrow" style={{ marginTop: 20 }} onClick={() => setStep(3)}>
+              )}
+              {step === 2 && (
+                <button type="button" className="hp-btn hp-btn-primary" onClick={() => setStep(3)}>
                   Continue to Franchise
                 </button>
-              </>
-            )}
-
-            {/* STEP 3: MANAGER + FRANCHISE */}
-            {step === 3 && (
-              <>
-                <div className="hp-form-row">
-                  <div className="hp-field">
-                    <label htmlFor="manager-name-input">Manager name</label>
-                    <input
-                      id="manager-name-input"
-                      ref={nameInputRef}
-                      type="text"
-                      className={`hp-input ${nameError ? "is-invalid" : ""}`}
-                      placeholder="Enter your name"
-                      value={managerName}
-                      maxLength={18}
-                      autoComplete="nickname"
-                      aria-invalid={nameError}
-                      aria-describedby={nameError ? "hp-name-error" : undefined}
-                      onChange={(e) => {
-                        setManagerName(e.target.value);
-                        setNameError(false);
-                        try {
-                          localStorage.setItem("ipl_manager_name", e.target.value);
-                        } catch {}
-                      }}
-                    />
-                    {nameError && <span id="hp-name-error" className="hp-error">Enter a manager name to continue.</span>}
-                  </div>
-                </div>
-
-                <div className="hp-team-picker">
-                  <div className="hp-team-picker-head">
-                    <span className="hp-eyebrow">Choose your side</span>
-                    <span className="hp-team-picker-selected">{selectedTeamMeta.full}</span>
-                  </div>
-                  <div className="hp-team-grid" role="radiogroup" aria-label="Select your IPL franchise">
-                    {IPL_FRANCHISES.map((team) => (
-                      <button
-                        key={team.code}
-                        type="button"
-                        role="radio"
-                        aria-checked={userTeam === team.code}
-                        aria-label={team.full}
-                        className={`hp-team-option ${userTeam === team.code ? "is-selected" : ""}`}
-                        onClick={() => setUserTeam(team.code)}
-                      >
-                        <TeamMark team={team} size={36} broken={brokenLogos[team.code]} onError={markBroken} />
-                        <span className="hp-team-option-copy">
-                          <strong>{team.code}</strong>
-                          <small>{team.name}</small>
-                        </span>
-                        {userTeam === team.code && <span className="hp-team-check" aria-hidden="true">✓</span>}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="hp-identity" key={selectedTeamMeta.code} style={teamVars(selectedTeamMeta)}>
-                  <TeamMark team={selectedTeamMeta} size={64} broken={brokenLogos[selectedTeamMeta.code]} onError={markBroken} />
-                  <span className="hp-identity-copy">
-                    <small className="hp-eyebrow">Your franchise</small>
-                    <strong>{selectedTeamMeta.full}</strong>
-                    {selectedTeamMeta.chant && (
-                      <span className="hp-identity-meta hp-chant">
-                        <i className="hp-swatch" aria-hidden="true" />
-                        <span>{selectedTeamMeta.chant}</span>
-                      </span>
-                    )}
-                  </span>
-                  <span className="hp-identity-code">{selectedTeamMeta.code}</span>
-                </div>
-
-                <button type="button" className="hp-btn hp-btn-primary hp-btn-narrow" onClick={continueFromFranchise}>
+              )}
+              {step === 3 && (
+                <button type="button" className="hp-btn hp-btn-primary" onClick={continueFromFranchise}>
                   Continue
                 </button>
-              </>
-            )}
+              )}
+              {step === 4 && (
+                <button type="button" className="hp-link-btn hp-stage-back" onClick={() => setStep(3)}>
+                  ← Change franchise
+                </button>
+              )}
+            </div>
 
-            {/* STEP 4: CREATE + JOIN */}
-            {step === 4 && (
-              <div className="hp-final">
-                <div className="hp-summary" style={teamVars(selectedTeamMeta)}>
-                  <div className="hp-summary-head">
-                    <TeamMark team={selectedTeamMeta} size={56} broken={brokenLogos[selectedTeamMeta.code]} onError={markBroken} />
-                    <span className="hp-summary-copy">
-                      <small className="hp-eyebrow">Franchise</small>
-                      <strong>{selectedTeamMeta.full}</strong>
-                      <span className="hp-summary-colors hp-chant">
-                        <i className="hp-swatch" aria-hidden="true" />
-                        <span>{selectedTeamMeta.code}{selectedTeamMeta.chant ? ` · ${selectedTeamMeta.chant}` : ""}</span>
+            <div className="hp-stage-main">
+              {/* STEP 1: AUCTION EDITION */}
+              {step === 1 && (
+                <div className="hp-options" role="radiogroup" aria-label="Auction edition">
+                  {AUCTIONS.map((auction, i) => {
+                    const chosen = auctionType === auction.id;
+                    return (
+                      <button key={auction.id} type="button" role="radio" aria-checked={chosen}
+                        className={`hp-option ${chosen ? "is-selected" : ""}`}
+                        onClick={() => setAuctionType(auction.id)}>
+                        <span className="hp-option-top">
+                          <span className="hp-option-index">{`0${i + 1}`}</span>
+                          <span className="hp-option-state">{chosen ? "Selected" : "Select"}</span>
+                        </span>
+                        <span className="hp-option-icon" aria-hidden="true"><RuleIcon name="format" size={26} /></span>
+                        <strong className="hp-option-title">{auction.title}</strong>
+                        <small className="hp-option-blurb">{auction.blurb}</small>
+                        <span className="hp-option-facts">
+                          {auction.rules.slice(0, 3).map((r) => (
+                            <span key={r.key}><b>{r.value}</b> {r.label}</span>
+                          ))}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
+              {/* STEP 2: EDITION RETENTION SETUP */}
+              {step === 2 && (
+                <div className="hp-retention">
+                  {auctionType === "mega" ? (
+                    <div className="hp-options" role="radiogroup" aria-label="Retention mode">
+                      <button type="button" role="radio" aria-checked={effectiveRetentionMode === "OFFICIAL_2025"}
+                        className={`hp-option is-official ${effectiveRetentionMode === "OFFICIAL_2025" ? "is-selected" : ""}`}
+                        onClick={() => setEffectiveRetentionMode("OFFICIAL_2025")}>
+                        <span className="hp-option-top">
+                          <span className="hp-option-index">01 / Verified rosters</span>
+                          <span className="hp-option-state">{effectiveRetentionMode === "OFFICIAL_2025" ? "Selected" : "Choose official"}</span>
+                        </span>
+                        <span className="hp-option-icon" aria-hidden="true"><RuleIcon name="rtm" size={26} /></span>
+                        <strong className="hp-option-title">Official Retention</strong>
+                        <small className="hp-option-blurb">Use the supplied IPL 2025 retentions and existing 2025 rules.</small>
+                      </button>
+                      <button type="button" role="radio" aria-checked={effectiveRetentionMode === "CUSTOM_2024"}
+                        className={`hp-option is-custom ${effectiveRetentionMode === "CUSTOM_2024" ? "is-selected" : ""}`}
+                        onClick={() => setEffectiveRetentionMode("CUSTOM_2024")}>
+                        <span className="hp-option-top">
+                          <span className="hp-option-index">02 / Build your own squad</span>
+                          <span className="hp-option-state">{effectiveRetentionMode === "CUSTOM_2024" ? "Selected" : "Choose custom"}</span>
+                        </span>
+                        <span className="hp-option-icon" aria-hidden="true"><RuleIcon name="format" size={26} /></span>
+                        <strong className="hp-option-title">Custom Retention</strong>
+                        <small className="hp-option-blurb">Choose from the existing 2024 franchise squads.</small>
+                      </button>
+                    </div>
+                  ) : (
+                    <p className="hp-retention-summary">
+                      The room loads the dedicated 2026 player catalog and franchise-wise retained list automatically. No player upload is needed. Each franchise starts with ₹125 Cr; its listed retained salaries are deducted from that purse.
+                    </p>
+                  )}
+                  {renderRuleLine(selectedAuction.rules)}
+                </div>
+              )}
+
+              {/* STEP 3: MANAGER + FRANCHISE */}
+              {step === 3 && (
+                <div className="hp-franchise">
+                  <div className="hp-franchise-side">
+                    <div className="hp-field">
+                      <label htmlFor="manager-name-input">Manager name</label>
+                      <input
+                        id="manager-name-input"
+                        ref={nameInputRef}
+                        type="text"
+                        className={`hp-input ${nameError ? "is-invalid" : ""}`}
+                        placeholder="Enter your name"
+                        value={managerName}
+                        maxLength={18}
+                        autoComplete="nickname"
+                        aria-invalid={nameError}
+                        aria-describedby={nameError ? "hp-name-error" : undefined}
+                        onChange={(e) => {
+                          setManagerName(e.target.value);
+                          setNameError(false);
+                          try {
+                            localStorage.setItem("ipl_manager_name", e.target.value);
+                          } catch {}
+                        }}
+                      />
+                      {nameError && <span id="hp-name-error" className="hp-error">Enter a manager name to continue.</span>}
+                    </div>
+
+                    <div className="hp-identity" key={selectedTeamMeta.code} style={teamVars(selectedTeamMeta)}>
+                      <TeamMark team={selectedTeamMeta} size={64} broken={brokenLogos[selectedTeamMeta.code]} onError={markBroken} />
+                      <span className="hp-identity-copy">
+                        <small className="hp-eyebrow">Your franchise</small>
+                        <strong>{selectedTeamMeta.full}</strong>
+                        {selectedTeamMeta.chant && (
+                          <span className="hp-identity-meta hp-chant">
+                            <i className="hp-swatch" aria-hidden="true" />
+                            <span>{selectedTeamMeta.chant}</span>
+                          </span>
+                        )}
                       </span>
-                    </span>
-                    <button type="button" className="hp-link-btn" onClick={() => setStep(3)}>Edit</button>
+                      <span className="hp-identity-code" aria-hidden="true">{selectedTeamMeta.code}</span>
+                    </div>
                   </div>
 
-                  <dl className="hp-summary-rows">
-                    <div className="hp-summary-row">
-                      <span className="hp-summary-icon"><RuleIcon name="format" size={16} /></span>
-                      <dt>Auction format</dt>
-                      <dd>{selectedAuction.title}</dd>
-                      <button type="button" className="hp-link-btn" onClick={() => setStep(1)}>Edit</button>
+                  <div className="hp-team-picker">
+                    <div className="hp-team-picker-head">
+                      <span className="hp-eyebrow">Choose your side</span>
+                      <span className="hp-team-picker-selected">{selectedTeamMeta.full}</span>
                     </div>
-                    <div className="hp-summary-row">
-                      <span className="hp-summary-icon"><RuleIcon name="rtm" size={16} /></span>
-                      <dt>Retention</dt>
-                      <dd>{auctionType === "mini" ? "Supplied IPL 2026 retained players" : effectiveRetentionMode === "CUSTOM_2024" ? "Custom IPL 2024 Strategy" : "Official IPL 2025 Retentions"}</dd>
-                      <button type="button" className="hp-link-btn" onClick={() => setStep(2)}>Edit</button>
+                    <div className="hp-team-grid" role="radiogroup" aria-label="Select your IPL franchise">
+                      {IPL_FRANCHISES.map((team) => (
+                        <button
+                          key={team.code}
+                          type="button"
+                          role="radio"
+                          aria-checked={userTeam === team.code}
+                          aria-label={team.full}
+                          className={`hp-team-option ${userTeam === team.code ? "is-selected" : ""}`}
+                          style={teamVars(team)}
+                          onClick={() => setUserTeam(team.code)}
+                        >
+                          <TeamMark team={team} size={44} broken={brokenLogos[team.code]} onError={markBroken} />
+                          <span className="hp-team-option-copy">
+                            <strong>{team.code}</strong>
+                            <small>{team.name}</small>
+                          </span>
+                          {userTeam === team.code && <span className="hp-team-check" aria-hidden="true">✓</span>}
+                        </button>
+                      ))}
                     </div>
-                    <div className="hp-summary-row">
-                      <span className="hp-summary-icon"><RuleIcon name="manager" size={16} /></span>
-                      <dt>Manager</dt>
-                      <dd>{displayName}</dd>
+                  </div>
+                </div>
+              )}
+
+              {/* STEP 4: CREATE + JOIN */}
+              {step === 4 && (
+                <div className="hp-final">
+                  <div className="hp-summary" style={teamVars(selectedTeamMeta)}>
+                    <div className="hp-summary-head">
+                      <TeamMark team={selectedTeamMeta} size={52} broken={brokenLogos[selectedTeamMeta.code]} onError={markBroken} />
+                      <span className="hp-summary-copy">
+                        <small className="hp-eyebrow">Franchise</small>
+                        <strong>{selectedTeamMeta.full}</strong>
+                        <span className="hp-summary-colors hp-chant">
+                          <i className="hp-swatch" aria-hidden="true" />
+                          <span>{selectedTeamMeta.code}{selectedTeamMeta.chant ? ` · ${selectedTeamMeta.chant}` : ""}</span>
+                        </span>
+                      </span>
                       <button type="button" className="hp-link-btn" onClick={() => setStep(3)}>Edit</button>
                     </div>
-                  </dl>
 
-                  <ul className="hp-summary-chips" aria-label="Key auction rules">
-                    {quickRules.map((r) => (
-                      <li className="hp-chip" key={r.key}>
-                        <b>{r.value}</b> {r.label}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+                    <dl className="hp-summary-rows">
+                      <div className="hp-summary-row">
+                        <span className="hp-summary-icon"><RuleIcon name="format" size={16} /></span>
+                        <span className="hp-summary-text"><dt>Auction format</dt><dd>{selectedAuction.title}</dd></span>
+                        <button type="button" className="hp-link-btn" onClick={() => setStep(1)}>Edit</button>
+                      </div>
+                      <div className="hp-summary-row">
+                        <span className="hp-summary-icon"><RuleIcon name="rtm" size={16} /></span>
+                        <span className="hp-summary-text"><dt>Retention</dt><dd>{retentionLabel}</dd></span>
+                        <button type="button" className="hp-link-btn" onClick={() => setStep(2)}>Edit</button>
+                      </div>
+                      <div className="hp-summary-row">
+                        <span className="hp-summary-icon"><RuleIcon name="manager" size={16} /></span>
+                        <span className="hp-summary-text"><dt>Manager</dt><dd>{displayName}</dd></span>
+                        <button type="button" className="hp-link-btn" onClick={() => setStep(3)}>Edit</button>
+                      </div>
+                    </dl>
 
-                <div className="hp-final-actions">
-                  <div className="hp-room-config">
-                    <label className="hp-field">
-                      <span>Room name</span>
-                      <input className="hp-input" maxLength={48} value={roomName} onChange={event => setRoomName(event.target.value)} placeholder={`${selectedAuction.title} · ${displayName}`} />
-                    </label>
-                    <label className="hp-field">
-                      <span>Bid clock</span>
-                      <select className="hp-input" value={timerLimit} onChange={event => setTimerLimit(Number(event.target.value))}>
-                        <option value={5}>5 seconds</option><option value={6}>6 seconds</option><option value={10}>10 seconds</option>
-                      </select>
-                    </label>
-                    <label className="hp-room-cash"><input type="checkbox" checked={allowCashTrades} onChange={event => setAllowCashTrades(event.target.checked)} /> Allow cash in trades</label>
+                    <p className="hp-summary-rules" aria-label="Key auction rules">
+                      {quickRules.map((r) => (
+                        <span key={r.key}><b>{r.value}</b> {r.label}</span>
+                      ))}
+                    </p>
                   </div>
-                  <button type="button" className="hp-btn hp-btn-create" onClick={handleCreateRoom} disabled={isStarting}>
-                    {isStarting ? "Creating room..." : "Create Auction Room"}
-                  </button>
 
-                  <div className="hp-or"><span>or join an existing room</span></div>
+                  <div className="hp-final-col hp-create">
+                    <span className="hp-eyebrow">Host a new room</span>
+                    <div className="hp-room-config">
+                      <label className="hp-room-cash"><input type="checkbox" checked={allowCashTrades} onChange={event => setAllowCashTrades(event.target.checked)} /> Allow cash in trades</label>
+                    </div>
+                    <button type="button" className="hp-btn hp-btn-create" onClick={handleCreateRoom} disabled={isStarting}>
+                      {isStarting ? "Creating room..." : "Create Auction Room"}
+                    </button>
+                  </div>
 
-                  <div className={`hp-join ${hasInviteCodeInUrl ? "is-invited" : ""}`}>
+                  <div className={`hp-final-col hp-join ${hasInviteCodeInUrl ? "is-invited" : ""}`}>
+                    <span className="hp-eyebrow">Or join an existing room</span>
                     <div className="hp-field hp-join-field">
                       <label htmlFor="room-code-input">Room code</label>
                       <input
@@ -823,27 +970,25 @@ function HomePage({
                         aria-describedby="hp-code-hint"
                       />
                     </div>
-                    <button type="button" className="hp-btn hp-btn-join" onClick={handleJoinRoom} disabled={isJoining}>
-                      {isJoining ? "Joining..." : "Join Room"}
-                    </button>
                     <span id="hp-code-hint" className={`hp-code-hint ${codeLen === 6 ? "is-ready" : ""}`}>
                       {codeLen === 6 ? "Code looks good" : codeLen > 0 ? `${6 - codeLen} more character${6 - codeLen === 1 ? "" : "s"} needed` : "Ask the host for the 6-character code"}
                     </span>
+                    <button type="button" className="hp-btn hp-btn-join" onClick={handleJoinRoom} disabled={isJoining}>
+                      {isJoining ? "Joining..." : "Join Room"}
+                    </button>
                   </div>
                 </div>
-              </div>
-            )}
+              )}
+            </div>
           </div>
         </section>
 
         <section className="hp-live" aria-labelledby="hp-live-title">
-          <div className="hp-live-head">
-            <h2 id="hp-live-title" className="hp-live-title">
-              <span className={`hp-live-dot ${hasRooms ? "is-on" : ""}`} aria-hidden="true" />
-              Live public rooms
-            </h2>
+          <h2 id="hp-live-title" className="hp-live-title">
+            <span className={`hp-live-dot ${hasRooms ? "is-on" : ""}`} aria-hidden="true" />
+            Live public rooms
             {hasRooms && <span className="hp-live-badge">{publicRooms.length} live</span>}
-          </div>
+          </h2>
 
           {hasRooms ? (
             <ul className="hp-live-rail">
@@ -861,28 +1006,20 @@ function HomePage({
               ))}
             </ul>
           ) : (
-            <div className="hp-live-empty">
-              <span className="hp-live-empty-icon" aria-hidden="true"><RuleIcon name="live" size={20} /></span>
-              <p className="hp-empty">
-                <strong>No public rooms are live right now</strong>
-                <span>Create a room and share the code, and it will appear here for others to join.</span>
-              </p>
-            </div>
+            <p className="hp-live-empty">
+              <span className="hp-live-empty-icon" aria-hidden="true"><RuleIcon name="live" size={16} /></span>
+              <strong>No public rooms are live right now.</strong>
+              <span>Create a room and share the code, and it will appear here for others to join.</span>
+            </p>
           )}
         </section>
-
-        <footer className="hp-footer">
-          <button type="button" className="hp-footer-about" onClick={() => setShowDevModal(true)}>
-            About
-          </button>
-        </footer>
       </div>
 
       {showDevModal && (
         <div className="aww-modal-overlay" onClick={() => setShowDevModal(false)}>
-          <div className="aww-modal" onClick={(e) => e.stopPropagation()}>
-            <button className="aww-modal-close" onClick={() => setShowDevModal(false)}>✕</button>
-            <h2 className="modal-title">CHINMAY N</h2>
+          <div className="aww-modal" role="dialog" aria-modal="true" aria-labelledby="hp-about-title" onClick={(e) => e.stopPropagation()}>
+            <button className="aww-modal-close" aria-label="Close" onClick={() => setShowDevModal(false)}>✕</button>
+            <h2 className="modal-title" id="hp-about-title">CHINMAY N</h2>
             <h4 className="modal-subtitle">LEAD ARCHITECT &amp; DEVELOPER</h4>
             <p className="modal-quote">"Building immersive digital realities, one bid at a time."</p>
           </div>

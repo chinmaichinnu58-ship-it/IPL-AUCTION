@@ -6,6 +6,13 @@ const normalizePlayerName = value => String(value || "")
   .trim()
   .replace(/\s+/g, " ");
 
+// The 2024 retention lookup stores an old 100px headshot for Dhoni. The
+// retained-player source already supplies this official, high-resolution IPL
+// asset, so it must win before that thumbnail reaches the Arena spotlight.
+const HIGH_RESOLUTION_PHOTO_OVERRIDES = {
+  "ms dhoni": "https://www.iplt20.com/_next/image?url=%2Fapi%2Fteam-assets%3Fpathname%3Dplayer%252F8903%252F1622%252F11318.png%26brand%3Dipl%26fallback%3Dfallback-player-men&w=1200&q=90"
+};
+
 // Shared by the auction card and Playing XI: every candidate comes from that
 // player's own verified player/stat record or the existing verified portrait.
 export const resolvePlayerPhoto = (player, record) => {
@@ -16,12 +23,14 @@ export const resolvePlayerPhoto = (player, record) => {
     if (typeof value === "string" && value.trim() && !candidates.includes(value.trim())) candidates.push(value.trim());
   };
 
-  if (normalizePlayerName(name) === "sai sudharsan") {
+  const normalizedName = normalizePlayerName(name);
+  add(HIGH_RESOLUTION_PHOTO_OVERRIDES[normalizedName]);
+  if (normalizedName === "sai sudharsan") {
     add("https://www.iplt20.com/_next/image?url=%2Fapi%2Fteam-assets%3Fpathname%3Dplayer%252F8903%252F2879%252F74538.png%26brand%3Dipl%26fallback%3Dfallback-player-men&w=750&q=75");
   }
   if (setCode === "CR1") add(player?.photoUrl || player?.imageUrl || player?.image);
   [record?.photoUrl, record?.imageUrl, record?.image, player?.photoUrl, player?.imageUrl, player?.image].forEach(add);
-  if (normalizePlayerName(name) === "sai sudharsan") {
+  if (normalizedName === "sai sudharsan") {
     add("https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/390600/390648.2.png");
   }
 

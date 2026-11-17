@@ -1,5 +1,7 @@
 const Team = require('../models/Team');
 const PlayerStats = require('../models/PlayerStats');
+const ratingRepository = require('../services/ratingRepository');
+const { rateFranchise } = require('../services/franchiseRating');
 
 const norm = (v) => String(v || '').toLowerCase().replace(/[^a-z]/g, '');
 const roleOf = (role = '') => {
@@ -16,7 +18,7 @@ function analyseTeam(team, statsByName) {
   const squad = Array.isArray(team.squad) ? team.squad : [];
   const players = squad.map(p => {
     const name = p.playerName || p.name || 'Unknown';
-    return { ...p, playerName: name, category: roleOf(p.role), stats: statsByName.get(norm(name)) || null };
+    return { ...p, playerName: name, category: roleOf(p.role), stats: statsByName.get(norm(name)) || null, rating: ratingRepository.lookupPlayer(p) };
   });
   const count = (category) => players.filter(p => p.category === category).length;
   const keepers = count('keeper');
@@ -51,6 +53,7 @@ function analyseTeam(team, statsByName) {
   // A transparent balance score is intentionally not described as player quality.
   const balance = Math.round(dimensions.reduce((sum, d) => sum + d.score, 0) / dimensions.length);
   const roleCounts = { batters, bowlers, allrounders, keepers, unknown };
+  const globalRating = rateFranchise(players);
   return {
     teamName: team.teamName,
     overallBalance: balance,
@@ -65,6 +68,7 @@ function analyseTeam(team, statsByName) {
     needs: needs.slice(0, 5),
     evidence: { playerStatsMatched: statsAvailable, squadPlayers: total, note: 'Scores measure role coverage and squad depth from stored role labels. They are not a match-win probability or a player-skill rating.' },
     confidence,
+    globalRating,
   };
 }
 

@@ -329,7 +329,10 @@ exports.getDashboard = async (req, res) => {
           rating: analysis.weightedScore,
           notes: analysis.notes
         } : null,
-        customLineup: completed && custom ? {
+        // A manager's work-in-progress lineup is a live team-management draft.
+        // It is intentionally visible before exit analysis, while ratings and
+        // finalization remain guarded by the existing completed-analysis flow.
+        customLineup: custom ? {
           playingXI: (custom.playingXI || []).map(id => ({ playerId: id, name: idToName.get(id) || null })),
           impactPlayer: { playerId: custom.impactPlayerId, name: idToName.get(custom.impactPlayerId) || null },
           impactReplacesPlayer: { playerId: custom.impactReplacesPlayerId, name: idToName.get(custom.impactReplacesPlayerId) || null },
@@ -365,7 +368,6 @@ exports.saveCustomLineup = async (req, res) => {
     if (req.roomMembership?.teamName !== teamName) return res.status(403).json({ success: false, message: "Only this franchise manager can edit its lineup." });
     const team = await Team.findOne({ roomId, teamName });
     if (!team) return res.status(404).json({ success: false, message: "Franchise not found." });
-    if (!publicStatuses.has(team.exitStatus)) return res.status(409).json({ success: false, message: "Custom XIs are available after a successful franchise analysis." });
     if (Number.isInteger(team.lockedLineupVersion)) return res.status(409).json({ success: false, message: "The final XI is locked. Ask the host to reopen it." });
     const roster = infoFor(team, team.edition || "2025-mega");
     const xi = Array.isArray(req.body.playingXI) ? req.body.playingXI.map(String) : [];
