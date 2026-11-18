@@ -2219,6 +2219,7 @@ const handleTeamBid = (teamName) => {
   const navItems = [
     { key: "live", label: "Arena", icon: "◆" },
     { key: "mysquad", label: "Squads", icon: "♙" },
+    { key: "rankings", label: "Ranking", icon: "≡" },
     { key: "allsquads", label: "Franchises" },
     { key: "xi", label: "Playing XI", icon: "Ⅺ" },
     { key: "hq", label: "Team HQ", icon: "⌂" },
@@ -3132,17 +3133,25 @@ const handleTeamBid = (teamName) => {
               </div>
             </section>
 
-            <aside className="ax-live-rankings" aria-label="Team rankings">
-              <FranchiseRankingsPanel roomCode={roomCode} userTeam={userTeam} collapsibleOnMobile />
-            </aside>
-
           </div>
+        )}
+
+        {activeView === "rankings" && (
+          <section className="ax-view ax-rankings-view">
+            <h2 className="ax-view-title">Franchise rankings</h2>
+            <p className="ax-note">Live average ratings update after squad changes. Unrated players are excluded.</p>
+            <FranchiseRankingsPanel roomCode={roomCode} userTeam={userTeam} />
+          </section>
         )}
 
         {/* ================= MY SQUAD ================= */}
         {activeView === "mysquad" && (
           <section className="ax-view">
             <h2 className="ax-view-title">My squad</h2>
+            <div className="ax-squad-switch" role="tablist" aria-label="Squad views">
+              <button type="button" role="tab" aria-selected onClick={() => setActiveView("mysquad")}>My squad</button>
+              <button type="button" role="tab" aria-selected={false} onClick={() => setActiveView("allsquads")}>All squads</button>
+            </div>
             <div className="ax-kpis is-wide">
               <div><span>Squad size</span><b>{userSquadList.length}/{FRANCHISE_SQUAD_LIMIT}</b></div>
               <div><span>Purse left</span><b className="ax-green">₹{userPurseCr} Cr</b></div>
@@ -3158,6 +3167,10 @@ const handleTeamBid = (teamName) => {
         {activeView === "allsquads" && (
           <section className="ax-view">
             <h2 className="ax-view-title">All franchise squads</h2>
+            <div className="ax-squad-switch" role="tablist" aria-label="Squad views">
+              <button type="button" role="tab" aria-selected={false} onClick={() => setActiveView("mysquad")}>My squad</button>
+              <button type="button" role="tab" aria-selected onClick={() => setActiveView("allsquads")}>All squads</button>
+            </div>
             <div className="ax-team-picker" role="tablist">
               {teamsBoard.map(t => (
                 <button key={t.code} type="button" role="tab" aria-selected={viewTeamCode === t.code} className={viewTeamCode === t.code ? "active" : ""} style={{ "--team": t.theme.primary }} onClick={() => setSelectedSquadTeam(t.code)}>
@@ -3402,7 +3415,7 @@ const handleTeamBid = (teamName) => {
       <footer className="ax-footer">
         <span>Made with ❤️ by <strong>CHINMAY N</strong></span>
         <nav className="ax-footer-nav" aria-label="Auction page navigation">
-          {navItems.filter(item => ["mysquad", "live", "hq", "trades", "logs"].includes(item.key)).map(item => <button type="button" key={item.key} className={activeView === item.key ? "active" : ""} aria-current={activeView === item.key ? "page" : undefined} onClick={() => handleNav(item.key)}><i aria-hidden="true">{item.icon}</i><span>{item.label}</span></button>)}
+          {navItems.filter(item => ["mysquad", "live", "rankings", "hq", "trades", "logs"].includes(item.key)).map(item => <button type="button" key={item.key} className={activeView === item.key ? "active" : ""} aria-current={activeView === item.key ? "page" : undefined} onClick={() => handleNav(item.key)}><i aria-hidden="true">{item.icon}</i><span>{item.label}</span></button>)}
         </nav>
         <button type="button" className="ax-link" onClick={() => setShowDevModal(true)}>System Info</button>
       </footer>

@@ -894,7 +894,12 @@
   .rp-panel__head, .rp-toolbar { padding-left: 14px; padding-right: 14px; }
   .rp-segment { width: 100%; overflow-x: auto; flex-wrap: nowrap; }
   .rp-segment button { flex: 1 0 auto; }
-  .rp-list { max-height: 70vh; padding: 8px; }
+  /* Android Chrome: let the document own vertical scrolling. Nested roster
+     scrollers made the retained slots hard to reach and could trap gestures. */
+  .rp-workspace { gap: 12px; }
+  .rp-slots { order: -1; }
+  .rp-panel { overflow: visible; }
+  .rp-list { max-height: none; overflow: visible; overscroll-behavior: auto; padding: 8px; }
   .rp-slot-list { padding: 12px; }
   .rp-summary { margin: 0 12px; }
   .rp-actions { grid-template-columns: 1fr; padding: 12px; }

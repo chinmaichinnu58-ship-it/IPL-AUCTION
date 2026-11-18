@@ -1,23 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowDown, ArrowLeft, ArrowUp, Check, CircleHelp, Home, LoaderCircle, Save, Shield, Swords, Trophy, Users, Volleyball } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowUp, Check, Home, LoaderCircle, Save, Shield, Swords, Users, Volleyball } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import api from '../services/api';
 import useRoomSocket from '../hooks/useRoomSocket';
 import PlayerPortrait from '../components/PlayerPortrait';
-import FranchiseExitDashboard from '../components/FranchiseExitDashboard';
-import FranchiseRankingsPanel from '../components/FranchiseRankingsPanel';
 import usePlayerRatings from '../hooks/usePlayerRatings';
 import './TeamHQ.css';
 
 const playerName = player => player?.playerName || player?.name || '';
 const keyName = value => String(value || '').normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-const money = value => `₹${(Number(value || 0) / 10000000).toFixed(2)} Cr`;
-const FIELD_POSITIONS = [
-  { x: 50, y: 77, label: 'WK' }, { x: 62, y: 69, label: 'SLIP' }, { x: 35, y: 68, label: 'GULLY' },
-  { x: 17, y: 52, label: 'POINT' }, { x: 29, y: 36, label: 'COVER' }, { x: 43, y: 25, label: 'MID OFF' },
-  { x: 57, y: 25, label: 'MID ON' }, { x: 72, y: 36, label: 'SQUARE' }, { x: 84, y: 52, label: 'LEG' },
-  { x: 75, y: 72, label: 'FINE' }, { x: 50, y: 12, label: 'LONG' }
-];
 
 export default function TeamHQ({ roomCode, userTeam, playingXIOnly = false }) {
   const socket = useRoomSocket(roomCode, userTeam, sessionStorage.getItem('ipl_is_host') === 'true');
@@ -136,7 +127,6 @@ export default function TeamHQ({ roomCode, userTeam, playingXIOnly = false }) {
   if (loading) return <main className="teamhq-page"><div className="teamhq-state"><LoaderCircle className="animate-spin" /> Loading Team HQ…</div></main>;
   if (!team) return <main className="teamhq-page"><div className="teamhq-state">{message || 'Team data is not available.'}<Link to={`/lobby/${roomCode}`}>Return to lobby</Link></div></main>;
 
-  const teamCode = String(team.teamName || userTeam).toLowerCase();
   const xiOverseas = selected.filter(name => String(byName.get(keyName(name))?.country || '').toLowerCase() !== 'india').length;
 
   return (
@@ -149,28 +139,14 @@ export default function TeamHQ({ roomCode, userTeam, playingXIOnly = false }) {
             <span className="teamhq-nav-divider">/</span>
             <Link to={`/auction/${roomCode}`} className="teamhq-back"><ArrowLeft size={16} /> BACK TO AUCTION</Link>
           </div>
-          <div className="teamhq-title-row">
-            <img src={`/logos/${teamCode}.png`} alt={`${team.teamName} logo`} />
-            <div>
-              <span className="teamhq-kicker">FRANCHISE COMMAND / {roomCode}</span>
-              <h1>{team.teamName} <em>{playingXIOnly ? 'PLAYING XI' : 'TEAM HQ'}</em></h1>
-              <p>{sessionStorage.getItem('ipl_manager_name') || 'Franchise Manager'} · {playingXIOnly ? 'Saved recommendations and match-day lineups' : 'Squad and match-day selection'}</p>
-            </div>
-          </div>
+          <div className="teamhq-title-row"><div><span className="teamhq-kicker">{team.teamName} / {roomCode}</span><h1>Match Day <em>Playing XI</em></h1><p>Select up to eleven eligible players and save changes whenever needed.</p></div></div>
         </div>
-        <div className="teamhq-purse">
-          <div><span>AVAILABLE PURSE</span><strong>{money(team.purse)}</strong></div>
-          <div><span>SQUAD</span><strong>{squad.length}<small> / {team.maxSquadSize || 25}</small></strong></div>
-          <div><span>RTM CARDS</span><strong>{team.rtmCardsRemaining ?? 0}</strong></div>
-        </div>
+        <span className="teamhq-pill">{selected.length}/11 SELECTED</span>
       </header>
-      <section className="teamhq-rankings"><FranchiseRankingsPanel roomCode={roomCode} userTeam={userTeam} /></section>
-      <FranchiseExitDashboard roomCode={roomCode} userTeam={userTeam} socket={socket} isHost={sessionStorage.getItem('ipl_is_host') === 'true'} onRefreshTeam={() => load(true)} />
-      {(!team.exitStatus || team.exitStatus === 'ACTIVE') && <div className="teamhq-layout">
+      <div className="teamhq-layout">
         <section className="teamhq-panel teamhq-squad-panel">
           <div className="teamhq-panel-heading">
-            <div><span>ROSTER</span><h2><Users size={19} /> My squad <small>{squad.length}/{team.maxSquadSize || 25}</small></h2></div>
-            <span className="teamhq-pill">{selected.length}/11 SELECTED</span>
+            <div><span>AVAILABLE PLAYERS</span><h2><Users size={19} /> Select your XI <small>{squad.length} eligible</small></h2></div>
           </div>
           <div className="teamhq-squad-tools">
             <input value={squadSearch} onChange={e => setSquadSearch(e.target.value)} placeholder="Search your squad" aria-label="Search squad"/>
@@ -186,7 +162,6 @@ export default function TeamHQ({ roomCode, userTeam, playingXIOnly = false }) {
                 <small className="teamhq-statline">IPL {player.stats?.matches ?? 'N/A'} M · {player.stats?.runs ?? 'N/A'} R · Avg {player.stats?.average ?? 'N/A'} · SR {player.stats?.strikeRate ?? 'N/A'} · {player.stats?.wickets ?? 'N/A'} W · Econ {player.stats?.economy ?? 'N/A'}</small>
               </span>
               <span className="teamhq-rating">{rating?.ratings?.overall == null ? '—' : Math.round(rating.ratings.overall)}<small>RATING</small></span>
-              <span className="teamhq-price">{money(player.price)}</span>
               <span className="teamhq-check">{active ? <Check size={15} /> : '+'}</span>
             </button>;
           })}{!visibleSquad.length && <p className="teamhq-empty">{squad.length ? 'No players match these filters.' : 'No players have been added to this team yet.'}</p>}</div>
@@ -238,8 +213,7 @@ export default function TeamHQ({ roomCode, userTeam, playingXIOnly = false }) {
           </div>
           <div className="teamhq-save-row">{message && <p role="status">{message}</p>}<button type="button" onClick={save} disabled={saving}><Save size={16}/>{saving ? 'SAVING…' : 'SAVE MATCH SQUAD'}</button></div>
         </section>
-      </div>}
-      <footer className="teamhq-footer"><span><Trophy size={15}/> IPL MATCH-DAY STRATEGY</span><span><CircleHelp size={14}/> Saved lineups sync through the room server.</span></footer>
+      </div>
     </main>
   );
 }
