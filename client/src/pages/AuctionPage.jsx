@@ -26,6 +26,11 @@ function normalizePlayerName(value) {
     .replace(/\s+/g, " ");
 }
 
+const resolveArenaPlayerPhoto = (player, records = {}) => {
+  const name = player?.name || player?.playerName || player?.fullName || "";
+  return resolvePlayerPhoto(player, records[normalizePlayerName(name)]);
+};
+
 const player2024Map = new Map();
 if (completeSquads && completeSquads.teams) {
   Object.entries(completeSquads.teams).forEach(([teamCode, players]) => {
@@ -1269,10 +1274,7 @@ function AuctionPage({ userTeam, roomCode, isHost, edition }) {
         amount: Number(state.currentBid),
         role: state.currentPlayer?.role,
         country: state.currentPlayer?.country,
-        photo: resolvePlayerPhoto(
-          state.currentPlayer,
-          playerRecordsRef.current[normalizePlayerName(playerName)]
-        )
+        photo: resolveArenaPlayerPhoto(state.currentPlayer, playerRecordsRef.current)
       });
       if (transitionTimeoutRef.current) clearTimeout(transitionTimeoutRef.current);
       transitionTimeoutRef.current = setTimeout(() => {
@@ -1729,7 +1731,12 @@ const handleTeamBid = (teamName) => {
           isRtm: Boolean(sInfo.isRtm),
           rtmDecision,
           matchedFrom: sInfo.matchedFrom,
-          photo: resolvePlayerPhoto({ name: sInfo.player }, playerRecordsRef.current[normalizePlayerName(sInfo.player)])
+          photo: resolveArenaPlayerPhoto(
+            normalizePlayerName(stateRef.current.currentPlayer?.name || stateRef.current.currentPlayer?.playerName) === normalizePlayerName(sInfo.player)
+              ? stateRef.current.currentPlayer
+              : { name: sInfo.player },
+            playerRecordsRef.current
+          )
         });
         playHammerSound();
 
@@ -2033,8 +2040,7 @@ const handleTeamBid = (teamName) => {
           {safeSquad.map((player, idx) => {
             const isSelected = xiNames.has(player.playerName);
             const isOverseas = isOverseasCountry(player.country);
-            const record = playerRecordsByName[String(player.playerName).trim().toLowerCase()];
-            const photoUrl = resolvePlayerPhoto(player, record);
+            const photoUrl = resolveArenaPlayerPhoto(player, playerRecordsByName);
 
             return (
               <div
@@ -2157,7 +2163,7 @@ const handleTeamBid = (teamName) => {
     });
   });
   const pFullName = currentPlayer.name || currentPlayer.playerName || "Player";
-  const playerPhotoUrl = resolvePlayerPhoto(currentPlayer, playerRecordsByName[currentPlayerNameKey]);
+  const playerPhotoUrl = resolveArenaPlayerPhoto(currentPlayer, playerRecordsByName);
 
   // ---- derived presentation values (no new business logic) ----
   const myTheme = teamThemes[userTeam] || teamThemes.None;
@@ -2269,12 +2275,11 @@ const handleTeamBid = (teamName) => {
       <ul className="ax-squad-list">
         {squad.map((p, i) => {
           const name = p?.playerName || p?.name || "Unknown player";
-          const record = playerRecordsByName[String(name).trim().toLowerCase()];
           const country = p?.country || p?.nationality || "India";
           const overallRating = ratingForSquad(p)?.ratings?.overall;
           return (
             <li key={`${name}-${i}`} className="ax-squad-row" style={{ "--team": accent }}>
-              <PlayerPhoto src={resolvePlayerPhoto({ name, photoUrl: p?.photoUrl, imageUrl: p?.imageUrl, image: p?.image }, record)} name={name} />
+              <PlayerPhoto src={resolveArenaPlayerPhoto(p, playerRecordsByName)} name={name} />
               <div className="ax-squad-main">
                 <strong>{name}</strong>
                 <span>{p?.role || "Player"} · {getFlagEmoji(country)} {country}{isOverseasCountry(country) ? " · Overseas" : ""}</span>
@@ -2430,7 +2435,7 @@ const handleTeamBid = (teamName) => {
   };
 
   const handleThinkTime = () => {
-    if (isRequestingThinkTime || !roomCode || !userTeam || isHost) return;
+    if (isRequestingThinkTime || !roomCode || !userTeam) return;
     setIsRequestingThinkTime(true);
     setThinkTimeMessage("");
     socket.emit("requestThinkTime", {
@@ -2449,7 +2454,7 @@ const handleTeamBid = (teamName) => {
   };
 
   const renderThinkTimeButton = () => {
-    if (!currentPlayer || isHost || !userTeam) return null;
+    if (!currentPlayer || !userTeam) return null;
     const used = thinkTimeUsedTeams.includes(userTeam);
     const finalSeconds = thinkTimeSeconds > 0 && thinkTimeSeconds <= 3;
     const disabled = used || isRequestingThinkTime || !finalSeconds || isPaused || Boolean(rtmOpportunity?.active) || isCurrentPlayerSold || auctionComplete;
@@ -2500,10 +2505,7 @@ const handleTeamBid = (teamName) => {
 
               <div className="ax-rtm-body">
                 <PlayerPhoto
-                  src={resolvePlayerPhoto(
-                    rtmOpportunity.player,
-                    playerRecordsRef.current[normalizePlayerName(rtmOpportunity.player?.name || rtmOpportunity.player?.playerName)]
-                  )}
+                  src={resolveArenaPlayerPhoto(rtmOpportunity.player, playerRecordsByName)}
                   name={rtmOpportunity.player?.name}
                   className="is-rtm"
                 />
