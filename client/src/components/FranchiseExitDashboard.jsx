@@ -1,16 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Activity, BarChart3, Check, ChevronDown, Crown, LockKeyhole, RotateCcw, ShieldCheck, Sparkles, Users } from 'lucide-react';
+import { Activity, Check, ChevronDown, LockKeyhole, RotateCcw, ShieldCheck, Sparkles } from 'lucide-react';
 import api from '../services/api';
 import './FranchiseExitDashboard.css';
 
-const CATEGORY_LABELS = [
-  ['batting', 'Batting strength', 25], ['bowling', 'Bowling strength', 25],
-  ['allRounders', 'All-rounders', 15], ['squadBalance', 'Squad balance', 15],
-  ['overseasCombination', 'Overseas combination', 10], ['benchImpact', 'Bench & Impact Player', 10]
-];
 const TERMINAL = new Set(['EXITED', 'AUTO_COMPLETED', 'HOST_COMPLETED']);
 const isKeeper = player => player?.isWicketkeeper === true;
-const score = value => Number.isFinite(Number(value)) ? Number(value).toFixed(1) : '—';
 
 function categoryLabel(player) {
   if (isKeeper(player)) return 'Wicketkeeper';
@@ -160,7 +154,6 @@ export default function FranchiseExitDashboard({ roomCode, userTeam, socket, isH
   const stateLabel = status => ({ ACTIVE: 'Active', EXIT_PENDING: 'AI analysis pending', EXITED: 'Exited', AUTO_COMPLETED: 'Auto completed', HOST_COMPLETED: 'Host completed' }[status] || status);
   const byId = new Map(roster.map(player => [player.playerId, player]));
   const ai = record?.aiRecommendation;
-  const custom = record?.customLineup;
   const displayedXI = locked ? record?.finalXI?.playingXI || [] : ai?.playingXI || [];
   const displayedImpact = locked
     ? roster.find(player => player.playerId === record?.finalXI?.impactPlayerId) || null
@@ -177,32 +170,15 @@ export default function FranchiseExitDashboard({ roomCode, userTeam, socket, isH
     {error && <p className="fx-notice is-error" role="alert">{error}</p>}
     {message && <p className="fx-notice is-success" role="status"><Check size={15}/>{message}</p>}
 
-    <div className="fx-rankings">
-      <div className="fx-section-heading"><div><span>LEAGUE TABLE</span><h3><Crown size={17}/> Franchise rankings</h3></div><span>{dashboard.rankings.length} rated</span></div>
-      {dashboard.rankings.length ? <div className="fx-rank-grid">{dashboard.rankings.map(team => <button className={`fx-rank-card ${selectedTeam === team.teamName ? 'is-selected' : ''}`} type="button" key={team.teamName} onClick={() => setSelectedTeam(team.teamName)}>
-        <span className="fx-rank-number">{String(team.rank).padStart(2, '0')}</span><img src={`/logos/${team.teamName.toLowerCase()}.png`} alt=""/><span className="fx-rank-team"><b>{team.teamName}</b><small>Squad Strength</small></span><strong>{score(team.squadStrength)}<small>/10</small></strong>
-      </button>)}</div> : <div className="fx-empty-rank"><BarChart3 size={20}/><span>Ratings appear here after a franchise completes validated AI analysis.</span></div>}
-    </div>
-
-    <div className="fx-main-grid">
-      <section className="fx-card fx-rating-card">
-        <div className="fx-section-heading"><div><span>{record?.teamName || 'Franchise'}</span><h3>Squad Strength</h3></div><span className={`fx-status fx-status-${String(record?.status || 'ACTIVE').toLowerCase()}`}>{stateLabel(record?.status || 'ACTIVE')}</span></div>
-        <div className="fx-score-display"><strong>{record?.squadStrength == null ? '—' : score(record.squadStrength)}</strong><span>/ 10</span><small>Original rating is locked after successful exit.</small></div>
-        <div className="fx-categories">{CATEGORY_LABELS.map(([key, label, weight]) => <div className="fx-category" key={key}><div><span>{label}<small>{weight}%</small></span><b>{record?.categoryScores ? `${score(record.categoryScores[key])}/10` : '—'}</b></div><div className="fx-meter"><i style={{ width: `${Math.max(0, Math.min(100, Number(record?.categoryScores?.[key] || 0) * 10))}%` }}/></div></div>)}</div>
-        <div className="fx-rating-foot"><Users size={14}/>{record?.squadSize || 0} players in the frozen squad snapshot</div>
-        {isHost && record?.status === 'EXIT_PENDING' && <button type="button" className="fx-secondary" disabled={Boolean(busy)} onClick={() => retry(record)}><RotateCcw size={15}/>{busy === `retry-${record.teamName}` ? 'QUEUING…' : 'RETRY ANALYSIS'}</button>}
-      </section>
-
-      <section className="fx-card fx-recommend-card">
-        <div className="fx-section-heading"><div><span>AI RECOMMENDATION</span><h3>{locked ? 'Final Playing XI' : 'Strongest Playing XI'}</h3></div>{ai && <span className="fx-mini-score">{score(ai.rating)}<small>/10</small></span>}</div>
+    <section className="fx-card fx-recommend-card">
+        <div className="fx-section-heading"><div><span>AI RECOMMENDATION</span><h3>{locked ? 'Final Playing XI' : 'Strongest Playing XI'}</h3></div>{record && <span className={`fx-status fx-status-${String(record.status || 'ACTIVE').toLowerCase()}`}>{stateLabel(record.status || 'ACTIVE')}</span>}</div>
         {displayedXI.length ? <div className="fx-xi-list">{displayedXI.map((selection, index) => {
           const player = roster.find(item => item.playerId === selection.playerId) || byId.get(selection.playerId);
           return <div className="fx-xi-row" key={selection.playerId}><span>{String(index + 1).padStart(2, '0')}</span><b>{player?.name || selection.name || 'Unresolved player'}</b><small>{categoryLabel(player)} · {player?.country || 'Nationality needs verification'}</small>{isKeeper(player) && <em>WK</em>}</div>;
         })}</div> : <div className="fx-pending"><Sparkles size={19}/><span>{record?.status === 'EXIT_PENDING' ? 'Analysis is pending. The rating will publish only after backend validation.' : 'No completed recommendation yet.'}</span></div>}
         {ai && <p className="fx-ai-notes">{ai.notes}</p>}
         <div className="fx-impact-summary"><span>{locked ? 'FINAL IMPACT PLAYER' : 'RECOMMENDED IMPACT PLAYER'}</span><b>{displayedImpact?.name || '—'}</b><small>{displayedImpact ? 'Separate eligible squad member' : 'Available after analysis completes'}</small></div>
-      </section>
-    </div>
+    </section>
 
     <section className="fx-card fx-exit-controls">
       <div className="fx-section-heading"><div><span>EXIT LIFECYCLE</span><h3>Franchise status monitor</h3></div><span>{teams.filter(team => TERMINAL.has(team.status)).length}/{teams.length} complete</span></div>
@@ -234,12 +210,11 @@ export default function FranchiseExitDashboard({ roomCode, userTeam, socket, isH
           {!ownLocked && <div className="fx-impact-form"><label>Impact Player<select value={draft.impactPlayerId} onChange={event => setDraft(current => ({ ...current, impactPlayerId: event.target.value }))}><option value="">Select a separate player</option>{ownRoster.filter(player => !draft.playingXI.includes(player.playerId)).map(player => <option key={player.playerId} value={player.playerId}>{player.name} · {player.country || 'N/A'}</option>)}</select></label><label>Replaces<select value={draft.impactReplacesPlayerId} onChange={event => setDraft(current => ({ ...current, impactReplacesPlayerId: event.target.value }))}><option value="">Select XI player</option>{draft.playingXI.map(id => <option key={id} value={id}>{ownRoster.find(player => player.playerId === id)?.name || id}</option>)}</select></label></div>}
           {ownLocked && <div className="fx-impact-form"><label>Independent Impact Player<select value={draft.impactPlayerId || own.finalXI?.impactPlayerId || ''} onChange={event => setDraft(current => ({ ...current, impactPlayerId: event.target.value }))}><option value="">Select a separate player</option>{ownRoster.filter(player => !(own.finalXI?.playingXI || []).some(item => item.playerId === player.playerId)).map(player => <option key={player.playerId} value={player.playerId}>{player.name}</option>)}</select></label><label>Replaces<select value={draft.impactReplacesPlayerId} onChange={event => setDraft(current => ({ ...current, impactReplacesPlayerId: event.target.value }))}><option value="">Select XI player</option>{(own.finalXI?.playingXI || []).map(player => <option key={player.playerId} value={player.playerId}>{player.name}</option>)}</select></label><button type="button" className="fx-secondary" onClick={updateLockedImpact} disabled={Boolean(busy)}>Save Impact change</button><button type="button" className="fx-primary" onClick={analyseLockedImpact} disabled={Boolean(busy) || !draft.impactPlayerId || !draft.impactReplacesPlayerId}><Sparkles size={15}/> Analyse locked Impact</button></div>}
           {!ownLocked && <div className="fx-custom-actions"><button type="button" className="fx-secondary" disabled={Boolean(busy)} onClick={() => action('save-draft', saveDraft, 'Custom XI draft saved.')}>SAVE DRAFT</button><button type="button" className="fx-primary" disabled={Boolean(busy) || !readyToAnalyse} onClick={analyseDraft}><Sparkles size={15}/>{busy === 'analyse' ? 'ANALYSING…' : 'ANALYSE MY XI'}</button>{hasAnalysis && <button type="button" className="fx-secondary" disabled={Boolean(busy)} onClick={lockFinal}><LockKeyhole size={15}/> LOCK FINAL XI</button>}</div>}
-          {custom && <div className="fx-comparison"><div><span>ORIGINAL AI XI</span><strong>{score(own.squadStrength)}/10</strong><small>{(own.aiRecommendation?.playingXI || []).length} selected</small></div><div><span>CUSTOM XI</span><strong>{custom.rating == null ? 'Not analysed' : `${score(custom.rating)}/10`}</strong><small>{custom.playingXI?.length || 0} selected</small></div></div>}
         </div>
       </div>
       {isHost && ownLocked && <button type="button" className="fx-secondary" onClick={() => reopen(own)} disabled={Boolean(busy)}><RotateCcw size={15}/> REOPEN MY TEAM XI</button>}
     </section>}
 
-    {!isOwner && record?.customLineup && <section className="fx-card fx-custom-public"><div className="fx-section-heading"><div><span>PUBLIC SELECTION</span><h3>{record.teamName} custom XI</h3></div><span className="fx-mini-score">{record.customLineup.rating == null ? '—' : score(record.customLineup.rating)}<small>/10</small></span></div><div className="fx-public-xi">{record.customLineup.playingXI.map((player, index) => <span key={player.playerId}>{String(index + 1).padStart(2, '0')} · {player.name || 'Player'}</span>)}</div><p>Impact: {record.customLineup.impactPlayer?.name || 'Not selected'}</p></section>}
+    {!isOwner && record?.customLineup && <section className="fx-card fx-custom-public"><div className="fx-section-heading"><div><span>PUBLIC SELECTION</span><h3>{record.teamName} custom XI</h3></div></div><div className="fx-public-xi">{record.customLineup.playingXI.map((player, index) => <span key={player.playerId}>{String(index + 1).padStart(2, '0')} · {player.name || 'Player'}</span>)}</div><p>Impact: {record.customLineup.impactPlayer?.name || 'Not selected'}</p></section>}
   </section>;
 }

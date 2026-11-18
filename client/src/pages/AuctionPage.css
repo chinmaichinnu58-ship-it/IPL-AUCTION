@@ -2886,7 +2886,7 @@
 .ax-screen.is-live-auction .ax-footer > .ax-link { display: none !important; }
 .ax-screen.is-live-auction .ax-footer-nav {
   display: grid !important;
-  grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
   width: min(820px, 100%) !important;
   gap: 2px !important;
   overflow: visible !important;
@@ -2917,12 +2917,13 @@
   .ax-live-rankings { align-self: stretch; max-height: 100%; }
 }
 @media (max-width: 1040px) {
-  .ax-live-rankings { max-height: 360px; margin-top: 10px; }
+  .ax-live-rankings { max-height: none; margin-top: 10px; overflow: visible; }
 }
 @media (max-width: 720px) {
   .ax-screen.is-live-auction .ax-live-grid { padding-bottom: 12px !important; }
-  .ax-live-rankings { max-height: 320px; border-radius: 15px; }
-  .ax-live-rankings .frp { padding: 10px; }
+  .ax-live-rankings { margin: 8px 0 14px; max-height: none; border-radius: 15px; overflow: visible; }
+  .ax-live-rankings .frp { padding: 0; }
+  .ax-live-rankings .frp-mobile-body { padding: 0 10px 10px; }
   .ax-screen.is-live-auction .ax-footer { min-height: 60px !important; padding: 4px 5px calc(4px + env(safe-area-inset-bottom)) !important; }
   .ax-screen.is-live-auction .ax-footer-nav button { min-height: 48px !important; flex-direction: column !important; gap: 2px !important; padding: 4px 1px !important; font-size: 8px !important; }
   .ax-screen.is-live-auction .ax-footer-nav i { font-size: 15px; }
@@ -2938,4 +2939,29 @@
   .ax-screen.is-live-auction .ax-header-minimal .ax-room span { font-size:8px; }
   .ax-screen.is-live-auction .ax-header-minimal .dropdown-container { margin-left:0; }
   .ax-screen.is-live-auction .ax-header-minimal .dropdown-container > .ax-chip { max-width:156px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+}
+
+/* On larger displays the ranking wrapper is transparent, preserving the rail.
+   Phones get a compact disclosure after the bid card instead of a clipped panel. */
+@media (min-width: 721px) {
+  .ax-live-rankings .frp-mobile details,
+  .ax-live-rankings .frp-mobile .frp-mobile-body { display: contents; }
+  .ax-live-rankings .frp-mobile summary { display: none; }
+}
+@media (max-width: 720px) {
+  .ax-live-rankings .frp-mobile details { min-height: 0; padding: 0; }
+  .ax-live-rankings .frp-mobile summary {
+    display: flex;
+    min-height: 50px;
+    padding: 11px 13px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    font-family: inherit;
+    font-size: inherit;
+    letter-spacing: normal;
+    text-transform: none;
+  }
+  .ax-live-rankings .frp-mobile summary span { padding: 0; border: 0; border-radius: 0; color: inherit; font: inherit; letter-spacing: normal; }
 }

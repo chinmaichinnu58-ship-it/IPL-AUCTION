@@ -138,8 +138,6 @@ export default function TeamHQ({ roomCode, userTeam, playingXIOnly = false }) {
 
   const teamCode = String(team.teamName || userTeam).toLowerCase();
   const xiOverseas = selected.filter(name => String(byName.get(keyName(name))?.country || '').toLowerCase() !== 'india').length;
-  const ratedSquad = squad.map(player => ratingFor(player)).filter(rating => rating?.ratings?.overall != null);
-  const averageRating = ratedSquad.length ? (ratedSquad.reduce((total, rating) => total + rating.ratings.overall, 0) / ratedSquad.length).toFixed(1) : '—';
 
   return (
     <main className="teamhq-page">
@@ -163,7 +161,6 @@ export default function TeamHQ({ roomCode, userTeam, playingXIOnly = false }) {
         <div className="teamhq-purse">
           <div><span>AVAILABLE PURSE</span><strong>{money(team.purse)}</strong></div>
           <div><span>SQUAD</span><strong>{squad.length}<small> / {team.maxSquadSize || 25}</small></strong></div>
-          <div><span>AVG RATING</span><strong>{averageRating}<small> / 100</small></strong></div>
           <div><span>RTM CARDS</span><strong>{team.rtmCardsRemaining ?? 0}</strong></div>
         </div>
       </header>

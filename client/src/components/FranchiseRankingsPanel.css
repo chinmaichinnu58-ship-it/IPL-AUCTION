@@ -1,1 +1,11 @@
 .frp{display:grid;min-height:0;gap:9px;padding:8px 2px;color:var(--ink,#f2f6fb)}.frp header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:3px 3px 9px;border-bottom:1px solid var(--line,rgba(255,255,255,.12))}.frp header div{display:grid;gap:3px}.frp header span{font-size:8px;font-weight:900;letter-spacing:.14em;color:var(--gold-hi,#eec568)}.frp header b{font-size:14px}.frp header small,.frp footer,.frp li small,.frp-empty{font-size:9px;line-height:1.4;color:var(--ink-3,#a8b3c1)}.frp header small{text-align:right}.frp ol{display:grid;align-content:start;gap:5px;overflow:auto;margin:0;padding:0;list-style:none}.frp li{display:grid;grid-template-columns:23px 24px minmax(0,1fr) auto;align-items:center;gap:8px;padding:7px;border:1px solid var(--line,rgba(255,255,255,.12));border-radius:9px;background:var(--panel-2,rgba(255,255,255,.04))}.frp li.is-user{border-color:var(--gold,#d9ac53);background:rgba(217,172,83,.1)}.frp li>strong{display:grid;place-items:center;width:22px;height:22px;border-radius:7px;background:rgba(255,255,255,.08);font-size:11px}.frp-logo{width:24px;height:24px;object-fit:contain}.frp li>div{display:grid;gap:2px;min-width:0}.frp li b{font-size:11px}.frp li em{font-style:normal;font-size:15px;font-weight:900;color:var(--green,#76e6ad)}.frp footer{padding-top:7px;border-top:1px solid var(--line,rgba(255,255,255,.12))}.frp-empty{padding:10px 4px;margin:0}
+
+.frp-mobile { padding: 0; }
+.frp-mobile details { min-width: 0; }
+.frp-mobile summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 50px; padding: 11px 13px; cursor: pointer; list-style: none; }
+.frp-mobile summary::-webkit-details-marker { display: none; }
+.frp-mobile summary span { display: grid; gap: 2px; min-width: 0; }
+.frp-mobile summary b { color: var(--ink,#f2f6fb); font-size: 13px; }
+.frp-mobile summary small { color: var(--ink-3,#a8b3c1); font-size: 9px; letter-spacing: .05em; }
+.frp-mobile summary em { flex: 0 0 auto; color: var(--green,#76e6ad); font-size: 10px; font-style: normal; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.frp-mobile-body { display: grid; gap: 9px; padding: 0 13px 13px; }

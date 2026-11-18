@@ -3133,7 +3133,7 @@ const handleTeamBid = (teamName) => {
             </section>
 
             <aside className="ax-live-rankings" aria-label="Team rankings">
-              <FranchiseRankingsPanel roomCode={roomCode} userTeam={userTeam} />
+              <FranchiseRankingsPanel roomCode={roomCode} userTeam={userTeam} collapsibleOnMobile />
             </aside>
 
           </div>
@@ -3402,7 +3402,7 @@ const handleTeamBid = (teamName) => {
       <footer className="ax-footer">
         <span>Made with ❤️ by <strong>CHINMAY N</strong></span>
         <nav className="ax-footer-nav" aria-label="Auction page navigation">
-          {navItems.filter(item => ["mysquad", "live", "hq", "xi", "trades", "logs"].includes(item.key)).map(item => <button type="button" key={item.key} className={activeView === item.key ? "active" : ""} aria-current={activeView === item.key ? "page" : undefined} onClick={() => handleNav(item.key)}><i aria-hidden="true">{item.icon}</i><span>{item.label}</span></button>)}
+          {navItems.filter(item => ["mysquad", "live", "hq", "trades", "logs"].includes(item.key)).map(item => <button type="button" key={item.key} className={activeView === item.key ? "active" : ""} aria-current={activeView === item.key ? "page" : undefined} onClick={() => handleNav(item.key)}><i aria-hidden="true">{item.icon}</i><span>{item.label}</span></button>)}
         </nav>
         <button type="button" className="ax-link" onClick={() => setShowDevModal(true)}>System Info</button>
       </footer>
