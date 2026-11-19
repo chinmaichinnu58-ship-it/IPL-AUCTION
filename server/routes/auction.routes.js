@@ -27,6 +27,7 @@ router.post("/claim-team", auctionController.claimTeam);
 // Adjudication Routes (Room ID is passed inside req.body for these)
 router.post("/sold", requireHostSession, auctionController.markSold);
 router.post("/unsold", requireHostSession, auctionController.markUnsold);
+router.post("/force-unsold", requireHostSession, auctionController.forceUnsoldRecovery);
 
 // Auction Mode Route (Now requiring Room ID)
 router.get("/mode/:roomId", auctionController.getAuctionMode);

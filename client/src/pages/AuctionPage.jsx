@@ -425,6 +425,7 @@ function AuctionPage({ userTeam, roomCode, isHost, edition }) {
   const [isSubmittingRTM, setIsSubmittingRTM] = useState(false);
   const [thinkTimeUsedTeams, setThinkTimeUsedTeams] = useState([]);
   const [isRequestingThinkTime, setIsRequestingThinkTime] = useState(false);
+  const [isForcingUnsold, setIsForcingUnsold] = useState(false);
   const [thinkTimeMessage, setThinkTimeMessage] = useState("");
   const [thinkTimeSeconds, setThinkTimeSeconds] = useState(6);
   const [counterBidInput, setCounterBidInput] = useState("");
@@ -489,6 +490,7 @@ function AuctionPage({ userTeam, roomCode, isHost, edition }) {
   const lastLoggedBidRef = useRef("");
   const feedEndRef = useRef(null);
   const executeExpiryRef = useRef(null);
+  const initialArenaReadyRef = useRef("");
   const unsoldTimeoutRef = useRef(null);
   const playerRecordsRef = useRef({});
   playerRecordsRef.current = playerRecordsByName;
@@ -1120,6 +1122,14 @@ function AuctionPage({ userTeam, roomCode, isHost, edition }) {
       setAuctionComplete(false);
       setArenaError("");
       initializeNewPlayer(res.data);
+      const preparedPlayerId = String(res.data?._id || res.data?.id || "");
+      // The initial server clock is held until an Arena client has received
+      // and rendered the prepared first player.  Later fetches are harmless
+      // but are deduplicated locally.
+      if (preparedPlayerId && initialArenaReadyRef.current !== preparedPlayerId) {
+        initialArenaReadyRef.current = preparedPlayerId;
+        socket.emit("arenaReady", { roomId: roomCode, playerId: preparedPlayerId });
+      }
       if (res.data?.rtmState?.active) {
         setRtmOpportunity(res.data.rtmState);
       } else {
@@ -2468,6 +2478,19 @@ const handleTeamBid = (teamName) => {
     );
   };
 
+  const canForceUnsold = Boolean(isHost && currentPlayer && !isPaused && !rtmOpportunity?.active && !isCurrentPlayerSold && currentBid === 0 && leadingTeam === "None" && thinkTimeSeconds <= 0);
+  const handleForceUnsold = async () => {
+    if (!canForceUnsold || isForcingUnsold) return;
+    if (!window.confirm(`Mark ${pFullName} UNSOLD and advance the auction? Use this only if the expired player is stuck.`)) return;
+    setIsForcingUnsold(true);
+    try {
+      const { data } = await api.post('/force-unsold', { roomId: roomCode, playerId: currentPlayer?._id || currentPlayer?.id });
+      if (!data?.success) setThinkTimeMessage(data?.message || 'The player could not be recovered.');
+    } catch (error) {
+      setThinkTimeMessage(error.response?.data?.message || 'The player could not be recovered.');
+    } finally { setIsForcingUnsold(false); }
+  };
+
   return (
     <div className={`ax-screen ${activeView === "live" ? "is-live-auction" : ""}`} ref={containerRef} style={{ "--franchise": myTheme.primary, "--franchise-ink": userTeam === "CSK" ? "#17130a" : "#ffffff", "--franchise-glow": `color-mix(in srgb, ${myTheme.primary} 24%, transparent)` }}>
       <AmbientBackdrop />
@@ -2838,6 +2861,7 @@ const handleTeamBid = (teamName) => {
         >
           Upcoming Sets &amp; Players <span aria-hidden="true">▾</span>
         </button>
+        {!audioUnlocked && <button type="button" className="ax-chip" onClick={async () => { await handleEnableAudio(); setIsSoundMuted(false); }} title="Allow sold-player anthems and auction sounds">Enable Auction Sound</button>}
 
         {isSetDropdownOpen && (
           <>
@@ -3122,6 +3146,7 @@ const handleTeamBid = (teamName) => {
                       {renderRTMButton()}
                       {renderThinkTimeButton()}
                     </div>
+                    {canForceUnsold && <button type="button" className="ax-force-unsold" onClick={handleForceUnsold} disabled={isForcingUnsold}>{isForcingUnsold ? 'RECOVERING…' : 'HOST MARK UNSOLD / FORCE UNSOLD'}</button>}
                     <div className="ax-bid-meta">
                       <span className="ax-step">{getBidStepLabel(currentBid)} · next {toCr(nextBidAmount)}</span>
                       <span>Your purse <b>₹{userPurseCr} Cr</b></span>
@@ -3150,6 +3175,7 @@ const handleTeamBid = (teamName) => {
         {activeView === "mysquad" && (
           <section className="ax-view">
             <h2 className="ax-view-title">My squad</h2>
+            {allTeamsData.find(team => team.teamName === userTeam)?.seasonCaptain && <p className="ax-note">Season captain: <b>{allTeamsData.find(team => team.teamName === userTeam)?.seasonCaptain.playerName}</b></p>}
             <div className="ax-squad-switch" role="tablist" aria-label="Squad views">
               <button type="button" role="tab" aria-selected onClick={() => setActiveView("mysquad")}>My squad</button>
               <button type="button" role="tab" aria-selected={false} onClick={() => setActiveView("allsquads")}>All squads</button>
@@ -3185,6 +3211,7 @@ const handleTeamBid = (teamName) => {
               <div>
                 <strong>{viewTeamTheme.name || viewTeamCode}</strong>
                 <span>{viewTeamCode === userTeam ? `Manager: ${myManagerName}` : (managerNamesByTeam[viewTeamCode] ? `Manager: ${managerNamesByTeam[viewTeamCode]}` : "Manager not connected")}</span>
+                {viewTeamRecord?.seasonCaptain && <span>Season captain: {viewTeamRecord.seasonCaptain.playerName}</span>}
               </div>
             </div>
             <div className="ax-kpis is-wide">

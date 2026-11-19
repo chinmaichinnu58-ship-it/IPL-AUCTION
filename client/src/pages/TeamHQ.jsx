@@ -19,6 +19,8 @@ export default function TeamHQ({ roomCode, userTeam, playingXIOnly = false }) {
   const [message, setMessage] = useState('');
   const [squadSearch, setSquadSearch] = useState('');
   const [roleFilter, setRoleFilter] = useState('ALL');
+  const [captainChoice, setCaptainChoice] = useState('');
+  const [captainSaving, setCaptainSaving] = useState(false);
   const { ratingFor } = usePlayerRatings(team?.squad || []);
 
   const load = useCallback(async (silent = false) => {
@@ -124,10 +126,24 @@ export default function TeamHQ({ roomCode, userTeam, playingXIOnly = false }) {
     finally { setSaving(false); }
   };
 
+  const confirmSeasonCaptain = async () => {
+    const player = retainedCaptainCandidates.find(item => playerName(item) === captainChoice);
+    if (!player || !window.confirm(`Confirm ${captainChoice} as captain of ${team.teamName} for the upcoming season?`)) return;
+    setCaptainSaving(true); setMessage('');
+    try {
+      const { data } = await api.put(`/teams/${encodeURIComponent(roomCode)}/${encodeURIComponent(userTeam)}/season-captain`, { playerName: captainChoice });
+      setTeam(current => ({ ...current, seasonCaptain: data.captain }));
+      setMessage('Season captain confirmed for this room.');
+    } catch (error) { setMessage(error.response?.data?.message || 'Could not confirm the season captain.'); }
+    finally { setCaptainSaving(false); }
+  };
+
   if (loading) return <main className="teamhq-page"><div className="teamhq-state"><LoaderCircle className="animate-spin" /> Loading Team HQ…</div></main>;
   if (!team) return <main className="teamhq-page"><div className="teamhq-state">{message || 'Team data is not available.'}<Link to={`/lobby/${roomCode}`}>Return to lobby</Link></div></main>;
 
   const xiOverseas = selected.filter(name => String(byName.get(keyName(name))?.country || '').toLowerCase() !== 'india').length;
+  const retainedCaptainCandidates = (team.retentionSelection?.length ? team.retentionSelection : (team.retainedPlayers || []).map(name => ({ playerName: name })))
+    .map(retained => squad.find(player => keyName(playerName(player)) === keyName(playerName(retained))) || retained);
 
   return (
     <main className="teamhq-page">
@@ -140,9 +156,11 @@ export default function TeamHQ({ roomCode, userTeam, playingXIOnly = false }) {
             <Link to={`/auction/${roomCode}`} className="teamhq-back"><ArrowLeft size={16} /> BACK TO AUCTION</Link>
           </div>
           <div className="teamhq-title-row"><div><span className="teamhq-kicker">{team.teamName} / {roomCode}</span><h1>Match Day <em>Playing XI</em></h1><p>Select up to eleven eligible players and save changes whenever needed.</p></div></div>
+          {team.seasonCaptain && <p className="teamhq-season-captain">SEASON CAPTAIN · <strong>{team.seasonCaptain.playerName}</strong></p>}
         </div>
         <span className="teamhq-pill">{selected.length}/11 SELECTED</span>
       </header>
+      {team.retentionConfirmed && !team.seasonCaptain && retainedCaptainCandidates.length > 0 && <section className="teamhq-captain-select"><div><span>UPCOMING SEASON</span><strong>Select season captain</strong><small>Only retained players from your franchise are eligible.</small></div><select value={captainChoice} onChange={event => setCaptainChoice(event.target.value)}><option value="">Choose retained player</option>{retainedCaptainCandidates.map(player => <option key={keyName(playerName(player))} value={playerName(player)}>{playerName(player)} · {player.role || 'Player'}</option>)}</select><button type="button" disabled={!captainChoice || captainSaving} onClick={confirmSeasonCaptain}>{captainSaving ? 'CONFIRMING…' : 'SELECT SEASON CAPTAIN'}</button></section>}
       <div className="teamhq-layout">
         <section className="teamhq-panel teamhq-squad-panel">
           <div className="teamhq-panel-heading">

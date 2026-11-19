@@ -97,6 +97,11 @@ const TeamSchema = new mongoose.Schema({
     default: 0
   },
 
+  // Season leadership is separate from the editable match-day XI captain.
+  // Keeping a history on the room-scoped team preserves past auction seasons.
+  seasonCaptain: { type: mongoose.Schema.Types.Mixed, default: null },
+  seasonCaptainHistory: { type: [mongoose.Schema.Types.Mixed], default: [] },
+
   rtmCardsRemaining: {
     type: Number,
     default: 6

@@ -8,7 +8,9 @@ const {
   getAuctionTeamSummary,
   getTeamByName,
   getLineup,
-  saveLineup
+  saveLineup,
+  getSeasonCaptain,
+  confirmSeasonCaptain
 } = require("../controllers/team.controller");
 
 // Public writes to team creation and purse balances are intentionally not exposed.
@@ -22,5 +24,7 @@ router.get("/:roomId/auction-summary", requireRoomSession, getAuctionTeamSummary
 router.get("/name/:teamName/:roomId", requireRoomSession, getTeamByName);
 router.get('/:roomId/:teamName/lineup', requireRoomSession, getLineup);
 router.put('/:roomId/:teamName/lineup', requireRoomSession, saveLineup);
+router.get('/:roomId/:teamName/season-captain', requireRoomSession, getSeasonCaptain);
+router.put('/:roomId/:teamName/season-captain', requireRoomSession, confirmSeasonCaptain);
 
 module.exports = router;

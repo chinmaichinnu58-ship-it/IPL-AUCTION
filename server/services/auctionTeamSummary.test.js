@@ -10,6 +10,7 @@ describe('auction team summaries', () => {
     expect(AUCTION_TEAM_SUMMARY_SELECT).toContain('purse');
     expect(AUCTION_TEAM_SUMMARY_SELECT).toContain('squad.playerName');
     expect(AUCTION_TEAM_SUMMARY_SELECT).toContain('retentionSelection.playerName');
+    expect(AUCTION_TEAM_SUMMARY_SELECT).toContain('seasonCaptain');
     expect(AUCTION_TEAM_SUMMARY_SELECT).not.toContain('playingXI');
     expect(AUCTION_TEAM_SUMMARY_SELECT).not.toContain('impactRules');
   });
@@ -29,7 +30,7 @@ describe('auction team summaries', () => {
       squad: team.squad,
       retainedPlayers: team.retainedPlayers,
       retentionSelection: team.retentionSelection,
-      rtmCardsRemaining: 2, overseasCount: 1, indianCount: 3
+      rtmCardsRemaining: 2, overseasCount: 1, indianCount: 3, seasonCaptain: null
     });
   });
 });

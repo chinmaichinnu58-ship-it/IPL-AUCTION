@@ -91,7 +91,7 @@ exports.getTeamByName = async (req, res) => {
     const team = await Team.findOne({
       teamName: teamName,
       roomId: roomId
-    }).select("edition roomId teamName purse maxSquadSize squad retainedPlayers rtmCardsRemaining overseasCount indianCount playingXI wicketKeeper captain viceCaptain battingOrder bowlingOptions impactPlayer impactReplaces impactRules exitStatus squadStrength").lean();
+    }).select("edition roomId teamName purse maxSquadSize squad retainedPlayers retentionSelection retentionConfirmed seasonCaptain rtmCardsRemaining overseasCount indianCount playingXI wicketKeeper captain viceCaptain battingOrder bowlingOptions impactPlayer impactReplaces impactRules exitStatus squadStrength").lean();
 
     if (!team) {
       return res.status(404).json({
@@ -161,4 +161,41 @@ exports.saveLineup = async (req, res) => {
   } catch (_error) {
     return res.status(500).json({ success: false, message: 'Could not save the Playing XI.' });
   }
+};
+
+exports.getSeasonCaptain = async (req, res) => {
+  try {
+    const roomId = String(req.params.roomId || '').trim().toUpperCase();
+    const teamName = String(req.params.teamName || '').trim().toUpperCase();
+    const team = await Team.findOne({ roomId, teamName }).select('seasonCaptain seasonCaptainHistory').lean();
+    if (!team) return res.status(404).json({ success: false, message: 'Team not found in this room.' });
+    return res.json({ success: true, seasonCaptain: team.seasonCaptain || null, seasonCaptainHistory: team.seasonCaptainHistory || [] });
+  } catch (_error) { return res.status(500).json({ success: false, message: 'Could not load the season captain.' }); }
+};
+
+exports.confirmSeasonCaptain = async (req, res) => {
+  try {
+    const roomId = String(req.params.roomId || req.body?.roomId || '').trim().toUpperCase();
+    const teamName = String(req.params.teamName || req.body?.teamName || '').trim().toUpperCase();
+    const playerName = String(req.body?.playerName || '').trim();
+    if (!roomId || !teamName || !playerName) return res.status(400).json({ success: false, message: 'Team and retained player are required.' });
+    if (req.roomMembership?.userType !== 'HOST' && req.roomMembership?.teamName !== teamName) return res.status(403).json({ success: false, message: 'You can only select captain for your own franchise.' });
+    const room = await require('../models/AuctionRoom').findOne({ roomCode: roomId }).select('edition auctionType').lean();
+    const team = await Team.findOne({ roomId, teamName }).lean();
+    if (!room || !team || !team.retentionConfirmed) return res.status(409).json({ success: false, message: 'Captain selection opens after this franchise confirms retention.' });
+    const normalized = value => String(value || '').normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    const retained = Array.isArray(team.retentionSelection) && team.retentionSelection.length
+      ? team.retentionSelection : (team.retainedPlayers || []).map(name => ({ playerName: name }));
+    const player = retained.find(item => normalized(item.playerName || item.name) === normalized(playerName));
+    if (!player) return res.status(400).json({ success: false, message: 'Only a player retained by this franchise can be season captain.' });
+    const seasonKey = team.edition || room.edition || room.auctionType || 'legacy';
+    const captain = { seasonKey, playerName: player.playerName || player.name, playerId: String(player.playerId || ''), role: player.role || '', country: player.country || '', photoUrl: player.photoUrl || player.imageUrl || player.image || '', confirmedAt: new Date(), confirmedBy: req.roomMembership.managerName };
+    const updated = await Team.findOneAndUpdate(
+      { roomId, teamName, $or: [{ seasonCaptain: null }, { 'seasonCaptain.seasonKey': { $ne: seasonKey } }] },
+      { $set: { seasonCaptain: captain }, $push: { seasonCaptainHistory: captain } }, { new: true }
+    ).lean();
+    if (!updated) return res.status(409).json({ success: false, message: 'A season captain is already confirmed for this franchise.' });
+    req.app.get('io')?.to(roomId).emit('seasonCaptainConfirmed', { roomId, teamName, captain });
+    return res.json({ success: true, captain });
+  } catch (error) { return res.status(500).json({ success: false, message: error.message || 'Could not confirm the season captain.' }); }
 };

@@ -2404,6 +2404,8 @@
 .ax-bid-buttons-row .ax-rtm-btn { min-width:78px; }
 .ax-bid-buttons-row .ax-think-wrap { display:inline-flex !important; min-width:68px; visibility:visible !important; }
 .ax-bid-buttons-row .ax-think-btn { min-width:68px; min-height:46px; }
+.ax-force-unsold { align-self:flex-start; border:1px solid rgba(251,146,60,.48); border-radius:8px; background:rgba(124,45,18,.2); color:#fed7aa; font:700 10px/1.2 var(--font,inherit); letter-spacing:.06em; padding:8px 10px; cursor:pointer; }
+.ax-force-unsold:disabled { opacity:.6; cursor:wait; }
 .ax-leader .ax-logo { width:48px; height:48px; }
 .ax-screen .franchise-logo-wrap { overflow:visible; }
 .ax-think-message.is-success { border-color:rgba(185,246,106,.28); background:#101710; color:#d9ff9b; }

@@ -24,12 +24,22 @@ export const resolvePlayerPhoto = (player, record) => {
   };
 
   const normalizedName = normalizePlayerName(name);
+  // The supplied squad data uses verified ESPNcricinfo portraits, but many
+  // are explicitly transformed to 100px.  The same source supports its
+  // documented 600px rendition, preserving the player identity while giving
+  // broadcast cards a usable source before the original thumbnail fallback.
+  const highResolutionVariant = value => typeof value === "string" && /img1\.hscicdn\.com\/image\/upload\/.*t_h_100/i.test(value)
+    ? value.replace(/t_h_100/i, "t_h_600")
+    : value;
   add(HIGH_RESOLUTION_PHOTO_OVERRIDES[normalizedName]);
   if (normalizedName === "sai sudharsan") {
     add("https://www.iplt20.com/_next/image?url=%2Fapi%2Fteam-assets%3Fpathname%3Dplayer%252F8903%252F2879%252F74538.png%26brand%3Dipl%26fallback%3Dfallback-player-men&w=750&q=75");
   }
   if (setCode === "CR1") add(player?.photoUrl || player?.imageUrl || player?.image);
-  [record?.photoUrl, record?.imageUrl, record?.image, player?.photoUrl, player?.imageUrl, player?.image].forEach(add);
+  [record?.photoUrl, record?.imageUrl, record?.image, player?.photoUrl, player?.imageUrl, player?.image].forEach(value => {
+    add(highResolutionVariant(value));
+    add(value);
+  });
   if (normalizedName === "sai sudharsan") {
     add("https://img1.hscicdn.com/image/upload/f_auto,t_h_100/lsci/db/PICTURES/CMS/390600/390648.2.png");
   }

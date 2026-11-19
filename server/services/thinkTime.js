@@ -1,4 +1,5 @@
 const THINK_TIME_MS = 4000;
+const THINK_TIME_WINDOW_MS = 3000;
 
 function buildThinkTimeFilter({ roomId, playerId, currentBid, leadingTeam, deadlineAt, teamName }, now = new Date()) {
   return {
@@ -29,7 +30,10 @@ async function extendThinkTime(AuctionState, expected, teamName, now = new Date(
   if (!state?.deadlineAt || state.timerStatus === "EXPIRING" || state.timerStatus === "RTM" || state.isPaused || !state.auctionStarted) return null;
   const playerId = String(expected.playerId);
   const deadlineAt = new Date(state.deadlineAt);
-  if (String(state.activePlayerId || "") !== playerId || deadlineAt.getTime() <= now.getTime()) return null;
+  const remainingMs = deadlineAt.getTime() - now.getTime();
+  // The UI is only a hint.  The server alone enforces the final 1–3 second
+  // window, including concurrent requests from different clients.
+  if (String(state.activePlayerId || "") !== playerId || remainingMs <= 0 || remainingMs > THINK_TIME_WINDOW_MS) return null;
   if (state.rtmState?.active || (state.thinkTimeUses || []).some(use => String(use.playerId) === playerId && String(use.teamName).toUpperCase() === String(teamName).toUpperCase())) return null;
   return AuctionState.findOneAndUpdate(
     buildThinkTimeFilter({ ...expected, currentBid: state.currentBid, leadingTeam: state.leadingTeam, deadlineAt, teamName }, now),
@@ -38,4 +42,4 @@ async function extendThinkTime(AuctionState, expected, teamName, now = new Date(
   );
 }
 
-module.exports = { THINK_TIME_MS, buildThinkTimeFilter, buildThinkTimeUpdate, extendThinkTime };
+module.exports = { THINK_TIME_MS, THINK_TIME_WINDOW_MS, buildThinkTimeFilter, buildThinkTimeUpdate, extendThinkTime };

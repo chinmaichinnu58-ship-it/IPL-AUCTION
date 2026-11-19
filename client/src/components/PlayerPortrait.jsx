@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import completeSquads from '../retention/ipl2024/completeSquads.json';
 import historicalSquads from '../retention/ipl2024/ipl2024Squads.json';
+import { resolvePlayerPhoto } from '../auction/playerPhoto';
 
 const normalize = value => String(value || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().replace(/\s+/g, ' ');
 const initials = value => String(value || '').trim().split(/\s+/).slice(0, 2).map(part => part[0] || '').join('').toUpperCase() || 'PL';
@@ -25,8 +26,12 @@ function resolvePlayerPhotos(name, player = {}) {
   const explicit = [player?.photoUrl, player?.imageUrl, player?.photo, player?.image]
     .filter(value => typeof value === 'string' && (value.startsWith('https://') || (value.startsWith('/') && !value.startsWith('/player-headshots/'))));
   const mapped = verifiedPhotos.get(lookupKey);
-  const candidates = key === 'sai sudharsan' ? [saiSudharsanPortrait, ...explicit, mapped] : [...explicit, mapped];
-  return [...new Set(candidates.filter(Boolean))];
+  // The Arena resolver is the canonical portrait order.  Supplying the local
+  // verified record keeps historical squad pages in sync with the live card.
+  return resolvePlayerPhoto(
+    { ...player, name: name || player?.playerName || player?.name, photoUrl: explicit[0] || player?.photoUrl },
+    { photoUrl: mapped || (key === 'sai sudharsan' ? saiSudharsanPortrait : undefined) }
+  );
 }
 
 export default function PlayerPortrait({ name, player, photoCandidates, className = '', alt, loading = 'lazy' }) {

@@ -1361,6 +1361,20 @@ exports.markUnsold = async (req, res) => {
   }
 };
 
+exports.forceUnsoldRecovery = async (req, res) => {
+  try {
+    const roomId = String(req.body?.roomId || '').trim().toUpperCase();
+    const playerId = String(req.body?.playerId || '');
+    if (!roomId || !playerId) return res.status(400).json({ success: false, message: 'Room and active player are required.' });
+    const recover = req.app?.get('forceUnsoldRecovery');
+    if (!recover) return res.status(503).json({ success: false, message: 'Auction recovery is unavailable.' });
+    const result = await recover(roomId, playerId);
+    return res.status(result.success ? 200 : 409).json(result);
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message || 'Could not recover this auction player.' });
+  }
+};
+
 exports.getAuctionMode = async (req, res) => {
   try {
     const { roomId } = req.params;
@@ -2560,6 +2574,7 @@ module.exports = {
   startNewAuction: exports.startNewAuction,
   markSold: exports.markSold,
   markUnsold: exports.markUnsold,
+  forceUnsoldRecovery: exports.forceUnsoldRecovery,
   getAuctionMode: exports.getAuctionMode,
   claimTeam: exports.claimTeam,
   getRetentionLobby: exports.getRetentionLobby,

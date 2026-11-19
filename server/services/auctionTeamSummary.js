@@ -11,6 +11,7 @@ const AUCTION_TEAM_SUMMARY_SELECT = [
   "retentionSelection.role",
   "retentionSelection.country",
   "retentionSelection.simulatorRetentionPrice",
+  "seasonCaptain",
   "rtmCardsRemaining",
   "overseasCount",
   "indianCount"
@@ -27,6 +28,7 @@ function toAuctionTeamSummary(team) {
     squad: Array.isArray(team.squad) ? team.squad : [],
     retainedPlayers: Array.isArray(team.retainedPlayers) ? team.retainedPlayers : [],
     retentionSelection: Array.isArray(team.retentionSelection) ? team.retentionSelection : [],
+    seasonCaptain: team.seasonCaptain || null,
     rtmCardsRemaining: team.rtmCardsRemaining,
     overseasCount: team.overseasCount,
     indianCount: team.indianCount
