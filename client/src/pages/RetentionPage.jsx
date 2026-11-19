@@ -705,7 +705,7 @@ function RetentionPage({ roomCode, userTeam = "RCB", isHost = false, edition, on
   const isConfirmedMyTeam = Boolean(currentTeamStatus?.retentionConfirmed);
   const isAllConfirmed = totalConfirmed === 10;
   const isCustomMode = lobbyData?.retentionMode === "CUSTOM_2024";
-  const retainedCaptainCandidates = currentTeamStatus?.retainedPlayers || [];
+  const squadCaptainCandidates = currentTeamStatus?.squad || [];
   const seasonCaptain = currentTeamStatus?.seasonCaptain || null;
   const captainAnnounced = seasonCaptain && seasonCaptain.announcementStatus !== "PENDING";
 
@@ -1150,12 +1150,13 @@ function RetentionPage({ roomCode, userTeam = "RCB", isHost = false, edition, on
                     <div className="rp-confirmed">✓ Franchise retention confirmed and locked</div>
                     {captainAnnounced ? (
                       <div className="rp-captain-status">★ CAPTAIN ANNOUNCED · {seasonCaptain.playerName}</div>
-                    ) : retainedCaptainCandidates.length > 0 && (
+                    ) : squadCaptainCandidates.length > 0 && (
                       <div className="rp-captain-select">
                         <span>SEASON LEADERSHIP</span>
                         <strong>{seasonCaptain ? `${seasonCaptain.playerName} selected` : "Choose your season captain"}</strong>
-                        <small>Only retained players from {teamMeta.code} are eligible.</small>
-                        {!seasonCaptain && <select value={captainChoice} onChange={event => setCaptainChoice(event.target.value)}><option value="">Select retained player</option>{retainedCaptainCandidates.map(player => { const name = player.playerName || player.name; return <option key={name} value={name}>{name} · {player.role || "Player"}</option>; })}</select>}
+                        <small>Every player currently in the {teamMeta.code} squad is eligible.</small>
+                        {!seasonCaptain && <select value={captainChoice} onChange={event => setCaptainChoice(event.target.value)}><option value="">Select squad player</option>{squadCaptainCandidates.map(player => { const name = player.playerName || player.name; return <option key={name} value={name}>{name} · {player.role || "Player"} · {player.country || "N/A"}</option>; })}</select>}
+                        {!seasonCaptain && captainChoice && (() => { const player = squadCaptainCandidates.find(item => (item.playerName || item.name) === captainChoice); return player ? <div className="rp-captain-preview"><PlayerAvatar name={captainChoice} photoUrl={player.photoUrl} size={34}/><span><b>{captainChoice}</b><small>{player.role || "Player"} · {player.country || "N/A"}</small></span></div> : null; })()}
                         <button type="button" className="rp-btn rp-btn--primary rp-btn--block" disabled={captainSaving || (!seasonCaptain && !captainChoice)} onClick={() => setCaptainConfirming(true)}>{seasonCaptain ? "Announce captain" : "Continue to captain reveal"}</button>
                       </div>
                     )}

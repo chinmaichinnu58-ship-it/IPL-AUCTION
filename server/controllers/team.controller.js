@@ -209,11 +209,12 @@ exports.confirmSeasonCaptain = async (req, res) => {
       return res.json({ success: true, captain: announcedCaptain, announced: true });
     }
 
-    if (!playerName) return res.status(400).json({ success: false, message: 'A retained player is required.' });
-    const retained = Array.isArray(team.retentionSelection) && team.retentionSelection.length
-      ? team.retentionSelection : (team.retainedPlayers || []).map(name => ({ playerName: name }));
-    const player = retained.find(item => normalized(item.playerName || item.name) === normalized(playerName));
-    if (!player) return res.status(400).json({ success: false, message: 'Only a player retained by this franchise can be season captain.' });
+    if (!playerName) return res.status(400).json({ success: false, message: 'A squad player is required.' });
+    // Team.squad is the room-scoped ownership source. Auction purchases append
+    // here and accepted trades exchange entries here, so it is the single safe
+    // eligibility list for retained, bought, and traded-in players.
+    const player = (team.squad || []).find(item => normalized(item.playerName || item.name) === normalized(playerName));
+    if (!player) return res.status(400).json({ success: false, message: 'Only a player currently in this franchise squad can be season captain.' });
     const selectedAt = new Date();
     const captain = {
       seasonKey,
