@@ -178,6 +178,9 @@ function RetentionPage({ roomCode, userTeam = "RCB", isHost = false, edition, on
   const [saving, setSaving] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [finalizing, setFinalizing] = useState(false);
+  const [captainChoice, setCaptainChoice] = useState("");
+  const [captainConfirming, setCaptainConfirming] = useState(false);
+  const [captainSaving, setCaptainSaving] = useState(false);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [copyState, setCopyState] = useState("Copy");
@@ -573,6 +576,27 @@ function RetentionPage({ roomCode, userTeam = "RCB", isHost = false, edition, on
     }
   };
 
+  const saveSeasonCaptain = async (announce) => {
+    const existing = currentTeamStatus?.seasonCaptain;
+    const selectedName = existing?.playerName || captainChoice;
+    if (!selectedName) return setError("Choose one of your retained players first.");
+    setCaptainSaving(true);
+    setError("");
+    try {
+      const { data } = await api.put(`/teams/${encodeURIComponent(roomCode)}/${encodeURIComponent(userTeam)}/season-captain`, {
+        playerName: selectedName,
+        announce
+      });
+      setCaptainConfirming(false);
+      setNotice(data.announced ? `${data.captain.playerName} is now the official season captain.` : `${data.captain.playerName} was saved. You can announce the captain later from Team HQ.`);
+      await fetchRetentionData(false);
+    } catch (err) {
+      setError(err.response?.data?.message || err.message || "Could not save the season captain.");
+    } finally {
+      setCaptainSaving(false);
+    }
+  };
+
   // Host action: Auto-confirm unclaimed teams
   const handleAutoConfirmUnclaimed = async () => {
     if (!isHost) return;
@@ -681,6 +705,9 @@ function RetentionPage({ roomCode, userTeam = "RCB", isHost = false, edition, on
   const isConfirmedMyTeam = Boolean(currentTeamStatus?.retentionConfirmed);
   const isAllConfirmed = totalConfirmed === 10;
   const isCustomMode = lobbyData?.retentionMode === "CUSTOM_2024";
+  const retainedCaptainCandidates = currentTeamStatus?.retainedPlayers || [];
+  const seasonCaptain = currentTeamStatus?.seasonCaptain || null;
+  const captainAnnounced = seasonCaptain && seasonCaptain.announcementStatus !== "PENDING";
 
   // Official calculations
   const officialCost = useMemo(() => {
@@ -1119,7 +1146,20 @@ function RetentionPage({ roomCode, userTeam = "RCB", isHost = false, edition, on
 
               <div className="rp-actions">
                 {isConfirmedMyTeam ? (
-                  <div className="rp-confirmed">✓ Franchise retention confirmed and locked</div>
+                  <>
+                    <div className="rp-confirmed">✓ Franchise retention confirmed and locked</div>
+                    {captainAnnounced ? (
+                      <div className="rp-captain-status">★ CAPTAIN ANNOUNCED · {seasonCaptain.playerName}</div>
+                    ) : retainedCaptainCandidates.length > 0 && (
+                      <div className="rp-captain-select">
+                        <span>SEASON LEADERSHIP</span>
+                        <strong>{seasonCaptain ? `${seasonCaptain.playerName} selected` : "Choose your season captain"}</strong>
+                        <small>Only retained players from {teamMeta.code} are eligible.</small>
+                        {!seasonCaptain && <select value={captainChoice} onChange={event => setCaptainChoice(event.target.value)}><option value="">Select retained player</option>{retainedCaptainCandidates.map(player => { const name = player.playerName || player.name; return <option key={name} value={name}>{name} · {player.role || "Player"}</option>; })}</select>}
+                        <button type="button" className="rp-btn rp-btn--primary rp-btn--block" disabled={captainSaving || (!seasonCaptain && !captainChoice)} onClick={() => setCaptainConfirming(true)}>{seasonCaptain ? "Announce captain" : "Continue to captain reveal"}</button>
+                      </div>
+                    )}
+                  </>
                 ) : isCustomMode ? (
                   <>
                     <button type="button" className="rp-btn rp-btn--outline rp-btn--block" onClick={handleSaveCustom} disabled={saving || confirming}>
@@ -1199,6 +1239,7 @@ function RetentionPage({ roomCode, userTeam = "RCB", isHost = false, edition, on
           </div>
         </details>
       </main>
+      {captainConfirming && <div className="rp-captain-modal" role="dialog" aria-modal="true" aria-label="Confirm season captain"><section><TeamLogo code={teamMeta.code} size={54}/><span>OFFICIAL SEASON CAPTAIN</span><h2>{seasonCaptain?.playerName || captainChoice}</h2><p>Confirm to reveal your captain to everyone in this room, or save this choice and announce it later from Team HQ.</p><div><button type="button" className="rp-btn rp-btn--outline" disabled={captainSaving} onClick={() => saveSeasonCaptain(false)}>SKIP FOR NOW</button><button type="button" className="rp-btn rp-btn--primary" disabled={captainSaving} onClick={() => saveSeasonCaptain(true)}>{captainSaving ? "SAVING…" : "CONFIRM & ANNOUNCE CAPTAIN"}</button></div></section></div>}
     </div>
   );
 }

@@ -1643,6 +1643,7 @@ exports.getRetentionLobby = async (req, res) => {
         remainingPurse: team.purse,
         rtmCardsRemaining: team.rtmCardsRemaining,
         retainedPlayers: retained,
+        seasonCaptain: team.seasonCaptain || null,
         squad2024
       };
     });

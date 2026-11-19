@@ -16,6 +16,12 @@ function validateLineup(team, payload = {}) {
   if (playingXI.some(name => !playerFor.has(name))) return { valid: false, message: 'Every Playing XI player must belong to this team.' };
   if (battingOrder.length !== 11 || new Set(battingOrder).size !== 11 || battingOrder.some(name => !playingXI.includes(name))) return { valid: false, message: 'Batting order must contain each Playing XI player exactly once.' };
   if (!captain || !viceCaptain || captain === viceCaptain || !playingXI.includes(captain) || !playingXI.includes(viceCaptain)) return { valid: false, message: 'Choose different captain and vice-captain from the Playing XI.' };
+  const seasonCaptain = team?.seasonCaptain;
+  const seasonCaptainIsOfficial = seasonCaptain && seasonCaptain.announcementStatus !== 'PENDING';
+  const officialCaptain = normalizeName(seasonCaptain?.playerName);
+  if (seasonCaptainIsOfficial && (!playingXI.includes(officialCaptain) || captain !== officialCaptain)) {
+    return { valid: false, message: 'The announced season captain must be in the Playing XI and selected as its match-day captain.' };
+  }
   const keeper = playerFor.get(wicketKeeper);
   if (!keeper || !playingXI.includes(wicketKeeper) || !/keeper|wicket/i.test(String(keeper.role || ''))) return { valid: false, message: 'Choose a wicketkeeper from the Playing XI.' };
   if (bowlingOptions.some(name => !playingXI.includes(name)) || new Set(bowlingOptions).size !== bowlingOptions.length) return { valid: false, message: 'Bowling options must be unique members of the Playing XI.' };

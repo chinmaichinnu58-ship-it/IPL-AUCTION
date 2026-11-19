@@ -70,6 +70,12 @@ export default function TeamHQ({ roomCode, userTeam, playingXIOnly = false }) {
   const byName = useMemo(() => new Map(squad.map(player => [keyName(playerName(player)), player])), [squad]);
   const selected = lineup.playingXI || [];
   const selectedKeys = new Set(selected.map(keyName));
+  const officialSeasonCaptain = team?.seasonCaptain?.announcementStatus !== 'PENDING' ? team?.seasonCaptain?.playerName : '';
+  const officialSeasonCaptainKey = keyName(officialSeasonCaptain);
+  useEffect(() => {
+    if (!officialSeasonCaptainKey || !selectedKeys.has(officialSeasonCaptainKey)) return;
+    setLineup(current => keyName(current.captain) === officialSeasonCaptainKey ? current : { ...current, captain: officialSeasonCaptain });
+  }, [officialSeasonCaptain, officialSeasonCaptainKey, selectedKeys]);
   const availableBench = squad.filter(player => !selectedKeys.has(keyName(playerName(player))));
   const impact = lineup.impactPlayer || '';
   const roleMatches = (player, filter) => {
@@ -98,7 +104,9 @@ export default function TeamHQ({ roomCode, userTeam, playingXIOnly = false }) {
       battingOrder: next,
       bowlingOptions: (current.bowlingOptions || []).filter(item => next.some(nameItem => keyName(nameItem) === keyName(item))),
       ...(next.some(item => keyName(item) === keyName(current.wicketKeeper)) ? {} : { wicketKeeper: '' }),
-      ...(next.some(item => keyName(item) === keyName(current.captain)) ? {} : { captain: '' }),
+      ...(officialSeasonCaptainKey && next.some(item => keyName(item) === officialSeasonCaptainKey)
+        ? { captain: officialSeasonCaptain }
+        : (next.some(item => keyName(item) === keyName(current.captain)) ? {} : { captain: '' })),
       ...(next.some(item => keyName(item) === keyName(current.viceCaptain)) ? {} : { viceCaptain: '' })
     }));
   };
@@ -112,7 +120,13 @@ export default function TeamHQ({ roomCode, userTeam, playingXIOnly = false }) {
     setLineup(current => ({ ...current, battingOrder: order }));
   };
 
-  const selectCaptain = name => setLineup(current => ({ ...current, captain: keyName(current.captain) === keyName(name) ? '' : name, ...(keyName(current.viceCaptain) === keyName(name) ? { viceCaptain: '' } : {}) }));
+  const selectCaptain = name => {
+    if (officialSeasonCaptainKey && keyName(name) !== officialSeasonCaptainKey) {
+      setMessage(`${officialSeasonCaptain} is the announced season captain and must lead the match XI when selected.`);
+      return;
+    }
+    setLineup(current => ({ ...current, captain: keyName(current.captain) === keyName(name) ? '' : name, ...(keyName(current.viceCaptain) === keyName(name) ? { viceCaptain: '' } : {}) }));
+  };
   const selectViceCaptain = name => setLineup(current => ({ ...current, viceCaptain: keyName(current.viceCaptain) === keyName(name) ? '' : name, ...(keyName(current.captain) === keyName(name) ? { captain: '' } : {}) }));
 
   const save = async () => {
@@ -127,11 +141,12 @@ export default function TeamHQ({ roomCode, userTeam, playingXIOnly = false }) {
   };
 
   const confirmSeasonCaptain = async () => {
-    const player = retainedCaptainCandidates.find(item => playerName(item) === captainChoice);
-    if (!player || !window.confirm(`Confirm ${captainChoice} as captain of ${team.teamName} for the upcoming season?`)) return;
+    const chosenName = team.seasonCaptain?.playerName || captainChoice;
+    const player = retainedCaptainCandidates.find(item => playerName(item) === chosenName);
+    if (!player || !window.confirm(`Confirm ${chosenName} as captain of ${team.teamName} for the upcoming season?`)) return;
     setCaptainSaving(true); setMessage('');
     try {
-      const { data } = await api.put(`/teams/${encodeURIComponent(roomCode)}/${encodeURIComponent(userTeam)}/season-captain`, { playerName: captainChoice });
+      const { data } = await api.put(`/teams/${encodeURIComponent(roomCode)}/${encodeURIComponent(userTeam)}/season-captain`, { playerName: chosenName, announce: true });
       setTeam(current => ({ ...current, seasonCaptain: data.captain }));
       setMessage('Season captain confirmed for this room.');
     } catch (error) { setMessage(error.response?.data?.message || 'Could not confirm the season captain.'); }
@@ -156,11 +171,12 @@ export default function TeamHQ({ roomCode, userTeam, playingXIOnly = false }) {
             <Link to={`/auction/${roomCode}`} className="teamhq-back"><ArrowLeft size={16} /> BACK TO AUCTION</Link>
           </div>
           <div className="teamhq-title-row"><div><span className="teamhq-kicker">{team.teamName} / {roomCode}</span><h1>Match Day <em>Playing XI</em></h1><p>Select up to eleven eligible players and save changes whenever needed.</p></div></div>
-          {team.seasonCaptain && <p className="teamhq-season-captain">SEASON CAPTAIN · <strong>{team.seasonCaptain.playerName}</strong></p>}
+          {team.seasonCaptain && <p className="teamhq-season-captain">{team.seasonCaptain.announcementStatus === 'PENDING' ? 'CAPTAIN SELECTED · ' : 'SEASON CAPTAIN · '}<strong>{team.seasonCaptain.playerName}</strong></p>}
         </div>
         <span className="teamhq-pill">{selected.length}/11 SELECTED</span>
       </header>
-      {team.retentionConfirmed && !team.seasonCaptain && retainedCaptainCandidates.length > 0 && <section className="teamhq-captain-select"><div><span>UPCOMING SEASON</span><strong>Select season captain</strong><small>Only retained players from your franchise are eligible.</small></div><select value={captainChoice} onChange={event => setCaptainChoice(event.target.value)}><option value="">Choose retained player</option>{retainedCaptainCandidates.map(player => <option key={keyName(playerName(player))} value={playerName(player)}>{playerName(player)} · {player.role || 'Player'}</option>)}</select><button type="button" disabled={!captainChoice || captainSaving} onClick={confirmSeasonCaptain}>{captainSaving ? 'CONFIRMING…' : 'SELECT SEASON CAPTAIN'}</button></section>}
+      {team.retentionConfirmed && team.seasonCaptain?.announcementStatus === 'PENDING' && <section className="teamhq-captain-select"><div><span>CAPTAIN PENDING</span><strong>{team.seasonCaptain.playerName} is ready to be announced</strong><small>Only your franchise manager can make the global announcement.</small></div><button type="button" disabled={captainSaving} onClick={confirmSeasonCaptain}>{captainSaving ? 'ANNOUNCING…' : 'ANNOUNCE CAPTAIN'}</button></section>}
+      {team.retentionConfirmed && !team.seasonCaptain && retainedCaptainCandidates.length > 0 && <section className="teamhq-captain-select"><div><span>UPCOMING SEASON</span><strong>Select season captain</strong><small>Only retained players from your franchise are eligible.</small></div><select value={captainChoice} onChange={event => setCaptainChoice(event.target.value)}><option value="">Choose retained player</option>{retainedCaptainCandidates.map(player => <option key={keyName(playerName(player))} value={playerName(player)}>{playerName(player)} · {player.role || 'Player'}</option>)}</select><button type="button" disabled={!captainChoice || captainSaving} onClick={confirmSeasonCaptain}>{captainSaving ? 'CONFIRMING…' : 'CONFIRM & ANNOUNCE CAPTAIN'}</button></section>}
       <div className="teamhq-layout">
         <section className="teamhq-panel teamhq-squad-panel">
           <div className="teamhq-panel-heading">

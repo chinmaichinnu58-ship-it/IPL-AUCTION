@@ -178,24 +178,61 @@ exports.confirmSeasonCaptain = async (req, res) => {
     const roomId = String(req.params.roomId || req.body?.roomId || '').trim().toUpperCase();
     const teamName = String(req.params.teamName || req.body?.teamName || '').trim().toUpperCase();
     const playerName = String(req.body?.playerName || '').trim();
-    if (!roomId || !teamName || !playerName) return res.status(400).json({ success: false, message: 'Team and retained player are required.' });
+    const announce = req.body?.announce !== false;
+    if (!roomId || !teamName) return res.status(400).json({ success: false, message: 'Team is required.' });
     if (req.roomMembership?.userType !== 'HOST' && req.roomMembership?.teamName !== teamName) return res.status(403).json({ success: false, message: 'You can only select captain for your own franchise.' });
     const room = await require('../models/AuctionRoom').findOne({ roomCode: roomId }).select('edition auctionType').lean();
     const team = await Team.findOne({ roomId, teamName }).lean();
     if (!room || !team || !team.retentionConfirmed) return res.status(409).json({ success: false, message: 'Captain selection opens after this franchise confirms retention.' });
     const normalized = value => String(value || '').normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    const seasonKey = team.edition || room.edition || room.auctionType || 'legacy';
+    const existing = team.seasonCaptain?.seasonKey === seasonKey ? team.seasonCaptain : null;
+
+    // An earlier implementation stored a confirmed captain without an explicit
+    // announcement state. Treat that record as announced so a deployed room can
+    // never replay its reveal or select a second captain accidentally.
+    if (existing) {
+      const existingAnnounced = existing.announcementStatus !== 'PENDING';
+      if (playerName && normalized(existing.playerName) !== normalized(playerName)) {
+        return res.status(409).json({ success: false, message: 'A season captain is already selected for this franchise.' });
+      }
+      if (!announce) return res.json({ success: true, captain: existing, pending: !existingAnnounced });
+      if (existingAnnounced) return res.status(409).json({ success: false, message: 'This season captain has already been announced.' });
+
+      const announcedCaptain = { ...existing, announcementStatus: 'ANNOUNCED', announcedAt: new Date(), announcedBy: req.roomMembership.managerName };
+      const updated = await Team.findOneAndUpdate(
+        { roomId, teamName, 'seasonCaptain.seasonKey': seasonKey, 'seasonCaptain.announcementStatus': 'PENDING' },
+        { $set: { seasonCaptain: announcedCaptain } }, { new: true }
+      ).lean();
+      if (!updated) return res.status(409).json({ success: false, message: 'This captain announcement was already completed.' });
+      req.app.get('io')?.to(roomId).emit('seasonCaptainConfirmed', { roomId, teamName, captain: announcedCaptain });
+      return res.json({ success: true, captain: announcedCaptain, announced: true });
+    }
+
+    if (!playerName) return res.status(400).json({ success: false, message: 'A retained player is required.' });
     const retained = Array.isArray(team.retentionSelection) && team.retentionSelection.length
       ? team.retentionSelection : (team.retainedPlayers || []).map(name => ({ playerName: name }));
     const player = retained.find(item => normalized(item.playerName || item.name) === normalized(playerName));
     if (!player) return res.status(400).json({ success: false, message: 'Only a player retained by this franchise can be season captain.' });
-    const seasonKey = team.edition || room.edition || room.auctionType || 'legacy';
-    const captain = { seasonKey, playerName: player.playerName || player.name, playerId: String(player.playerId || ''), role: player.role || '', country: player.country || '', photoUrl: player.photoUrl || player.imageUrl || player.image || '', confirmedAt: new Date(), confirmedBy: req.roomMembership.managerName };
+    const selectedAt = new Date();
+    const captain = {
+      seasonKey,
+      playerName: player.playerName || player.name,
+      playerId: String(player.playerId || ''),
+      role: player.role || '',
+      country: player.country || '',
+      photoUrl: player.photoUrl || player.imageUrl || player.image || '',
+      confirmedAt: selectedAt,
+      confirmedBy: req.roomMembership.managerName,
+      announcementStatus: announce ? 'ANNOUNCED' : 'PENDING',
+      ...(announce ? { announcedAt: selectedAt, announcedBy: req.roomMembership.managerName } : {})
+    };
     const updated = await Team.findOneAndUpdate(
       { roomId, teamName, $or: [{ seasonCaptain: null }, { 'seasonCaptain.seasonKey': { $ne: seasonKey } }] },
       { $set: { seasonCaptain: captain }, $push: { seasonCaptainHistory: captain } }, { new: true }
     ).lean();
     if (!updated) return res.status(409).json({ success: false, message: 'A season captain is already confirmed for this franchise.' });
-    req.app.get('io')?.to(roomId).emit('seasonCaptainConfirmed', { roomId, teamName, captain });
-    return res.json({ success: true, captain });
+    if (announce) req.app.get('io')?.to(roomId).emit('seasonCaptainConfirmed', { roomId, teamName, captain });
+    return res.json({ success: true, captain, announced: announce });
   } catch (error) { return res.status(500).json({ success: false, message: error.message || 'Could not confirm the season captain.' }); }
 };

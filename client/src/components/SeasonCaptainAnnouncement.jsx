@@ -4,6 +4,7 @@ import PlayerPortrait from './PlayerPortrait';
 import './SeasonCaptainAnnouncement.css';
 
 const teamNames = { CSK: 'Chennai Super Kings', MI: 'Mumbai Indians', RCB: 'Royal Challengers Bengaluru', KKR: 'Kolkata Knight Riders', SRH: 'Sunrisers Hyderabad', DC: 'Delhi Capitals', PBKS: 'Punjab Kings', GT: 'Gujarat Titans', LSG: 'Lucknow Super Giants', RR: 'Rajasthan Royals' };
+const teamColours = { CSK: '#f5c542', MI: '#1e78d3', RCB: '#ef3340', KKR: '#7d56c2', SRH: '#f47a20', DC: '#2877d4', PBKS: '#d71920', GT: '#3aa7df', LSG: '#39c6db', RR: '#e8458b' };
 
 export default function SeasonCaptainAnnouncement({ roomCode, userTeam, isHost }) {
   const socket = useRoomSocket(roomCode, userTeam, isHost);
@@ -25,11 +26,12 @@ export default function SeasonCaptainAnnouncement({ roomCode, userTeam, isHost }
   }, [roomCode, socket]);
   if (!announcement) return null;
   const { captain, teamName } = announcement;
-  return <div className="season-captain-overlay" role="dialog" aria-modal="true" aria-label="Season captain announcement" onClick={() => setAnnouncement(null)}>
+  const colour = teamColours[teamName] || '#b9f66a';
+  return <div className="season-captain-overlay" style={{ '--captain-team': colour }} role="dialog" aria-modal="true" aria-label="Season captain announcement" onClick={() => setAnnouncement(null)}>
     <section className="season-captain-card" onClick={event => event.stopPropagation()}>
-      <img className="season-captain-logo" src={`/logos/${String(teamName).toLowerCase()}.png`} alt="" onError={event => { event.currentTarget.hidden = true; }} />
-      <span className="season-captain-kicker">CAPTAIN FOR THE UPCOMING SEASON</span>
-      <PlayerPortrait name={captain.playerName} player={captain} className="season-captain-photo" loading="eager" />
+      <i className="season-captain-light season-captain-light--left" /><i className="season-captain-light season-captain-light--right" /><i className="season-captain-particles" />
+      <header><img className="season-captain-logo" src={`/logos/${String(teamName).toLowerCase()}.png`} alt={`${teamNames[teamName] || teamName} logo`} onError={event => { event.currentTarget.hidden = true; }} /><div><span>OFFICIAL SEASON CAPTAIN</span><small>{captain.seasonKey || 'UPCOMING SEASON'}</small></div></header>
+      <div className="season-captain-portrait-wrap"><PlayerPortrait name={captain.playerName} player={captain} className="season-captain-photo" loading="eager" /><b aria-hidden="true">♛</b></div>
       <h2>{captain.playerName}</h2><strong>CAPTAIN</strong><p>{teamNames[teamName] || teamName}</p>
       <button type="button" onClick={() => setAnnouncement(null)}>Dismiss</button>
     </section>
