@@ -43,6 +43,8 @@ const { isValidRoomSession } = require("./services/sessionAuth");
 const { secondsRemaining, canActivateRtm, normalizeTimerLimit, configureNextTimer } = require("./services/auctionTimer");
 const { shouldConsumeRtmCard } = require("./services/rtmRules");
 const { nextBidAmount, isValidBidAmount } = require("./services/bidRules");
+const { auctionRecordFilter, catalogIdFor } = require("./services/auctionPlayerIdentity");
+const { RoomConnectionTracker } = require("./services/roomConnectionTracker");
 const { officialProfile } = require("./services/playerProfile");
 const { QUESTION_SECONDS: PRESS_QUESTION_SECONDS, normalizeSet, createSession: createPressConferenceSession, publicSnapshot: pressConferenceSnapshot } = require("./services/pressConference");
 
@@ -101,14 +103,36 @@ const io = new Server(server, {
 
 app.set("io", io);
 
+const roomConnections = new RoomConnectionTracker();
+function publishRoomConnections(roomId) {
+  const snapshot = roomConnections.snapshot(roomId);
+  const room = roomStates[roomId];
+  if (room) {
+    room.connectedManagers = snapshot.connectedList;
+    room.hostOnline = snapshot.hostOnline;
+  }
+  io.to(roomId).emit("activeManagersUpdate", snapshot);
+}
+app.set("canActAsAuctionFallback", (roomId, teamName) => {
+  const room = roomStates[String(roomId || "").trim().toUpperCase()];
+  return Boolean(
+    room &&
+    !room.hostOnline &&
+    Array.isArray(room.connectedManagers) &&
+    room.connectedManagers[0] === String(teamName || "").trim().toUpperCase()
+  );
+});
+
 const activeIntervals = {};
 const activeRtmIntervals = {};
 const transitionedPlayers = {};
+const expiryResolutionLocks = new Set();
 const aiDecisionTimers = new Map();
 const pressConferenceIntervals = new Map();
 const pressConferenceStartTimers = new Map();
 const pressConferenceFinishTimers = new Map();
 const pressConferenceAdvanceLocks = new Set();
+const roundStartTimers = new Map();
 let acceptBidRequestThroughEngine = null;
 
 const AUCTION_TIMER_SECONDS = 6;
@@ -172,6 +196,28 @@ async function validateCounterBid(roomId, teamName, currentBid, counterBidAmount
 }
 
 async function handleAuctionTimerExpiry(roomId) {
+  const room = roomStates[roomId];
+  const activePlayer = getActivePlayer(room);
+  const activePlayerId = String(activePlayer?._id || activePlayer?.id || "");
+  if (!room || !activePlayerId) return;
+  const lockKey = `${roomId}:${activePlayerId}`;
+  if (expiryResolutionLocks.has(lockKey)) return;
+  expiryResolutionLocks.add(lockKey);
+  try {
+    return await resolveAuctionTimerExpiry(roomId);
+  } catch (error) {
+    console.error(`[Auction] Timer-expiry resolution failed for ${roomId}/${activePlayerId}:`, error.message);
+    io.to(roomId).emit("auctionAdjudicationError", {
+      roomId,
+      playerId: activePlayerId,
+      message: "The auction could not resolve this player automatically. The host can retry the action."
+    });
+  } finally {
+    expiryResolutionLocks.delete(lockKey);
+  }
+}
+
+async function resolveAuctionTimerExpiry(roomId) {
   stopServerTimer(roomId);
   cancelAIBotDecisions(roomId);
   const room = roomStates[roomId];
@@ -192,17 +238,37 @@ async function handleAuctionTimerExpiry(roomId) {
     timerStatus: { $in: ["ACTIVE", null] }
   }, { $set: { timerStatus: "EXPIRING", timeLeft: 0, deadlineAt: null } }, { new: true });
   if (!expiryClaim) {
-    const latest = await AuctionState.findOne({ roomId }).select("activePlayerId deadlineAt timerStatus currentBid leadingTeam").lean();
-    if (latest?.deadlineAt && latest.timerStatus === "ACTIVE" && String(latest.activePlayerId || "") === expiringPlayerId) {
-      room.deadlineAt = new Date(latest.deadlineAt).getTime();
-      room.timeLeft = secondsRemaining(room.deadlineAt, Date.now());
-      room.expiringDeadlineAt = null;
-      startServerTimer(roomId, true);
+    const latest = await AuctionState.findOne({ roomId })
+      .select("activePlayerId deadlineAt timerStatus currentBid leadingTeam")
+      .lean();
+
+    const sameExpiredPlayerAlreadyClaimed = Boolean(
+      latest &&
+      latest.timerStatus === "EXPIRING" &&
+      String(latest.activePlayerId || "") === expiringPlayerId &&
+      !latest.deadlineAt
+    );
+
+    if (!sameExpiredPlayerAlreadyClaimed) {
+      if (latest?.deadlineAt && latest.timerStatus === "ACTIVE" && String(latest.activePlayerId || "") === expiringPlayerId) {
+        room.deadlineAt = new Date(latest.deadlineAt).getTime();
+        room.timeLeft = secondsRemaining(room.deadlineAt, Date.now());
+        room.expiringDeadlineAt = null;
+        room.timerStatus = "ACTIVE";
+        startServerTimer(roomId, true);
+      }
+      return;
     }
-    return;
+
+    // The previous process may have crashed after claiming expiry but before
+    // adjudicating it. Resume that exact player's pending resolution.
+    room.currentBid = Number(latest.currentBid || 0);
+    room.leadingTeam = latest.leadingTeam || "None";
+    room.timerStatus = "EXPIRING";
   }
   room.timeLeft = 0;
   room.deadlineAt = null;
+  room.timerStatus = "EXPIRING";
 
   // If no valid bid was placed, transition to unsold
   if (!room.currentBid || room.currentBid <= 0 || !room.leadingTeam || room.leadingTeam === "None") {
@@ -218,40 +284,70 @@ async function handleAuctionTimerExpiry(roomId) {
         // A participant may already have committed this expiry through the API.
         // Never let the delayed fallback unsell the newly active player.
         if (!p || String(p._id || p.id || "") !== expiredPlayerId) return;
-        if (p && (!r.lastUnsoldPlayerId || r.lastUnsoldPlayerId !== String(p._id))) {
-          r.lastUnsoldPlayerId = String(p._id);
+        if (p && (!r.lastUnsoldPlayerId || r.lastUnsoldPlayerId !== String(p._id || p.id))) {
+          const fallbackClaim = await AuctionState.findOneAndUpdate({
+            roomId,
+            activePlayerId: expiredPlayerId,
+            currentBid: 0,
+            leadingTeam: "None",
+            timerStatus: "EXPIRING",
+            isPaused: { $ne: true },
+            rtmState: null
+          }, {
+            $set: { timerStatus: "RESOLVING" }
+          }, { new: true });
+          if (!fallbackClaim) return;
+
+          r.timerStatus = "RESOLVING";
+          r.lastUnsoldPlayerId = String(p._id || p.id);
           try {
+            const unsoldFilter = auctionRecordFilter({ roomId, player: p });
             await UnsoldPlayer.findOneAndUpdate(
-              { roomId, name: p.name },
-              { $set: { roomId, name: p.name, role: p.role, country: p.country, basePrice: p.basePrice, setName: p.setName, recalled: false } },
-              { upsert: true }
+              unsoldFilter,
+              { $set: {
+                roomId,
+                name: p.name,
+                role: p.role,
+                country: p.country,
+                basePrice: p.basePrice,
+                setName: p.setName,
+                setNumber: p.setNumber,
+                recalled: false,
+                ...(r.edition ? { edition: r.edition } : {}),
+                ...(catalogIdFor(p) != null ? { catalogId: catalogIdFor(p) } : {}),
+                ...(r.edition === "2026-mini" ? { catalogSnapshot: p } : {})
+              } },
+              { upsert: true, new: true, setDefaultsOnInsert: true }
             );
             await advancePlayer(roomId);
+            r.currentBid = 0;
+            r.leadingTeam = "None";
+            r.rtmState = null;
             r.unsoldCount = await UnsoldPlayer.distinct("name", { roomId, recalled: { $ne: true } }).then(names => names.filter(Boolean).length);
             const nextP = formatActivePlayer(getActivePlayer(r));
-            await maybeStartPressConference(roomId, { playerId: p._id, nextPlayer: nextP, isSold: false }).catch(error => console.error("Could not start Top 3 Franchise Spotlight after automatic unsold:", error.message));
-
-            // Mark this player as transitioned before broadcasting. The client may
-            // echo the playerSold event back to the server; the socket handler must
-            // ignore that echo instead of scheduling a second next-round timer.
-            if (!transitionedPlayers[roomId]) transitionedPlayers[roomId] = new Set();
-            transitionedPlayers[roomId].add(String(p._id));
-
-            io.to(roomId).emit("auctionAdvanced", {
+            await publishAuctionAdvance(roomId, {
+              playerId: p._id || p.id,
               nextPlayer: nextP,
-              roomId,
-              playerId: p._id,
               isSold: false,
               soldCount: r.soldCount,
               unsoldCount: r.unsoldCount
             });
-            setTimeout(async () => {
-              if (roomStates[roomId] && roomStates[roomId].auctionStarted && !roomStates[roomId].isPaused) {
-                await startPlayerAuctionRound(roomId);
-              }
-            }, 3000);
           } catch (e) {
             console.error(`[handleAuctionTimerExpiry] Server fallback unsold error:`, e.message);
+            const activeNow = getActivePlayer(r);
+            const stillSamePlayer = String(activeNow?._id || activeNow?.id || "") === expiredPlayerId;
+            if (stillSamePlayer) {
+              await AuctionState.updateOne(
+                { roomId, activePlayerId: expiredPlayerId, timerStatus: "RESOLVING" },
+                { $set: { timerStatus: "EXPIRING" } }
+              ).catch(restoreError => console.error("Could not restore expired unsold state:", restoreError.message));
+              r.timerStatus = "EXPIRING";
+            }
+            io.to(roomId).emit("auctionAdjudicationError", {
+              roomId,
+              playerId: expiredPlayerId,
+              message: "Automatic unsold processing failed. The host can use Pass or Force Unsold Recovery."
+            });
           }
         }
       }
@@ -267,38 +363,66 @@ async function handleAuctionTimerExpiry(roomId) {
       return;
     }
 
-    const eligibility = await checkRTMEligibility(roomId, player, room.leadingTeam, room.currentBid);
+    let eligibility = null;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      eligibility = await checkRTMEligibility(roomId, player, room.leadingTeam, room.currentBid);
+      if (!eligibility?.retryable) break;
+      if (attempt < 2) await new Promise(resolve => setTimeout(resolve, 300));
+    }
     if (eligibility && eligibility.eligible) {
       console.log(`[RTM] Intercepted sale of ${player.name} in room ${roomId}. RTM opportunity triggered for ${eligibility.rtmTeam}.`);
-      startRTMOpportunity(roomId, eligibility, player);
+      try {
+        await startRTMOpportunity(roomId, eligibility, player);
+      } catch (error) {
+        if (room.timerStatus === "RESOLVING") return;
+        console.error(`[RTM] Could not persist RTM opportunity for ${player.name}:`, error.message);
+        io.to(roomId).emit("rtmEligibilityCheckFailed", {
+          roomId, playerId: expiringPlayerId,
+          message: "RTM eligibility was confirmed, but the opportunity could not be saved. The player has not been sold. Ask the host to retry RTM."
+        });
+      }
+      return;
+    } else if (eligibility?.retryable) {
+      io.to(roomId).emit("rtmEligibilityCheckFailed", {
+        roomId, playerId: expiringPlayerId,
+        message: "RTM eligibility could not be verified. The player has not been sold. Retry the RTM check."
+      });
       return;
     } else if (eligibility && eligibility.reason) {
       console.log(`[RTM] Player ${player.name} not eligible for RTM in room ${roomId}: ${eligibility.reason}`);
     }
   } catch (err) {
     console.error(`[RTM] Error evaluating RTM eligibility in room ${roomId}:`, err);
+    io.to(roomId).emit("rtmEligibilityCheckFailed", {
+      roomId, playerId: expiringPlayerId,
+      message: "RTM eligibility could not be verified. The player has not been sold. Retry the RTM check."
+    });
+    return;
   }
 
   // Not eligible for RTM, normal sale proceed
   io.to(roomId).emit("timerExpired", { roomId });
 }
 
-function startRTMOpportunity(roomId, eligibility, player) {
-  stopServerTimer(roomId);
-  stopRTMTimer(roomId);
-  cancelAIBotDecisions(roomId);
-
+async function startRTMOpportunity(roomId, eligibility, player) {
   const room = roomStates[roomId];
-  if (!room) return;
+  if (!room) throw new Error("Room is not loaded.");
 
+  const playerId = String(player._id || player.id || "");
   const rtmState = {
-    // Timer callbacks and client decisions must refer to this opportunity.
     sessionId: require("node:crypto").randomUUID(),
     active: true,
-    phase: "RTM_PENDING", // RTM_PENDING -> RTM_COUNTER_BID_PENDING -> RTM_FINAL_DECISION_PENDING -> RTM_RESOLVING
+    phase: "RTM_PENDING",
     resolving: false,
     player: {
       _id: player._id || player.id,
+      id: player.id,
+      catalogId: player.catalogId,
+      auctionNumber: player.auctionNumber,
+      serialNumber: player.serialNumber,
+      edition: room.edition || player.edition,
+      dateOfBirth: player.dateOfBirth,
+      cappedStatus: player.cappedStatus,
       name: player.name || player.playerName,
       role: player.role,
       country: player.country,
@@ -318,10 +442,60 @@ function startRTMOpportunity(roomId, eligibility, player) {
     startedAt: Date.now()
   };
 
+  // Atomically win the expiry adjudication. A sale/pass transition and an RTM
+  // activation can never both claim the same player.
+  const claimed = await AuctionState.findOneAndUpdate({
+    roomId,
+    activePlayerId: playerId,
+    currentBid: Number(room.currentBid),
+    leadingTeam: String(room.leadingTeam || "None"),
+    timerStatus: { $in: ["ACTIVE", "EXPIRING"] },
+    isPaused: { $ne: true },
+    rtmState: null
+  }, {
+    $set: {
+      rtmState,
+      isPaused: true,
+      deadlineAt: null,
+      timeLeft: 0,
+      timerStatus: "RTM"
+    }
+  }, { new: true });
+
+  if (!claimed) {
+    const latest = await AuctionState.findOne({ roomId }).select("activePlayerId timerStatus rtmState").lean();
+    if (latest?.rtmState?.active) {
+      room.rtmState = latest.rtmState;
+      room.isPaused = true;
+      room.timerStatus = "RTM";
+      if (!activeRtmIntervals[roomId]) runRTMTimer(roomId, latest.rtmState.sessionId);
+      io.to(roomId).emit("rtmOpportunity", {
+        active: true,
+        roomId,
+        sessionId: latest.rtmState.sessionId,
+        phase: latest.rtmState.phase,
+        player: latest.rtmState.player,
+        rtmTeam: latest.rtmState.rtmTeam,
+        highestBidder: latest.rtmState.highestBidder,
+        highestBid: latest.rtmState.currentBid,
+        originalHighestBid: latest.rtmState.originalHighestBid,
+        counterBid: latest.rtmState.counterBid,
+        timeLeft: latest.rtmState.timeLeft,
+        rtmCardsRemaining: latest.rtmState.rtmCardsRemaining
+      });
+      return { alreadyActive: true, sessionId: latest.rtmState.sessionId };
+    }
+    throw new Error(`RTM could not claim player ${playerId}; another auction action may already be resolving.`);
+  }
+
+  stopServerTimer(roomId);
+  stopRTMTimer(roomId);
+  cancelAIBotDecisions(roomId);
   room.rtmState = rtmState;
   room.isPaused = true;
-
-  AuctionState.updateOne({ roomId }, { $set: { rtmState, isPaused: true } }).catch(err => console.error(err));
+  room.deadlineAt = null;
+  room.timeLeft = 0;
+  room.timerStatus = "RTM";
 
   io.to(roomId).emit("rtmOpportunity", {
     active: true,
@@ -338,6 +512,7 @@ function startRTMOpportunity(roomId, eligibility, player) {
   });
 
   runRTMTimer(roomId, rtmState.sessionId);
+  return { success: true, sessionId: rtmState.sessionId };
 }
 
 function runRTMTimer(roomId, expectedSessionId = null) {
@@ -356,6 +531,9 @@ function runRTMTimer(roomId, expectedSessionId = null) {
     }
     if (liveState.timeLeft > 1) {
       liveState.timeLeft--;
+      AuctionState.updateOne({ roomId, "rtmState.sessionId": sessionId }, {
+        $set: { "rtmState.timeLeft": liveState.timeLeft }
+      }).catch(error => console.error("[RTM] Could not persist timer tick:", error.message));
       io.to(roomId).emit("rtmTimerTick", { roomId, sessionId, phase: liveState.phase, timeLeft: liveState.timeLeft });
       return;
     }
@@ -398,12 +576,19 @@ async function handleRTMInitialDecision(roomId, decision, teamName = "", isHost 
   room.rtmState.phase = "RTM_COUNTER_BID_PENDING";
   room.rtmState.timeLeft = RTM_TIMER_SECONDS;
 
-  await AuctionState.updateOne({ roomId }, {
-    $set: {
-      "rtmState.phase": "RTM_COUNTER_BID_PENDING",
-      "rtmState.timeLeft": RTM_TIMER_SECONDS
-    }
-  }).catch(() => {});
+  try {
+    await AuctionState.updateOne({ roomId }, {
+      $set: {
+        "rtmState.phase": "RTM_COUNTER_BID_PENDING",
+        "rtmState.timeLeft": RTM_TIMER_SECONDS
+      }
+    });
+  } catch (error) {
+    room.rtmState.phase = "RTM_PENDING";
+    room.rtmState.timeLeft = RTM_TIMER_SECONDS;
+    runRTMTimer(roomId, sessionId);
+    return { success: false, message: "Could not save the RTM decision. Please retry." };
+  }
 
  io.to(roomId).emit("rtmPhaseChange", {
   roomId,
@@ -458,16 +643,24 @@ async function handleRTMCounterBidSubmission(roomId, counterBidAmount, noIncreas
   room.rtmState.phase = "RTM_FINAL_DECISION_PENDING";
   room.rtmState.timeLeft = RTM_TIMER_SECONDS;
 
-  await AuctionState.updateOne({ roomId }, {
-    $set: {
-      "rtmState.phase": "RTM_FINAL_DECISION_PENDING",
-      "rtmState.currentBid": room.rtmState.currentBid,
-      "rtmState.counterBid": room.rtmState.counterBid,
-      "rtmState.timeLeft": RTM_TIMER_SECONDS
-    }
-  }).catch(() => {});
+  try {
+    await AuctionState.updateOne({ roomId }, {
+      $set: {
+        "rtmState.phase": "RTM_FINAL_DECISION_PENDING",
+        "rtmState.currentBid": room.rtmState.currentBid,
+        "rtmState.counterBid": room.rtmState.counterBid,
+        "rtmState.timeLeft": RTM_TIMER_SECONDS
+      }
+    });
+  } catch (error) {
+    room.rtmState.phase = "RTM_COUNTER_BID_PENDING";
+    room.rtmState.currentBid = room.rtmState.originalHighestBid;
+    room.rtmState.counterBid = null;
+    room.rtmState.timeLeft = RTM_TIMER_SECONDS;
+    runRTMTimer(roomId, sessionId);
+    return { success: false, message: "Could not save the counter-bid decision. Please retry." };
+  }
 
-  
   io.to(roomId).emit("rtmPhaseChange", {
   roomId,
   sessionId,
@@ -498,6 +691,7 @@ async function resolveRTMDecision(roomId, decision, triggerReason = "MANUAL", ma
   if (!room || !room.rtmState || !room.rtmState.active || (expectedSessionId && room.rtmState.sessionId !== expectedSessionId)) {
     return { success: false, message: "No active RTM opportunity in this room." };
   }
+  let resolvingPlayer = null;
   const sessionId = room.rtmState.sessionId;
   stopRTMTimer(roomId, sessionId);
 
@@ -507,6 +701,7 @@ async function resolveRTMDecision(roomId, decision, triggerReason = "MANUAL", ma
   room.rtmState.resolving = true;
 
   const { player, rtmTeam, highestBidder, currentBid, originalHighestBid } = room.rtmState;
+  resolvingPlayer = player;
   decision = String(decision || "").trim().toUpperCase();
   if (!["MATCH", "DECLINE"].includes(decision)) {
     room.rtmState.resolving = false;
@@ -527,13 +722,26 @@ async function resolveRTMDecision(roomId, decision, triggerReason = "MANUAL", ma
       result = await executeRTMDecline(roomId, player, rtmTeam, highestBidder, finalSaleAmount, consumeRtmCard);
     }
 
-    // Reset room RTM and auction bidding states
+    // Mark the sale as committed but keep the queue transition recoverable.
+    // If the process stops between the sale transaction and player advancement,
+    // joinRoom can detect RESOLVING and finish the transition exactly once.
+    room.timerStatus = "RESOLVING";
+    room.isPaused = true;
+    await AuctionState.updateOne({ roomId }, {
+      $set: {
+        timerStatus: "RESOLVING",
+        isPaused: true,
+        "rtmState.resolving": true
+      }
+    });
+
     room.rtmState = null;
     room.isPaused = false;
     room.currentBid = 0;
     room.leadingTeam = "None";
     room.timerLimit = normalizeTimerLimit(room.nextTimerLimit, AUCTION_TIMER_SECONDS);
     room.timeLeft = room.timerLimit;
+    room.deadlineAt = null;
 
     await AuctionState.updateOne({ roomId }, {
       $set: {
@@ -543,12 +751,20 @@ async function resolveRTMDecision(roomId, decision, triggerReason = "MANUAL", ma
         timeLeft: room.timeLeft,
         currentBid: 0,
         leadingTeam: "None",
-        deadlineAt: null
+        deadlineAt: null,
+        timerStatus: "RESOLVING"
       }
     });
 
     await advancePlayer(roomId);
     const nextPlayer = getActivePlayer(room);
+    await AuctionState.updateOne({ roomId }, {
+      $set: {
+        activePlayerId: nextPlayer ? String(nextPlayer._id || nextPlayer.id || "") : null,
+        timerStatus: "RESOLVED"
+      }
+    });
+    room.timerStatus = "RESOLVED";
 
     const [soldCount, unsoldCount] = await Promise.all([
       SoldPlayer.countDocuments({ roomId }),
@@ -602,6 +818,11 @@ async function resolveRTMDecision(roomId, decision, triggerReason = "MANUAL", ma
       }
     });
 
+    // Mark the RTM player as transitioned so no delayed expiry/fallback path
+    // can advance this same player a second time.
+    if (!transitionedPlayers[roomId]) transitionedPlayers[roomId] = new Set();
+    transitionedPlayers[roomId].add(String(player._id || player.id || ""));
+
     // Broadcast auctionAdvanced so all clients update counts and display next player
     io.to(roomId).emit("auctionAdvanced", {
       nextPlayer,
@@ -630,12 +851,10 @@ async function resolveRTMDecision(roomId, decision, triggerReason = "MANUAL", ma
       }
     }
 
-    // Sold celebration delay, then start next player round with immediate 6s countdown
-    if (!pressConferenceStarted) setTimeout(async () => {
-      if (roomStates[roomId] && roomStates[roomId].auctionStarted && !roomStates[roomId].isPaused) {
-        await startPlayerAuctionRound(roomId);
-      }
-    }, 4500);
+    // Start only if the same next player is still active after the celebration.
+    if (!pressConferenceStarted && nextPlayer) {
+      schedulePlayerRoundStart(roomId, String(nextPlayer._id || nextPlayer.id || ""), 4500);
+    }
 
     return {
       success: true,
@@ -644,7 +863,60 @@ async function resolveRTMDecision(roomId, decision, triggerReason = "MANUAL", ma
       nextPlayer
     };
   } catch (error) {
-    if (room.rtmState) room.rtmState.resolving = false;
+    const committedSale = await SoldPlayer.findOne(
+      auctionRecordFilter({ roomId, player: resolvingPlayer, nameField: "playerName" })
+    ).lean().catch(() => null);
+
+    if (committedSale) {
+      room.rtmState = null;
+      room.isPaused = false;
+      const activeNow = getActivePlayer(room);
+      const activeNowId = String(activeNow?._id || activeNow?.id || "");
+      const resolvingPlayerId = String(resolvingPlayer?._id || resolvingPlayer?.id || "");
+      if (activeNow && activeNowId !== resolvingPlayerId) {
+        room.currentBid = 0;
+        room.leadingTeam = "None";
+        room.timerStatus = "RESOLVING";
+        room.soldCount = await SoldPlayer.countDocuments({ roomId });
+        room.unsoldCount = await UnsoldPlayer.countDocuments({ roomId, recalled: { $ne: true } });
+        const nextPlayer = formatActivePlayer(activeNow) || null;
+        await AuctionState.updateOne({ roomId }, {
+          $set: { rtmState: null, isPaused: false, timerStatus: "RESOLVING" }
+        }).catch(() => {});
+        await publishAuctionAdvance(roomId, {
+          playerId: resolvingPlayerId,
+          nextPlayer,
+          isSold: true,
+          winningTeam: committedSale.teamName,
+          soldCount: room.soldCount,
+          unsoldCount: room.unsoldCount
+        });
+        return { success: true, recovered: true, message: "Committed RTM sale transition recovered." };
+      }
+
+      room.timerStatus = "RESOLVING";
+      await AuctionState.updateOne({ roomId }, {
+        $set: { rtmState: null, isPaused: false, timerStatus: "RESOLVING" }
+      }).catch(persistError => console.error("[RTM] Could not persist committed-sale recovery state:", persistError.message));
+      const recovered = await recoverAuctionResolution(roomId).catch(recoveryError => {
+        console.error("[RTM] Could not recover committed RTM sale:", recoveryError.message);
+        return false;
+      });
+      if (recovered) return { success: true, recovered: true, message: "Committed RTM sale recovered." };
+    } else if (room.rtmState && room.rtmState.sessionId === sessionId) {
+      room.rtmState.resolving = false;
+      room.rtmState.timeLeft = RTM_TIMER_SECONDS;
+      room.timerStatus = "RTM";
+      await AuctionState.updateOne({ roomId }, {
+        $set: {
+          "rtmState.resolving": false,
+          "rtmState.timeLeft": RTM_TIMER_SECONDS,
+          timerStatus: "RTM",
+          isPaused: true
+        }
+      }).catch(persistError => console.error("[RTM] Could not restore failed decision state:", persistError.message));
+      runRTMTimer(roomId, sessionId);
+    }
     console.error(`[RTM] Error executing RTM resolution for room ${roomId}:`, error);
     return { success: false, message: error.message };
   }
@@ -655,6 +927,11 @@ app.set("handleRTMInitialDecision", handleRTMInitialDecision);
 app.set("handleRTMCounterBidSubmission", handleRTMCounterBidSubmission);
 
 async function startPlayerAuctionRound(roomId) {
+  const pendingRoundStart = roundStartTimers.get(roomId);
+  if (pendingRoundStart) {
+    clearTimeout(pendingRoundStart);
+    roundStartTimers.delete(roomId);
+  }
   stopServerTimer(roomId);
   stopRTMTimer(roomId);
   cancelAIBotDecisions(roomId);
@@ -673,6 +950,7 @@ async function startPlayerAuctionRound(roomId) {
   room.isPaused = false;
   room.auctionStarted = true;
   room.rtmState = null;
+  room.timerStatus = "ACTIVE";
   const activePlayer = getActivePlayer(room);
 
   await AuctionState.updateOne({ roomId }, {
@@ -706,7 +984,35 @@ async function startPlayerAuctionRound(roomId) {
   scheduleAIBotDecisions(roomId);
 }
 
+function schedulePlayerRoundStart(roomId, expectedPlayerId, delayMs) {
+  if (!expectedPlayerId) return;
+  const pending = roundStartTimers.get(roomId);
+  if (pending) clearTimeout(pending);
+  const timer = setTimeout(async () => {
+    roundStartTimers.delete(roomId);
+    const live = roomStates[roomId];
+    const active = getActivePlayer(live);
+    const activeId = String(active?._id || active?.id || "");
+    if (
+      !live?.auctionStarted ||
+      live.isPaused ||
+      live.pressConference ||
+      !active ||
+      activeId !== String(expectedPlayerId)
+    ) return;
+    try {
+      await startPlayerAuctionRound(roomId);
+    } catch (error) {
+      console.error(`[Auction] Could not start round for ${roomId}/${expectedPlayerId}:`, error.message);
+    }
+  }, delayMs);
+  roundStartTimers.set(roomId, timer);
+}
+
 app.set("startPlayerAuctionRound", startPlayerAuctionRound);
+app.set("stopServerTimer", stopServerTimer);
+app.set("startServerTimer", startServerTimer);
+app.set("cancelAIBotDecisions", cancelAIBotDecisions);
 
 app.set("pauseUnsoldCompletion", async roomId => {
   const room = roomStates[roomId];
@@ -747,10 +1053,29 @@ function startServerTimer(roomId, emitImmediate = true) {
   stopServerTimer(roomId);
 
   const room = roomStates[roomId];
-  if (!room) return;
-  if (room.isPaused || room.rtmState?.active) return;
+  if (!room || !getActivePlayer(room)) return;
+  if (
+    room.isPaused ||
+    room.rtmState?.active ||
+    room.timerStatus === "RESOLVING" ||
+    room.timerStatus === "RTM" ||
+    (room.timerStatus === "EXPIRING" && !room.deadlineAt)
+  ) return;
   if (!room.deadlineAt || !Number.isFinite(Number(room.deadlineAt))) {
-    room.deadlineAt = Date.now() + Math.max(0, Number(room.timeLeft) || 0) * 1000;
+    const restoredTimeLeft = Number(room.timeLeft) > 0
+      ? Number(room.timeLeft)
+      : normalizeTimerLimit(room.timerLimit, AUCTION_TIMER_SECONDS);
+    room.timeLeft = restoredTimeLeft;
+    room.deadlineAt = Date.now() + restoredTimeLeft * 1000;
+    room.timerStatus = "ACTIVE";
+    AuctionState.updateOne({ roomId }, {
+      $set: {
+        deadlineAt: new Date(room.deadlineAt),
+        timeLeft: restoredTimeLeft,
+        timerStatus: "ACTIVE",
+        activePlayerId: String(getActivePlayer(room)?._id || getActivePlayer(room)?.id || "")
+      }
+    }).catch(error => console.error("Could not persist restored auction timer:", error.message));
   }
 
   if (emitImmediate) {
@@ -1000,6 +1325,7 @@ async function publishAuctionAdvance(roomId, transition) {
   room.expiringDeadlineAt = null;
   room.isPaused = false;
   room.rtmState = null;
+  room.timerStatus = "RESOLVED";
   room.soldCount = Number(transition.soldCount || 0);
   room.unsoldCount = Number(transition.unsoldCount || 0);
 
@@ -1014,6 +1340,9 @@ async function publishAuctionAdvance(roomId, transition) {
       timerStatus: "RESOLVED",
       isPaused: false,
       rtmState: null,
+      activePlayerId: transition.nextPlayer
+        ? String(transition.nextPlayer._id || transition.nextPlayer.id || "")
+        : null,
       soldCount: room.soldCount,
       unsoldCount: room.unsoldCount
     } }, { upsert: true });
@@ -1035,16 +1364,71 @@ async function publishAuctionAdvance(roomId, transition) {
   io.to(roomId).emit("auctionAdvanced", { ...transition, roomId });
   if (transition.nextPlayer && !pressConferenceStarted) {
     const delay = transition.isSold ? 4500 : 3000;
-    setTimeout(async () => {
-      if (roomStates[roomId] && roomStates[roomId].auctionStarted && !roomStates[roomId].isPaused && !roomStates[roomId].pressConference) {
-        await startPlayerAuctionRound(roomId);
-      }
-    }, delay);
+    schedulePlayerRoundStart(
+      roomId,
+      String(transition.nextPlayer._id || transition.nextPlayer.id || ""),
+      delay
+    );
   }
   return true;
 }
 
 app.set("publishAuctionAdvance", publishAuctionAdvance);
+
+async function recoverAuctionResolution(roomId) {
+  const room = roomStates[roomId];
+  const current = getActivePlayer(room);
+  const activePlayerId = String(current?._id || current?.id || "");
+  if (!room || !activePlayerId) return false;
+
+  const state = await AuctionState.findOne({ roomId })
+    .select("activePlayerId timerStatus currentBid leadingTeam")
+    .lean();
+  if (
+    state?.timerStatus !== "RESOLVING" ||
+    String(state.activePlayerId || "") !== activePlayerId
+  ) return false;
+
+  const [sale, unsold] = await Promise.all([
+    SoldPlayer.findOne(auctionRecordFilter({ roomId, player: current, nameField: "playerName" })).lean(),
+    UnsoldPlayer.findOne(auctionRecordFilter({ roomId, player: current })).lean()
+  ]);
+
+  if (sale || unsold) {
+    // The database adjudication committed, but the process stopped before
+    // advancing the player queue. Finish that transition exactly once.
+    await advancePlayer(roomId);
+    room.currentBid = 0;
+    room.leadingTeam = "None";
+    room.rtmState = null;
+    room.deadlineAt = null;
+    room.timeLeft = 0;
+    room.soldCount = await SoldPlayer.countDocuments({ roomId });
+    room.unsoldCount = await UnsoldPlayer.countDocuments({ roomId, recalled: { $ne: true } });
+    const nextPlayer = formatActivePlayer(getActivePlayer(room)) || null;
+    await publishAuctionAdvance(roomId, {
+      playerId: activePlayerId,
+      nextPlayer,
+      isSold: Boolean(sale),
+      winningTeam: sale?.teamName || null,
+      soldCount: room.soldCount,
+      unsoldCount: room.unsoldCount
+    });
+    return true;
+  }
+
+  // No sale/unsold record exists, so the transaction never committed.
+  // Re-enter the normal expiry path rather than leaving the room locked.
+  await AuctionState.updateOne(
+    { roomId, activePlayerId, timerStatus: "RESOLVING" },
+    { $set: { timerStatus: "EXPIRING", deadlineAt: null, timeLeft: 0 } }
+  );
+  room.timerStatus = "EXPIRING";
+  room.deadlineAt = null;
+  room.timeLeft = 0;
+  await handleAuctionTimerExpiry(roomId);
+  return true;
+}
 
 // Recovery is intentionally narrower than normal adjudication: it is for a
 // zero-bid player whose persisted clock is no longer actionable.  The atomic
@@ -1069,54 +1453,57 @@ app.set("forceUnsoldRecovery", async (roomId, playerId) => {
     rtmState: null,
     currentBid: 0,
     leadingTeam: "None",
-    $or: [
-      { timerStatus: { $in: ["EXPIRING", "RESOLVED"] } },
-      { deadlineAt: null },
-      { deadlineAt: { $lte: now } }
-    ]
-  }, { $set: { timerStatus: "RESOLVED", deadlineAt: null, timeLeft: 0 } }, { new: true });
+    timerStatus: { $in: ["EXPIRING", "RESOLVED"] },
+    $or: [{ deadlineAt: null }, { deadlineAt: { $lte: now } }]
+  }, { $set: { timerStatus: "RESOLVING", deadlineAt: null, timeLeft: 0 } }, { new: true });
   if (!claimed) return { success: false, message: "The auction is still active or has already advanced." };
 
   stopServerTimer(roomId);
   stopRTMTimer(roomId);
   cancelAIBotDecisions(roomId);
-  if (!transitionedPlayers[roomId]) transitionedPlayers[roomId] = new Set();
-  if (transitionedPlayers[roomId].has(activePlayerId)) return { success: false, message: "This player was already resolved." };
-  transitionedPlayers[roomId].add(activePlayerId);
+  room.timerStatus = "RESOLVING";
   room.lastUnsoldPlayerId = activePlayerId;
   room.deadlineAt = null;
   room.timeLeft = 0;
 
+  const unsoldFilter = auctionRecordFilter({ roomId, player: current });
   if (!room.acceleratedMode) {
     await UnsoldPlayer.findOneAndUpdate(
-      { roomId, name: current.name },
-      { $set: { roomId, name: current.name, role: current.role, country: current.country, basePrice: current.basePrice, setName: current.setName, recalled: false } },
-      { upsert: true }
+      unsoldFilter,
+      { $set: {
+        roomId,
+        name: current.name,
+        role: current.role,
+        country: current.country,
+        basePrice: current.basePrice,
+        setName: current.setName,
+        ...(current.setNumber != null ? { setNumber: current.setNumber } : {}),
+        ...(room.edition ? { edition: room.edition } : {}),
+        ...(room.edition === "2026-mini" ? { catalogSnapshot: current } : {}),
+        ...(catalogIdFor(current) != null ? { catalogId: catalogIdFor(current) } : {}),
+        recalled: false
+      } },
+      { upsert: true, new: true, setDefaultsOnInsert: true }
     );
+  } else {
+    await UnsoldPlayer.updateOne(unsoldFilter, { $set: { recalled: true } });
   }
+
   await advancePlayer(roomId);
   room.currentBid = 0;
   room.leadingTeam = "None";
+  room.rtmState = null;
   room.unsoldCount = await UnsoldPlayer.countDocuments({ roomId, recalled: { $ne: true } });
+  room.soldCount = await SoldPlayer.countDocuments({ roomId });
   const nextPlayer = formatActivePlayer(getActivePlayer(room)) || null;
-  const pressConferenceStarted = await maybeStartPressConference(roomId, { playerId: activePlayerId, nextPlayer, isSold: false }).catch(error => {
-    console.error("Could not start Top 3 Franchise Spotlight after forced unsold:", error.message);
-    return false;
-  });
-  await AuctionState.updateOne({ roomId }, { $set: {
-    currentIndex: room.currentIndex,
-    unsoldCurrentIndex: room.unsoldCurrentIndex,
-    currentBid: 0,
-    leadingTeam: "None",
-    rtmState: null,
-    activePlayerId: nextPlayer ? String(nextPlayer._id || nextPlayer.id || "") : null,
+  await publishAuctionAdvance(roomId, {
+    playerId: activePlayerId,
+    nextPlayer,
+    isSold: false,
+    forced: true,
+    soldCount: room.soldCount,
     unsoldCount: room.unsoldCount
-  } });
-  io.to(roomId).emit("auctionAdvanced", { roomId, playerId: activePlayerId, isSold: false, forced: true, nextPlayer, soldCount: room.soldCount, unsoldCount: room.unsoldCount });
-  if (nextPlayer && !pressConferenceStarted) setTimeout(() => {
-    const live = roomStates[roomId];
-    if (live?.auctionStarted && !live.isPaused && !live.rtmState?.active) startPlayerAuctionRound(roomId).catch(error => console.error("Could not start recovery round:", error.message));
-  }, 3000);
+  });
   return { success: true, nextPlayer, unsoldCount: room.unsoldCount };
 });
 
@@ -1259,23 +1646,11 @@ io.on("connection", (socket) => {
       };
     }
 
-    if (isHost) {
-      roomStates[roomId].hostOnline = true;
-    }
-
-    if (!Array.isArray(roomStates[roomId].connectedManagers)) {
-      roomStates[roomId].connectedManagers = [];
-    }
-
-    if (teamName && teamName !== "None" && !roomStates[roomId].connectedManagers.includes(teamName)) {
-      roomStates[roomId].connectedManagers.push(teamName);
-    }
-
-    io.to(roomId).emit("activeManagersUpdate", {
-      count: roomStates[roomId].connectedManagers.length,
-      connectedList: roomStates[roomId].connectedManagers,
-      hostOnline: roomStates[roomId].hostOnline 
-    });
+    // Track individual sockets so one manager disconnecting cannot mark a
+    // franchise offline while another manager from that franchise remains.
+    socket.join(`${roomId}:TEAM:${teamName}`);
+    roomConnections.join(roomId, teamName, membership.userType, socket.id);
+    publishRoomConnections(roomId);
 
     // Navigating to Trades, Team HQ, or Playing XI reconnects the same room
     // session.  Never rehydrate a room that is already running: a database
@@ -1308,8 +1683,32 @@ io.on("connection", (socket) => {
         if (auctionState.pressConference) roomStates[roomId].pressConference = auctionState.pressConference;
         const activePlayer = getActivePlayer(roomStates[roomId]);
         const activePlayerId = activePlayer ? String(activePlayer._id || activePlayer.id || "") : null;
-        if (!auctionState.activePlayerId && activePlayerId) {
-          await AuctionState.updateOne({ roomId, $or: [{ activePlayerId: null }, { activePlayerId: { $exists: false } }] }, { $set: { activePlayerId } });
+        roomStates[roomId].timerStatus = auctionState.timerStatus || "RESOLVED";
+        const storedActivePlayerId = String(auctionState.activePlayerId || "");
+        if (activePlayerId && storedActivePlayerId !== activePlayerId) {
+          const recoveringIncompleteTransition = Boolean(
+            storedActivePlayerId &&
+            !roomStates[roomId].rtmState?.active &&
+            !roomStates[roomId].pressConference
+          );
+          if (recoveringIncompleteTransition) {
+            const resetLimit = normalizeTimerLimit(auctionState.nextTimerLimit, normalizeTimerLimit(auctionState.timerLimit, AUCTION_TIMER_SECONDS));
+            roomStates[roomId].currentBid = 0;
+            roomStates[roomId].leadingTeam = "None";
+            roomStates[roomId].deadlineAt = null;
+            roomStates[roomId].timeLeft = resetLimit;
+            roomStates[roomId].timerStatus = "RESOLVED";
+            await AuctionState.updateOne({ roomId }, { $set: {
+              activePlayerId,
+              currentBid: 0,
+              leadingTeam: "None",
+              deadlineAt: null,
+              timeLeft: resetLimit,
+              timerStatus: "RESOLVED"
+            } });
+          } else {
+            await AuctionState.updateOne({ roomId }, { $set: { activePlayerId } });
+          }
         }
       }
       } catch (e) {
@@ -1373,30 +1772,76 @@ io.on("connection", (socket) => {
     }
 
     if (roomStates[roomId]?.rtmState?.active) {
-      socket.emit("rtmOpportunity", {
-        roomId,
-        active: true,
-        phase: roomStates[roomId].rtmState.phase,
-        player: roomStates[roomId].rtmState.player,
-        rtmTeam: roomStates[roomId].rtmState.rtmTeam,
-        highestBidder: roomStates[roomId].rtmState.highestBidder,
-        highestBid: roomStates[roomId].rtmState.currentBid,
-        originalHighestBid: roomStates[roomId].rtmState.originalHighestBid,
-        counterBid: roomStates[roomId].rtmState.counterBid,
-        counterBidAmount: roomStates[roomId].rtmState.currentBid,
-        timeLeft: roomStates[roomId].rtmState.timeLeft,
-        rtmCardsRemaining: roomStates[roomId].rtmState.rtmCardsRemaining
-      });
+      const activeRtmState = roomStates[roomId].rtmState;
+      const committedRtmSale = await SoldPlayer.findOne(
+        auctionRecordFilter({ roomId, player: activeRtmState.player, nameField: "playerName" })
+      ).lean();
+
+      if (committedRtmSale) {
+        // The RTM transaction committed before a process restart, but its
+        // queue transition did not. Do not show the same RTM modal again.
+        roomStates[roomId].rtmState = null;
+        roomStates[roomId].isPaused = false;
+        roomStates[roomId].timerStatus = "RESOLVING";
+        await AuctionState.updateOne({ roomId }, {
+          $set: { rtmState: null, isPaused: false, timerStatus: "RESOLVING" }
+        });
+        await recoverAuctionResolution(roomId);
+      } else {
+        if (activeRtmState.resolving) {
+          // The process stopped before the sale transaction committed.
+          // Re-open the same decision instead of leaving resolving=true forever.
+          activeRtmState.resolving = false;
+          activeRtmState.timeLeft = RTM_TIMER_SECONDS;
+          roomStates[roomId].timerStatus = "RTM";
+          roomStates[roomId].isPaused = true;
+          await AuctionState.updateOne({ roomId }, {
+            $set: {
+              "rtmState.resolving": false,
+              "rtmState.timeLeft": RTM_TIMER_SECONDS,
+              timerStatus: "RTM",
+              isPaused: true
+            }
+          });
+        }
+        if (!activeRtmIntervals[roomId]) {
+          runRTMTimer(roomId, activeRtmState.sessionId);
+        }
+        socket.emit("rtmOpportunity", {
+          roomId,
+          active: true,
+          sessionId: activeRtmState.sessionId,
+          phase: activeRtmState.phase,
+          player: activeRtmState.player,
+          rtmTeam: activeRtmState.rtmTeam,
+          highestBidder: activeRtmState.highestBidder,
+          highestBid: activeRtmState.currentBid,
+          originalHighestBid: activeRtmState.originalHighestBid,
+          counterBid: activeRtmState.counterBid,
+          counterBidAmount: activeRtmState.currentBid,
+          timeLeft: activeRtmState.timeLeft,
+          rtmCardsRemaining: activeRtmState.rtmCardsRemaining
+        });
+      }
     }
-    
+
     if (
       roomStates[roomId].players.length > 0 &&
+      getActivePlayer(roomStates[roomId]) &&
       roomStates[roomId].auctionStarted &&
       !roomStates[roomId].isPaused &&
       (!roomStates[roomId].rtmState || !roomStates[roomId].rtmState.active) &&
       !activeIntervals[roomId]
     ) {
-      startServerTimer(roomId, true);
+      if (roomStates[roomId].timerStatus === "RESOLVING") {
+        await recoverAuctionResolution(roomId).catch(error => {
+          console.error(`[joinRoom] Could not recover pending auction resolution for ${roomId}:`, error.message);
+        });
+      } else if (roomStates[roomId].timerStatus === "EXPIRING" && !roomStates[roomId].deadlineAt) {
+        handleAuctionTimerExpiry(roomId);
+      } else {
+        startServerTimer(roomId, true);
+      }
     }
   });
 
@@ -1416,6 +1861,11 @@ io.on("connection", (socket) => {
     if (room.rtmState && room.rtmState.active) {
       const res = { success: true, message: "RTM already active." };
       if (typeof callback === "function") callback(res);
+      return;
+    }
+    if (room.timerStatus === "RESOLVING") {
+      const err = { success: false, message: "This player is already being sold or passed. RTM can no longer be activated." };
+      if (typeof callback === "function") callback(err);
       return;
     }
     if (!canActivateRtm(room.timeLeft, room.deadlineAt, Date.now())) {
@@ -1448,14 +1898,18 @@ io.on("connection", (socket) => {
     }
     console.log(`[RTM] User triggered RTM for ${eligibility.rtmTeam} on ${player.name} in room ${roomId}.`);
     stopServerTimer(roomId);
-    startRTMOpportunity(roomId, eligibility, player);
-    if (typeof callback === "function") callback({ success: true, eligibility });
+    try {
+      await startRTMOpportunity(roomId, eligibility, player);
+      if (typeof callback === "function") callback({ success: true, eligibility });
+    } catch (error) {
+      if (typeof callback === "function") callback({ success: false, message: "Could not save the RTM opportunity. Please retry." });
+    }
   });
 
   socket.on("submitRTMDecision", async (data, callback) => {
-    const { roomId, decision, teamName, managerName } = data || {};
+    const { roomId, decision, teamName, managerName, sessionId } = data || {};
     const room = roomStates[roomId];
-    if (!room || !room.rtmState || !room.rtmState.active) {
+    if (!room || !room.rtmState || !room.rtmState.active || (sessionId && room.rtmState.sessionId !== sessionId)) {
       const errRes = { success: false, message: "No active RTM opportunity in this room." };
       if (typeof callback === "function") callback(errRes);
       return;
@@ -1478,14 +1932,14 @@ io.on("connection", (socket) => {
       if (typeof callback === "function") callback(errRes);
       return;
     }
-    const outcome = await handleRTMInitialDecision(roomId, decision, managerName || socket.teamName);
+    const outcome = await handleRTMInitialDecision(roomId, decision, managerName || socket.teamName, false, sessionId);
     if (typeof callback === "function") callback(outcome);
   });
 
   socket.on("submitRTMCounterBid", async (data, callback) => {
-    const { roomId, counterBidAmount, noIncrease, teamName, managerName } = data || {};
+    const { roomId, counterBidAmount, noIncrease, teamName, managerName, sessionId } = data || {};
     const room = roomStates[roomId];
-    if (!room || !room.rtmState || !room.rtmState.active || room.rtmState.phase !== "RTM_COUNTER_BID_PENDING") {
+    if (!room || !room.rtmState || !room.rtmState.active || room.rtmState.phase !== "RTM_COUNTER_BID_PENDING" || (sessionId && room.rtmState.sessionId !== sessionId)) {
       const errRes = { success: false, message: "No active counter-bid window in this room." };
       if (typeof callback === "function") callback(errRes);
       return;
@@ -1508,7 +1962,9 @@ io.on("connection", (socket) => {
         roomId,
         counterBidAmount,
         noIncrease === true,
-        socket.teamName
+        socket.teamName,
+        false,
+        sessionId
       );
       if (typeof callback === "function") callback(outcome);
     } catch (error) {
@@ -1520,9 +1976,9 @@ io.on("connection", (socket) => {
   });
 
   socket.on("submitRTMFinalDecision", async (data, callback) => {
-    const { roomId, decision, teamName, managerName } = data || {};
+    const { roomId, decision, teamName, managerName, sessionId } = data || {};
     const room = roomStates[roomId];
-    if (!room || !room.rtmState || !room.rtmState.active || room.rtmState.phase !== "RTM_FINAL_DECISION_PENDING") {
+    if (!room || !room.rtmState || !room.rtmState.active || room.rtmState.phase !== "RTM_FINAL_DECISION_PENDING" || (sessionId && room.rtmState.sessionId !== sessionId)) {
       const errRes = { success: false, message: "No active final RTM decision in this room." };
       if (typeof callback === "function") callback(errRes);
       return;
@@ -1545,7 +2001,7 @@ io.on("connection", (socket) => {
       return;
     }
 
-    const outcome = await resolveRTMDecision(roomId, String(decision).trim().toUpperCase(), "MANUAL", managerName || socket.teamName);
+    const outcome = await resolveRTMDecision(roomId, String(decision).trim().toUpperCase(), "MANUAL", managerName || socket.teamName, sessionId);
     if (typeof callback === "function") callback(outcome);
   });
 
@@ -1861,47 +2317,9 @@ io.on("connection", (socket) => {
     io.to(roomId).emit("showBanner", safeBannerData);
   });
 
-  socket.on("playerSold", (data) => {
-    const { roomId, isSold, playerId } = data;
-    if (!socket.isHost || socket.roomId !== String(roomId || "").trim().toUpperCase()) return;
-    if (roomId && roomStates[roomId]) {
-      if (!transitionedPlayers[roomId]) transitionedPlayers[roomId] = new Set();
-      if (playerId && transitionedPlayers[roomId].has(String(playerId))) return;
-      if (playerId) transitionedPlayers[roomId].add(String(playerId));
-      stopServerTimer(roomId);
-      stopRTMTimer(roomId);
-      roomStates[roomId].currentBid = 0;
-      roomStates[roomId].leadingTeam = "None";
-      roomStates[roomId].timerLimit = normalizeTimerLimit(roomStates[roomId].nextTimerLimit, AUCTION_TIMER_SECONDS);
-      roomStates[roomId].timeLeft = roomStates[roomId].timerLimit;
-      roomStates[roomId].deadlineAt = null;
-      roomStates[roomId].rtmState = null;
-
-      // Counts are derived from persisted adjudication records, not incremented
-      // from this socket event (which may be retried or emitted more than once).
-      Promise.all([
-        SoldPlayer.countDocuments({ roomId }),
-        UnsoldPlayer.distinct("name", { roomId, recalled: { $ne: true } }).then(names => names.filter(Boolean).length)
-      ]).then(([soldCount, unsoldCount]) => {
-        const room = roomStates[roomId];
-        if (!room) return;
-        room.soldCount = soldCount;
-        room.unsoldCount = unsoldCount;
-        AuctionState.updateOne({ roomId }, { $set: { soldCount, unsoldCount, timerLimit: room.timerLimit, timeLeft: room.timeLeft, currentBid: 0, leadingTeam: "None", deadlineAt: null, rtmState: null } }, { upsert: true }).catch(() => {});
-        io.to(roomId).emit("auctionAdvanced", { ...data, soldCount, unsoldCount });
-      }).catch(err => console.error("Could not publish auction counts:", err.message));
-
-      // Celebration delay (4.5s for sold anthem, 3s for unsold message), then start next player round
-      const transitionDelay = isSold ? 4500 : 3000;
-
-      setTimeout(async () => {
-        if (roomStates[roomId] && roomStates[roomId].auctionStarted && !roomStates[roomId].isPaused) {
-          await startPlayerAuctionRound(roomId);
-        }
-      }, transitionDelay); 
-    }
-  });
-
+  // Player adjudication is performed only by the authenticated /sold and
+  // /unsold routes. The legacy playerSold socket event bypassed that flow and
+  // could publish a second, stale auction transition.
   socket.on("requestPressConferenceSync", (data = {}) => {
     const roomId = String(data.roomId || "").trim().toUpperCase();
     if (!roomId || socket.roomId !== roomId) return;
@@ -1940,21 +2358,10 @@ io.on("connection", (socket) => {
   });
 
   socket.on("disconnect", (reason) => {
-    const { roomId, teamName, isHost } = socket;
-    if (roomId && roomStates[roomId]) {
-      if (Array.isArray(roomStates[roomId].connectedManagers)) {
-        roomStates[roomId].connectedManagers = roomStates[roomId].connectedManagers.filter(t => t !== teamName);
-      }
-      
-      if (isHost) {
-        roomStates[roomId].hostOnline = false;
-      }
-      
-      io.to(roomId).emit("activeManagersUpdate", {
-        count: roomStates[roomId].connectedManagers.length,
-        connectedList: roomStates[roomId].connectedManagers,
-        hostOnline: roomStates[roomId].hostOnline
-      });
+    const { roomId, teamName } = socket;
+    if (roomId && teamName) {
+      roomConnections.leave(roomId, teamName, socket.id);
+      publishRoomConnections(roomId);
     }
     if (devPerfEnabled) {
       console.info("[PERF][socket-disconnect]", {

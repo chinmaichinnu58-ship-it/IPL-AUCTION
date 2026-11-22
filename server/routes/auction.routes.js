@@ -4,6 +4,7 @@ const auctionController = require("../controllers/auction.controller");
 const { createRoomSessionMiddleware } = require('../services/sessionAuth');
 const requireRoomSession = createRoomSessionMiddleware();
 const requireHostSession = createRoomSessionMiddleware({ hostOnly: true });
+const requireAuctionActor = createRoomSessionMiddleware({ hostOrFallback: true });
 const lifecycle = require("../controllers/auctionLifecycle.controller");
 
 // Standard Auction State Routes (Now requiring Room ID)
@@ -25,8 +26,8 @@ router.post("/start", auctionController.startNewAuction);
 router.post("/claim-team", auctionController.claimTeam);
 
 // Adjudication Routes (Room ID is passed inside req.body for these)
-router.post("/sold", requireHostSession, auctionController.markSold);
-router.post("/unsold", requireHostSession, auctionController.markUnsold);
+router.post("/sold", requireAuctionActor, auctionController.markSold);
+router.post("/unsold", requireAuctionActor, auctionController.markUnsold);
 router.post("/force-unsold", requireHostSession, auctionController.forceUnsoldRecovery);
 
 // Auction Mode Route (Now requiring Room ID)

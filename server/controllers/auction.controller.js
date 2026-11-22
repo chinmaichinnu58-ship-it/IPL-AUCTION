@@ -193,7 +193,7 @@ function formatActivePlayer(player) {
   const normalizedProfile = officialProfile(obj, is2026Catalog ? EDITIONS.IPL_2026_MINI : EDITIONS.IPL_2025_MEGA);
   if (normalizedProfile) Object.assign(obj, normalizedProfile);
   if (!is2026Catalog) {
-    const prev = getPreviousFranchise(obj.name || obj.playerName);
+    const prev = getPreviousFranchise(obj);
     obj.previousFranchise = prev?.previousFranchise || null;
   } else {
     obj.previousFranchise = null;
@@ -641,7 +641,7 @@ exports.getCurrentPlayer = async (req, res) => {
     const currentPlayer = formatActivePlayer(rawPlayer);
     const prevFranchise = room.edition === EDITIONS.IPL_2026_MINI
       ? null
-      : getPreviousFranchise(currentPlayer.name);
+      : getPreviousFranchise(currentPlayer);
 
     return res.json({
       ...currentPlayer,
@@ -1027,6 +1027,7 @@ exports.startNewAuction = async (req, res) => {
 
 
 exports.markSold = async (req, res) => {
+  let claimContext = null;
   try {
     const { teamName, amount, roomId, playerId } = req.body;
 
@@ -1062,7 +1063,7 @@ exports.markSold = async (req, res) => {
       });
     }
     const playerProfile = officialProfile(currentPlayer, room.edition || EDITIONS.IPL_2025_MEGA) || currentPlayer;
-    if (playerId && String(currentPlayer._id) !== String(playerId)) {
+    if (playerId && String(currentPlayer._id || currentPlayer.id || "") !== String(playerId)) {
       return res.status(409).json({ message: "This auction action is stale. The current player has changed." });
     }
 
@@ -1097,12 +1098,44 @@ exports.markSold = async (req, res) => {
       return res.status(409).json({ message: "The server has not finalized this player's timer expiry." });
     }
 
-    const existingSale = await SoldPlayer.findOne(auctionRecordFilter({ roomId, player: currentPlayer, nameField: 'playerName' }));
+    const saleFilter = auctionRecordFilter({ roomId, player: currentPlayer, nameField: "playerName" });
+    const existingSale = await SoldPlayer.findOne(saleFilter);
 
     if (existingSale) {
-      return res.status(409).json({
-        message: "This player has already been sold in this room."
-      });
+      const persistedState = await AuctionState.findOne({ roomId }).lean();
+      const activeId = String(currentPlayer._id || currentPlayer.id || "");
+      const persistedActiveId = String(persistedState?.activePlayerId || "");
+      if (
+        persistedActiveId === activeId &&
+        ["EXPIRING", "RESOLVING"].includes(String(persistedState?.timerStatus || "")) &&
+        String(existingSale.teamName || "").toUpperCase() === String(teamName).trim().toUpperCase() &&
+        Number(existingSale.soldPrice) === bidValue
+      ) {
+        // The sale transaction committed but the queue transition did not.
+        // Reconcile the queue without charging the franchise a second time.
+        await advancePlayer(roomId);
+        room.currentBid = 0;
+        room.leadingTeam = "None";
+        room.rtmState = null;
+        room.soldCount = await SoldPlayer.countDocuments({ roomId });
+        room.unsoldCount = await UnsoldPlayer.countDocuments({ roomId, recalled: { $ne: true } });
+        const recoveredNextPlayer = formatActivePlayer(getActivePlayer(room)) || null;
+        await req.app?.get("publishAuctionAdvance")?.(roomId, {
+          nextPlayer: recoveredNextPlayer,
+          playerId: activeId,
+          isSold: true,
+          winningTeam: teamName,
+          soldCount: room.soldCount,
+          unsoldCount: room.unsoldCount
+        });
+        return res.json({
+          message: "Previously committed sale recovered.",
+          nextPlayer: recoveredNextPlayer,
+          soldCount: room.soldCount,
+          unsoldCount: room.unsoldCount
+        });
+      }
+      return res.status(409).json({ message: "This player has already been sold in this room." });
     }
 
     let team = await Team.findOne({ roomId, teamName });
@@ -1132,6 +1165,36 @@ exports.markSold = async (req, res) => {
     if ((team.squad || []).length >= 25) {
       return res.status(400).json({ message: "Squad is full." });
     }
+
+    const activeId = String(currentPlayer._id || currentPlayer.id || "");
+    const stateBeforeClaim = await AuctionState.findOne({ roomId }).lean();
+    const claimed = await AuctionState.findOneAndUpdate({
+      roomId,
+      currentIndex: Number(room.currentIndex || 0),
+      unsoldCurrentIndex: Number(room.unsoldCurrentIndex || 0),
+      currentBid: bidValue,
+      leadingTeam: String(teamName).trim().toUpperCase(),
+      timerStatus: "EXPIRING",
+      isPaused: { $ne: true },
+      rtmState: null,
+      $or: [
+        { activePlayerId: activeId },
+        { activePlayerId: null },
+        { activePlayerId: { $exists: false } }
+      ]
+    }, {
+      $set: { timerStatus: "RESOLVING", activePlayerId: activeId }
+    }, { new: true });
+    if (!claimed) {
+      return res.status(409).json({ message: "Another auction action is already resolving this sale. Please wait for the room to sync." });
+    }
+    claimContext = {
+      activeId,
+      previousStatus: stateBeforeClaim?.timerStatus || "EXPIRING"
+    };
+    room.timerStatus = "RESOLVING";
+    req.app.get("stopServerTimer")?.(roomId);
+    req.app.get("cancelAIBotDecisions")?.(roomId);
 
     const session = await mongoose.startSession();
     try {
@@ -1203,12 +1266,13 @@ exports.markSold = async (req, res) => {
     const nextPlayer = formatActivePlayer(getActivePlayer(room)) || null;
     await req.app?.get("publishAuctionAdvance")?.(roomId, {
       nextPlayer,
-      playerId: currentPlayer._id,
+      playerId: currentPlayer._id || currentPlayer.id,
       isSold: true,
       winningTeam: teamName,
       soldCount: room.soldCount,
       unsoldCount: room.unsoldCount
     });
+    claimContext = null;
 
     // Publish the anthem only after the sale transaction has committed. The
     // persisted team's canonical name and active player ID make this room-wide
@@ -1251,64 +1315,106 @@ exports.markSold = async (req, res) => {
       unsoldCount: room.unsoldCount
     });
   } catch (error) {
-    if (error.code === 11000) {
-      return res.status(409).json({
-        message: "This player has already been sold in this room."
+    if (claimContext) {
+      await AuctionState.updateOne(
+        { roomId: req.body?.roomId, activePlayerId: claimContext.activeId, timerStatus: "RESOLVING" },
+        { $set: { timerStatus: claimContext.previousStatus || "EXPIRING" } }
+      ).catch(restoreError => console.error("Could not restore sale resolution state:", restoreError.message));
+      const liveRoom = roomStates[req.body?.roomId];
+      if (liveRoom) liveRoom.timerStatus = claimContext.previousStatus || "EXPIRING";
+      req.app?.get("io")?.to(String(req.body?.roomId || "").trim().toUpperCase()).emit("auctionAdjudicationError", {
+        roomId: req.body?.roomId,
+        playerId: claimContext.activeId,
+        message: "The sale could not be completed. The auction state was restored; reconnect or retry after the room syncs."
       });
     }
-
+    if (error.code === 11000) {
+      return res.status(409).json({ message: "This player has already been sold in this room." });
+    }
     return res.status(500).json({ message: error.message });
   }
 };
 
 exports.markUnsold = async (req, res) => {
+  let claimContext = null;
   try {
     const { roomId, playerId } = req.body;
-
-    if (!roomId) {
-      return res.status(400).json({ message: "Room ID is required." });
-    }
+    if (!roomId) return res.status(400).json({ message: "Room ID is required." });
 
     try {
       await loadPlayers(roomId);
     } catch (loadErr) {
-      if (/not found/i.test(loadErr.message)) {
-        return res.status(404).json({ message: loadErr.message });
-      }
+      if (/not found/i.test(loadErr.message)) return res.status(404).json({ message: loadErr.message });
       throw loadErr;
     }
 
     const room = roomStates[roomId];
     const currentPlayer = getActivePlayer(room);
+    if (!currentPlayer) return res.status(400).json({ message: "Auction is already complete." });
 
-    if (!currentPlayer) {
-      return res.status(400).json({
-        message: "Auction is already complete."
-      });
-    }
-    if (playerId && String(currentPlayer._id) !== String(playerId)) {
+    const activeId = String(currentPlayer._id || currentPlayer.id || "");
+    if (playerId && activeId !== String(playerId)) {
       return res.status(409).json({ message: "This auction action is stale. The current player has changed." });
     }
-
-    if (room.rtmState && room.rtmState.active) {
-      return res.status(409).json({ message: "RTM decision is currently pending for this player." });
+    if (room.isPaused || room.rtmState?.active) {
+      return res.status(409).json({ message: "The auction is paused or an RTM decision is pending." });
+    }
+    if (Number(room.currentBid || 0) > 0 || String(room.leadingTeam || "None").toUpperCase() !== "NONE") {
+      return res.status(409).json({ message: "This player has an accepted bid. The host cannot pass a player after bidding has started." });
     }
 
-    const unsoldTimerState = await getAuctionTimerSnapshot(roomId);
-    if (unsoldTimerState?.deadlineAt && new Date(unsoldTimerState.deadlineAt).getTime() > Date.now()) {
-      return res.status(409).json({ message: "The bidding window is still open." });
-    }
-    if (unsoldTimerState?.timerStatus && unsoldTimerState.timerStatus !== 'EXPIRING') {
-      return res.status(409).json({ message: "The server has not finalized this player's timer expiry." });
+    const stateBeforeClaim = await AuctionState.findOne({ roomId });
+    if (!stateBeforeClaim) return res.status(404).json({ message: "Auction state was not found." });
+
+    const isHost = req.roomMembership?.userType === "HOST";
+    if (!isHost && stateBeforeClaim.timerStatus !== "EXPIRING") {
+      return res.status(403).json({ message: "Only the host can manually pass a player. A fallback manager can resolve only an expired player." });
     }
 
+    const allowedStatuses = ["ACTIVE", "EXPIRING", "RESOLVED", null];
+    if (!allowedStatuses.includes(stateBeforeClaim.timerStatus ?? null)) {
+      return res.status(409).json({ message: "Another auction action is already resolving this player." });
+    }
+
+    const activeIdFilter = {
+      $or: [
+        { activePlayerId: activeId },
+        { activePlayerId: null },
+        { activePlayerId: { $exists: false } }
+      ]
+    };
+    const claimed = await AuctionState.findOneAndUpdate({
+      roomId,
+      currentIndex: Number(room.currentIndex || 0),
+      unsoldCurrentIndex: Number(room.unsoldCurrentIndex || 0),
+      currentBid: 0,
+      leadingTeam: "None",
+      isPaused: { $ne: true },
+      rtmState: null,
+      timerStatus: { $in: allowedStatuses },
+      ...activeIdFilter
+    }, {
+      $set: { timerStatus: "RESOLVING", deadlineAt: null, timeLeft: 0, activePlayerId: activeId }
+    }, { new: true });
+
+    if (!claimed) {
+      return res.status(409).json({ message: "The player changed or another auction action was accepted. Please sync and try again." });
+    }
+
+    claimContext = {
+      activeId,
+      previousStatus: stateBeforeClaim.timerStatus || "RESOLVED",
+      previousDeadlineAt: stateBeforeClaim.deadlineAt || null,
+      previousTimeLeft: Number(stateBeforeClaim.timeLeft || 0)
+    };
+    room.timerStatus = "RESOLVING";
+
+    req.app.get("stopServerTimer")?.(roomId);
+    req.app.get("cancelAIBotDecisions")?.(roomId);
+
+    const unsoldFilter = auctionRecordFilter({ roomId, player: currentPlayer });
     if (!room.acceleratedMode) {
-      // Store a player once in the unsold queue during the main round.
-      const existing = await UnsoldPlayer.findOne(auctionRecordFilter({ roomId, player: currentPlayer }));
-
-      if (existing) {
-        return res.status(409).json({ message: "This player has already been marked unsold in this round." });
-      }
+      const existing = await UnsoldPlayer.findOne(unsoldFilter);
       if (!existing) {
         const unsoldPlayer = await UnsoldPlayer.create({
           roomId,
@@ -1320,44 +1426,84 @@ exports.markUnsold = async (req, res) => {
           setNumber: currentPlayer.setNumber,
           ...(room.edition === EDITIONS.IPL_2026_MINI || room.edition === EDITIONS.IPL_2025_MEGA ? {
             edition: room.edition,
-            catalogSnapshot: currentPlayer
+            ...(room.edition === EDITIONS.IPL_2026_MINI ? { catalogSnapshot: currentPlayer } : {})
           } : {}),
-          ...(catalogIdFor(currentPlayer) != null ? { catalogId: catalogIdFor(currentPlayer) } : {})
+          ...(catalogIdFor(currentPlayer) != null ? { catalogId: catalogIdFor(currentPlayer) } : {}),
+          recalled: false
         });
-
-        await AuctionState.updateOne(
-          { roomId },
-          { $addToSet: { unsoldPlayerIds: unsoldPlayer._id } }
-        );
+        await AuctionState.updateOne({ roomId }, { $addToSet: { unsoldPlayerIds: unsoldPlayer._id } });
       }
+    } else {
+      // A second unsold result in the recall round must remove this player
+      // from the recall pool, otherwise the same player can be offered again.
+      await UnsoldPlayer.updateOne(unsoldFilter, { $set: { recalled: true } });
     }
 
-    // In the accelerated round, marking the player unsold again simply
-    // advances the round; it must not create a duplicate queue entry.
     await advancePlayer(roomId);
+    room.currentBid = 0;
+    room.leadingTeam = "None";
     room.rtmState = null;
+    room.deadlineAt = null;
+    room.timeLeft = 0;
+    room.unsoldCount = await UnsoldPlayer.distinct("name", { roomId, recalled: { $ne: true } })
+      .then(names => names.filter(Boolean).length);
     room.soldCount = await SoldPlayer.countDocuments({ roomId });
-    room.unsoldCount = await UnsoldPlayer.countDocuments({ roomId, recalled: { $ne: true } });
-    await AuctionState.updateOne({ roomId }, { $set: { rtmState: null, soldCount: room.soldCount, unsoldCount: room.unsoldCount } });
 
     const nextPlayer = formatActivePlayer(getActivePlayer(room)) || null;
-    await req.app?.get("publishAuctionAdvance")?.(roomId, {
-      nextPlayer,
-      playerId: currentPlayer._id,
-      isSold: false,
-      soldCount: room.soldCount,
-      unsoldCount: room.unsoldCount
-    });
+    const publish = req.app.get("publishAuctionAdvance");
+    if (typeof publish === "function") {
+      await publish(roomId, {
+        nextPlayer,
+        playerId: activeId,
+        isSold: false,
+        soldCount: room.soldCount,
+        unsoldCount: room.unsoldCount
+      });
+    } else {
+      await AuctionState.updateOne({ roomId }, {
+        $set: {
+          activePlayerId: nextPlayer ? String(nextPlayer._id || nextPlayer.id || "") : null,
+          currentBid: 0,
+          leadingTeam: "None",
+          timerStatus: "RESOLVED",
+          deadlineAt: null
+        }
+      });
+      req.app.get("io")?.to(roomId).emit("auctionAdvanced", {
+        roomId, playerId: activeId, isSold: false, nextPlayer,
+        soldCount: room.soldCount, unsoldCount: room.unsoldCount
+      });
+    }
 
+    claimContext = null;
     return res.json({
-      message: "Player marked unsold.",
+      message: "Player passed and marked unsold.",
       nextPlayer,
       soldCount: room.soldCount,
       unsoldCount: room.unsoldCount
     });
   } catch (error) {
+    if (claimContext) {
+      const { activeId, previousStatus, previousDeadlineAt, previousTimeLeft } = claimContext;
+      await AuctionState.updateOne(
+        { roomId: req.body?.roomId, activePlayerId: activeId, timerStatus: "RESOLVING" },
+        { $set: { timerStatus: previousStatus, deadlineAt: previousDeadlineAt, timeLeft: previousTimeLeft } }
+      ).catch(restoreError => console.error("Could not restore auction after failed pass:", restoreError.message));
+      const live = roomStates[req.body?.roomId];
+      if (live) live.timerStatus = previousStatus;
+      if (live && previousStatus === "ACTIVE" && previousDeadlineAt && new Date(previousDeadlineAt).getTime() > Date.now()) {
+        live.deadlineAt = new Date(previousDeadlineAt).getTime();
+        live.timeLeft = Math.max(0, Math.ceil((live.deadlineAt - Date.now()) / 1000));
+        req.app.get("startServerTimer")?.(req.body.roomId, true);
+      }
+      req.app?.get("io")?.to(String(req.body?.roomId || "").trim().toUpperCase()).emit("auctionAdjudicationError", {
+        roomId: req.body?.roomId,
+        playerId: activeId,
+        message: "The player could not be passed. The auction state was restored; please try again."
+      });
+    }
     if (error?.code === 11000) return res.status(409).json({ message: "This player has already been marked unsold in this round." });
-    return res.status(500).json({ message: error.message });
+    return res.status(500).json({ message: error.message || "Could not pass this player." });
   }
 };
 
@@ -2519,7 +2665,7 @@ exports.getRoomPlayerPool = async (req, res) => {
 
       const previousFranchise = room.edition === EDITIONS.IPL_2026_MINI
         ? null
-        : (player.previousFranchise || getPreviousFranchise(playerName)?.previousFranchise || null);
+        : (player.previousFranchise || getPreviousFranchise(player)?.previousFranchise || null);
 
       return {
         _id: player._id,

@@ -6,25 +6,28 @@ class RoomConnectionTracker {
   join(roomId, teamName, userType, socketId) {
     if (!this.rooms.has(roomId)) this.rooms.set(roomId, new Map());
     const teams = this.rooms.get(roomId);
-    if (!teams.has(teamName)) teams.set(teamName, { userType, socketIds: new Set() });
-    const manager = teams.get(teamName);
-    manager.userType = userType;
-    manager.socketIds.add(socketId);
+    if (!teams.has(teamName)) teams.set(teamName, { socketTypes: new Map() });
+    teams.get(teamName).socketTypes.set(socketId, String(userType || "MANAGER").toUpperCase());
   }
 
   leave(roomId, teamName, socketId) {
     const teams = this.rooms.get(roomId);
-    const manager = teams?.get(teamName);
-    manager?.socketIds.delete(socketId);
-    if (manager?.socketIds.size === 0) teams.delete(teamName);
+    const team = teams?.get(teamName);
+    team?.socketTypes.delete(socketId);
+    if (team?.socketTypes.size === 0) teams.delete(teamName);
     if (teams?.size === 0) this.rooms.delete(roomId);
   }
 
   list(roomId) {
-    return [...(this.rooms.get(roomId) || new Map()).entries()].map(([teamName, manager]) => ({
-      teamName,
-      userType: manager.userType
-    }));
+    return [...(this.rooms.get(roomId) || new Map()).entries()].map(([teamName, team]) => {
+      const roles = [...team.socketTypes.values()];
+      const isHost = roles.includes("HOST");
+      return {
+        teamName,
+        userType: isHost ? "HOST" : (roles[0] || "MANAGER"),
+        hostOnline: isHost
+      };
+    });
   }
 
   snapshot(roomId) {
@@ -32,7 +35,7 @@ class RoomConnectionTracker {
     return {
       count: managers.length,
       connectedList: managers.map(manager => manager.teamName),
-      hostOnline: managers.some(manager => manager.userType === 'HOST')
+      hostOnline: managers.some(manager => manager.hostOnline)
     };
   }
 }

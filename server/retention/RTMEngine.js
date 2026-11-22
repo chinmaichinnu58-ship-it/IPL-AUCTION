@@ -8,6 +8,7 @@ const { isValidCounterBid } = require("../services/bidRules");
 const completeSquads = require("./ipl2024/completeSquads.json");
 const retainedPlayers = require("../retainedPlayers.json");
 const { officialProfile } = require("../services/playerProfile");
+const { auctionRecordFilter, catalogIdFor } = require("../services/auctionPlayerIdentity");
 
 // -----------------------------------------------------------------------------
 // 1. NAME NORMALIZATION & 2024 SQUAD LOOKUP
@@ -22,21 +23,26 @@ function normalizePlayerName(value) {
     .replace(/\s+/g, " ");
 }
 
-// Build fast in-memory map of all 2024 squad players to their team
+// Build a name-to-candidates map rather than a single-value map. The 2025
+// auction catalog contains duplicate display names, so role/date-of-birth must
+// disambiguate a 2024 franchise link before RTM is offered.
 const player2024Map = new Map();
 if (completeSquads && completeSquads.teams) {
   Object.entries(completeSquads.teams).forEach(([teamCode, players]) => {
     (players || []).forEach(player => {
-      if (player && player.name) {
-        player2024Map.set(normalizePlayerName(player.name), {
-          previousFranchise: teamCode,
-          name: player.name,
-          role: player.role,
-          country: player.country,
-          cappedStatus: player.cappedStatus,
-          basePrice: player.basePrice
-        });
-      }
+      if (!player || !player.name) return;
+      const key = normalizePlayerName(player.name);
+      const candidates = player2024Map.get(key) || [];
+      candidates.push({
+        previousFranchise: teamCode,
+        name: player.name,
+        role: player.role,
+        country: player.country,
+        cappedStatus: player.cappedStatus,
+        basePrice: player.basePrice,
+        dateOfBirth: player.dateOfBirth || null
+      });
+      player2024Map.set(key, candidates);
     });
   });
 }
@@ -51,31 +57,68 @@ const NAME_ALIASES = {
   "lalit yadav": "lalit yadav looks on"
 };
 
-function getPreviousFranchise(playerName) {
-  if (!playerName) return null;
-  const norm = normalizePlayerName(playerName);
+function normalizeRole(value) {
+  const role = String(value || "").toUpperCase().replace(/[^A-Z]/g, "");
+  if (["BATTER", "BATSMAN"].includes(role)) return "BATTER";
+  if (["WICKETKEEPER", "KEEPER", "WK"].includes(role)) return "WICKETKEEPER";
+  if (role === "ALLROUNDER") return "ALLROUNDER";
+  if (role === "BOWLER") return "BOWLER";
+  return role;
+}
 
-  if (player2024Map.has(norm)) {
-    return player2024Map.get(norm);
-  }
+function dateKey(value) {
+  if (!value) return null;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date.toISOString().slice(0, 10);
+}
 
-  if (NAME_ALIASES[norm] && player2024Map.has(NAME_ALIASES[norm])) {
-    return player2024Map.get(NAME_ALIASES[norm]);
-  }
+function getPreviousFranchise(playerOrName) {
+  const player = playerOrName && typeof playerOrName === "object" ? playerOrName : {};
+  const rawName = typeof playerOrName === "string"
+    ? playerOrName
+    : (player.name || player.playerName);
+  if (!rawName) return null;
+  const norm = normalizePlayerName(rawName);
+  const alias = NAME_ALIASES[norm];
+  let candidates = player2024Map.get(norm) || (alias ? player2024Map.get(alias) : null);
 
-  // Token subset matching (e.g. "syed khaleel ahmed" matches "khaleel ahmed")
-  const tokens = norm.split(" ");
-  for (const [key, val] of player2024Map.entries()) {
-    const keyTokens = key.split(" ");
-    if (tokens[tokens.length - 1] === keyTokens[keyTokens.length - 1]) {
-      const matchCount = tokens.filter(t => keyTokens.includes(t)).length;
-      if (matchCount >= 2 || (tokens.length === 2 && matchCount === 2)) {
-        return val;
+  // Token subset matching is used only when it produces an unambiguous set.
+  if (!candidates) {
+    const tokens = norm.split(" ");
+    const matches = [];
+    for (const [key, values] of player2024Map.entries()) {
+      const keyTokens = key.split(" ");
+      if (tokens[tokens.length - 1] === keyTokens[keyTokens.length - 1]) {
+        const matchCount = tokens.filter(token => keyTokens.includes(token)).length;
+        if (matchCount >= 2 || (tokens.length === 2 && matchCount === 2)) {
+          matches.push(...values);
+        }
       }
+    }
+    candidates = matches.length ? matches : null;
+  }
+
+  if (!candidates?.length) return null;
+  let matches = [...candidates];
+
+  const currentRole = normalizeRole(player.role || player.primaryRole);
+  if (currentRole) {
+    const roleMatches = matches.filter(candidate => normalizeRole(candidate.role) === currentRole);
+    if (roleMatches.length) matches = roleMatches;
+    else if (matches.some(candidate => normalizeRole(candidate.role))) return null;
+  }
+
+  const currentDob = dateKey(player.dateOfBirth);
+  if (currentDob) {
+    const knownDobMatches = matches.filter(candidate => dateKey(candidate.dateOfBirth));
+    if (knownDobMatches.length) {
+      const dobMatches = knownDobMatches.filter(candidate => dateKey(candidate.dateOfBirth) === currentDob);
+      if (!dobMatches.length) return null;
+      matches = dobMatches;
     }
   }
 
-  return null;
+  return matches.length === 1 ? matches[0] : null;
 }
 
 // -----------------------------------------------------------------------------
@@ -112,7 +155,7 @@ async function checkRTMEligibility(roomId, player, leadingTeam, currentBid) {
     }
 
     // 1. Identify player's previous franchise
-    const previous = getPreviousFranchise(player.name || player.playerName);
+    const previous = getPreviousFranchise(player);
     const prevTeamName = previous?.previousFranchise || player.previousFranchise;
     if (!prevTeamName) {
       return { eligible: false, reason: "NO_PREVIOUS_FRANCHISE" };
@@ -212,7 +255,10 @@ async function checkRTMEligibility(roomId, player, leadingTeam, currentBid) {
 
   } catch (error) {
     console.error("CHECK RTM ELIGIBILITY ERROR:", error);
-    return { eligible: false, reason: error.message };
+    // Infrastructure/data-access errors are not the same as a genuine
+    // ineligibility decision. Callers must not sell the player while the
+    // previous-franchise entitlement could not be verified.
+    return { eligible: false, retryable: true, reason: error.message || "RTM eligibility could not be verified." };
   }
 }
 
@@ -230,7 +276,7 @@ async function executeRTMMatch(roomId, player, rtmTeamName, highestBidder, amoun
   let remainingPurse = 0;
   try {
     await session.withTransaction(async () => {
-      const existingSale = await SoldPlayer.findOne({ roomId: cleanRoomId, playerName: player.name }).session(session);
+      const existingSale = await SoldPlayer.findOne(auctionRecordFilter({ roomId: cleanRoomId, player, nameField: "playerName" })).session(session);
       if (existingSale) throw new Error("This player has already been sold in this room.");
       const rtmTeam = await Team.findOne({ roomId: cleanRoomId, teamName: rtmTeamName }).session(session);
       if (!rtmTeam) throw new Error(`RTM Team ${rtmTeamName} not found.`);
@@ -243,6 +289,8 @@ async function executeRTMMatch(roomId, player, rtmTeamName, highestBidder, amoun
       await SoldPlayer.create([{
         roomId: cleanRoomId,
         playerName: player.name,
+        ...(player.edition ? { edition: player.edition } : {}),
+        ...(catalogIdFor(player) != null ? { catalogId: catalogIdFor(player) } : {}),
         teamName: rtmTeamName,
         soldPrice: bidValue,
         isRtm: true,
@@ -251,7 +299,7 @@ async function executeRTMMatch(roomId, player, rtmTeamName, highestBidder, amoun
       rtmTeam.purse -= bidValue;
       rtmTeam.rtmCardsRemaining = Math.max(0, Number(rtmTeam.rtmCardsRemaining || 0) - 1);
       rtmTeam.squad.push({
-        playerId: player.catalogId != null ? `${player.edition || "auction"}-${player.catalogId}` : String(player._id || player.id || ""),
+        playerId: String(player._id || player.id || ""),
         playerName: player.name,
         photoUrl: player.photoUrl || player.imageUrl || "",
         role: profile.role || player.role,
@@ -316,7 +364,7 @@ async function executeRTMDecline(roomId, player, arg3, arg4, arg5, consumeRtmCar
   let rtmCardsRemaining;
   try {
     await session.withTransaction(async () => {
-      const existingSale = await SoldPlayer.findOne({ roomId: cleanRoomId, playerName: player.name }).session(session);
+      const existingSale = await SoldPlayer.findOne(auctionRecordFilter({ roomId: cleanRoomId, player, nameField: "playerName" })).session(session);
       if (existingSale) throw new Error("This player has already been sold in this room.");
       const winnerTeam = await Team.findOne({ roomId: cleanRoomId, teamName: highestBidder }).session(session);
       if (!winnerTeam) throw new Error(`Highest bidding team ${highestBidder} not found.`);
@@ -334,12 +382,15 @@ async function executeRTMDecline(roomId, player, arg3, arg4, arg5, consumeRtmCar
       await SoldPlayer.create([{
         roomId: cleanRoomId,
         playerName: player.name,
+        ...(player.edition ? { edition: player.edition } : {}),
+        ...(catalogIdFor(player) != null ? { catalogId: catalogIdFor(player) } : {}),
         teamName: highestBidder,
         soldPrice: bidValue,
         isRtm: false
       }], { session });
       winnerTeam.purse -= bidValue;
       winnerTeam.squad.push({
+        playerId: String(player._id || player.id || ""),
         playerName: player.name,
         photoUrl: player.photoUrl || player.imageUrl || "",
         role: profile.role || player.role,

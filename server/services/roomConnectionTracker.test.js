@@ -25,4 +25,17 @@ describe('room connection tracking', () => {
     tracker.leave('R123', 'RCB', 'new-socket');
     expect(tracker.snapshot('R123').count).toBe(0);
   });
+
+
+  it('keeps host presence accurate when a manager shares the same franchise and the host disconnects', () => {
+    const tracker = new RoomConnectionTracker();
+    tracker.join('R123', 'MI', 'HOST', 'host-socket');
+    tracker.join('R123', 'MI', 'MANAGER', 'manager-socket');
+    tracker.leave('R123', 'MI', 'host-socket');
+    expect(tracker.snapshot('R123')).toEqual({
+      count: 1,
+      connectedList: ['MI'],
+      hostOnline: false
+    });
+  });
 });

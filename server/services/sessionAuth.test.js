@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 const require = createRequire(import.meta.url);
 const AuctionRoom = require("../models/AuctionRoom.js");
-const { createRoomSessionMiddleware, findRoomSessionMembership, hashSessionToken } = require("./sessionAuth.js");
+const { createRoomSessionMiddleware, findRoomSessionMembership, hashSessionToken, isValidRoomSession } = require("./sessionAuth.js");
 
 function response() {
   return { statusCode: 200, body: null, status(code) { this.statusCode = code; return this; }, json(body) { this.body = body; return this; } };
@@ -41,6 +41,25 @@ describe("host-protected AI lobby actions", () => {
     vi.spyOn(AuctionRoom, "findOne").mockReturnValue({ lean: async () => ({ teams: [{ teamName: "MI", userId: "Manager", userType: "MANAGER", sessionToken: hashSessionToken(token) }] }) });
     await expect(findRoomSessionMembership("R123", token)).resolves.toEqual({
       teamName: "MI", managerName: "Manager", userType: "MANAGER"
+    });
+  });
+
+
+  it("authenticates multiple managers assigned to the same franchise independently", async () => {
+    const managerToken = "second-manager-token";
+    vi.spyOn(AuctionRoom, "findOne").mockReturnValue({
+      lean: async () => ({
+        teams: [
+          { teamName: "MI", userId: "First Manager", userType: "MANAGER", sessionToken: hashSessionToken("first-manager-token") },
+          { teamName: "MI", userId: "Second Manager", userType: "MANAGER", sessionToken: hashSessionToken(managerToken) }
+        ]
+      })
+    });
+
+    await expect(isValidRoomSession("R123", "MI", "Second Manager", managerToken)).resolves.toEqual({
+      userType: "MANAGER",
+      teamName: "MI",
+      managerName: "Second Manager"
     });
   });
 });

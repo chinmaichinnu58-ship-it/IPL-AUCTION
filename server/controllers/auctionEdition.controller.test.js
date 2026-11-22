@@ -142,7 +142,11 @@ describe('auction edition room APIs with mocked persistence', () => {
     const app = { get: () => (_roomId, payload) => { published = payload; } };
     const res = mockResponse();
 
-    await controller.markUnsold({ body: { roomId: created.body.roomId }, app }, res);
+    await controller.markUnsold({
+  body: { roomId: created.body.roomId },
+  app,
+  roomMembership: { userType: 'HOST' }
+}, res);
 
     expect(res.statusCode).toBe(200);
     expect(published.nextPlayer).toMatchObject({

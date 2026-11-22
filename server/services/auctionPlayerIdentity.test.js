@@ -9,10 +9,7 @@ describe('auction player identity', () => {
     expect(catalogIdFor({ auctionNumber: 341 })).toBe(341);
     expect(auctionRecordFilter({ roomId: 'R123', player: { name: 'Akash Singh', auctionNumber: 341 }, nameField: 'playerName' })).toEqual({
       roomId: 'R123',
-      $or: [
-        { catalogId: 341 },
-        { catalogId: null, playerName: 'Akash Singh' }
-      ]
+      catalogId: 341
     });
   });
 
@@ -26,6 +23,8 @@ describe('auction player identity', () => {
   it('keeps same-name catalog records distinct', () => {
     const first = auctionRecordFilter({ roomId: 'R123', player: { name: 'Akash Singh', auctionNumber: 220 } });
     const second = auctionRecordFilter({ roomId: 'R123', player: { name: 'Akash Singh', auctionNumber: 341 } });
-    expect(first.$or[0]).not.toEqual(second.$or[0]);
+    expect(first).toEqual({ roomId: 'R123', catalogId: 220 });
+    expect(second).toEqual({ roomId: 'R123', catalogId: 341 });
+    expect(first).not.toEqual(second);
   });
 });

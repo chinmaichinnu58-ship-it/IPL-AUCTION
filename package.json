@@ -12,7 +12,8 @@
     "build": "npm --workspace client run build",
     "test": "vitest run",
     "test:integration": "vitest run --config vitest.integration.config.mjs",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "start": "node server/index.js"
   },
   "dependencies": {
     "axios": "^1.17.0",
@@ -31,5 +32,8 @@
     "postcss": "^8.5.6",
     "tailwindcss": "^3.4.17",
     "vitest": "^3.2.4"
+  },
+  "engines": {
+    "node": ">=22.12.0"
   }
 }

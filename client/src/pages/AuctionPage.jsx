@@ -36,9 +36,15 @@ const player2024Map = new Map();
 if (completeSquads && completeSquads.teams) {
   Object.entries(completeSquads.teams).forEach(([teamCode, players]) => {
     (players || []).forEach(player => {
-      if (player && player.name) {
-        player2024Map.set(normalizePlayerName(player.name), teamCode);
-      }
+      if (!player || !player.name) return;
+      const key = normalizePlayerName(player.name);
+      const candidates = player2024Map.get(key) || [];
+      candidates.push({
+        franchise: teamCode,
+        role: player.role,
+        dateOfBirth: player.dateOfBirth || null
+      });
+      player2024Map.set(key, candidates);
     });
   });
 }
@@ -52,6 +58,21 @@ const NAME_ALIASES = {
   "lalit yadav": "lalit yadav looks on"
 };
 
+function normalizePlayerRole(value) {
+  const role = String(value || "").toUpperCase().replace(/[^A-Z]/g, "");
+  if (["BATTER", "BATSMAN"].includes(role)) return "BATTER";
+  if (["WICKETKEEPER", "KEEPER", "WK"].includes(role)) return "WICKETKEEPER";
+  if (role === "ALLROUNDER") return "ALLROUNDER";
+  if (role === "BOWLER") return "BOWLER";
+  return role;
+}
+
+function dateKey(value) {
+  if (!value) return null;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date.toISOString().slice(0, 10);
+}
+
 function resolvePreviousFranchise(player) {
   if (!player) return null;
   if (player.edition === "2026-mini" || player.catalogId != null || player.serialNumber != null) return null;
@@ -59,19 +80,42 @@ function resolvePreviousFranchise(player) {
   const rawName = player.name || player.playerName;
   if (!rawName) return null;
   const norm = normalizePlayerName(rawName);
-  if (player2024Map.has(norm)) return player2024Map.get(norm);
-  if (NAME_ALIASES[norm] && player2024Map.has(NAME_ALIASES[norm])) return player2024Map.get(NAME_ALIASES[norm]);
-  const tokens = norm.split(" ");
-  for (const [key, val] of player2024Map.entries()) {
-    const keyTokens = key.split(" ");
-    if (tokens[tokens.length - 1] === keyTokens[keyTokens.length - 1]) {
-      const matchCount = tokens.filter(t => keyTokens.includes(t)).length;
-      if (matchCount >= 2 || (tokens.length === 2 && matchCount === 2)) {
-        return val;
+  const alias = NAME_ALIASES[norm];
+  let candidates = player2024Map.get(norm) || (alias ? player2024Map.get(alias) : null);
+
+  if (!candidates) {
+    const tokens = norm.split(" ");
+    const matches = [];
+    for (const [key, values] of player2024Map.entries()) {
+      const keyTokens = key.split(" ");
+      if (tokens[tokens.length - 1] === keyTokens[keyTokens.length - 1]) {
+        const matchCount = tokens.filter(token => keyTokens.includes(token)).length;
+        if (matchCount >= 2 || (tokens.length === 2 && matchCount === 2)) matches.push(...values);
       }
     }
+    candidates = matches.length ? matches : null;
   }
-  return null;
+
+  if (!candidates?.length) return null;
+  let matches = [...candidates];
+  const role = normalizePlayerRole(player.role || player.primaryRole);
+  if (role) {
+    const roleMatches = matches.filter(candidate => normalizePlayerRole(candidate.role) === role);
+    if (roleMatches.length) matches = roleMatches;
+    else if (matches.some(candidate => normalizePlayerRole(candidate.role))) return null;
+  }
+
+  const dob = dateKey(player.dateOfBirth);
+  if (dob) {
+    const knownDobMatches = matches.filter(candidate => dateKey(candidate.dateOfBirth));
+    if (knownDobMatches.length) {
+      const dobMatches = knownDobMatches.filter(candidate => dateKey(candidate.dateOfBirth) === dob);
+      if (!dobMatches.length) return null;
+      matches = dobMatches;
+    }
+  }
+
+  return matches.length === 1 ? matches[0].franchise : null;
 }
 
 // RTM visibility diagnostics (read-only). Enable with ?rtmdebug=1 or localStorage.rtmDebug = "1".
@@ -1311,8 +1355,7 @@ function AuctionPage({ userTeam, roomCode, isHost, edition }) {
     }
     const effectiveCanAct = Boolean(
       state.isHost ||
-      (state.connectedManagersList && state.connectedManagersList.length <= 1) ||
-      (!state.isHostOnline && state.connectedManagersList[0] === state.userTeam)
+      (!state.isHostOnline && state.connectedManagersList?.[0] === state.userTeam)
     );
     if (effectiveCanAct) {
       if (isPlayerSold) handleSold(state.isHost ? false : true);
@@ -1387,6 +1430,7 @@ const handleTeamBid = (teamName) => {
     socket.emit("submitRTMDecision", {
       roomId: roomCode,
       decision,
+      sessionId: rtmOpportunity.sessionId,
       teamName: userTeam,
       managerName: myManagerName
     }, (res) => {
@@ -1470,6 +1514,7 @@ const handleTeamBid = (teamName) => {
     teamName: userTeam,
     counterBidAmount: bidRupees,
     noIncrease: false,
+    sessionId: rtmOpportunity.sessionId,
     managerName: myManagerName
   }, (res) => {
     if (res && !res.success) {
@@ -1489,6 +1534,7 @@ const handleTeamBid = (teamName) => {
       teamName: userTeam,
       counterBidAmount: Number(rtmOpportunity.highestBid),
       noIncrease: true,
+      sessionId: rtmOpportunity.sessionId,
       managerName: myManagerName
     }, (res) => {
       if (res && !res.success) {
@@ -1505,6 +1551,7 @@ const handleTeamBid = (teamName) => {
     socket.emit("submitRTMFinalDecision", {
       roomId: roomCode,
       decision,
+      sessionId: rtmOpportunity.sessionId,
       teamName: userTeam,
       managerName: myManagerName
     }, (res) => {
@@ -1519,7 +1566,7 @@ const handleTeamBid = (teamName) => {
   useEffect(() => {
     const monitoredAuctionEvents = [
       "timerConfig", "auctionCounts", "timerTick", "pauseStateChanged", "activeManagersUpdate",
-      "acceleratedModeActivated", "updateAuction", "timerExpired", "rtmOpportunity", "rtmPhaseChange",
+      "acceleratedModeActivated", "updateAuction", "timerExpired", "rtmEligibilityCheckFailed", "rtmOpportunity", "rtmPhaseChange",
       "rtmTimerTick", "rtmDecisionResult", "thinkTimeExtended", "aiBotBidUpdate", "triggerBanner", "showBanner", "bannerTriggered", "auctionAdvanced"
     ];
     const listenerBaseline = new Map(monitoredAuctionEvents.map(eventName => [eventName, socket.listeners(eventName).length]));
@@ -1676,7 +1723,8 @@ const handleTeamBid = (teamName) => {
       stateRef.current.leadingTeam = d.teamName;
     });
 
-    socket.on('timerExpired', () => {
+    socket.on('timerExpired', (expiry = {}) => {
+      if (expiry.retry) processedPlayerRef.current = "";
       if (executeExpiryRef.current) executeExpiryRef.current();
     });
 
@@ -1874,6 +1922,29 @@ const handleTeamBid = (teamName) => {
       }
     };
 
+    const handleRtmEligibilityFailure = (data = {}) => {
+      const activeId = String(stateRef.current.currentPlayer?._id || stateRef.current.currentPlayer?.id || "");
+      if (data.playerId && activeId && String(data.playerId) !== activeId) return;
+      setIsSubmittingRTM(false);
+      setLiveFeed(prev => [...prev.slice(-60), {
+        id: `${Date.now()}-rtm-check-warning`,
+        type: "system",
+        text: data.message || "RTM eligibility could not be verified. The player has not been sold; retry RTM."
+      }]);
+    };
+
+    const handleAuctionAdjudicationError = (data = {}) => {
+      const activeId = String(stateRef.current.currentPlayer?._id || stateRef.current.currentPlayer?.id || "");
+      if (data.playerId && activeId && String(data.playerId) !== activeId) return;
+      setLiveFeed(prev => [...prev.slice(-60), {
+        id: `${Date.now()}-auction-adjudication-warning`,
+        type: "system",
+        text: data.message || "Auction action failed. Please reconnect and retry."
+      }]);
+    };
+
+    socket.on("auctionAdjudicationError", handleAuctionAdjudicationError);
+    socket.on("rtmEligibilityCheckFailed", handleRtmEligibilityFailure);
     socket.on("rtmOpportunity", handleRTMOpp);
     socket.on("rtmPhaseChange", handleRTMPhaseChange);
     socket.on("rtmTimerTick", handleRTMTick);
@@ -1945,6 +2016,8 @@ const handleTeamBid = (teamName) => {
       socket.off('timerExpired');
       socket.off('auctionAdvanced');
       socket.off('acceleratedModeActivated');
+      socket.off("auctionAdjudicationError", handleAuctionAdjudicationError);
+      socket.off("rtmEligibilityCheckFailed", handleRtmEligibilityFailure);
       socket.off("rtmOpportunity", handleRTMOpp);
       socket.off("rtmPhaseChange", handleRTMPhaseChange);
       socket.off("rtmTimerTick", handleRTMTick);
@@ -2338,8 +2411,12 @@ const handleTeamBid = (teamName) => {
       type="button"
       className="ax-pass"
       onClick={() => handleUnsold()}
-      disabled={!isHost || isPaused || isCurrentPlayerSold || Boolean(rtmOpportunity) || !currentPlayer}
-      title={isHost ? "Mark this player unsold and advance the auction" : "Only the host can pass a player"}
+      disabled={!isHost || isPaused || isCurrentPlayerSold || currentBid > 0 || leadingTeam !== "None" || Boolean(rtmOpportunity) || !currentPlayer}
+      title={!isHost
+        ? "Only the host can pass a player"
+        : (currentBid > 0 || leadingTeam !== "None"
+          ? "A bid has already been placed; the player must be sold or resolved through RTM"
+          : "Pass this player immediately when no bid has been placed") }
     >
       <span aria-hidden="true">×</span> Pass
     </button>
@@ -2370,6 +2447,14 @@ const handleTeamBid = (teamName) => {
 
     const isPrevFranchiseManager = Boolean(cleanUserTeam) && cleanUserTeam === cleanPrev;
     const canExercise = isPrevFranchiseManager;
+    const canRetryAtExpiry = Boolean(
+      Number(timerBoundary) === 0 &&
+      isPrevFranchiseManager &&
+      hasOpeningBid &&
+      cleanLeader !== cleanPrev &&
+      !isPaused &&
+      !isCurrentPlayerSold
+    );
     const prevPurse = record?.purse !== undefined ? Number(record.purse) : (isPrevFranchiseManager ? Number(userTeamInfo?.purse ?? fallbackStartingPurse) : fallbackStartingPurse);
     const hasPurse = prevPurse >= currentBid;
 
@@ -2385,9 +2470,9 @@ const handleTeamBid = (teamName) => {
       buttonState = "in_progress";
       title = `RTM opportunity in progress (${rtmOpportunity.timeLeft}s left)`;
       disabled = false;
-    } else if (rtmCardsLeft <= 0) {
+    } else if (rtmCardsLeft <= 0 && !canRetryAtExpiry) {
       buttonState = "disabled";
-      title = `${cleanPrev} has no RTM cards remaining`;
+      title = cardsKnown ? `${cleanPrev} has no RTM cards remaining` : `Checking RTM cards for ${cleanPrev}`;
       disabled = true;
     } else if (!hasOpeningBid) {
       buttonState = "disabled";
@@ -2397,7 +2482,7 @@ const handleTeamBid = (teamName) => {
       buttonState = "disabled";
       title = `${cleanPrev} already holds the highest bid`;
       disabled = true;
-    } else if (!hasPurse) {
+    } else if (!hasPurse && !canRetryAtExpiry) {
       buttonState = "disabled";
       title = `${cleanPrev} does not have sufficient purse balance to match ₹${toCr(currentBid)}`;
       disabled = true;
@@ -2405,10 +2490,17 @@ const handleTeamBid = (teamName) => {
       buttonState = "disabled";
       title = `Only the ${cleanPrev} manager can exercise RTM`;
       disabled = true;
-    } else if (isPaused || timerBoundary > 0 || timerBoundary === 0 || isCurrentPlayerSold) {
+    } else if (isPaused || timerBoundary > 0 || isCurrentPlayerSold) {
       buttonState = "disabled";
-      title = isPaused ? "Auction is paused" : (timerBoundary > 0 ? "RTM unlocks when the server countdown reaches zero" : (timerBoundary === 0 ? "Waiting for server RTM confirmation" : "Sale in progress"));
+      title = isPaused
+        ? "Auction is paused"
+        : (timerBoundary > 0 ? "RTM unlocks when the server countdown reaches zero" : "Sale in progress");
       disabled = true;
+    } else if (Number(timerBoundary) === 0) {
+      // The server normally opens RTM automatically at expiry. Keep this
+      // action available as a safe retry if the automatic eligibility check
+      // or RTM broadcast was delayed.
+      title = `RTM is ready for ${cleanPrev}; click to retry if no opportunity appeared`;
     }
 
     if (isSubmittingRTM) {

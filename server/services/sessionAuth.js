@@ -13,12 +13,21 @@ async function isValidRoomSession(roomId, teamName, managerName, token) {
   if (!roomId || !teamName || !managerName || !token) return null;
   const room = await AuctionRoom.findOne({ roomCode: roomId }).lean();
   if (!room) return null;
-  const membership = (room.teams || []).find(item => String(item.teamName).toUpperCase() === teamName);
-  if (!membership || membership.userId !== managerName || !membership.sessionToken) return null;
-  const expected = Buffer.from(membership.sessionToken);
   const supplied = Buffer.from(hashSessionToken(token));
-  if (expected.length !== supplied.length || !crypto.timingSafeEqual(expected, supplied)) return null;
-  return { userType: membership.userType, teamName: membership.teamName, managerName: membership.userId };
+  const membership = (room.teams || []).find(item => {
+    if (
+      String(item.teamName || "").trim().toUpperCase() !== String(teamName).trim().toUpperCase() ||
+      String(item.userId || "").trim() !== String(managerName).trim() ||
+      !item.sessionToken
+    ) return false;
+    const expected = Buffer.from(item.sessionToken);
+    return expected.length === supplied.length && crypto.timingSafeEqual(expected, supplied);
+  });
+  return membership ? {
+    userType: membership.userType,
+    teamName: membership.teamName,
+    managerName: membership.userId
+  } : null;
 }
 
 async function findRoomSessionMembership(roomId, token) {
@@ -38,7 +47,7 @@ async function findRoomSessionMembership(roomId, token) {
   } : null;
 }
 
-function createRoomSessionMiddleware({ hostOnly = false } = {}) {
+function createRoomSessionMiddleware({ hostOnly = false, hostOrFallback = false } = {}) {
   return async (req, res, next) => {
     try {
       const roomId = String(req.params.roomId || req.body?.roomId || req.body?.roomCode || '').trim().toUpperCase();
@@ -48,6 +57,15 @@ function createRoomSessionMiddleware({ hostOnly = false } = {}) {
       const membership = await isValidRoomSession(roomId, teamName, managerName, token);
       if (!membership || (hostOnly && membership.userType !== 'HOST')) {
         return res.status(403).json({ success: false, message: hostOnly ? 'Host authorization is required.' : 'A valid room session is required.' });
+      }
+      if (hostOrFallback && membership.userType !== 'HOST') {
+        const canActAsFallback = req.app.get("canActAsAuctionFallback");
+        const allowed = typeof canActAsFallback === "function"
+          ? await canActAsFallback(roomId, membership.teamName)
+          : false;
+        if (!allowed) {
+          return res.status(403).json({ success: false, message: "Only the host or the designated fallback franchise can resolve an expired auction player." });
+        }
       }
       req.roomMembership = membership;
       next();

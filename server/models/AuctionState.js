@@ -28,7 +28,7 @@ const AuctionStateSchema = new mongoose.Schema({
   leadingTeam: { type: String, default: "None" },
   activePlayerId: { type: String, default: null },
   bidOperationId: { type: String, default: null },
-  timerStatus: { type: String, enum: ["ACTIVE", "EXPIRING", "RTM", "RESOLVED"], default: "RESOLVED" },
+  timerStatus: { type: String, enum: ["ACTIVE", "EXPIRING", "RESOLVING", "RTM", "RESOLVED"], default: "RESOLVED" },
   thinkTimeUses: [{
     playerId: String,
     teamName: String,
