@@ -1,22 +1,17 @@
 {
-  "generatedAt": "2026-11-16T17:18:04.120Z",
+  "generatedAt": "2026-11-22T13:20:55.440Z",
   "methodologyVersion": "manual-overall-v1.0",
   "manualInput": {
     "workbook": "player_overall_rating_entry_sheet_matched.xlsx UPDATED.xlsx",
     "auctionEntries": 574,
     "squadEntries": 244,
-    "matchedRatedIdentities": 638,
-    "unratedIdentities": 1
+    "matchedRatedIdentities": 639,
+    "unratedIdentities": 0
   },
   "canonicalIdentities": 639,
   "sourceLinks": 815,
   "unmatchedAuction": [],
-  "unmatchedSquad": [
-    {
-      "franchise": "SRH",
-      "playerName": "Akash Singh"
-    }
-  ],
+  "unmatchedSquad": [],
   "identityReview": [
     {
       "sourceRecordId": "2024-squad-SRH-24",

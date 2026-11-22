@@ -42,6 +42,14 @@ function build() {
 
   const auctionManual = new Map(manual.auctionPlayers.map(row => [Number(row.auctionNumber), row]));
   const squadManual = new Map(manual.squadPlayers.map(row => [`${canonicalName(row.team || row.franchise)}|${canonicalName(row.playerName)}`, row]));
+  // Reviewed one-off mapping: the SRH 2024 squad source says "Akash Singh",
+  // while the manual Excel squad sheet records the same SRH entry as
+  // "Akash Maharaj Singh". Keep this mapping scoped to that exact source ID.
+  const reviewedSquadManualRow = manual.squadPlayers.find(row =>
+    canonicalName(row.team || row.franchise) === "srh" &&
+    canonicalName(row.playerName) === "akash maharaj singh"
+  );
+
   const linksById = new Map();
   for (const link of resolved.sourceLinks) {
     const list = linksById.get(link.canonicalPlayerId) || [];
@@ -67,13 +75,33 @@ function build() {
 
     if (!manualRow) {
       const squadLinks = links.filter(link => link.sourceType === "2024_IPL_SQUAD");
-      for (const link of squadLinks) {
-        const key = `${canonicalName(link.franchise)}|${canonicalName(link.originalName || link.name)}`;
-        const found = squadManual.get(key);
-        if (found) { manualRow = found; matchedBy = "2024_SQUAD_FRANCHISE_AND_NAME"; break; }
+
+      // Apply only to the exact SRH squad source record; do not merge the
+      // separate 2025 auction identities that share the name "Akash Singh".
+      const reviewedSrhLink = squadLinks.find(link =>
+        link.sourceRecordId === "2024-squad-SRH-24"
+      );
+
+      if (reviewedSrhLink && reviewedSquadManualRow) {
+        manualRow = reviewedSquadManualRow;
+        matchedBy = "REVIEWED_SRHSQUAD_NAME_VARIANT";
+      } else {
+        for (const link of squadLinks) {
+          const key = `${canonicalName(link.franchise)}|${canonicalName(link.originalName || link.name)}`;
+          const found = squadManual.get(key);
+
+          if (found) {
+            manualRow = found;
+            matchedBy = "2024_SQUAD_FRANCHISE_AND_NAME";
+            break;
+          }
+        }
       }
+
       if (!manualRow && squadLinks.length) {
-        for (const link of squadLinks) unmatchedSquad.push({ franchise: link.franchise, playerName: link.originalName || link.name });
+        for (const link of squadLinks) {
+          unmatchedSquad.push({ franchise: link.franchise, playerName: link.originalName || link.name });
+        }
       }
     }
 
