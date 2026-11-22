@@ -5,8 +5,10 @@ dns.setServers(["8.8.8.8", "8.8.4.4"]);
 
 const Player = require("../models/Player");
 
-const MONGO_URI =
-  "mongodb+srv://Chinmay:Ji6bHk4xD6iuTcNE@cluster0.wupma7p.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0";
+const MONGO_URI = process.env.MONGO_URI;
+if (!MONGO_URI) {
+  throw new Error("MONGO_URI is required. Set it in your local environment before running this import script.");
+}
 
 const players = [
   {

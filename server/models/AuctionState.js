@@ -75,6 +75,9 @@ const AuctionStateSchema = new mongoose.Schema({
     default: null
   },
 
+  // Server-authoritative Top 3 Franchise Spotlight session.
+  pressConference: { type: mongoose.Schema.Types.Mixed, default: null },
+
   playerQueue: [{
     type: mongoose.Schema.Types.ObjectId,
     ref: "Player"

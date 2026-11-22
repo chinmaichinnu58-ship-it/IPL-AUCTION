@@ -37,12 +37,14 @@ const Team = require("./models/Team");
 const { TEAM_STRATEGIES, PROFILES, decideBid, assessFranchise } = require("./services/aiAuctionManager");
 const AuctionRoom = require("./models/AuctionRoom");
 const SoldPlayer = require("./models/SoldPlayer");
+const Bid = require("./models/Bid");
 const UnsoldPlayer = require("./models/UnsoldPlayer");
 const { isValidRoomSession } = require("./services/sessionAuth");
 const { secondsRemaining, canActivateRtm, normalizeTimerLimit, configureNextTimer } = require("./services/auctionTimer");
 const { shouldConsumeRtmCard } = require("./services/rtmRules");
 const { nextBidAmount, isValidBidAmount } = require("./services/bidRules");
 const { officialProfile } = require("./services/playerProfile");
+const { QUESTION_SECONDS: PRESS_QUESTION_SECONDS, normalizeSet, createSession: createPressConferenceSession, publicSnapshot: pressConferenceSnapshot } = require("./services/pressConference");
 
 const devPerfEnabled = process.env.NODE_ENV !== "production" && (
   process.env.NODE_ENV === "development" ||
@@ -103,6 +105,10 @@ const activeIntervals = {};
 const activeRtmIntervals = {};
 const transitionedPlayers = {};
 const aiDecisionTimers = new Map();
+const pressConferenceIntervals = new Map();
+const pressConferenceStartTimers = new Map();
+const pressConferenceFinishTimers = new Map();
+const pressConferenceAdvanceLocks = new Set();
 let acceptBidRequestThroughEngine = null;
 
 const AUCTION_TIMER_SECONDS = 6;
@@ -223,6 +229,7 @@ async function handleAuctionTimerExpiry(roomId) {
             await advancePlayer(roomId);
             r.unsoldCount = await UnsoldPlayer.distinct("name", { roomId, recalled: { $ne: true } }).then(names => names.filter(Boolean).length);
             const nextP = formatActivePlayer(getActivePlayer(r));
+            await maybeStartPressConference(roomId, { playerId: p._id, nextPlayer: nextP, isSold: false }).catch(error => console.error("Could not start Top 3 Franchise Spotlight after automatic unsold:", error.message));
 
             // Mark this player as transitioned before broadcasting. The client may
             // echo the playerSold event back to the server; the socket handler must
@@ -551,6 +558,14 @@ async function resolveRTMDecision(roomId, decision, triggerReason = "MANUAL", ma
     room.unsoldCount = unsoldCount;
 
     await AuctionState.updateOne({ roomId }, { $set: { soldCount, unsoldCount } }).catch(() => {});
+    const pressConferenceStarted = await maybeStartPressConference(roomId, {
+      playerId: player._id || player.id,
+      nextPlayer,
+      isSold: true
+    }).catch(error => {
+      console.error("Could not start Top 3 Franchise Spotlight after RTM:", error.message);
+      return false;
+    });
 
     // Broadcast decision result to all clients
     io.to(roomId).emit("rtmDecisionResult", {
@@ -598,7 +613,7 @@ async function resolveRTMDecision(roomId, decision, triggerReason = "MANUAL", ma
       soldCount,
       unsoldCount
     });
-    if (!nextPlayer) {
+    if (!nextPlayer && !pressConferenceStarted) {
       franchiseExitController.finishRoomIfReady(roomId, io).then(complete => {
         if (!complete) AuctionRoom.updateOne({ roomCode: roomId, auctionStatus: { $ne: "COMPLETED" } }, { $set: { auctionStatus: "EXIT_PROCESSING" } }).catch(() => {});
       }).catch(() => {});
@@ -616,7 +631,7 @@ async function resolveRTMDecision(roomId, decision, triggerReason = "MANUAL", ma
     }
 
     // Sold celebration delay, then start next player round with immediate 6s countdown
-    setTimeout(async () => {
+    if (!pressConferenceStarted) setTimeout(async () => {
       if (roomStates[roomId] && roomStates[roomId].auctionStarted && !roomStates[roomId].isPaused) {
         await startPlayerAuctionRound(roomId);
       }
@@ -645,6 +660,7 @@ async function startPlayerAuctionRound(roomId) {
   cancelAIBotDecisions(roomId);
   const room = roomStates[roomId];
   if (!room) return;
+  if (["PREPARING", "ACTIVE", "COMPLETED"].includes(room.pressConference?.phase)) return;
 
   room.currentBid = 0;
   room.leadingTeam = "None";
@@ -792,6 +808,179 @@ function startServerTimer(roomId, emitImmediate = true) {
   return Number(emitImmediate) + Number(initialTickEmitted);
 }
 
+function stopPressConferenceTimer(roomId) {
+  const timer = pressConferenceIntervals.get(roomId);
+  if (timer) clearInterval(timer);
+  pressConferenceIntervals.delete(roomId);
+}
+
+async function persistPressConference(roomId) {
+  const room = roomStates[roomId];
+  await AuctionState.updateOne({ roomId }, { $set: { pressConference: room?.pressConference || null, isPaused: Boolean(room?.isPaused), deadlineAt: null, timerStatus: "RESOLVED" } }, { upsert: true });
+}
+
+function emitPressConference(roomId, eventName = "pressConferenceUpdated") {
+  const session = roomStates[roomId]?.pressConference;
+  io.to(roomId).emit(eventName, pressConferenceSnapshot(session));
+}
+
+function schedulePressConferenceResume(roomId, completedSessionId) {
+  if (pressConferenceFinishTimers.has(roomId)) return;
+  const timer = setTimeout(async () => {
+    pressConferenceFinishTimers.delete(roomId);
+    const live = roomStates[roomId];
+    if (!live?.pressConference || live.pressConference.sessionId !== completedSessionId || live.pressConference.phase !== "COMPLETED") return;
+    live.pressConference = null;
+    live.isPaused = false;
+    await AuctionState.updateOne({ roomId }, { $set: { pressConference: null, isPaused: false, deadlineAt: null, timerStatus: "RESOLVED" } }).catch(error => console.error("Could not clear press conference:", error.message));
+    io.to(roomId).emit("pressConferenceClosed", { roomId });
+    if (live.auctionStarted && getActivePlayer(live)) {
+      await startPlayerAuctionRound(roomId);
+    } else if (live.auctionStarted) {
+      franchiseExitController.finishRoomIfReady(roomId, io).catch(() => {});
+    }
+  }, 4500);
+  pressConferenceFinishTimers.set(roomId, timer);
+}
+
+async function finishPressConference(roomId) {
+  const room = roomStates[roomId];
+  if (!room?.pressConference) return;
+  stopPressConferenceTimer(roomId);
+  if (pressConferenceStartTimers.has(roomId)) {
+    clearTimeout(pressConferenceStartTimers.get(roomId));
+    pressConferenceStartTimers.delete(roomId);
+  }
+  const completedSessionId = room.pressConference.sessionId;
+  room.pressConference.phase = "COMPLETED";
+  room.pressConference.completedAt = new Date().toISOString();
+  await persistPressConference(roomId).catch(error => console.error("Could not persist press conference completion:", error.message));
+  emitPressConference(roomId, "pressConferenceFinished");
+  schedulePressConferenceResume(roomId, completedSessionId);
+}
+
+async function advancePressConference(roomId, { skipped = false } = {}) {
+  const room = roomStates[roomId];
+  const session = room?.pressConference;
+  if (!session || session.phase !== "ACTIVE") return false;
+  const franchise = session.franchises[session.franchiseIndex];
+  const question = franchise?.questions?.[session.questionIndex];
+  if (!franchise || !question) return false;
+  const lockKey = `${roomId}:${session.sessionId}:${question.id}`;
+  if (pressConferenceAdvanceLocks.has(lockKey)) return false;
+  pressConferenceAdvanceLocks.add(lockKey);
+  try {
+    if (skipped && !franchise.skippedQuestionIds.includes(question.id)) franchise.skippedQuestionIds.push(question.id);
+    if (!skipped && franchise.answers?.[question.id]) {
+      session.lastAnswer = {
+        teamName: franchise.teamName,
+        questionText: question.text,
+        answer: franchise.answers[question.id].answer,
+        submittedBy: franchise.answers[question.id].submittedBy,
+        submittedAt: franchise.answers[question.id].submittedAt
+      };
+    }
+    session.questionIndex += 1;
+    if (session.questionIndex >= franchise.questions.length) {
+      session.franchiseIndex += 1;
+      session.questionIndex = 0;
+    }
+    if (session.franchiseIndex >= session.franchises.length) {
+      await finishPressConference(roomId);
+      return true;
+    }
+    session.questionStartedAt = Date.now();
+    session.deadlineAt = session.questionStartedAt + PRESS_QUESTION_SECONDS * 1000;
+    await persistPressConference(roomId).catch(error => console.error("Could not persist press conference question:", error.message));
+    emitPressConference(roomId, "pressConferenceQuestion");
+    return true;
+  } finally {
+    pressConferenceAdvanceLocks.delete(lockKey);
+  }
+}
+
+function startPressConferenceClock(roomId) {
+  stopPressConferenceTimer(roomId);
+  const room = roomStates[roomId];
+  if (!room?.pressConference || room.pressConference.phase !== "ACTIVE") return;
+  const tick = async () => {
+    const live = roomStates[roomId]?.pressConference;
+    if (!live || live.phase !== "ACTIVE") return stopPressConferenceTimer(roomId);
+    const remaining = Math.max(0, Math.ceil((Number(live.deadlineAt) - Date.now()) / 1000));
+    io.to(roomId).emit("pressConferenceTimerTick", { sessionId: live.sessionId, deadlineAt: live.deadlineAt, timeLeft: remaining });
+    if (remaining <= 0) {
+      stopPressConferenceTimer(roomId);
+      await advancePressConference(roomId, { skipped: true });
+      if (roomStates[roomId]?.pressConference?.phase === "ACTIVE") startPressConferenceClock(roomId);
+    }
+  };
+  tick().catch(error => console.error("Press conference timer error:", error.message));
+  const interval = setInterval(() => tick().catch(error => console.error("Press conference timer error:", error.message)), 1000);
+  pressConferenceIntervals.set(roomId, interval);
+}
+
+async function maybeStartPressConference(roomId, transition) {
+  const room = roomStates[roomId];
+  if (!room || room.pressConference?.phase === "ACTIVE") return false;
+  const playerId = String(transition.playerId || "");
+  const completedPlayer = (room.players || []).find(player => String(player?._id || player?.id || "") === playerId);
+  const completedSet = normalizeSet(completedPlayer?.setName);
+  const nextSet = normalizeSet(transition.nextPlayer?.setName);
+  if (!completedSet || (nextSet && nextSet === completedSet)) return false;
+
+  const setPlayers = (room.players || []).filter(player => normalizeSet(player?.setName) === completedSet);
+  const names = setPlayers.map(player => String(player.name || player.playerName || "").trim()).filter(Boolean);
+  if (!names.length) return false;
+  const [sales, bidStats] = await Promise.all([
+    SoldPlayer.find({ roomId, playerName: { $in: names } }).lean(),
+    Bid.aggregate([
+      { $match: { roomId, playerName: { $in: names } } },
+      { $group: { _id: "$playerName", bidCount: { $sum: 1 }, bidderTeams: { $addToSet: "$teamName" } } }
+    ])
+  ]);
+  const playersByName = new Map(setPlayers.map(player => [String(player.name || player.playerName || "").trim().toLowerCase(), player]));
+  const bidsByName = new Map(bidStats.map(item => [String(item._id || "").trim().toLowerCase(), item]));
+  const ranked = sales.map(sale => {
+    const player = playersByName.get(String(sale.playerName || "").trim().toLowerCase()) || {};
+    const bids = bidsByName.get(String(sale.playerName || "").trim().toLowerCase()) || {};
+    return {
+      ...sale,
+      role: player.role || "",
+      country: player.country || "",
+      isOverseas: String(player.country || "").trim().toLowerCase() !== "india" && Boolean(player.country),
+      bidCount: Number(bids.bidCount || 0),
+      competingTeams: (bids.bidderTeams || []).length
+    };
+  }).sort((a, b) => Number(b.soldPrice) - Number(a.soldPrice)).slice(0, 3);
+  const session = createPressConferenceSession({ roomId, setName: completedPlayer.setName, rankedSales: ranked });
+  if (!session) return false;
+
+  stopServerTimer(roomId);
+  stopRTMTimer(roomId);
+  cancelAIBotDecisions(roomId);
+  session.phase = "PREPARING";
+  room.pressConference = session;
+  room.isPaused = true;
+  room.deadlineAt = null;
+  room.timeLeft = 0;
+  await AuctionState.updateOne({ roomId }, { $set: { pressConference: session, isPaused: true, deadlineAt: null, timeLeft: 0, timerStatus: "RESOLVED" } }, { upsert: true });
+
+  // Keep the sold-player celebration intact; the spotlight begins just after it.
+  const startTimer = setTimeout(async () => {
+    pressConferenceStartTimers.delete(roomId);
+    const liveSession = roomStates[roomId]?.pressConference;
+    if (!liveSession || liveSession.sessionId !== session.sessionId || liveSession.phase !== "PREPARING") return;
+    liveSession.phase = "ACTIVE";
+    liveSession.questionStartedAt = Date.now();
+    liveSession.deadlineAt = liveSession.questionStartedAt + PRESS_QUESTION_SECONDS * 1000;
+    await persistPressConference(roomId).catch(error => console.error("Could not activate press conference:", error.message));
+    emitPressConference(roomId, "pressConferenceStarted");
+    startPressConferenceClock(roomId);
+  }, transition.isSold ? 4500 : 500);
+  pressConferenceStartTimers.set(roomId, startTimer);
+  return true;
+}
+
 async function publishAuctionAdvance(roomId, transition) {
   const room = roomStates[roomId];
   if (!room || !transition?.playerId) return false;
@@ -832,17 +1021,22 @@ async function publishAuctionAdvance(roomId, transition) {
     console.error("Could not persist auction transition:", error.message);
   }
 
-  if (!transition.nextPlayer) {
+  const pressConferenceStarted = await maybeStartPressConference(roomId, transition).catch(error => {
+    console.error("Could not start Top 3 Franchise Spotlight:", error.message);
+    return false;
+  });
+
+  if (!transition.nextPlayer && !pressConferenceStarted) {
     franchiseExitController.finishRoomIfReady(roomId, io).then(complete => {
       if (!complete) AuctionRoom.updateOne({ roomCode: roomId, auctionStatus: { $ne: "COMPLETED" } }, { $set: { auctionStatus: "EXIT_PROCESSING" } }).catch(() => {});
     }).catch(() => {});
   }
 
   io.to(roomId).emit("auctionAdvanced", { ...transition, roomId });
-  if (transition.nextPlayer) {
+  if (transition.nextPlayer && !pressConferenceStarted) {
     const delay = transition.isSold ? 4500 : 3000;
     setTimeout(async () => {
-      if (roomStates[roomId] && roomStates[roomId].auctionStarted && !roomStates[roomId].isPaused) {
+      if (roomStates[roomId] && roomStates[roomId].auctionStarted && !roomStates[roomId].isPaused && !roomStates[roomId].pressConference) {
         await startPlayerAuctionRound(roomId);
       }
     }, delay);
@@ -905,6 +1099,10 @@ app.set("forceUnsoldRecovery", async (roomId, playerId) => {
   room.leadingTeam = "None";
   room.unsoldCount = await UnsoldPlayer.countDocuments({ roomId, recalled: { $ne: true } });
   const nextPlayer = formatActivePlayer(getActivePlayer(room)) || null;
+  const pressConferenceStarted = await maybeStartPressConference(roomId, { playerId: activePlayerId, nextPlayer, isSold: false }).catch(error => {
+    console.error("Could not start Top 3 Franchise Spotlight after forced unsold:", error.message);
+    return false;
+  });
   await AuctionState.updateOne({ roomId }, { $set: {
     currentIndex: room.currentIndex,
     unsoldCurrentIndex: room.unsoldCurrentIndex,
@@ -915,7 +1113,7 @@ app.set("forceUnsoldRecovery", async (roomId, playerId) => {
     unsoldCount: room.unsoldCount
   } });
   io.to(roomId).emit("auctionAdvanced", { roomId, playerId: activePlayerId, isSold: false, forced: true, nextPlayer, soldCount: room.soldCount, unsoldCount: room.unsoldCount });
-  if (nextPlayer) setTimeout(() => {
+  if (nextPlayer && !pressConferenceStarted) setTimeout(() => {
     const live = roomStates[roomId];
     if (live?.auctionStarted && !live.isPaused && !live.rtmState?.active) startPlayerAuctionRound(roomId).catch(error => console.error("Could not start recovery round:", error.message));
   }, 3000);
@@ -1107,6 +1305,7 @@ io.on("connection", (socket) => {
         roomStates[roomId].deadlineAt = auctionState.deadlineAt ? new Date(auctionState.deadlineAt).getTime() : null;
         roomStates[roomId].thinkTimeUses = auctionState.thinkTimeUses || [];
         if (auctionState.rtmState) roomStates[roomId].rtmState = auctionState.rtmState;
+        if (auctionState.pressConference) roomStates[roomId].pressConference = auctionState.pressConference;
         const activePlayer = getActivePlayer(roomStates[roomId]);
         const activePlayerId = activePlayer ? String(activePlayer._id || activePlayer.id || "") : null;
         if (!auctionState.activePlayerId && activePlayerId) {
@@ -1158,6 +1357,19 @@ io.on("connection", (socket) => {
 
     if (roomStates[roomId].auctionStarted) {
       socket.emit("auctionStartedGlobally");
+    }
+    if (roomStates[roomId]?.pressConference?.phase === "PREPARING") {
+      const preparing = roomStates[roomId].pressConference;
+      preparing.phase = "ACTIVE";
+      preparing.questionStartedAt = Date.now();
+      preparing.deadlineAt = preparing.questionStartedAt + PRESS_QUESTION_SECONDS * 1000;
+      await persistPressConference(roomId).catch(error => console.error("Could not recover preparing press conference:", error.message));
+      emitPressConference(roomId, "pressConferenceStarted");
+      startPressConferenceClock(roomId);
+    } else if (["ACTIVE", "COMPLETED"].includes(roomStates[roomId]?.pressConference?.phase)) {
+      socket.emit("pressConferenceSync", pressConferenceSnapshot(roomStates[roomId].pressConference));
+      if (roomStates[roomId].pressConference.phase === "ACTIVE" && !pressConferenceIntervals.has(roomId)) startPressConferenceClock(roomId);
+      if (roomStates[roomId].pressConference.phase === "COMPLETED") schedulePressConferenceResume(roomId, roomStates[roomId].pressConference.sessionId);
     }
 
     if (roomStates[roomId]?.rtmState?.active) {
@@ -1688,6 +1900,43 @@ io.on("connection", (socket) => {
         }
       }, transitionDelay); 
     }
+  });
+
+  socket.on("requestPressConferenceSync", (data = {}) => {
+    const roomId = String(data.roomId || "").trim().toUpperCase();
+    if (!roomId || socket.roomId !== roomId) return;
+    const session = roomStates[roomId]?.pressConference;
+    if (["ACTIVE", "COMPLETED"].includes(session?.phase)) socket.emit("pressConferenceSync", pressConferenceSnapshot(session));
+  });
+
+  socket.on("submitPressConferenceAnswer", async (data = {}, callback) => {
+    const respond = payload => { if (typeof callback === "function") callback(payload); };
+    const roomId = String(data.roomId || "").trim().toUpperCase();
+    const room = roomStates[roomId];
+    const session = room?.pressConference;
+    if (!room || socket.roomId !== roomId || !session || session.phase !== "ACTIVE") return respond({ success: false, message: "There is no active franchise interview." });
+    const franchise = session.franchises?.[session.franchiseIndex];
+    const question = franchise?.questions?.[session.questionIndex];
+    if (!franchise || !question || String(socket.teamName || "").toUpperCase() !== franchise.teamName) return respond({ success: false, message: "Only the franchise currently being interviewed can submit its answer." });
+    if (String(data.sessionId || "") !== session.sessionId || String(data.questionId || "") !== question.id) return respond({ success: false, message: "This question has already moved on." });
+    if (Date.now() >= Number(session.deadlineAt)) {
+      await advancePressConference(roomId, { skipped: true });
+      if (roomStates[roomId]?.pressConference?.phase === "ACTIVE") startPressConferenceClock(roomId);
+      return respond({ success: false, message: "Time is up. Moving to the next question." });
+    }
+    if (franchise.answers?.[question.id]) return respond({ success: false, message: "Your franchise has already submitted its official answer." });
+    const choice = String(data.choice || "").trim();
+    const otherText = String(data.otherText || "").trim().slice(0, 500);
+    const answer = choice === "Other" ? otherText : choice;
+    const validChoice = choice === "Other" || question.options.includes(choice);
+    if (!validChoice || !answer) return respond({ success: false, message: "Choose an answer or enter your Other response." });
+    franchise.answers[question.id] = { answer, submittedBy: socket.managerName || "Franchise manager", submittedAt: new Date().toISOString() };
+    await persistPressConference(roomId).catch(error => console.error("Could not save press conference answer:", error.message));
+    emitPressConference(roomId, "pressConferenceAnswer");
+    respond({ success: true });
+    stopPressConferenceTimer(roomId);
+    await advancePressConference(roomId);
+    if (roomStates[roomId]?.pressConference?.phase === "ACTIVE") startPressConferenceClock(roomId);
   });
 
   socket.on("disconnect", (reason) => {

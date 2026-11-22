@@ -5,6 +5,7 @@ import socket from "../services/socket";
 import SquadIntelligence from "../components/SquadIntelligence";
 import TeamDashboard from "../components/TeamDashboard";
 import AuctionCompletionDashboard from "../components/AuctionCompletionDashboard";
+import TopThreePressConference from "../components/TopThreePressConference";
 import AuctionTimer, { AuctionTimerProgress } from "../components/AuctionTimer";
 import GlobalRatingSummary from "../components/GlobalRatingSummary";
 import FranchiseRankingsPanel from "../components/FranchiseRankingsPanel";
@@ -2494,6 +2495,7 @@ const handleTeamBid = (teamName) => {
   return (
     <div className={`ax-screen ${activeView === "live" ? "is-live-auction" : ""}`} ref={containerRef} style={{ "--franchise": myTheme.primary, "--franchise-ink": userTeam === "CSK" ? "#17130a" : "#ffffff", "--franchise-glow": `color-mix(in srgb, ${myTheme.primary} 24%, transparent)` }}>
       <AmbientBackdrop />
+      <TopThreePressConference roomCode={roomCode} userTeam={userTeam} />
 
       {/* RIGHT TO MATCH (RTM) OVERLAY */}
       {rtmOpportunity && rtmOpportunity.active && (() => {

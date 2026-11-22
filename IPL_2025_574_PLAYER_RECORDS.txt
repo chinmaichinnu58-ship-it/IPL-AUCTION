@@ -1,0 +1,16 @@
+﻿IPL 2025 MEGA AUCTION - PLAYER MASTER LIST
+Total original records: 1
+
+IMPORTANT:
+IDs are stable source-row identifiers created for this export.
+They are not claimed to be original database catalog IDs.
+Original names and duplicate records are preserved.
+Blank country means country information was unavailable in the source.
+
+ID: 2025-001
+Name: Virat Kohli Jasprit Bumrah Rohit Sharma KL Rahul Ravindra Jadeja
+Role: Batsman Bowler Batsman Wicket Keeper All Rounder
+Country: India
+Base Price: 20000000 20000000 20000000 18000000 18000000
+------------------------------
+

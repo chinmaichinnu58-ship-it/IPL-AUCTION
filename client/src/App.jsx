@@ -6,6 +6,7 @@ import api from './services/api';
 import { getInviteDestination } from './services/roomInvite';
 import { applyRoomSession, getRoomSession, saveRoomSession } from './services/roomSession';
 import SeasonCaptainAnnouncement from './components/SeasonCaptainAnnouncement';
+import TradeAlert from './components/TradeAlert';
 const AuctionPage = lazy(() => import('./pages/AuctionPage'));
 const HomePage = lazy(() => import('./pages/HomePage'));
 const LobbyEntryPage = lazy(() => import('./pages/LobbyEntryPage'));
@@ -115,7 +116,7 @@ function RoomRoute({ type, userTeam, isHost, setRoomCode, setUserTeam, setIsHost
   if (type === 'playingXI') page = <PlayingXIBroadcast roomCode={roomCode} userTeam={team} />;
   if (type === 'trades') page = <TradeWindow roomCode={roomCode} userTeam={team} isHost={host} />;
 
-  return <><RoomNav roomCode={roomCode} active={type}/>{page}<SeasonCaptainAnnouncement roomCode={roomCode} userTeam={team} isHost={host}/></>;
+  return <><RoomNav roomCode={roomCode} active={type}/>{page}<SeasonCaptainAnnouncement roomCode={roomCode} userTeam={team} isHost={host}/><TradeAlert roomCode={roomCode} teamName={team}/></>;
 }
 
 function AppRoutes() {

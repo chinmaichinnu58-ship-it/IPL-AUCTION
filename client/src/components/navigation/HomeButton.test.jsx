@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import React, { useState } from 'react';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/react';
@@ -6,6 +7,20 @@ import HomeButton from './HomeButton';
 import LobbyEntryPage from '../../pages/LobbyEntryPage';
 import LobbyPage from '../../pages/LobbyPage';
 import RetentionPage from '../../pages/RetentionPage';
+
+Object.defineProperty(window, 'matchMedia', {
+  writable: true,
+  value: vi.fn().mockImplementation((query) => ({
+    matches: false,
+    media: query,
+    onchange: null,
+    addListener: vi.fn(),
+    removeListener: vi.fn(),
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+    dispatchEvent: vi.fn(),
+  })),
+});
 
 afterEach(() => { cleanup(); window.history.replaceState(null, '', '/'); sessionStorage.clear(); });
 

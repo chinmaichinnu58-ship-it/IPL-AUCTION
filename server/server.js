@@ -56,6 +56,7 @@ function removeRoomConnection(socket) {
   roomConnections.leave(roomId, teamName, socket.id);
   publishRoomConnections(roomId);
   socket.leave(roomId);
+  socket.leave(`${roomId}:TEAM:${teamName}`);
   socket.roomId = undefined;
   socket.teamName = undefined;
 };
@@ -121,6 +122,9 @@ io.on("connection", (socket) => {
     const isHost = membership.userType === "HOST";
 
     socket.join(roomId);
+    // Keep the shared auction room and add a private room for this franchise.
+    // The team name comes from the authenticated room membership above.
+    socket.join(`${roomId}:TEAM:${teamName}`);
     socket.roomId = roomId;
     socket.teamName = teamName;
     socket.isHost = isHost;
