@@ -1153,7 +1153,7 @@ function AuctionPage({ userTeam, roomCode, isHost, edition }) {
     setCurrentBid(0);
     setLeadingTeam("None");
     const configuredLimit = [5, 6, 10].includes(Number(stateRef.current.bidTimerLimit)) ? Number(stateRef.current.bidTimerLimit) : 6;
-    updateAuctionTimer({ timeLeft: configuredLimit, timerLimit: configuredLimit });
+    updateAuctionTimer({ timeLeft: configuredLimit, timerLimit: configuredLimit, deadlineAt: null });
 
     stateRef.current.currentBid = 0;
     stateRef.current.leadingTeam = "None";
@@ -1596,6 +1596,8 @@ const handleTeamBid = (teamName) => {
         ...(d.timeLeft !== undefined && d.timeLeft !== null && Number.isFinite(configuredTimeLeft)
           ? { timeLeft: configuredTimeLeft }
           : {}),
+        ...(d.deadlineAt !== undefined ? { deadlineAt: d.deadlineAt } : {}),
+        ...(d.serverNow !== undefined ? { serverNow: d.serverNow } : {}),
         timerLimit: activeLimit,
         ...(typeof d.isPaused === 'boolean' ? { isPaused: d.isPaused } : {})
       });
@@ -1626,6 +1628,8 @@ const handleTeamBid = (teamName) => {
         setThinkTimeSeconds(Math.max(0, Math.floor(tickSeconds)));
         updateAuctionTimer({
           timeLeft: tickSeconds,
+          ...(d?.deadlineAt !== undefined ? { deadlineAt: d.deadlineAt } : {}),
+          ...(d?.serverNow !== undefined ? { serverNow: d.serverNow } : {}),
           timerLimit: d.timerLimit,
           isPaused: typeof d.isPaused === 'boolean' ? d.isPaused : undefined
         });
@@ -1670,7 +1674,12 @@ const handleTeamBid = (teamName) => {
 
     socket.on('pauseStateChanged', (d) => {
       setIsPaused(d.isPaused);
-      updateAuctionTimer({ isPaused: Boolean(d.isPaused) });
+      updateAuctionTimer({
+        isPaused: Boolean(d.isPaused),
+        ...(d.timeLeft !== undefined ? { timeLeft: d.timeLeft } : {}),
+        ...(d.deadlineAt !== undefined ? { deadlineAt: d.deadlineAt } : {}),
+        ...(d.serverNow !== undefined ? { serverNow: d.serverNow } : {})
+      });
     });
 
     socket.on('activeManagersUpdate', (d = {}) => {
@@ -1717,7 +1726,7 @@ const handleTeamBid = (teamName) => {
       setLeadingTeam(d.teamName);
       if (d.timeLeft !== undefined) {
         setThinkTimeSeconds(Math.max(0, Math.floor(Number(d.timeLeft))));
-        updateAuctionTimer({ timeLeft: d.timeLeft, timerLimit: d.timerLimit });
+        updateAuctionTimer({ timeLeft: d.timeLeft, deadlineAt: d.deadlineAt, serverNow: d.serverNow, timerLimit: d.timerLimit });
       }
       stateRef.current.currentBid = d.newBid;
       stateRef.current.leadingTeam = d.teamName;

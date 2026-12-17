@@ -23,7 +23,7 @@ const TEAM_ACCENTS = {
 };
 
 export default function TradeWindow({ roomCode, userTeam, isHost = false }) {
-  useRoomSocket(roomCode, userTeam, isHost);
+  const socket = useRoomSocket(roomCode, userTeam, isHost);
   const [teams, setTeams] = useState([]);
   const [windowOpen, setWindowOpen] = useState(true);
   const [allowCash, setAllowCash] = useState(false);
@@ -44,7 +44,10 @@ export default function TradeWindow({ roomCode, userTeam, isHost = false }) {
     }
   }, [roomCode]);
 
-  useEffect(() => { loadTeams(); }, [loadTeams]);
+  useEffect(() => {
+    const request = window.setTimeout(() => { void loadTeams(); }, 0);
+    return () => window.clearTimeout(request);
+  }, [loadTeams]);
 
   const toggleWindow = async (nextOpen) => {
     setBusy(true);
@@ -70,8 +73,18 @@ export default function TradeWindow({ roomCode, userTeam, isHost = false }) {
         setWindowOpen(Boolean(data.tradeWindowOpen));
         setAllowCash(Boolean(data.allowCashTrades));
       })
-      .catch(() => {});
+      .catch(requestError => setError(requestError.response?.data?.message || 'Could not load trade market settings.'));
   }, [roomCode]);
+
+  useEffect(() => {
+    const syncSettings = payload => {
+      if (String(payload?.roomId || '').toUpperCase() !== String(roomCode || '').toUpperCase()) return;
+      setWindowOpen(Boolean(payload.tradeWindowOpen));
+      setAllowCash(Boolean(payload.allowCashTrades));
+    };
+    socket.on('tradeSettingsUpdated', syncSettings);
+    return () => socket.off('tradeSettingsUpdated', syncSettings);
+  }, [roomCode, socket]);
 
   if (loading) {
     return (

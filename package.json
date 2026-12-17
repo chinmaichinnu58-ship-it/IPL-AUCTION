@@ -12,7 +12,7 @@
     "build": "npm --workspace client run build",
     "test": "vitest run",
     "test:integration": "vitest run --config vitest.integration.config.mjs",
-    "test:e2e": "playwright test",
+    "test:e2e": "node scripts/run-e2e.mjs",
     "start": "node server/index.js"
   },
   "dependencies": {

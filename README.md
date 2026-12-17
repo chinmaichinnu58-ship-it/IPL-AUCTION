@@ -58,7 +58,7 @@ npm run test:integration
 npm run test:e2e
 ```
 
-`npm test` runs the deterministic core rules suite. `npm run test:integration` checks the live API and configured database read-only; start the backend and ensure MongoDB is reachable first. `npm run test:e2e` runs the Playwright Chromium home navigation tests and starts a temporary Vite server. Integration tests intentionally avoid creating or changing persistent database records.
+`npm test` runs the deterministic core rules suite. `npm run test:integration` performs a read-only `GET /health` check when `INTEGRATION_API_URL` points to a running API; without that variable the integration check is skipped. `npm run test:e2e` runs the Playwright Chromium home setup smoke test and starts a temporary Vite server. These checks do not create or change persistent database records.
 
 The currently exercised test coverage includes retention limits, RTM allocation and timer gating, player reconciliation, bid increments, lineup/Impact Player validation, official/custom home navigation, and read-only live player/room endpoints. The full multiplayer auction lifecycle (including live bid/RTM decisions, trade settlement, reconnect under concurrent clients, and persisted lineup edits) has not been exercised end to end yet.
 

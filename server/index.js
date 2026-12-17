@@ -974,6 +974,8 @@ async function startPlayerAuctionRound(roomId) {
     timeLeft: room.timeLeft,
     timerLimit: room.timerLimit,
     isPaused: false,
+    deadlineAt: new Date(room.deadlineAt).toISOString(),
+    serverNow: Date.now(),
     currentBid: 0,
     leadingTeam: "None",
     playerId: activePlayer ? String(activePlayer._id || activePlayer.id || "") : null,
@@ -1028,7 +1030,7 @@ app.set("pauseUnsoldCompletion", async roomId => {
     deadlineAt: null,
     completionStage: "UNSOLD_PAUSED"
   } });
-  io.to(roomId).emit("pauseStateChanged", { isPaused: true, completionStage: "UNSOLD_PAUSED" });
+  io.to(roomId).emit("pauseStateChanged", { isPaused: true, timeLeft: room.timeLeft, deadlineAt: null, serverNow: Date.now(), completionStage: "UNSOLD_PAUSED" });
 });
 
 app.set("resumeUnsoldCompletion", async roomId => {
@@ -1044,7 +1046,7 @@ app.set("resumeUnsoldCompletion", async roomId => {
     completionStage: "UNSOLD_OPEN",
     activePlayerId: activePlayer ? String(activePlayer._id || activePlayer.id || "") : null
   } });
-  io.to(roomId).emit("pauseStateChanged", { isPaused: false, completionStage: "UNSOLD_OPEN" });
+  io.to(roomId).emit("pauseStateChanged", { isPaused: false, timeLeft: room.timeLeft, deadlineAt: new Date(room.deadlineAt).toISOString(), serverNow: Date.now(), completionStage: "UNSOLD_OPEN" });
   startServerTimer(roomId, true);
   scheduleAIBotDecisions(roomId);
 });
@@ -1083,6 +1085,8 @@ function startServerTimer(roomId, emitImmediate = true) {
       timeLeft: room.timeLeft,
       timerLimit: room.timerLimit,
       isPaused: room.isPaused,
+      deadlineAt: room.deadlineAt ? new Date(room.deadlineAt).toISOString() : null,
+      serverNow: Date.now(),
       currentBid: room.currentBid,
       leadingTeam: room.leadingTeam
     });
@@ -1109,6 +1113,7 @@ function startServerTimer(roomId, emitImmediate = true) {
         currentBid: r.currentBid,
         leadingTeam: r.leadingTeam,
         deadlineAt: new Date(deadline).toISOString(),
+        serverNow: Date.now(),
         playerId: String(getActivePlayer(r)?._id || getActivePlayer(r)?.id || ""),
         thinkTimeUsedTeams: (r.thinkTimeUses || []).filter(use => String(use.playerId) === String(getActivePlayer(r)?._id || getActivePlayer(r)?.id || "")).map(use => String(use.teamName).toUpperCase())
       });
@@ -1730,6 +1735,7 @@ io.on("connection", (socket) => {
         timeLeft: room.deadlineAt ? secondsRemaining(room.deadlineAt, Date.now()) : room.timeLeft,
         isPaused: room.isPaused,
         deadlineAt: room.deadlineAt ? new Date(room.deadlineAt).toISOString() : null,
+        serverNow: Date.now(),
         activePlayerId: (() => { const player = getActivePlayer(room); return player ? String(player._id || player.id || '') : null; })(),
         thinkTimeUsedTeams: (room.thinkTimeUses || []).filter(use => String(use.playerId) === String(getActivePlayer(room)?._id || getActivePlayer(room)?.id || '')).map(use => String(use.teamName).toUpperCase())
       };
@@ -2183,6 +2189,7 @@ io.on("connection", (socket) => {
       timeLeft: room.timeLeft,
       timerLimit: room.timerLimit,
       deadlineAt: new Date(room.deadlineAt).toISOString(),
+      serverNow: Date.now(),
       isAIBid: trustedBot
     });
     if (trustedBot) io.to(roomId).emit("aiBotBidUpdate", { roomId, teamName, playerId, newBid, deadlineAt: new Date(room.deadlineAt).toISOString() });
@@ -2241,7 +2248,7 @@ io.on("connection", (socket) => {
       thinkTimeUsedTeams: [...new Set(room.thinkTimeUses.filter(use => String(use.playerId) === playerId).map(use => String(use.teamName).toUpperCase()))]
     };
     io.to(roomId).emit('thinkTimeExtended', event);
-    io.to(roomId).emit('timerTick', { timeLeft: room.timeLeft, timerLimit: room.timerLimit, isPaused: false, currentBid: room.currentBid, leadingTeam: room.leadingTeam, deadlineAt: event.deadlineAt });
+    io.to(roomId).emit('timerTick', { timeLeft: room.timeLeft, timerLimit: room.timerLimit, isPaused: false, currentBid: room.currentBid, leadingTeam: room.leadingTeam, deadlineAt: event.deadlineAt, serverNow: Date.now() });
     respond({ success: true, deadlineAt: event.deadlineAt, timeLeft: room.timeLeft });
     } catch (_error) {
       respond({ success: false, message: 'Think Time could not be applied. The auction timer will continue normally.' });
@@ -2264,7 +2271,12 @@ io.on("connection", (socket) => {
         room.deadlineAt = Date.now() + Math.max(0, Number(room.timeLeft) || 0) * 1000;
         AuctionState.updateOne({ roomId }, { $set: { isPaused: false, deadlineAt: new Date(room.deadlineAt) } }, { upsert: true }).catch(() => {});
       }
-      io.to(roomId).emit("pauseStateChanged", { isPaused: room.isPaused });
+      io.to(roomId).emit("pauseStateChanged", {
+        isPaused: room.isPaused,
+        timeLeft: room.timeLeft,
+        deadlineAt: room.deadlineAt ? new Date(room.deadlineAt).toISOString() : null,
+        serverNow: Date.now()
+      });
       if (!pauseState) {
         startServerTimer(roomId, true);
         scheduleAIBotDecisions(roomId);
@@ -2294,6 +2306,7 @@ io.on("connection", (socket) => {
         activeTimerLimit: normalizeTimerLimit(room.timerLimit, AUCTION_TIMER_SECONDS),
         timeLeft: room.deadlineAt ? secondsRemaining(room.deadlineAt, Date.now()) : room.timeLeft,
         deadlineAt: room.deadlineAt ? new Date(room.deadlineAt).toISOString() : null,
+        serverNow: Date.now(),
         isPaused: room.isPaused
       };
       io.to(roomId).emit("timerConfig", sync);

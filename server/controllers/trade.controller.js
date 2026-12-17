@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 const Trade = require('../models/Trade');
 const Team = require('../models/Team');
 const AuctionRoom = require('../models/AuctionRoom');
+const { cancelPendingTrades } = require('../services/tradeLifecycle');
 
 const clean = value => typeof value === 'string' ? value.trim() : '';
 const cleanPlayers = value => Array.isArray(value) ? [...new Set(value.map(clean).filter(Boolean))] : [];
@@ -124,17 +125,39 @@ exports.getSettings = async (req, res) => {
 };
 
 exports.updateSettings = async (req, res) => {
+  let session;
   try {
     const roomId = clean(req.body.roomId);
-    const room = await AuctionRoom.findOne({ roomCode: roomId });
-    if (!room) return res.status(404).json({ message: 'Auction room not found.' });
+    if (typeof req.body.open !== 'boolean' || typeof req.body.allowCashTrades !== 'boolean') {
+      return res.status(400).json({ message: 'Trade window and cash settings must be boolean values.' });
+    }
+    if (!roomId) return res.status(400).json({ message: 'Room is required.' });
     if (req.roomMembership?.userType !== 'HOST') return res.status(403).json({ message: 'Only the host can change trade settings.' });
-    room.tradeWindowOpen = Boolean(req.body.open);
-    room.allowCashTrades = Boolean(req.body.allowCashTrades);
-    await room.save();
-    req.app.get('io')?.to(roomId).emit('tradeSettingsUpdated', { tradeWindowOpen: room.tradeWindowOpen, allowCashTrades: room.allowCashTrades });
-    return res.json({ tradeWindowOpen: room.tradeWindowOpen, allowCashTrades: room.allowCashTrades });
-  } catch (_error) { return res.status(500).json({ message: 'Could not update trade settings.' }); }
+
+    session = await mongoose.startSession();
+    let settings;
+    await session.withTransaction(async () => {
+      const room = await AuctionRoom.findOne({ roomCode: roomId }).session(session);
+      if (!room) throw Object.assign(new Error('Auction room not found.'), { statusCode: 404 });
+      room.tradeWindowOpen = req.body.open;
+      room.allowCashTrades = req.body.allowCashTrades;
+      await room.save({ session });
+      const closedTradeCount = room.tradeWindowOpen
+        ? 0
+        : await cancelPendingTrades(Trade, roomId, new Date(), session);
+      settings = { roomId, tradeWindowOpen: room.tradeWindowOpen, allowCashTrades: room.allowCashTrades, closedTradeCount };
+    });
+    req.app.get('io')?.to(roomId).emit('tradeSettingsUpdated', settings);
+    if (settings.closedTradeCount) {
+      req.app.get('io')?.to(roomId).emit('tradeUpdated', {
+        roomId,
+        trade: null,
+        message: `${settings.closedTradeCount} pending trade proposal${settings.closedTradeCount === 1 ? ' was' : 's were'} closed with the market.`
+      });
+    }
+    return res.json(settings);
+  } catch (error) { return res.status(error.statusCode || 500).json({ message: error.message || 'Could not update trade settings.' }); }
+  finally { await session?.endSession(); }
 };
 
 exports.cancelTrade = async (req, res) => {
