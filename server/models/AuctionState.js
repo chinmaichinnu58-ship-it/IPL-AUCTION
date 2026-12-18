@@ -7,6 +7,8 @@ const AuctionStateSchema = new mongoose.Schema({
     unique: true,
     index: true
   },
+  stateRevision: { type: Number },
+  lastResult: { type: mongoose.Schema.Types.Mixed, default: null },
 
   currentIndex: {
     type: Number,
@@ -92,6 +94,17 @@ const AuctionStateSchema = new mongoose.Schema({
   }]
 }, {
   timestamps: true
+});
+
+// Every persisted state mutation advances the room's synchronization revision.
+AuctionStateSchema.pre(["updateOne", "findOneAndUpdate"], function () {
+  const update = this.getUpdate() || {};
+  update.$inc = { ...update.$inc, stateRevision: 1 };
+  this.setUpdate(update);
+});
+AuctionStateSchema.pre("save", function () {
+  if (this.isNew) this.stateRevision = 1;
+  else this.$inc("stateRevision", 1);
 });
 
 module.exports = mongoose.model("AuctionState", AuctionStateSchema);

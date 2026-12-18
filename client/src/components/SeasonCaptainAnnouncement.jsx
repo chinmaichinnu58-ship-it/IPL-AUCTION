@@ -419,11 +419,11 @@ export default function SeasonCaptainAnnouncement({ roomCode, userTeam, isHost }
   const isNativePortrait = Boolean(portraitMetrics?.isLowRes);
 
   const themeVars = {
-    '--captain-primary': theme.primary,
-    '--captain-accent': theme.accent,
-    '--captain-glow': theme.accentGlow,
-    '--captain-floodlight': theme.floodlight,
-    '--captain-stage-tint': theme.stageTint
+    '--captain-primary': '#ffffff',
+    '--captain-accent': '#cbd5e1',
+    '--captain-glow': 'rgba(255, 255, 255, 0.2)',
+    '--captain-floodlight': 'rgba(255, 255, 255, 0.14)',
+    '--captain-stage-tint': 'rgba(255, 255, 255, 0.08)'
   };
 
   const viewportVars = isNativePortrait

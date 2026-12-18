@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowDown, ArrowLeft, ArrowUp, Check, Home, LoaderCircle, Save, Shield, Swords, Users, Volleyball } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowLeftRight, ArrowUp, Check, Home, LoaderCircle, Save, Shield, Swords, Users, Volleyball } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import api from '../services/api';
 import useRoomSocket from '../hooks/useRoomSocket';
 import PlayerPortrait from '../components/PlayerPortrait';
 import usePlayerRatings from '../hooks/usePlayerRatings';
+import { PageBackground } from '../components/ui';
 import './TeamHQ.css';
 
 const playerName = player => player?.playerName || player?.name || '';
@@ -162,27 +163,41 @@ export default function TeamHQ({ roomCode, userTeam, playingXIOnly = false }) {
     finally { setCaptainSaving(false); }
   };
 
-  if (loading) return <main className="teamhq-page"><div className="teamhq-state"><LoaderCircle className="animate-spin" /> Loading Team HQ…</div></main>;
-  if (!team) return <main className="teamhq-page"><div className="teamhq-state">{message || 'Team data is not available.'}<Link to={`/lobby/${roomCode}`}>Return to lobby</Link></div></main>;
+  if (loading) return <PageBackground><main className="teamhq-page"><div className="teamhq-state"><LoaderCircle className="animate-spin" /> Loading Team HQ…</div></main></PageBackground>;
+  if (!team) return <PageBackground><main className="teamhq-page"><div className="teamhq-state">{message || 'Team data is not available.'}<Link to={`/lobby/${roomCode}`} className="ca-btn ca-btn--primary">Return to lobby</Link></div></main></PageBackground>;
 
   const xiOverseas = selected.filter(name => nationality(byName.get(keyName(name))) === true).length;
   const squadCaptainCandidates = squad;
+  const squadOverseasCount = squad.filter(player => nationality(player) === true).length;
+  const squadIndianCount = squad.filter(player => nationality(player) === false).length;
+  const purseCr = ((Number(team.purse ?? (team.edition === '2026-mini' ? 1250000000 : 1200000000))) / 10000000).toFixed(2);
+  const ratedPlayers = squad.map(p => ratingFor(p)?.ratings?.overall).filter(v => v != null);
+  const avgTeamRating = ratedPlayers.length ? (ratedPlayers.reduce((sum, v) => sum + v, 0) / ratedPlayers.length).toFixed(1) : '—';
 
   return (
+    <PageBackground>
     <main className="teamhq-page">
-      <div className="teamhq-glow" />
       <header className="teamhq-header">
         <div className="teamhq-identity">
           <div className="teamhq-nav-row">
-            <Link to="/" className="teamhq-back"><Home size={15} /> HOME</Link>
+            <Link to="/" className="teamhq-back"><Home size={14} /> HOME</Link>
             <span className="teamhq-nav-divider">/</span>
-            <Link to={`/auction/${roomCode}`} className="teamhq-back"><ArrowLeft size={16} /> BACK TO AUCTION</Link>
+            <Link to={`/auction/${roomCode}`} className="teamhq-back"><ArrowLeft size={14} /> LIVE AUCTION</Link>
+            <Link to={`/playing-xi/${roomCode}`} className="teamhq-back"><Swords size={14} /> PLAYING XI</Link>
+            <Link to={`/trades/${roomCode}`} className="teamhq-back"><ArrowLeftRight size={14} /> TRADES</Link>
           </div>
-          <div className="teamhq-title-row"><div><span className="teamhq-kicker">{team.teamName} / {roomCode}</span><h1>Match Day <em>Playing XI</em></h1><p>Select up to eleven eligible players and save changes whenever needed.</p></div></div>
+          <div className="teamhq-title-row"><div><span className="teamhq-kicker">{team.teamName} / {roomCode} · TEAM HQ</span><h1>Franchise <em>Headquarters</em></h1><p>Inspect your purse, squad composition, player statistics, and configure your Match Day Playing XI.</p></div></div>
           {team.seasonCaptain && <p className="teamhq-season-captain">{team.seasonCaptain.announcementStatus === 'PENDING' ? 'CAPTAIN SELECTED · ' : 'SEASON CAPTAIN · '}<strong>{team.seasonCaptain.playerName}</strong></p>}
         </div>
         <span className="teamhq-pill">{selected.length}/11 SELECTED</span>
       </header>
+      <section className="teamhq-overview" aria-label="Franchise statistics">
+        <div className="teamhq-stat-card"><span>REMAINING PURSE</span><strong>₹{purseCr} Cr</strong><small>Available auction balance</small></div>
+        <div className="teamhq-stat-card"><span>SQUAD SIZE</span><strong>{squad.length}/25</strong><small>Signed franchise players</small></div>
+        <div className="teamhq-stat-card"><span>INDIAN PLAYERS</span><strong>{squadIndianCount}</strong><small>Domestic roster strength</small></div>
+        <div className="teamhq-stat-card"><span>OVERSEAS PLAYERS</span><strong>{squadOverseasCount}/8</strong><small>{xiOverseas}/4 in current XI</small></div>
+        <div className="teamhq-stat-card"><span>AVG RATING</span><strong>{avgTeamRating}</strong><small>{ratedPlayers.length} rated players</small></div>
+      </section>
       {team.retentionConfirmed && team.seasonCaptain?.announcementStatus === 'PENDING' && <section className="teamhq-captain-select"><div><span>CAPTAIN PENDING</span><strong>{team.seasonCaptain.playerName} is ready to be announced</strong><small>Only your franchise manager can make the global announcement.</small></div><button type="button" disabled={captainSaving} onClick={confirmSeasonCaptain}>{captainSaving ? 'ANNOUNCING…' : 'ANNOUNCE CAPTAIN'}</button></section>}
       {team.retentionConfirmed && !team.seasonCaptain && squadCaptainCandidates.length > 0 && <section className="teamhq-captain-select"><div><span>UPCOMING SEASON</span><strong>Select season captain</strong><small>Every player currently in your franchise squad is eligible.</small></div><select value={captainChoice} onChange={event => setCaptainChoice(event.target.value)}><option value="">Choose squad player</option>{squadCaptainCandidates.map(player => <option key={playerId(player)} value={playerId(player)}>{playerName(player)} · {player.role || 'Player'} · {player.country || 'N/A'}</option>)}</select>{captainChoice && (() => { const player = squadCaptainCandidates.find(item => playerName(item) === captainChoice); return player ? <span className="teamhq-captain-preview"><PlayerPortrait name={captainChoice} player={player}/><b>{captainChoice}</b></span> : null; })()}<button type="button" disabled={!captainChoice || captainSaving} onClick={confirmSeasonCaptain}>{captainSaving ? 'CONFIRMING…' : 'CONFIRM & ANNOUNCE CAPTAIN'}</button></section>}
       <div className="teamhq-layout">
@@ -257,5 +272,6 @@ export default function TeamHQ({ roomCode, userTeam, playingXIOnly = false }) {
         </section>
       </div>
     </main>
+    </PageBackground>
   );
 }

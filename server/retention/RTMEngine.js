@@ -1,5 +1,6 @@
 const path = require("path");
 const mongoose = require("mongoose");
+const { assertResolutionFence } = require("../services/roomResolutionLease");
 const Team = require("../models/Team");
 const AuctionRoom = require("../models/AuctionRoom");
 const SoldPlayer = require("../models/SoldPlayer");
@@ -281,6 +282,7 @@ async function executeRTMMatch(roomId, player, rtmTeamName, highestBidder, amoun
   let remainingPurse = 0;
   try {
     await session.withTransaction(async () => {
+      await assertResolutionFence(session);
       const existingSale = await SoldPlayer.findOne(auctionRecordFilter({ roomId: cleanRoomId, player, nameField: "playerName" })).session(session);
       if (existingSale) throw new Error("This player has already been sold in this room.");
       const rtmTeam = await Team.findOne({ roomId: cleanRoomId, teamName: rtmTeamName }).session(session);
@@ -371,6 +373,7 @@ async function executeRTMDecline(roomId, player, arg3, arg4, arg5, consumeRtmCar
   let rtmCardsRemaining;
   try {
     await session.withTransaction(async () => {
+      await assertResolutionFence(session);
       const existingSale = await SoldPlayer.findOne(auctionRecordFilter({ roomId: cleanRoomId, player, nameField: "playerName" })).session(session);
       if (existingSale) throw new Error("This player has already been sold in this room.");
       const winnerTeam = await Team.findOne({ roomId: cleanRoomId, teamName: highestBidder }).session(session);

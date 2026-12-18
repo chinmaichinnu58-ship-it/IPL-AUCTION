@@ -15,9 +15,9 @@
   height: 100dvh;
   overflow-x: hidden;
   overflow-y: auto;
-  background-color: #03060e;
+  background-color: #000000;
   color: #ffffff;
-  font-family: 'Montserrat', 'Barlow', system-ui, -apple-system, sans-serif;
+  font-family: var(--ca-font-sans, 'Geist', 'Inter', system-ui, -apple-system, sans-serif);
   user-select: none;
   animation: sca-overlay-in 0.4s ease-out both;
 }
@@ -36,9 +36,9 @@
   inset: 0;
   background: radial-gradient(
     ellipse 85% 55% at 50% 0%,
-    var(--captain-stage-tint, rgba(30, 58, 138, 0.28)) 0%,
-    rgba(4, 8, 22, 0.92) 55%,
-    #010307 100%
+    rgba(255, 255, 255, 0.06) 0%,
+    rgba(12, 13, 16, 0.94) 55%,
+    #000000 100%
   );
 }
 

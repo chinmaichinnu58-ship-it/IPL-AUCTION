@@ -7,6 +7,7 @@ import retainedPlayersJson from "../retainedPlayers.json";
 import usePlayerRatings from "../hooks/usePlayerRatings";
 import "./RetentionPage.css";
 import HomeButton from "../components/navigation/HomeButton";
+import { DarkModal, PageBackground, PrimaryButton, SecondaryButton } from "../components/ui";
 
 const ALL_IPL_TEAMS = [
   { code: "CSK", name: "Chennai", full: "Chennai Super Kings", chant: "WHISTLE PODU", color: "#F5A623", logo: "/logos/csk.png" },
@@ -84,7 +85,7 @@ function TeamLogo({ code, size = 48, className = "" }) {
 /* ==========================================================================
    PLAYER AVATAR — headshot or deterministic initials
    ========================================================================== */
-const AVATAR_TONES = ["#2B4C9B", "#1F6F5C", "#8A4B1C", "#5B3A8C", "#8C2F55", "#1E5F74"];
+const AVATAR_TONES = ["#14171f", "#181b24", "#1b1f29"];
 
 function PlayerAvatar({ name, photoUrl, size = 44, className = "" }) {
   const [failed, setFailed] = useState(false);
@@ -736,7 +737,7 @@ function RetentionPage({ roomCode, userTeam = "RCB", isHost = false, edition, on
     }));
     const totalRetained = franchiseRows.reduce((sum, row) => sum + (row.team.retainedPlayers?.length || 0), 0);
     return (
-      <div className="rp" style={{ "--team-accent": teamMeta.color }}>
+      <PageBackground className="rp">
         <nav className="rp-nav" aria-label="Main navigation">
           <span className="rp-brand">
             <span className="rp-brand__mark">IPL</span>
@@ -826,7 +827,7 @@ function RetentionPage({ roomCode, userTeam = "RCB", isHost = false, edition, on
           )}
           <div className="rp-toast is-info" role="note">Each team starts with ₹125 Cr. Its supplied retained-player salaries are deducted from its purse. No 2026 RTM cards are enabled.</div>
         </main>
-      </div>
+      </PageBackground>
     );
   }
 
@@ -835,7 +836,7 @@ function RetentionPage({ roomCode, userTeam = "RCB", isHost = false, edition, on
   const confirmPct = Math.min(100, (totalConfirmed / 10) * 100);
 
   return (
-    <div className="rp" style={{ "--team-accent": teamMeta.color }}>
+    <PageBackground className="rp">
       {/* App navigation (same as homepage) followed by the retention header — both in normal flow, so nothing overlaps. */}
       <nav className="rp-nav" aria-label="Main navigation">
         <span className="rp-brand">
@@ -1240,8 +1241,25 @@ function RetentionPage({ roomCode, userTeam = "RCB", isHost = false, edition, on
           </div>
         </details>
       </main>
-      {captainConfirming && <div className="rp-captain-modal" role="dialog" aria-modal="true" aria-label="Confirm season captain"><section><TeamLogo code={teamMeta.code} size={54}/><span>OFFICIAL SEASON CAPTAIN</span><h2>{seasonCaptain?.playerName || captainChoice}</h2><p>Confirm to reveal your captain to everyone in this room, or save this choice and announce it later from Team HQ.</p><div><button type="button" className="rp-btn rp-btn--outline" disabled={captainSaving} onClick={() => saveSeasonCaptain(false)}>SKIP FOR NOW</button><button type="button" className="rp-btn rp-btn--primary" disabled={captainSaving} onClick={() => saveSeasonCaptain(true)}>{captainSaving ? "SAVING…" : "CONFIRM & ANNOUNCE CAPTAIN"}</button></div></section></div>}
-    </div>
+      <DarkModal
+        open={captainConfirming}
+        onClose={() => !captainSaving && setCaptainConfirming(false)}
+        title={seasonCaptain?.playerName || captainChoice}
+        subtitle="OFFICIAL SEASON CAPTAIN"
+        ariaLabel="Confirm season captain"
+      >
+        <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 14 }}>
+          <TeamLogo code={teamMeta.code} size={52} />
+          <p style={{ margin: 0, color: "var(--ca-text-secondary)", fontSize: "0.92rem", lineHeight: 1.5 }}>
+            Confirm to reveal your captain to everyone in this room, or save this choice and announce it later from Team HQ.
+          </p>
+        </div>
+        <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "flex-end", gap: 10 }}>
+          <SecondaryButton disabled={captainSaving} onClick={() => saveSeasonCaptain(false)}>SKIP FOR NOW</SecondaryButton>
+          <PrimaryButton disabled={captainSaving} onClick={() => saveSeasonCaptain(true)}>{captainSaving ? "SAVING…" : "CONFIRM & ANNOUNCE CAPTAIN"}</PrimaryButton>
+        </div>
+      </DarkModal>
+    </PageBackground>
   );
 }
 

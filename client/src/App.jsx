@@ -1,12 +1,14 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { BrowserRouter, Link, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { Gavel, Users } from 'lucide-react';
+import { ArrowLeftRight, Gavel, Shield, Swords, Users } from 'lucide-react';
 import api from './services/api';
 import { getInviteDestination } from './services/roomInvite';
 import { applyRoomSession, getRoomSession, saveRoomSession } from './services/roomSession';
 import SeasonCaptainAnnouncement from './components/SeasonCaptainAnnouncement';
 import TradeAlert from './components/TradeAlert';
+import './App.css';
+
 const AuctionPage = lazy(() => import('./pages/AuctionPage'));
 const HomePage = lazy(() => import('./pages/HomePage'));
 const LobbyEntryPage = lazy(() => import('./pages/LobbyEntryPage'));
@@ -16,13 +18,6 @@ const TeamHQ = lazy(() => import('./pages/TeamHQ'));
 const PlayingXIBroadcast = lazy(() => import('./pages/PlayingXIBroadcast'));
 const TradeWindow = lazy(() => import('./pages/TradeWindow'));
 const AuctionRoom3D = lazy(() => import('./components/AuctionRoom3D'));
-import './App.css';
-import './VisualRefresh.css';
-import './ArenaProOverrides.css';
-import './ArenaFinal2026.css';
-import './ProductPolish.css';
-import './UXClarity.css';
-import './PremiumUI2026.css';
 
 function safeRead(key, fallback = '') {
   try { return sessionStorage.getItem(key) || fallback; } catch { return fallback; }
@@ -35,10 +30,16 @@ function routeFor(screen, roomCode) {
 }
 
 function RoomNav({ roomCode, active }) {
-  return <nav className="v2-room-nav" aria-label="Room pages">
-    <Link className={active === 'lobby' ? 'is-active' : ''} to={`/lobby/${roomCode}`} title="Lobby"><Users size={16}/><span>Lobby</span></Link>
-    <Link className={active === 'auction' ? 'is-active' : ''} to={`/auction/${roomCode}`} title="Auction"><Gavel size={16}/><span>Auction</span></Link>
-  </nav>;
+  const encoded = encodeURIComponent(roomCode);
+  return (
+    <nav className="v2-room-nav" aria-label="Room pages">
+      <Link className={active === 'lobby' ? 'is-active' : ''} to={`/lobby/${encoded}`} title="Lobby"><Users size={15} /><span>Lobby</span></Link>
+      <Link className={active === 'auction' ? 'is-active' : ''} to={`/auction/${encoded}`} title="Auction"><Gavel size={15} /><span>Auction</span></Link>
+      <Link className={active === 'team' ? 'is-active' : ''} to={`/team/${encoded}`} title="Team HQ"><Shield size={15} /><span>Team HQ</span></Link>
+      <Link className={active === 'playingXI' ? 'is-active' : ''} to={`/playing-xi/${encoded}`} title="Playing XI"><Swords size={15} /><span>XI</span></Link>
+      <Link className={active === 'trades' ? 'is-active' : ''} to={`/trades/${encoded}`} title="Trades"><ArrowLeftRight size={15} /><span>Trades</span></Link>
+    </nav>
+  );
 }
 
 function RoomRoute({ type, userTeam, isHost, setRoomCode, setUserTeam, setIsHost, setScreen }) {
@@ -72,9 +73,6 @@ function RoomRoute({ type, userTeam, isHost, setRoomCode, setUserTeam, setIsHost
   }, [roomCode, type]);
 
   useEffect(() => {
-    // A manager who already belongs to this room can still open the lobby
-    // during retention or a live auction. Invitees without a session keep the
-    // direct-to-current-phase behaviour.
     if (!sameSession && type === 'lobby' && inviteRoomMode === 'retention') {
       navigate(`/retention/${encodeURIComponent(roomCode)}`, { replace: true });
     }
@@ -101,8 +99,6 @@ function RoomRoute({ type, userTeam, isHost, setRoomCode, setUserTeam, setIsHost
     navigate(routeFor(next, roomCode), { replace: true });
   };
 
-  // Check the database-backed mode before rendering the lobby route. The claim
-  // screen remains the only path into the room for managers without a session.
   if (type === 'lobby' && (inviteRoomMode === 'checking' || (!sameSession && (inviteRoomMode === 'retention' || inviteRoomMode === 'auction')))) {
     return <div className="v2-loading" role="status">Checking room invitation…</div>;
   }
@@ -116,7 +112,7 @@ function RoomRoute({ type, userTeam, isHost, setRoomCode, setUserTeam, setIsHost
   if (type === 'playingXI') page = <PlayingXIBroadcast roomCode={roomCode} userTeam={team} />;
   if (type === 'trades') page = <TradeWindow roomCode={roomCode} userTeam={team} isHost={host} />;
 
-  return <><RoomNav roomCode={roomCode} active={type}/>{page}<SeasonCaptainAnnouncement roomCode={roomCode} userTeam={team} isHost={host}/><TradeAlert roomCode={roomCode} teamName={team}/></>;
+  return <><RoomNav roomCode={roomCode} active={type} />{page}<SeasonCaptainAnnouncement roomCode={roomCode} userTeam={team} isHost={host} /><TradeAlert roomCode={roomCode} teamName={team} /></>;
 }
 
 function AppRoutes() {
@@ -151,25 +147,40 @@ function AppRoutes() {
     setIsHost={setIsHost} setScreen={setScreen}
   />;
 
-  return <AnimatePresence mode="wait" initial={false}>
-    <motion.div key={location.pathname} className="v2-page-transition" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.2, ease: 'easeOut' }}>
-      <Suspense fallback={<div className="v2-loading" role="status">Loading auction arena…</div>}>
-        <Routes location={location}>
-          <Route path="/" element={home} />
-          <Route path="/lobby/:roomId" element={<RoomRoute type="lobby" {...{ userTeam, isHost, setRoomCode, setUserTeam, setIsHost, setScreen }} />} />
-          <Route path="/retention/:roomId" element={<RoomRoute type="retention" {...{ userTeam, isHost, setRoomCode, setUserTeam, setIsHost, setScreen }} />} />
-          <Route path="/auction/:roomId" element={<RoomRoute type="auction" {...{ userTeam, isHost, setRoomCode, setUserTeam, setIsHost, setScreen }} />} />
-          <Route path="/team/:roomId" element={<RoomRoute type="team" {...{ userTeam, isHost, setRoomCode, setUserTeam, setIsHost, setScreen }} />} />
-          <Route path="/playing-xi/:roomId" element={<RoomRoute type="playingXI" {...{ userTeam, isHost, setRoomCode, setUserTeam, setIsHost, setScreen }} />} />
-          <Route path="/trades/:roomId" element={<RoomRoute type="trades" {...{ userTeam, isHost, setRoomCode, setUserTeam, setIsHost, setScreen }} />} />
-          <Route path="/3d-test" element={<AuctionRoom3D />} />
-          <Route path="*" element={home} />
-        </Routes>
-      </Suspense>
-    </motion.div>
-  </AnimatePresence>;
+  return (
+    <AnimatePresence mode="wait" initial={false}>
+      <motion.div
+        key={location.pathname}
+        className="v2-page-transition"
+        initial={{ opacity: 0, y: 6 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: -4 }}
+        transition={{ duration: 0.18, ease: 'easeOut' }}
+      >
+        <Suspense fallback={<div className="v2-loading" role="status">Loading CrickAuction arena…</div>}>
+          <Routes location={location}>
+            <Route path="/" element={home} />
+            <Route path="/lobby/:roomId" element={<RoomRoute type="lobby" {...{ userTeam, isHost, setRoomCode, setUserTeam, setIsHost, setScreen }} />} />
+            <Route path="/retention/:roomId" element={<RoomRoute type="retention" {...{ userTeam, isHost, setRoomCode, setUserTeam, setIsHost, setScreen }} />} />
+            <Route path="/auction/:roomId" element={<RoomRoute type="auction" {...{ userTeam, isHost, setRoomCode, setUserTeam, setIsHost, setScreen }} />} />
+            <Route path="/team/:roomId" element={<RoomRoute type="team" {...{ userTeam, isHost, setRoomCode, setUserTeam, setIsHost, setScreen }} />} />
+            <Route path="/playing-xi/:roomId" element={<RoomRoute type="playingXI" {...{ userTeam, isHost, setRoomCode, setUserTeam, setIsHost, setScreen }} />} />
+            <Route path="/trades/:roomId" element={<RoomRoute type="trades" {...{ userTeam, isHost, setRoomCode, setUserTeam, setIsHost, setScreen }} />} />
+            <Route path="/3d-test" element={<AuctionRoom3D />} />
+            <Route path="*" element={home} />
+          </Routes>
+        </Suspense>
+      </motion.div>
+    </AnimatePresence>
+  );
 }
 
 export default function App() {
-  return <BrowserRouter><AppRoutes /></BrowserRouter>;
+  return (
+    <MotionConfig reducedMotion="user">
+      <BrowserRouter>
+        <AppRoutes />
+      </BrowserRouter>
+    </MotionConfig>
+  );
 }

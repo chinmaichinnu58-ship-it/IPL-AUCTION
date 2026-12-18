@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import api from '../services/api';
 import PlayerPortrait from '../components/PlayerPortrait';
 import { resolvePlayerPhoto } from '../auction/playerPhoto';
+import { PageBackground } from '../components/ui';
 import './PlayingXIBroadcast.css';
 
 const TERMINAL = new Set(['EXITED', 'AUTO_COMPLETED', 'HOST_COMPLETED']);
@@ -114,8 +115,8 @@ export default function PlayingXIBroadcast({ roomCode, userTeam }) {
     finally { setBusy(''); }
   };
 
-  if (!dashboard && !error) return <main className="xi-broadcast xi-loading"><LoaderCircle size={20}/> Loading room lineups…</main>;
-  return <main className="xi-broadcast">
+  if (!dashboard && !error) return <PageBackground><main className="xi-broadcast xi-loading"><LoaderCircle size={20}/> Loading room lineups…</main></PageBackground>;
+  return <PageBackground><main className="xi-broadcast">
     <header className="xi-broadcast-top"><div className="xi-broadcast-nav-row"><Link to="/"><Home size={15}/> Home</Link><span>/</span><Link to={`/auction/${encodeURIComponent(roomCode)}`}><ArrowLeft size={16}/> Live auction</Link></div><span>{roomCode} · {dashboard?.edition === '2026-mini' ? '2026 MINI AUCTION' : '2025 MEGA AUCTION'}</span></header>
     {error && <p className="xi-broadcast-error" role="alert">{error}</p>}
     {message && <p className="xi-broadcast-message" role="status"><ShieldCheck size={15}/>{message}</p>}
@@ -150,5 +151,5 @@ export default function PlayingXIBroadcast({ roomCode, userTeam }) {
       </section>
     </div> : <div className="xi-no-selection">This franchise is not available in the room dashboard.</div>}
     <div className="xi-refresh"><RefreshCw size={11}/> Squad changes refresh automatically while the auction continues.</div>
-  </main>;
+  </main></PageBackground>;
 }

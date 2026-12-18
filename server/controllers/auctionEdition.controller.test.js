@@ -11,6 +11,7 @@ const CareerStats = require('../models/CareerStats.js');
 const SoldPlayer = require('../models/SoldPlayer.js');
 const UnsoldPlayer = require('../models/UnsoldPlayer.js');
 const auctionEdition = require('../services/auctionEdition.js');
+const mongoose = require('mongoose');
 
 function mockResponse() {
   return {
@@ -132,12 +133,18 @@ describe('auction edition room APIs with mocked persistence', () => {
   });
 
   it('publishes the next 2026 catalog player with its serial metadata after an auction action', async () => {
+    const Lease = mongoose.model('RoomResolutionLease');
+    vi.spyOn(Lease, 'findOneAndUpdate').mockResolvedValue({ token: 1 });
+    vi.spyOn(Lease, 'updateOne').mockResolvedValue({ matchedCount: 1 });
+    vi.spyOn(mongoose, 'startSession').mockResolvedValue({
+      withTransaction: async work => work(), endSession: async () => {}
+    });
     const created = mockResponse();
     await controller.startNewAuction({ body: {
       edition: '2026-mini', auctionType: 'mini', miniPursePolicy: '125cr-minus-retained', hostTeam: 'RCB', managerName: 'Host'
     } }, created);
-    vi.spyOn(UnsoldPlayer, 'findOne').mockResolvedValue(null);
-    vi.spyOn(UnsoldPlayer, 'create').mockImplementation(async data => ({ _id: 'unsold-1', ...data }));
+    vi.spyOn(UnsoldPlayer, 'findOne').mockReturnValue({ session: async () => null });
+    vi.spyOn(UnsoldPlayer, 'create').mockImplementation(async data => [{ _id: 'unsold-1', ...data[0] }]);
     let published;
     const app = { get: () => (_roomId, payload) => { published = payload; } };
     const res = mockResponse();

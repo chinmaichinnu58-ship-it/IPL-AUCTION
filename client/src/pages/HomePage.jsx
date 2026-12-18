@@ -1,11 +1,18 @@
 import { useState, useRef, useEffect } from "react";
+import { ArrowRight, Gavel, ShieldCheck, Sparkles, Swords, Users } from "lucide-react";
 import api from "../services/api";
 import socket from "../services/socket";
-import { applyRoomSession, saveRoomSession } from '../services/roomSession';
+import { applyRoomSession, saveRoomSession } from "../services/roomSession";
+import {
+  DarkModal,
+  GlassCard,
+  PageBackground,
+  PrimaryButton,
+  SecondaryButton,
+  StatusBadge
+} from "../components/ui";
 import "./HomePage.css";
 
-// chant: only verified franchise chants are listed (user-supplied, plus KKR's official
-// motto and GT's team anthem). Franchises without a verified chant simply omit the line.
 const IPL_FRANCHISES = [
   { code: "CSK", name: "Chennai", full: "Chennai Super Kings", chant: "WHISTLE PODU", color: "#F5A623", logo: "/logos/csk.png" },
   { code: "MI", name: "Mumbai", full: "Mumbai Indians", chant: "AALA RE", color: "#1E6FD9", logo: "/logos/mi_official.png" },
@@ -16,28 +23,27 @@ const IPL_FRANCHISES = [
   { code: "DC", name: "Delhi", full: "Delhi Capitals", chant: "ROAR MACHA", color: "#2563EB", logo: "/logos/dc.png" },
   { code: "GT", name: "Gujarat", full: "Gujarat Titans", chant: "AAVA DE", color: "#3B6FD4", logo: "/logos/gt.png" },
   { code: "LSG", name: "Lucknow", full: "Lucknow Super Giants", chant: "AB APNI BAARI HAI", color: "#38BDF8", logo: "/logos/lsg.png" },
-  { code: "PBKS", name: "Punjab", full: "Punjab Kings", chant: "SADDA PUNJAB",  color: "#EF4444", logo: "/logos/pbks.png" }
+  { code: "PBKS", name: "Punjab", full: "Punjab Kings", chant: "SADDA PUNJAB", color: "#EF4444", logo: "/logos/pbks.png" }
 ];
 
 const REMOTE_LOGOS = {
-  CSK: 'https://img1.hscicdn.com/image/upload/f_auto,t_ds_square_w_160,q_50/lsci/db/PICTURES/CMS/313400/313421.logo.png',
-  DC: 'https://img1.hscicdn.com/image/upload/f_auto,t_ds_square_w_160,q_50/lsci/db/PICTURES/CMS/313400/313422.logo.png',
-  GT: 'https://img1.hscicdn.com/image/upload/f_auto,t_ds_square_w_160,q_50/lsci/db/PICTURES/CMS/334700/334707.png',
-  KKR: 'https://img1.hscicdn.com/image/upload/f_auto,t_ds_square_w_160,q_50/lsci/db/PICTURES/CMS/313400/313419.logo.png',
-  LSG: 'https://images.seeklogo.com/logo-png/46/1/lucknow-super-giants-logo-png_seeklogo-465449.png',
-  MI: 'https://upload.wikimedia.org/wikipedia/en/thumb/c/cd/Mumbai_Indians_Logo.svg/500px-Mumbai_Indians_Logo.svg.png', // official MI emblem
-  PBKS: 'https://img1.hscicdn.com/image/upload/f_auto,t_ds_square_w_160,q_50/lsci/db/PICTURES/CMS/317000/317003.png',
-  // Current Royal Challengers Bengaluru crest (the old 'Bangalore' crest is no longer used).
-  RCB: 'https://upload.wikimedia.org/wikipedia/en/thumb/d/d4/Royal_Challengers_Bengaluru_Logo.svg/500px-Royal_Challengers_Bengaluru_Logo.svg.png',
-  RR: 'https://img1.hscicdn.com/image/upload/f_auto,t_ds_square_w_160,q_50/lsci/db/PICTURES/CMS/313400/313423.logo.png',
-  SRH: 'https://upload.wikimedia.org/wikipedia/en/thumb/5/51/Sunrisers_Hyderabad_Logo.svg/500px-Sunrisers_Hyderabad_Logo.svg.png'
+  CSK: "https://img1.hscicdn.com/image/upload/f_auto,t_ds_square_w_160,q_50/lsci/db/PICTURES/CMS/313400/313421.logo.png",
+  DC: "https://img1.hscicdn.com/image/upload/f_auto,t_ds_square_w_160,q_50/lsci/db/PICTURES/CMS/313400/313422.logo.png",
+  GT: "https://img1.hscicdn.com/image/upload/f_auto,t_ds_square_w_160,q_50/lsci/db/PICTURES/CMS/334700/334707.png",
+  KKR: "https://img1.hscicdn.com/image/upload/f_auto,t_ds_square_w_160,q_50/lsci/db/PICTURES/CMS/313400/313419.logo.png",
+  LSG: "https://images.seeklogo.com/logo-png/46/1/lucknow-super-giants-logo-png_seeklogo-465449.png",
+  MI: "https://upload.wikimedia.org/wikipedia/en/thumb/c/cd/Mumbai_Indians_Logo.svg/500px-Mumbai_Indians_Logo.svg.png",
+  PBKS: "https://img1.hscicdn.com/image/upload/f_auto,t_ds_square_w_160,q_50/lsci/db/PICTURES/CMS/317000/317003.png",
+  RCB: "https://upload.wikimedia.org/wikipedia/en/thumb/d/d4/Royal_Challengers_Bengaluru_Logo.svg/500px-Royal_Challengers_Bengaluru_Logo.svg.png",
+  RR: "https://img1.hscicdn.com/image/upload/f_auto,t_ds_square_w_160,q_50/lsci/db/PICTURES/CMS/313400/313423.logo.png",
+  SRH: "https://upload.wikimedia.org/wikipedia/en/thumb/5/51/Sunrisers_Hyderabad_Logo.svg/500px-Sunrisers_Hyderabad_Logo.svg.png"
 };
 
 const AUCTIONS = [
   {
     id: "mega",
     title: "IPL 2025 Mega Auction",
-    blurb: "Existing IPL 2025 Mega Auction rules and player pool",
+    blurb: "Official IPL 2025 Mega Auction rules, retention slabs, and full player pool.",
     rules: [
       { key: "purse", label: "Starting purse", value: "₹120 Cr" },
       { key: "squad", label: "Maximum squad", value: "25" },
@@ -49,7 +55,7 @@ const AUCTIONS = [
   {
     id: "mini",
     title: "IPL 2026 Mini Auction",
-    blurb: "Official 2026 auction catalog and supplied franchise retentions",
+    blurb: "Official 2026 auction catalog with supplied franchise retentions and deducted purses.",
     rules: [
       { key: "purse", label: "Starting purse", value: "₹125 Cr · retained salaries deducted" },
       { key: "squad", label: "Auction players", value: "350" },
@@ -59,15 +65,36 @@ const AUCTIONS = [
 ];
 
 const QUICK_RULE_KEYS = ["purse", "squad", "overseas", "rtm"];
-
 const STEPS = ["Choose Auction Edition", "Retention Setup", "Select Franchise", "Create Room"];
-
 const STEP_SUBTITLES = {
   1: "Choose the season and auction type for this room.",
   2: "Review the selected edition's retention setup.",
   3: "Choose the franchise you will manage in the auction.",
   4: "Check the details, then create a room or join one."
 };
+
+const FEATURE_HIGHLIGHTS = [
+  {
+    icon: Gavel,
+    title: "Live Bidding Engine",
+    description: "Server-synchronized auction timer, increment slabs, and instant multi-stage RTM adjudication."
+  },
+  {
+    icon: ShieldCheck,
+    title: "Retention & RTM",
+    description: "Full 2025 Mega retention slabs, custom 2024 builders, and 2026 Mini supplied rosters."
+  },
+  {
+    icon: Sparkles,
+    title: "Squad Intelligence",
+    description: "Real-time balance diagnostics, franchise rankings, and post-auction Playing XI analysis."
+  },
+  {
+    icon: Swords,
+    title: "Trade Centre",
+    description: "Propose, review, and settle multi-player franchise trades with optional cash adjustments."
+  }
+];
 
 const ICON_PATHS = {
   purse: ["M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1", "M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"],
@@ -80,7 +107,7 @@ const ICON_PATHS = {
   live: ["M4.9 19.1a10 10 0 0 1 0-14.2", "M7.8 16.2a6 6 0 0 1 0-8.4", "M16.2 7.8a6 6 0 0 1 0 8.4", "M19.1 4.9a10 10 0 0 1 0 14.2", "M12 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2z"]
 };
 
-function RuleIcon({ name, size = 20 }) {
+function RuleIcon({ name, size = 18 }) {
   return (
     <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       {ICON_PATHS[name].map((d) => <path key={d} d={d} />)}
@@ -88,88 +115,46 @@ function RuleIcon({ name, size = 20 }) {
   );
 }
 
-// Per-franchise accent variables (all franchise colours are 6-digit hex).
 const teamVars = (team) => ({
   "--team": team.color,
   "--team-soft": `${team.color}26`,
   "--team-line": `${team.color}73`
 });
 
-/* ------------------------------------------------------------------ */
-/* Background: near-black charcoal with faint cricket-equipment line   */
-/* art (bats, stumps, gloves, helmets, pads, bails) tiled across the   */
-/* page, soft lime ambient light and occasional gold highlights.       */
-/* Pure decoration, hidden from assistive technology.                  */
-/* ------------------------------------------------------------------ */
-function StadiumBackground({ bgRef }) {
+function MonochromeBackground() {
   return (
-    <div className="hp-bg" ref={bgRef} aria-hidden="true">
-      <div className="hp-bg-sky" />
-      <svg className="hp-ground" width="100%" height="100%" focusable="false">
-        <defs>
-          <pattern id="hp-p-gear" width="560" height="520" patternUnits="userSpaceOnUse" patternTransform="rotate(-8)">
-            {/* bat */}
-            <g className="hp-gear" transform="translate(60 40) rotate(28)">
-              <rect x="-6" y="0" width="12" height="70" rx="5" />
-              <path d="M-4 12h8M-4 24h8M-4 36h8M-4 48h8" />
-              <path d="M-6 70 L-20 82 L-20 250 Q0 266 20 250 L20 82 L6 70 Z" />
-              <path d="M0 96 V236" />
-            </g>
-            {/* stumps and bails */}
-            <g className="hp-gear" transform="translate(300 60)">
-              <path d="M0 14 V150M26 14 V150M52 14 V150" />
-              <path d="M-4 10 h28M26 10 h30" />
-              <path d="M-10 156 h72" />
-            </g>
-            {/* helmet */}
-            <g className="hp-gear hp-gear-gold" transform="translate(440 250)">
-              <path d="M-50 20 Q-50 -42 0 -46 Q52 -44 54 14 L54 26 L-56 26 Z" />
-              <path d="M-56 26 L-62 34 L58 34" />
-              <path d="M-30 34 V64 Q0 76 34 64 V34M-30 48 H34M-2 34 V72" />
-              <path d="M-36 -10 Q0 -30 38 -8" />
-            </g>
-            {/* glove */}
-            <g className="hp-gear" transform="translate(130 340)">
-              <path d="M-30 60 V0 Q-30 -10 -22 -10 Q-14 -10 -14 0 V-20 Q-14 -30 -6 -30 Q2 -30 2 -20 V-24 Q2 -34 10 -34 Q18 -34 18 -24 V-14 Q18 -24 26 -24 Q34 -24 34 -14 V40 Q34 60 14 64 L-30 60 Z" />
-              <path d="M-30 30 L-46 14 Q-54 6 -46 0 Q-40 -4 -32 4" />
-              <path d="M-34 60 h72 v26 h-72 Z" />
-              <path d="M-14 4 V40M2 0 V40M18 0 V40" />
-            </g>
-            {/* pad */}
-            <g className="hp-gear" transform="translate(380 390) rotate(-12)">
-              <rect x="-26" y="-60" width="52" height="150" rx="20" />
-              <path d="M-9 -54 V84M9 -54 V84" />
-              <path d="M-34 -30 h68M-34 20 h68M-34 64 h68" />
-            </g>
-            {/* small stumps, gold */}
-            <g className="hp-gear hp-gear-gold" transform="translate(240 300) scale(0.6)">
-              <path d="M0 14 V150M26 14 V150M52 14 V150M-4 10 h28M26 10 h30" />
-            </g>
-          </pattern>
-        </defs>
-        <rect width="100%" height="100%" fill="url(#hp-p-gear)" />
-      </svg>
-      <div className="hp-bg-glow hp-bg-glow-a" />
-      <div className="hp-bg-glow hp-bg-glow-b" />
-      <div className="hp-bg-glow hp-bg-glow-c" />
-      <div className="hp-bg-vignette" />
-    </div>
+    <svg className="hp-gear-pattern" width="100%" height="100%" focusable="false" aria-hidden="true">
+      <defs>
+        <pattern id="hp-p-gear" width="560" height="520" patternUnits="userSpaceOnUse" patternTransform="rotate(-8)">
+          <g className="hp-gear" transform="translate(60 40) rotate(28)">
+            <rect x="-6" y="0" width="12" height="70" rx="5" />
+            <path d="M-4 12h8M-4 24h8M-4 36h8M-4 48h8" />
+            <path d="M-6 70 L-20 82 L-20 250 Q0 266 20 250 L20 82 L6 70 Z" />
+            <path d="M0 96 V236" />
+          </g>
+          <g className="hp-gear" transform="translate(300 60)">
+            <path d="M0 14 V150M26 14 V150M52 14 V150" />
+            <path d="M-4 10 h28M26 10 h30" />
+            <path d="M-10 156 h72" />
+          </g>
+          <g className="hp-gear" transform="translate(440 250)">
+            <path d="M-50 20 Q-50 -42 0 -46 Q52 -44 54 14 L54 26 L-56 26 Z" />
+            <path d="M-56 26 L-62 34 L58 34" />
+            <path d="M-30 34 V64 Q0 76 34 64 V34M-30 48 H34M-2 34 V72" />
+          </g>
+          <g className="hp-gear" transform="translate(380 390) rotate(-12)">
+            <rect x="-26" y="-60" width="52" height="150" rx="20" />
+            <path d="M-9 -54 V84M9 -54 V84" />
+          </g>
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#hp-p-gear)" />
+    </svg>
   );
 }
 
-
-/* ------------------------------------------------------------------ */
-/* Logo clean-up. Some franchise PNGs ship with an opaque white square */
-/* behind the crest, and some carry uneven padding. Each logo is drawn */
-/* once to a canvas: a white background connected to the image border  */
-/* is made transparent (logos that are already transparent are left    */
-/* untouched), then the crest is centred and scaled so its farthest     */
-/* pixel sits inside the round badge, so no logo is cropped or          */
-/* stretched. If a logo cannot be read (e.g. a CDN without CORS), the   */
-/* original image is shown inset so the circle cannot clip it.          */
-/* ------------------------------------------------------------------ */
 const LOGO_OUT = 256;
-const logoCache = new Map(); // src -> processed data URL, or null = use original
+const logoCache = new Map();
 const logoJobs = new Map();
 
 function cleanLogoImage(img) {
@@ -181,7 +166,7 @@ function cleanLogoImage(img) {
   canvas.height = h;
   const ctx = canvas.getContext("2d", { willReadFrequently: true });
   ctx.drawImage(img, 0, 0, w, h);
-  const image = ctx.getImageData(0, 0, w, h); // throws when the image is cross-origin tainted
+  const image = ctx.getImageData(0, 0, w, h);
   const px = image.data;
 
   const isWhite = (p) => {
@@ -192,7 +177,6 @@ function cleanLogoImage(img) {
   };
   const isClear = (p) => px[p * 4 + 3] < 10;
 
-  // Only strip white when the border is mostly opaque white (a real white backdrop).
   const border = [];
   for (let x = 0; x < w; x++) border.push(x, (h - 1) * w + x);
   for (let y = 1; y < h - 1; y++) border.push(y * w, y * w + w - 1);
@@ -213,7 +197,6 @@ function cleanLogoImage(img) {
         if (n >= 0 && !removed[n] && (isWhite(n) || isClear(n))) { removed[n] = 1; stack.push(n); }
       }
     }
-    // Soften the light anti-aliased fringe left next to the removed backdrop.
     for (let p = 0; p < w * h; p++) {
       if (removed[p]) continue;
       const x = p % w;
@@ -229,7 +212,6 @@ function cleanLogoImage(img) {
     ctx.putImageData(image, 0, 0);
   }
 
-  // Bounding box of the visible crest.
   let minX = w, minY = h, maxX = -1, maxY = -1;
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
@@ -303,9 +285,7 @@ function useCleanLogo(src) {
     processLogo(src).then((url) => {
       if (alive) setResult({ src, ready: true, url: url || null });
     });
-    return () => {
-      alive = false;
-    };
+    return () => { alive = false; };
   }, [src]);
   if (result.src !== src) return { ready: logoCache.has(src), url: logoCache.get(src) || null };
   return result;
@@ -317,7 +297,7 @@ function TeamMark({ team, size = 36, broken, onError }) {
   const src = useRemote[team.code] && remote ? remote : team.logo;
   const logo = useCleanLogo(src);
   return (
-    <span className="hp-team-mark" style={{ background: team.color, width: size, height: size }}>
+    <span className="hp-team-mark" style={{ width: size, height: size }}>
       {!broken ? (
         <img
           src={logo.url || src}
@@ -339,100 +319,6 @@ function TeamMark({ team, size = 36, broken, onError }) {
   );
 }
 
-function FranchiseSelect({ value, onChange, brokenLogos, onLogoError }) {
-  const [open, setOpen] = useState(false);
-  const [active, setActive] = useState(0);
-  const rootRef = useRef(null);
-  const selectedIndex = Math.max(0, IPL_FRANCHISES.findIndex((t) => t.code === value));
-  const selected = IPL_FRANCHISES[selectedIndex];
-
-  useEffect(() => {
-    if (!open) return undefined;
-    const close = (e) => {
-      if (rootRef.current && !rootRef.current.contains(e.target)) setOpen(false);
-    };
-    document.addEventListener("pointerdown", close);
-    return () => document.removeEventListener("pointerdown", close);
-  }, [open]);
-
-  const openList = () => {
-    setActive(selectedIndex);
-    setOpen(true);
-  };
-
-  const choose = (team) => {
-    onChange(team.code);
-    setOpen(false);
-  };
-
-  const onKeyDown = (e) => {
-    if (e.key === "Escape") return setOpen(false);
-    if (["ArrowDown", "ArrowUp", "Enter", " "].includes(e.key)) {
-      e.preventDefault();
-      if (!open) return openList();
-      if (e.key === "ArrowDown") setActive((i) => Math.min(i + 1, IPL_FRANCHISES.length - 1));
-      else if (e.key === "ArrowUp") setActive((i) => Math.max(i - 1, 0));
-      else choose(IPL_FRANCHISES[active]);
-    }
-  };
-
-  return (
-    <div className="hp-select" ref={rootRef}>
-      <button
-        type="button"
-        className={`hp-select-trigger ${open ? "is-open" : ""}`}
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        aria-controls="hp-franchise-list"
-        aria-labelledby="hp-franchise-label"
-        aria-activedescendant={open ? `hp-opt-${IPL_FRANCHISES[active].code}` : undefined}
-        onClick={() => (open ? setOpen(false) : openList())}
-        onKeyDown={onKeyDown}
-      >
-        <TeamMark team={selected} size={38} broken={brokenLogos[selected.code]} onError={onLogoError} />
-        <span className="hp-select-copy">
-          <strong>{selected.full}</strong>
-          <small className="hp-chant">{selected.code}{selected.chant ? <> <i aria-hidden="true">·</i> <span>{selected.chant}</span></> : null}</small>
-        </span>
-        <svg className="hp-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="m6 9 6 6 6-6" />
-        </svg>
-      </button>
-
-      <ul
-        className={`hp-select-list ${open ? "is-open" : ""}`}
-        id="hp-franchise-list"
-        role="listbox"
-        aria-label="IPL franchises"
-        aria-hidden={!open}
-      >
-        {IPL_FRANCHISES.map((team, i) => (
-          <li
-            key={team.code}
-            id={`hp-opt-${team.code}`}
-            role="option"
-            aria-selected={team.code === value}
-            className={`hp-select-option ${team.code === value ? "is-selected" : ""} ${i === active ? "is-active" : ""}`}
-            onPointerEnter={() => setActive(i)}
-            onClick={() => choose(team)}
-          >
-            <TeamMark team={team} size={34} broken={brokenLogos[team.code]} onError={onLogoError} />
-            <span className="hp-select-copy">
-              <strong>{team.full}</strong>
-              <small className="hp-chant">{team.chant ? <span>{team.chant}</span> : team.code}</small>
-            </span>
-            <svg className="hp-opt-check" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M20 6 9 17l-5-5" />
-            </svg>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-// `publicRooms` is optional and must come from real backend data:
-// [{ roomId, status, participants }]. Nothing is invented here.
 function HomePage({
   auctionType,
   setAuctionType,
@@ -453,13 +339,8 @@ function HomePage({
   const [isJoining, setIsJoining] = useState(false);
   const [brokenLogos, setBrokenLogos] = useState({});
   const [managerName, setManagerName] = useState(() => {
-    try {
-      return localStorage.getItem("ipl_manager_name") || "";
-    } catch {
-      return "";
-    }
+    try { return localStorage.getItem("ipl_manager_name") || ""; } catch { return ""; }
   });
-  // Room name and bid timer are no longer shown; their defaults are still sent on room creation.
   const [roomName] = useState("");
   const [timerLimit] = useState(6);
   const [allowCashTrades, setAllowCashTrades] = useState(false);
@@ -472,9 +353,9 @@ function HomePage({
   });
   const [showDevModal, setShowDevModal] = useState(false);
   const [nameError, setNameError] = useState(false);
-  const bgRef = useRef(null);
   const nameInputRef = useRef(null);
   const joinInputRef = useRef(null);
+  const stageRef = useRef(null);
 
   const hasInviteCodeInUrl = Boolean(
     (() => {
@@ -486,36 +367,12 @@ function HomePage({
     })()
   );
 
-  // 1 Retention mode -> 2 Format and rules -> 3 Franchise -> 4 Create / Join.
-  // An invitation skips setup and opens the manager/franchise step directly.
   const [step, setStep] = useState(hasInviteCodeInUrl ? 3 : 1);
-  // Furthest step reached, so steps stay clickable after going back to edit.
   const [maxStep, setMaxStep] = useState(hasInviteCodeInUrl ? 3 : 1);
 
   useEffect(() => {
     setMaxStep((m) => Math.max(m, step));
   }, [step]);
-
-  // Gentle pointer parallax for the background (skipped for reduced motion).
-  useEffect(() => {
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) return undefined;
-    let frame = 0;
-    const onMove = (e) => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        const el = bgRef.current;
-        if (!el) return;
-        el.style.setProperty("--px", (e.clientX / window.innerWidth - 0.5).toFixed(3));
-        el.style.setProperty("--py", (e.clientY / window.innerHeight - 0.5).toFixed(3));
-      });
-    };
-    window.addEventListener("pointermove", onMove, { passive: true });
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("pointermove", onMove);
-    };
-  }, []);
 
   const saveManagerIdentity = (roomId, teamCode) => {
     const cleanName = managerName.trim() || "Manager";
@@ -634,7 +491,6 @@ function HomePage({
     setStep(4);
   };
 
-  // Stepper navigation: every step already reached stays reachable; entered data is kept in state.
   const goToStep = (n) => {
     if (n === step || n > maxStep) return;
     if (n === 4 && !managerName.trim()) {
@@ -654,9 +510,32 @@ function HomePage({
     }
   };
 
+  const jumpToHost = () => {
+    setStep(1);
+    stageRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  };
+
+  const jumpToJoin = () => {
+    if (!managerName.trim()) {
+      setStep(3);
+      setMaxStep((m) => Math.max(m, 3));
+      stageRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      setTimeout(() => nameInputRef.current?.focus(), 200);
+    } else {
+      setMaxStep(4);
+      setStep(4);
+      stageRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      setTimeout(() => joinInputRef.current?.focus(), 200);
+    }
+  };
+
   const stepIndex = step - 1;
   const progressPct = (stepIndex / (STEPS.length - 1)) * 100;
-  const retentionLabel = auctionType === "mini" ? "Supplied IPL 2026 retained players" : effectiveRetentionMode === "CUSTOM_2024" ? "Custom IPL 2024 Strategy" : "Official IPL 2025 Retentions";
+  const retentionLabel = auctionType === "mini"
+    ? "Supplied IPL 2026 retained players"
+    : effectiveRetentionMode === "CUSTOM_2024"
+      ? "Custom IPL 2024 Strategy"
+      : "Official IPL 2025 Retentions";
 
   const renderRuleLine = (rules) => (
     <dl className="hp-ruleline">
@@ -671,24 +550,60 @@ function HomePage({
   );
 
   return (
-    <div className="pro-home-screen" id="top">
-      <StadiumBackground bgRef={bgRef} />
+    <PageBackground className="hp-screen" id="top">
+      <MonochromeBackground />
 
       <div className="hp-shell">
         <nav className="hp-nav" aria-label="Main navigation">
-          <a className="hp-brand" href="#top" aria-label="IPL Auction Simulator home">
-            <span className="hp-brand-mark">IPL</span>
-            <span className="hp-brand-name">Auction Simulator</span>
+          <a className="hp-brand" href="#top" aria-label="CrickAuction IPL Auction Simulator home">
+            <span className="hp-brand-mark">CA</span>
+            <span className="hp-brand-name">CrickAuction</span>
           </a>
           <div className="hp-nav-links">
             <a className="hp-nav-link" href="#top" aria-current="page">Home</a>
             <button type="button" className="hp-nav-link" onClick={() => setShowDevModal(true)}>About</button>
           </div>
-          <span className={`hp-nav-live ${hasRooms ? "is-on" : ""}`}>
-            <span className="hp-live-dot" aria-hidden="true" />
+          <StatusBadge variant={hasRooms ? "live" : "default"} dot>
             {hasRooms ? `${publicRooms.length} live room${publicRooms.length === 1 ? "" : "s"}` : "Season 2025 · 2026"}
-          </span>
+          </StatusBadge>
         </nav>
+
+        <section className="hp-hero" aria-label="CrickAuction platform overview">
+          <div className="hp-hero-copy">
+            <StatusBadge variant="live" dot>MONOCHROME BROADCAST ARENA</StatusBadge>
+            <h1 className="hp-hero-title">Command Every Bid. Build Your Franchise.</h1>
+            <p className="hp-hero-desc">
+              Real-time multiplayer IPL auction simulator with live bidding timers, Right to Match adjudication, retention strategy builders, squad analytics, and franchise trading.
+            </p>
+            <div className="hp-hero-actions">
+              <PrimaryButton onClick={jumpToHost}>
+                Host an Auction <ArrowRight size={16} />
+              </PrimaryButton>
+              <SecondaryButton onClick={jumpToJoin}>
+                <Users size={16} /> Join with Room Code
+              </SecondaryButton>
+            </div>
+          </div>
+
+          <div className="hp-hero-metrics" aria-label="Platform highlights">
+            <div className="hp-hero-stat">
+              <span>FRANCHISES</span>
+              <strong>10 Teams</strong>
+            </div>
+            <div className="hp-hero-stat">
+              <span>EDITIONS</span>
+              <strong>2025 &amp; 2026</strong>
+            </div>
+            <div className="hp-hero-stat">
+              <span>MAX PURSE</span>
+              <strong>₹125 Cr</strong>
+            </div>
+            <div className="hp-hero-stat">
+              <span>SYNC ENGINE</span>
+              <strong>Real-Time</strong>
+            </div>
+          </div>
+        </section>
 
         <ol className="hp-stepper" aria-label="Progress" style={{ "--progress": `${progressPct}%` }}>
           <span className="hp-stepper-track" aria-hidden="true"><span className="hp-stepper-fill" /></span>
@@ -708,7 +623,7 @@ function HomePage({
                 >
                   <span className="hp-step-num">
                     {n < step ? (
-                      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+                      <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
                     ) : (
                       `0${n}`
                     )}
@@ -721,13 +636,13 @@ function HomePage({
         </ol>
 
         {hasInviteCodeInUrl && (
-          <div className="pro-invite-banner">
+          <div className="hp-invite-banner" role="status">
             <span className="hp-live-dot is-on" aria-hidden="true" />
             Invite for room <strong>{joinCodeInput}</strong> detected. Enter your name and pick a franchise to join.
           </div>
         )}
 
-        <section className="hp-stage" aria-live="polite">
+        <section className="hp-stage" ref={stageRef} aria-live="polite">
           <div className={`hp-stage-body is-step-${step}`} key={step}>
             <div className="hp-stage-head">
               <span className="hp-stage-count">Step {`0${step}`} <i>/ 04</i></span>
@@ -740,42 +655,46 @@ function HomePage({
               <p className="hp-stage-sub">{STEP_SUBTITLES[step]}</p>
 
               {step === 1 && (
-                <button type="button" className="hp-btn hp-btn-primary" onClick={() => setStep(2)}>
+                <PrimaryButton onClick={() => setStep(2)}>
                   Continue
-                </button>
+                </PrimaryButton>
               )}
               {step === 2 && (
-                <button type="button" className="hp-btn hp-btn-primary" onClick={() => setStep(3)}>
+                <PrimaryButton onClick={() => setStep(3)}>
                   Continue to Franchise
-                </button>
+                </PrimaryButton>
               )}
               {step === 3 && (
-                <button type="button" className="hp-btn hp-btn-primary" onClick={continueFromFranchise}>
+                <PrimaryButton onClick={continueFromFranchise}>
                   Continue
-                </button>
+                </PrimaryButton>
               )}
               {step === 4 && (
-                <button type="button" className="hp-link-btn hp-stage-back" onClick={() => setStep(3)}>
+                <SecondaryButton size="sm" onClick={() => setStep(3)}>
                   ← Change franchise
-                </button>
+                </SecondaryButton>
               )}
             </div>
 
             <div className="hp-stage-main">
-              {/* STEP 1: AUCTION EDITION */}
               {step === 1 && (
                 <div className="hp-options" role="radiogroup" aria-label="Auction edition">
                   {AUCTIONS.map((auction, i) => {
                     const chosen = auctionType === auction.id;
                     return (
-                      <button key={auction.id} type="button" role="radio" aria-checked={chosen}
+                      <button
+                        key={auction.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={chosen}
                         className={`hp-option ${chosen ? "is-selected" : ""}`}
-                        onClick={() => setAuctionType(auction.id)}>
+                        onClick={() => setAuctionType(auction.id)}
+                      >
                         <span className="hp-option-top">
                           <span className="hp-option-index">{`0${i + 1}`}</span>
                           <span className="hp-option-state">{chosen ? "Selected" : "Select"}</span>
                         </span>
-                        <span className="hp-option-icon" aria-hidden="true"><RuleIcon name="format" size={26} /></span>
+                        <span className="hp-option-icon" aria-hidden="true"><RuleIcon name="format" size={22} /></span>
                         <strong className="hp-option-title">{auction.title}</strong>
                         <small className="hp-option-blurb">{auction.blurb}</small>
                         <span className="hp-option-facts">
@@ -789,30 +708,37 @@ function HomePage({
                 </div>
               )}
 
-              {/* STEP 2: EDITION RETENTION SETUP */}
               {step === 2 && (
                 <div className="hp-retention">
                   {auctionType === "mega" ? (
                     <div className="hp-options" role="radiogroup" aria-label="Retention mode">
-                      <button type="button" role="radio" aria-checked={effectiveRetentionMode === "OFFICIAL_2025"}
+                      <button
+                        type="button"
+                        role="radio"
+                        aria-checked={effectiveRetentionMode === "OFFICIAL_2025"}
                         className={`hp-option is-official ${effectiveRetentionMode === "OFFICIAL_2025" ? "is-selected" : ""}`}
-                        onClick={() => setEffectiveRetentionMode("OFFICIAL_2025")}>
+                        onClick={() => setEffectiveRetentionMode("OFFICIAL_2025")}
+                      >
                         <span className="hp-option-top">
                           <span className="hp-option-index">01 / Verified rosters</span>
                           <span className="hp-option-state">{effectiveRetentionMode === "OFFICIAL_2025" ? "Selected" : "Choose official"}</span>
                         </span>
-                        <span className="hp-option-icon" aria-hidden="true"><RuleIcon name="rtm" size={26} /></span>
+                        <span className="hp-option-icon" aria-hidden="true"><RuleIcon name="rtm" size={22} /></span>
                         <strong className="hp-option-title">Official Retention</strong>
                         <small className="hp-option-blurb">Use the supplied IPL 2025 retentions and existing 2025 rules.</small>
                       </button>
-                      <button type="button" role="radio" aria-checked={effectiveRetentionMode === "CUSTOM_2024"}
+                      <button
+                        type="button"
+                        role="radio"
+                        aria-checked={effectiveRetentionMode === "CUSTOM_2024"}
                         className={`hp-option is-custom ${effectiveRetentionMode === "CUSTOM_2024" ? "is-selected" : ""}`}
-                        onClick={() => setEffectiveRetentionMode("CUSTOM_2024")}>
+                        onClick={() => setEffectiveRetentionMode("CUSTOM_2024")}
+                      >
                         <span className="hp-option-top">
                           <span className="hp-option-index">02 / Build your own squad</span>
                           <span className="hp-option-state">{effectiveRetentionMode === "CUSTOM_2024" ? "Selected" : "Choose custom"}</span>
                         </span>
-                        <span className="hp-option-icon" aria-hidden="true"><RuleIcon name="format" size={26} /></span>
+                        <span className="hp-option-icon" aria-hidden="true"><RuleIcon name="format" size={22} /></span>
                         <strong className="hp-option-title">Custom Retention</strong>
                         <small className="hp-option-blurb">Choose from the existing 2024 franchise squads.</small>
                       </button>
@@ -826,7 +752,6 @@ function HomePage({
                 </div>
               )}
 
-              {/* STEP 3: MANAGER + FRANCHISE */}
               {step === 3 && (
                 <div className="hp-franchise">
                   <div className="hp-franchise-side">
@@ -855,15 +780,12 @@ function HomePage({
                     </div>
 
                     <div className="hp-identity" key={selectedTeamMeta.code} style={teamVars(selectedTeamMeta)}>
-                      <TeamMark team={selectedTeamMeta} size={64} broken={brokenLogos[selectedTeamMeta.code]} onError={markBroken} />
+                      <TeamMark team={selectedTeamMeta} size={58} broken={brokenLogos[selectedTeamMeta.code]} onError={markBroken} />
                       <span className="hp-identity-copy">
                         <small className="hp-eyebrow">Your franchise</small>
                         <strong>{selectedTeamMeta.full}</strong>
                         {selectedTeamMeta.chant && (
-                          <span className="hp-identity-meta hp-chant">
-                            <i className="hp-swatch" aria-hidden="true" />
-                            <span>{selectedTeamMeta.chant}</span>
-                          </span>
+                          <span className="hp-chant">{selectedTeamMeta.chant}</span>
                         )}
                       </span>
                       <span className="hp-identity-code" aria-hidden="true">{selectedTeamMeta.code}</span>
@@ -887,7 +809,7 @@ function HomePage({
                           style={teamVars(team)}
                           onClick={() => setUserTeam(team.code)}
                         >
-                          <TeamMark team={team} size={44} broken={brokenLogos[team.code]} onError={markBroken} />
+                          <TeamMark team={team} size={38} broken={brokenLogos[team.code]} onError={markBroken} />
                           <span className="hp-team-option-copy">
                             <strong>{team.code}</strong>
                             <small>{team.name}</small>
@@ -900,18 +822,16 @@ function HomePage({
                 </div>
               )}
 
-              {/* STEP 4: CREATE + JOIN */}
               {step === 4 && (
                 <div className="hp-final">
                   <div className="hp-summary" style={teamVars(selectedTeamMeta)}>
                     <div className="hp-summary-head">
-                      <TeamMark team={selectedTeamMeta} size={52} broken={brokenLogos[selectedTeamMeta.code]} onError={markBroken} />
+                      <TeamMark team={selectedTeamMeta} size={48} broken={brokenLogos[selectedTeamMeta.code]} onError={markBroken} />
                       <span className="hp-summary-copy">
                         <small className="hp-eyebrow">Franchise</small>
                         <strong>{selectedTeamMeta.full}</strong>
-                        <span className="hp-summary-colors hp-chant">
-                          <i className="hp-swatch" aria-hidden="true" />
-                          <span>{selectedTeamMeta.code}{selectedTeamMeta.chant ? ` · ${selectedTeamMeta.chant}` : ""}</span>
+                        <span className="hp-chant">
+                          {selectedTeamMeta.code}{selectedTeamMeta.chant ? ` · ${selectedTeamMeta.chant}` : ""}
                         </span>
                       </span>
                       <button type="button" className="hp-link-btn" onClick={() => setStep(3)}>Edit</button>
@@ -945,16 +865,23 @@ function HomePage({
                   <div className="hp-final-col hp-create">
                     <span className="hp-eyebrow">Host a new room</span>
                     <div className="hp-room-config">
-                      <label className="hp-room-cash"><input type="checkbox" checked={allowCashTrades} onChange={event => setAllowCashTrades(event.target.checked)} /> Allow cash in trades</label>
+                      <label className="hp-room-cash">
+                        <input
+                          type="checkbox"
+                          checked={allowCashTrades}
+                          onChange={(event) => setAllowCashTrades(event.target.checked)}
+                        />
+                        Allow cash in trades
+                      </label>
                     </div>
-                    <button type="button" className="hp-btn hp-btn-create" onClick={handleCreateRoom} disabled={isStarting}>
+                    <PrimaryButton onClick={handleCreateRoom} disabled={isStarting}>
                       {isStarting ? "Creating room..." : "Create Auction Room"}
-                    </button>
+                    </PrimaryButton>
                   </div>
 
                   <div className={`hp-final-col hp-join ${hasInviteCodeInUrl ? "is-invited" : ""}`}>
                     <span className="hp-eyebrow">Or join an existing room</span>
-                    <div className="hp-field hp-join-field">
+                    <div className="hp-field">
                       <label htmlFor="room-code-input">Room code</label>
                       <input
                         id="room-code-input"
@@ -971,11 +898,15 @@ function HomePage({
                       />
                     </div>
                     <span id="hp-code-hint" className={`hp-code-hint ${codeLen === 6 ? "is-ready" : ""}`}>
-                      {codeLen === 6 ? "Code looks good" : codeLen > 0 ? `${6 - codeLen} more character${6 - codeLen === 1 ? "" : "s"} needed` : "Ask the host for the 6-character code"}
+                      {codeLen === 6
+                        ? "Code looks good"
+                        : codeLen > 0
+                          ? `${6 - codeLen} more character${6 - codeLen === 1 ? "" : "s"} needed`
+                          : "Ask the host for the 6-character code"}
                     </span>
-                    <button type="button" className="hp-btn hp-btn-join" onClick={handleJoinRoom} disabled={isJoining}>
+                    <SecondaryButton onClick={handleJoinRoom} disabled={isJoining}>
                       {isJoining ? "Joining..." : "Join Room"}
-                    </button>
+                    </SecondaryButton>
                   </div>
                 </div>
               )}
@@ -983,11 +914,26 @@ function HomePage({
           </div>
         </section>
 
+        <section className="hp-features" aria-label="Platform capabilities">
+          {FEATURE_HIGHLIGHTS.map((item) => {
+            const IconComp = item.icon;
+            return (
+              <GlassCard key={item.title} interactive className="hp-feature-card">
+                <span className="hp-feature-icon" aria-hidden="true">
+                  <IconComp size={18} />
+                </span>
+                <h3>{item.title}</h3>
+                <p>{item.description}</p>
+              </GlassCard>
+            );
+          })}
+        </section>
+
         <section className="hp-live" aria-labelledby="hp-live-title">
           <h2 id="hp-live-title" className="hp-live-title">
             <span className={`hp-live-dot ${hasRooms ? "is-on" : ""}`} aria-hidden="true" />
             Live public rooms
-            {hasRooms && <span className="hp-live-badge">{publicRooms.length} live</span>}
+            {hasRooms && <StatusBadge variant="live">{publicRooms.length} live</StatusBadge>}
           </h2>
 
           {hasRooms ? (
@@ -999,15 +945,15 @@ function HomePage({
                     <span className="hp-room-status">{room.status}</span>
                     <span className="hp-room-count">{room.participants} joined</span>
                   </span>
-                  <button type="button" className="hp-btn hp-btn-small" onClick={() => useRoomFromList(room.roomId)}>
+                  <SecondaryButton size="sm" onClick={() => useRoomFromList(room.roomId)}>
                     Join
-                  </button>
+                  </SecondaryButton>
                 </li>
               ))}
             </ul>
           ) : (
             <p className="hp-live-empty">
-              <span className="hp-live-empty-icon" aria-hidden="true"><RuleIcon name="live" size={16} /></span>
+              <RuleIcon name="live" size={16} />
               <strong>No public rooms are live right now.</strong>
               <span>Create a room and share the code, and it will appear here for others to join.</span>
             </p>
@@ -1015,17 +961,16 @@ function HomePage({
         </section>
       </div>
 
-      {showDevModal && (
-        <div className="aww-modal-overlay" onClick={() => setShowDevModal(false)}>
-          <div className="aww-modal" role="dialog" aria-modal="true" aria-labelledby="hp-about-title" onClick={(e) => e.stopPropagation()}>
-            <button className="aww-modal-close" aria-label="Close" onClick={() => setShowDevModal(false)}>✕</button>
-            <h2 className="modal-title" id="hp-about-title">CHINMAY N</h2>
-            <h4 className="modal-subtitle">LEAD ARCHITECT &amp; DEVELOPER</h4>
-            <p className="modal-quote">"Building immersive digital realities, one bid at a time."</p>
-          </div>
-        </div>
-      )}
-    </div>
+      <DarkModal
+        open={showDevModal}
+        onClose={() => setShowDevModal(false)}
+        title="CHINMAY N"
+        subtitle="LEAD ARCHITECT & DEVELOPER"
+        ariaLabelledBy="hp-about-title"
+      >
+        <p className="modal-quote">&ldquo;Building immersive digital realities, one bid at a time.&rdquo;</p>
+      </DarkModal>
+    </PageBackground>
   );
 }
 

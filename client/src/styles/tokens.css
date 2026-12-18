@@ -1,0 +1,73 @@
+/* ==========================================================================
+   CRICKAUCTION — MONOCHROME GLASSMORPHIC DESIGN TOKENS
+   Single source of truth for colors, surfaces, typography, spacing & motion.
+   ========================================================================== */
+
+:root {
+  /* Palette */
+  --ca-bg-main: #000000;
+  --ca-surface-primary: #0c0d10;
+  --ca-surface-secondary: #0e1015;
+  --ca-surface-modal: #0c0c0c;
+  --ca-surface-glass: rgba(12, 13, 16, 0.82);
+  --ca-surface-glass-alt: rgba(14, 16, 21, 0.86);
+  --ca-surface-hover: rgba(255, 255, 255, 0.06);
+  --ca-surface-active: rgba(255, 255, 255, 0.10);
+
+  /* Text */
+  --ca-text-primary: #ffffff;
+  --ca-text-secondary: #cbd5e1;
+  --ca-text-muted: #6b7280;
+
+  /* Buttons */
+  --ca-btn-primary-bg: #ffffff;
+  --ca-btn-primary-text: #000000;
+  --ca-btn-primary-hover: #e5e7eb;
+  --ca-btn-secondary-bg: rgba(255, 255, 255, 0.08);
+  --ca-btn-secondary-hover: rgba(255, 255, 255, 0.14);
+
+  /* Inputs */
+  --ca-input-bg: rgba(14, 16, 21, 0.9);
+  --ca-input-border: rgba(255, 255, 255, 0.12);
+  --ca-input-focus-border: rgba(255, 255, 255, 0.52);
+
+  /* Borders & Hairlines */
+  --ca-border: rgba(255, 255, 255, 0.10);
+  --ca-border-strong: rgba(255, 255, 255, 0.20);
+  --ca-border-focus: rgba(255, 255, 255, 0.60);
+
+  /* Subtle semantic indicators (restrained monochrome-compatible) */
+  --ca-status-live: #ffffff;
+  --ca-status-success: #d1fae5;
+  --ca-status-success-bg: rgba(255, 255, 255, 0.08);
+  --ca-status-warn: #fde68a;
+  --ca-status-danger: #fca5a5;
+  --ca-status-danger-bg: rgba(239, 68, 68, 0.12);
+  --ca-status-danger-border: rgba(239, 68, 68, 0.35);
+
+  /* Shadows & Blur */
+  --ca-shadow: 0 20px 50px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --ca-shadow-hover: 0 24px 60px rgba(0, 0, 0, 0.92), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  --ca-shadow-modal: 0 32px 90px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --ca-blur: blur(18px);
+
+  /* Typography */
+  --ca-font-pixel: 'Pixelify Sans', 'Silkscreen', ui-monospace, monospace;
+  --ca-font-label: 'Silkscreen', 'Pixelify Sans', ui-monospace, monospace;
+  --ca-font-sans: 'Geist', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Radii */
+  --ca-radius-sm: 10px;
+  --ca-radius-md: 14px;
+  --ca-radius-lg: 18px;
+  --ca-radius-xl: 24px;
+  --ca-radius-pill: 9999px;
+
+  /* Layout & Touch Targets */
+  --ca-max-width: 1440px;
+  --ca-touch-min: 44px;
+
+  /* Motion */
+  --ca-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ca-transition: 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}

@@ -1,4 +1,5 @@
 const mongoose = require("mongoose");
+const { assertResolutionFence, fencedResolutionWrite, withRoomResolutionLease } = require("../services/roomResolutionLease");
 const Player = require("../models/Player");
 const UnsoldPlayer = require("../models/UnsoldPlayer");
 const AuctionState = require("../models/AuctionState");
@@ -552,11 +553,11 @@ async function saveState(roomId) {
     }
   }
 
-  await AuctionState.findOneAndUpdate(
+  await fencedResolutionWrite(session => AuctionState.findOneAndUpdate(
     { roomId },
     { $set: update },
-    { upsert: true, new: true }
-  );
+    { upsert: true, new: true, ...(session ? { session } : {}) }
+  ));
 }
 
 async function getUnsoldQueue(roomId) {
@@ -1181,7 +1182,7 @@ exports.markSold = async (req, res) => {
 
     const activeId = String(currentPlayer._id || currentPlayer.id || "");
     const stateBeforeClaim = await AuctionState.findOne({ roomId }).lean();
-    const claimed = await AuctionState.findOneAndUpdate({
+    const claimed = await fencedResolutionWrite(session => AuctionState.findOneAndUpdate({
       roomId,
       currentIndex: Number(room.currentIndex || 0),
       unsoldCurrentIndex: Number(room.unsoldCurrentIndex || 0),
@@ -1197,7 +1198,7 @@ exports.markSold = async (req, res) => {
       ]
     }, {
       $set: { timerStatus: "RESOLVING", activePlayerId: activeId }
-    }, { new: true });
+    }, { new: true, ...(session ? { session } : {}) }));
     if (!claimed) {
       return res.status(409).json({ message: "Another auction action is already resolving this sale. Please wait for the room to sync." });
     }
@@ -1212,6 +1213,7 @@ exports.markSold = async (req, res) => {
     const session = await mongoose.startSession();
     try {
       await session.withTransaction(async () => {
+        await assertResolutionFence(session);
         const existingSale = await SoldPlayer.findOne(auctionRecordFilter({ roomId, player: currentPlayer, nameField: 'playerName' })).session(session);
         if (existingSale) throw Object.assign(new Error("This player has already been sold in this room."), { code: 11000 });
         const saleTeam = await Team.findOne({ roomId, teamName }).session(session);
@@ -1274,7 +1276,10 @@ exports.markSold = async (req, res) => {
     room.rtmState = null;
     room.soldCount = await SoldPlayer.countDocuments({ roomId });
     room.unsoldCount = await UnsoldPlayer.countDocuments({ roomId, recalled: { $ne: true } });
-    await AuctionState.updateOne({ roomId }, { $set: { rtmState: null, soldCount: room.soldCount, unsoldCount: room.unsoldCount } });
+    await fencedResolutionWrite(session => AuctionState.updateOne(
+      { roomId }, { $set: { rtmState: null, soldCount: room.soldCount, unsoldCount: room.unsoldCount } },
+      session ? { session } : {}
+    ));
 
     const nextPlayer = formatActivePlayer(getActivePlayer(room)) || null;
     await req.app?.get("publishAuctionAdvance")?.(roomId, {
@@ -1330,10 +1335,10 @@ exports.markSold = async (req, res) => {
     });
   } catch (error) {
     if (claimContext && String(getActivePlayer(roomStates[req.body?.roomId] || { players: [] })?._id || getActivePlayer(roomStates[req.body?.roomId] || { players: [] })?.id || "") === claimContext.activeId) {
-      await AuctionState.updateOne(
+      await fencedResolutionWrite(session => AuctionState.updateOne(
         { roomId: req.body?.roomId, activePlayerId: claimContext.activeId, timerStatus: "RESOLVING" },
-        { $set: { timerStatus: claimContext.previousStatus || "EXPIRING" } }
-      ).catch(restoreError => console.error("Could not restore sale resolution state:", restoreError.message));
+        { $set: { timerStatus: claimContext.previousStatus || "EXPIRING" } }, session ? { session } : {}
+      )).catch(restoreError => console.error("Could not restore sale resolution state:", restoreError.message));
       const liveRoom = roomStates[req.body?.roomId];
       if (liveRoom) liveRoom.timerStatus = claimContext.previousStatus || "EXPIRING";
       req.app?.get("io")?.to(String(req.body?.roomId || "").trim().toUpperCase()).emit("auctionAdjudicationError", {
@@ -1397,7 +1402,7 @@ exports.markUnsold = async (req, res) => {
         { activePlayerId: { $exists: false } }
       ]
     };
-    const claimed = await AuctionState.findOneAndUpdate({
+    const claimed = await fencedResolutionWrite(session => AuctionState.findOneAndUpdate({
       roomId,
       currentIndex: Number(room.currentIndex || 0),
       unsoldCurrentIndex: Number(room.unsoldCurrentIndex || 0),
@@ -1409,7 +1414,7 @@ exports.markUnsold = async (req, res) => {
       ...activeIdFilter
     }, {
       $set: { timerStatus: "RESOLVING", deadlineAt: null, timeLeft: 0, activePlayerId: activeId }
-    }, { new: true });
+    }, { new: true, ...(session ? { session } : {}) }));
 
     if (!claimed) {
       return res.status(409).json({ message: "The player changed or another auction action was accepted. Please sync and try again." });
@@ -1427,10 +1432,11 @@ exports.markUnsold = async (req, res) => {
     req.app.get("cancelAIBotDecisions")?.(roomId);
 
     const unsoldFilter = auctionRecordFilter({ roomId, player: currentPlayer });
+    await fencedResolutionWrite(async session => {
     if (!room.acceleratedMode) {
-      const existing = await UnsoldPlayer.findOne(unsoldFilter);
+      const existing = await UnsoldPlayer.findOne(unsoldFilter).session(session || null);
       if (!existing) {
-        const unsoldPlayer = await UnsoldPlayer.create({
+        const [unsoldPlayer] = await UnsoldPlayer.create([{
           roomId,
           name: currentPlayer.name,
           role: currentPlayer.role,
@@ -1444,14 +1450,15 @@ exports.markUnsold = async (req, res) => {
           } : {}),
           ...(catalogIdFor(currentPlayer) != null ? { catalogId: catalogIdFor(currentPlayer) } : {}),
           recalled: false
-        });
-        await AuctionState.updateOne({ roomId }, { $addToSet: { unsoldPlayerIds: unsoldPlayer._id } });
+        }], session ? { session } : {});
+        await AuctionState.updateOne({ roomId }, { $addToSet: { unsoldPlayerIds: unsoldPlayer._id } }, session ? { session } : {});
       }
     } else {
       // A second unsold result in the recall round must remove this player
       // from the recall pool, otherwise the same player can be offered again.
-      await UnsoldPlayer.updateOne(unsoldFilter, { $set: { recalled: true } });
+      await UnsoldPlayer.updateOne(unsoldFilter, { $set: { recalled: true } }, session ? { session } : {});
     }
+    });
 
     await advancePlayer(roomId);
     room.currentBid = 0;
@@ -1475,7 +1482,7 @@ exports.markUnsold = async (req, res) => {
         unsoldCount: room.unsoldCount
       });
     } else {
-      await AuctionState.updateOne({ roomId }, {
+      await fencedResolutionWrite(session => AuctionState.updateOne({ roomId }, {
         $set: {
           activePlayerId: nextPlayer ? String(nextPlayer._id || nextPlayer.id || "") : null,
           currentBid: 0,
@@ -1483,7 +1490,7 @@ exports.markUnsold = async (req, res) => {
           timerStatus: "RESOLVED",
           deadlineAt: null
         }
-      });
+      }, session ? { session } : {}));
       req.app.get("io")?.to(roomId).emit("auctionAdvanced", {
         roomId, playerId: activeId, isSold: false, nextPlayer,
         result: { playerId: activeId, player: currentPlayer.name, status: "UNSOLD", team: "None", amount: 0 },
@@ -1501,10 +1508,10 @@ exports.markUnsold = async (req, res) => {
   } catch (error) {
     if (claimContext && String(getActivePlayer(roomStates[req.body?.roomId] || { players: [] })?._id || getActivePlayer(roomStates[req.body?.roomId] || { players: [] })?.id || "") === claimContext.activeId) {
       const { activeId, previousStatus, previousDeadlineAt, previousTimeLeft } = claimContext;
-      await AuctionState.updateOne(
+      await fencedResolutionWrite(session => AuctionState.updateOne(
         { roomId: req.body?.roomId, activePlayerId: activeId, timerStatus: "RESOLVING" },
-        { $set: { timerStatus: previousStatus, deadlineAt: previousDeadlineAt, timeLeft: previousTimeLeft } }
-      ).catch(restoreError => console.error("Could not restore auction after failed pass:", restoreError.message));
+        { $set: { timerStatus: previousStatus, deadlineAt: previousDeadlineAt, timeLeft: previousTimeLeft } }, session ? { session } : {}
+      )).catch(restoreError => console.error("Could not restore auction after failed pass:", restoreError.message));
       const live = roomStates[req.body?.roomId];
       if (live) live.timerStatus = previousStatus;
       if (live && previousStatus === "ACTIVE" && previousDeadlineAt && new Date(previousDeadlineAt).getTime() > Date.now()) {
@@ -2651,6 +2658,16 @@ exports.getRoomPlayerPool = async (req, res) => {
   }
 };
 
+function withSettlementLease(handler) {
+  return async (req, res) => {
+    const roomId = String(req.body?.roomId || "").trim().toUpperCase();
+    if (!roomId) return handler(req, res);
+    const result = await withRoomResolutionLease(roomId, () => handler(req, res));
+    if (result === null) return res.status(409).json({ message: "Room resolution is already in progress." });
+    return result;
+  };
+}
+
 module.exports = {
   roomStates,
   getCurrentPlayer: exports.getCurrentPlayer,
@@ -2659,8 +2676,8 @@ module.exports = {
   getRoomPlayerPool: exports.getRoomPlayerPool,
   nextSet: exports.nextSet,
   startNewAuction: exports.startNewAuction,
-  markSold: exports.markSold,
-  markUnsold: exports.markUnsold,
+  markSold: withSettlementLease(exports.markSold),
+  markUnsold: withSettlementLease(exports.markUnsold),
   forceUnsoldRecovery: exports.forceUnsoldRecovery,
   getAuctionMode: exports.getAuctionMode,
   claimTeam: exports.claimTeam,

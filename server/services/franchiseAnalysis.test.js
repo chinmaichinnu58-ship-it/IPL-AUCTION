@@ -104,7 +104,7 @@ describe("AI lineup validation", () => {
     expect(json.players.some(player => player.playerId === "p13")).toBe(false);
   });
 
-  it("runs a custom XI provider response through exact-selection validation and backend weighting", async () => {
+  it("retries a transient provider failure and validates the custom XI response", async () => {
     const squad = makeSquad().map((player, index) => ({ ...player, stats: index < 12 ? { matches: 42, runs: 900 } : null }));
     const selection = validSelection(squad);
     const responseScores = { batting: 8, bowling: 7, allRounders: 6, squadBalance: 9, overseasCombination: 8, benchImpact: 7 };
@@ -116,11 +116,13 @@ describe("AI lineup validation", () => {
     vi.stubEnv("GROQ_API_KEY", "");
     const fetchMock = vi.fn(async () => new Response(JSON.stringify({
       candidates: [{ content: { parts: [{ text: JSON.stringify(providerResponse) }] } }]
-    }), { status: 200, headers: { "content-type": "application/json" } }));
+    }), { status: 200, headers: { "content-type": "application/json" } }))
+      .mockResolvedValueOnce(new Response(null, { status: 503 }));
     vi.stubGlobal("fetch", fetchMock);
 
     try {
       const result = await requestAnalysis(squad, selection);
+      expect(fetchMock).toHaveBeenCalledTimes(2);
       const requestBody = JSON.parse(fetchMock.mock.calls[0][1].body);
       const submitted = JSON.parse(requestBody.contents[0].parts[0].text.slice(requestBody.contents[0].parts[0].text.indexOf("{")));
       expect(submitted.players).toHaveLength(12);

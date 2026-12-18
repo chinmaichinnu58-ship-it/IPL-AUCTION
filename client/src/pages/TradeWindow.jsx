@@ -7,20 +7,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import api from '../services/api';
 import TradeCentre from '../components/TradeCentre';
 import useRoomSocket from '../hooks/useRoomSocket';
+import { PageBackground } from '../components/ui';
 import './TradeWindow.css';
-
-const TEAM_ACCENTS = {
-  RCB: '#e31837',
-  MI: '#0878d1',
-  CSK: '#f5c400',
-  KKR: '#8b5cf6',
-  GT: '#48b8e8',
-  RR: '#ec4899',
-  SRH: '#f47721',
-  LSG: '#00a9bd',
-  PBKS: '#d71920',
-  DC: '#3b82f6',
-};
 
 export default function TradeWindow({ roomCode, userTeam, isHost = false }) {
   const socket = useRoomSocket(roomCode, userTeam, isHost);
@@ -31,7 +19,6 @@ export default function TradeWindow({ roomCode, userTeam, isHost = false }) {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const navigate = useNavigate();
-  const accent = TEAM_ACCENTS[String(userTeam || '').toUpperCase()] || '#d9ad55';
 
   const loadTeams = useCallback(async () => {
     try {
@@ -88,20 +75,21 @@ export default function TradeWindow({ roomCode, userTeam, isHost = false }) {
 
   if (loading) {
     return (
-      <main className="trade-window-page" style={{ '--trade-accent': accent }}>
-        <div className="trade-window-state trade-loading-state">
-          <LoaderCircle className="animate-spin" />
-          <strong>Opening the transfer market</strong>
-          <span>Loading franchise squads and trade details…</span>
-        </div>
-      </main>
+      <PageBackground>
+        <main className="trade-window-page">
+          <div className="trade-window-state trade-loading-state">
+            <LoaderCircle className="animate-spin" />
+            <strong>Opening the transfer market</strong>
+            <span>Loading franchise squads and trade details…</span>
+          </div>
+        </main>
+      </PageBackground>
     );
   }
 
   return (
-    <main className="trade-window-page" style={{ '--trade-accent': accent }}>
-      <div className="trade-page-glow trade-page-glow-one" />
-      <div className="trade-page-glow trade-page-glow-two" />
+    <PageBackground>
+      <main className="trade-window-page">
 
       <header className="trade-window-header">
         <div className="trade-heading-main">
@@ -206,8 +194,9 @@ export default function TradeWindow({ roomCode, userTeam, isHost = false }) {
 
       <footer className="trade-page-footer">
         <span><Wallet size={13} /> FAIR PLAY. SMART DEALS. STRONGER SQUADS.</span>
-        <span>IPL AUCTION SIMULATOR <b>•</b> {roomCode}</span>
+        <span>CRICKAUCTION <b>•</b> {roomCode}</span>
       </footer>
     </main>
+    </PageBackground>
   );
 }

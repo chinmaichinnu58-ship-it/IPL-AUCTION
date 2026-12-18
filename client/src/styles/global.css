@@ -1,0 +1,211 @@
+/* ==========================================================================
+   CRICKAUCTION — GLOBAL MONOCHROME GLASSMORPHIC FOUNDATION
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background-color: var(--ca-bg-main);
+  color: var(--ca-text-primary);
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background-color: var(--ca-bg-main);
+  background-image:
+    radial-gradient(ellipse 70% 45% at 50% -10%, rgba(255, 255, 255, 0.055), transparent 65%),
+    radial-gradient(circle at 85% 20%, rgba(255, 255, 255, 0.025), transparent 45%);
+  color: var(--ca-text-primary);
+  font-family: var(--ca-font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#root {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background-color: var(--ca-bg-main);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+a {
+  color: inherit;
+}
+
+img {
+  max-width: 100%;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ca-border-focus);
+  outline-offset: 2px;
+}
+
+/* Monochrome Scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #000000;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+/* Shared Loading Fallback */
+.v2-loading {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--ca-bg-main);
+  color: var(--ca-text-secondary);
+  font-family: var(--ca-font-label);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+}
+
+.v2-page-transition {
+  min-height: 100dvh;
+  background: var(--ca-bg-main);
+}
+
+/* Floating Room Navigation Pill */
+.v2-room-nav {
+  position: fixed;
+  z-index: 1600;
+  right: 18px;
+  bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px;
+  border: 1px solid var(--ca-border);
+  border-radius: var(--ca-radius-pill);
+  background: rgba(12, 13, 16, 0.9);
+  box-shadow: var(--ca-shadow);
+  backdrop-filter: var(--ca-blur);
+  -webkit-backdrop-filter: var(--ca-blur);
+}
+
+.v2-room-nav a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: var(--ca-touch-min);
+  padding: 0 14px;
+  border-radius: var(--ca-radius-pill);
+  color: var(--ca-text-secondary);
+  text-decoration: none;
+  font-family: var(--ca-font-label);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  transition: background-color var(--ca-transition), color var(--ca-transition), transform var(--ca-transition);
+}
+
+.v2-room-nav a:hover {
+  background: var(--ca-surface-hover);
+  color: var(--ca-text-primary);
+}
+
+.v2-room-nav a.is-active {
+  background: var(--ca-btn-primary-bg);
+  color: var(--ca-btn-primary-text);
+}
+
+@media (max-width: 640px) {
+  .v2-page-transition:has(.v2-room-nav) {
+    padding-bottom: 84px;
+  }
+
+  .v2-room-nav {
+    left: 10px;
+    right: 10px;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    justify-content: space-around;
+    border-radius: 16px;
+    padding: 5px;
+    overflow-x: auto;
+  }
+
+  .v2-room-nav a {
+    flex: 1;
+    min-width: 0;
+    min-height: 46px;
+    padding: 6px 8px;
+    border-radius: 12px;
+    font-size: 10px;
+  }
+}
+
+/* Global Shared Utility Classes */
+.ca-pixel-title {
+  font-family: var(--ca-font-pixel);
+  letter-spacing: -0.02em;
+  color: var(--ca-text-primary);
+}
+
+.ca-pixel-label {
+  font-family: var(--ca-font-label);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--ca-text-secondary);
+}
+
+.ca-glass-surface {
+  background: var(--ca-surface-glass);
+  border: 1px solid var(--ca-border);
+  border-radius: var(--ca-radius-lg);
+  box-shadow: var(--ca-shadow);
+  backdrop-filter: var(--ca-blur);
+  -webkit-backdrop-filter: var(--ca-blur);
+}
+
+/* Reduced Motion Support */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

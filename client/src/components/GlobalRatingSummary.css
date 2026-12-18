@@ -1,1 +1,56 @@
-.grs{display:grid;gap:10px;margin:15px 0 0;padding:13px 14px;border:1px solid rgba(176,222,112,.22);border-radius:14px;background:linear-gradient(115deg,rgba(157,217,102,.12),rgba(10,22,39,.7));color:#eef6ff}.grs header,.grs-overall{display:flex;align-items:center;justify-content:space-between;gap:10px}.grs header span{font-size:9px;font-weight:900;letter-spacing:.15em;color:#c9f487}.grs header small{font-size:8px;font-weight:800;color:#b5c3d7}.grs-overall{justify-content:flex-start}.grs-overall>strong{font-size:36px;line-height:.85;color:#dcf7a8;letter-spacing:-.06em}.grs-overall div{display:grid;gap:3px}.grs-overall b{font-size:12px}.grs-overall small,.grs-pending small{font-size:9px;color:#a7b6ca}.grs-pending{grid-template-columns:auto 1fr;align-items:center;border-color:rgba(180,194,213,.18);background:rgba(255,255,255,.035)}.grs-pending span{grid-column:1/-1;font-size:9px;font-weight:900;letter-spacing:.14em;color:#b7c5d8}.grs-pending b{font-size:17px;color:#dce6f3}@media(max-width:560px){.grs{padding:11px}.grs-overall>strong{font-size:30px}}
+/* ==========================================================================
+   CRICKAUCTION — GLOBAL RATING SUMMARY
+   ========================================================================== */
+
+.grs {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+  border-radius: var(--ca-radius-md);
+  border: 1px solid var(--ca-border);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.grs header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.grs span,
+.grs header span {
+  font-family: var(--ca-font-label);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  color: var(--ca-text-muted);
+}
+
+.grs small {
+  font-size: 0.75rem;
+  color: var(--ca-text-muted);
+}
+
+.grs-overall {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.grs-overall strong {
+  font-family: var(--ca-font-pixel);
+  font-size: 1.7rem;
+  line-height: 1;
+  color: var(--ca-text-primary);
+}
+
+.grs-overall div {
+  display: flex;
+  flex-direction: column;
+}
+
+.grs-overall b {
+  font-size: 0.84rem;
+  color: var(--ca-text-secondary);
+}

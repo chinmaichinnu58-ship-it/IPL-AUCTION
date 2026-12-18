@@ -187,11 +187,11 @@ function promptFor(squad, combination = null) {
   return { system, user: `${task}\nSquad:\n${JSON.stringify(squad.map(profile))}` };
 }
 
-async function providerRequest(provider, prompt) {
+async function providerRequest(provider, prompt, timeoutMs) {
   if (process.env.FRANCHISE_AI_ENABLED !== "true") throw Object.assign(new Error("Franchise AI is not enabled."), { code: "AI_DISABLED" });
   if (process.env.FRANCHISE_AI_BILLING_MODE !== "free") throw Object.assign(new Error("Set FRANCHISE_AI_BILLING_MODE=free only after verifying the provider account is on a free tier."), { code: "AI_BILLING_NOT_CONFIRMED" });
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 25000);
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     if (provider === "gemini") {
       const key = process.env.GEMINI_API_KEY;
@@ -244,17 +244,26 @@ async function requestAnalysis(squad, combination = null) {
   if (!squad.some(player => player.isWicketkeeper === true)) throw Object.assign(new Error("No verified wicketkeeper is tagged in this squad. Verify the wicketkeeper classification before analysis."), { code: "WICKETKEEPER_UNVERIFIED" });
   const prompt = promptFor(squad, combination);
   const errors = [];
-  for (const provider of ["gemini", "groq"]) {
-    if (!process.env[provider === "gemini" ? "GEMINI_API_KEY" : "GROQ_API_KEY"]) continue;
-    try {
-      const response = await providerRequest(provider, prompt);
-      const validated = combination
-        ? validateCustomAnalysis(squad, combination, response.result)
-        : validateAnalysis(squad, response.result);
-      return { ...validated, provider, model: response.model };
-    } catch (error) {
-      errors.push(error.code || "AI_PROVIDER_ERROR");
-      // Provider errors are intentionally reduced to non-secret code strings.
+  const deadline = Date.now() + 25000;
+  const providers = ["gemini", "groq"].filter(provider =>
+    process.env[provider === "gemini" ? "GEMINI_API_KEY" : "GROQ_API_KEY"]);
+  for (const provider of providers) {
+    const attempts = providers.length === 1 ? 2 : 1;
+    for (let attempt = 0; attempt < attempts; attempt++) {
+      const remaining = deadline - Date.now();
+      if (remaining <= 0) break;
+      try {
+        const response = await providerRequest(provider, prompt, Math.min(12000, remaining));
+        const validated = combination
+          ? validateCustomAnalysis(squad, combination, response.result)
+          : validateAnalysis(squad, response.result);
+        return { ...validated, provider, model: response.model };
+      } catch (error) {
+        errors.push(error.code || "AI_PROVIDER_ERROR");
+        const transient = error.code === "AI_TIMEOUT" || /^AI_HTTP_5\d\d$/.test(error.code || "") || error instanceof TypeError;
+        if (!transient || attempt + 1 >= attempts || deadline - Date.now() <= 250) break;
+        await new Promise(resolve => setTimeout(resolve, 250));
+      }
     }
   }
   const failure = new Error("AI analysis is unavailable. The franchise remains pending and can be retried.");

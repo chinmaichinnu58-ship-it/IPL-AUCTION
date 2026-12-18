@@ -16,7 +16,7 @@ function stopCountdown(key) {
   countdowns.delete(key);
 }
 
-function startCountdown(key, deadlineAt, serverOffsetMs) {
+function startCountdown(key, deadlineAt) {
   stopCountdown(key);
   if (deadlineAt === null) return;
   const tick = () => {
@@ -25,7 +25,7 @@ function startCountdown(key, deadlineAt, serverOffsetMs) {
       stopCountdown(key);
       return;
     }
-    const timeLeft = Math.max(0, Math.ceil((deadlineAt - (Date.now() + serverOffsetMs)) / 1000));
+    const timeLeft = Math.max(0, Math.ceil((deadlineAt - (Date.now() + (serverOffsets.get(key) || 0))) / 1000));
     if (timeLeft === previous.timeLeft) return;
     const next = { ...previous, timeLeft };
     snapshots.set(key, next);
@@ -78,8 +78,6 @@ export function publishAuctionTimer(roomId, nextValues = {}) {
   if (Number.isFinite(Number(nextValues.serverNow))) {
     serverOffsets.set(key, Number(nextValues.serverNow) - Date.now());
   }
-  const serverOffsetMs = serverOffsets.get(key) || 0;
-
   if (
     previous.timeLeft === next.timeLeft &&
     previous.timerLimit === next.timerLimit &&
@@ -92,7 +90,7 @@ export function publishAuctionTimer(roomId, nextValues = {}) {
   if (next.isPaused || next.timeLeft <= 0 || next.deadlineAt === null) {
     stopCountdown(key);
   } else {
-    startCountdown(key, next.deadlineAt, serverOffsetMs);
+    startCountdown(key, next.deadlineAt);
   }
   return next;
 }

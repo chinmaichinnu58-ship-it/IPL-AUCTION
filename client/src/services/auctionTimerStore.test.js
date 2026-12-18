@@ -51,4 +51,17 @@ describe('auction timer store', () => {
     unsubscribe();
     vi.useRealTimers();
   });
+
+  it('uses the latest server clock offset even for an unchanged deadline', () => {
+    vi.useFakeTimers();
+    const roomId = 'clock-offset-test';
+    const unsubscribe = subscribeAuctionTimer(roomId, vi.fn());
+    try {
+      const deadlineAt = Date.now() + 6000;
+      publishAuctionTimer(roomId, { timeLeft: 6, deadlineAt, serverNow: Date.now() });
+      publishAuctionTimer(roomId, { timeLeft: 6, deadlineAt, serverNow: Date.now() + 3000 });
+      vi.advanceTimersByTime(100);
+      expect(getAuctionTimerSnapshot(roomId).timeLeft).toBe(3);
+    } finally { unsubscribe(); vi.useRealTimers(); }
+  });
 });

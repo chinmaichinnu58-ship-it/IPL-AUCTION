@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Crown, LoaderCircle, LockKeyhole, Radio, Users } from 'lucide-react';
 import api from '../services/api';
 import HomeButton from '../components/navigation/HomeButton';
+import { ErrorState, GlassCard, LoadingState, PageBackground, PrimaryButton, StatusBadge } from '../components/ui';
 import './LobbyEntryPage.css';
 
 export default function LobbyEntryPage({ roomCode, onJoined, onGoHome }) {
@@ -53,34 +54,109 @@ export default function LobbyEntryPage({ roomCode, onJoined, onGoHome }) {
     }
   };
 
-  if (loading) return <main className="lobby-entry">{topNav}<div className="lobby-entry-card"><LoaderCircle className="spin" /> Connecting to room {roomCode}…</div></main>;
-  if (!lobby) return <main className="lobby-entry">{topNav}<section className="lobby-entry-card"><LockKeyhole /><h1>Invitation unavailable</h1><p>{error || 'This room could not be found.'}</p><a href="/">Return to simulator</a></section></main>;
-  if (lobby.room?.status === 'COMPLETED') return <main className="lobby-entry">{topNav}<section className="lobby-entry-card"><LockKeyhole /><h1>Auction completed</h1><p>This room has finished and is no longer accepting new franchise managers.</p><a href="/">Return to simulator</a></section></main>;
+  if (loading) {
+    return (
+      <PageBackground>
+        <main className="lobby-entry">
+          {topNav}
+          <GlassCard className="lobby-entry-card">
+            <LoadingState title={`Connecting to room ${roomCode}…`} description="Verifying room status and open franchises." />
+          </GlassCard>
+        </main>
+      </PageBackground>
+    );
+  }
+
+  if (!lobby) {
+    return (
+      <PageBackground>
+        <main className="lobby-entry">
+          {topNav}
+          <GlassCard className="lobby-entry-card">
+            <ErrorState
+              title="Invitation unavailable"
+              description={error || 'This room could not be found.'}
+              action={<a className="ca-btn ca-btn--primary" href="/">Return to simulator</a>}
+            />
+          </GlassCard>
+        </main>
+      </PageBackground>
+    );
+  }
+
+  if (lobby.room?.status === 'COMPLETED') {
+    return (
+      <PageBackground>
+        <main className="lobby-entry">
+          {topNav}
+          <GlassCard className="lobby-entry-card">
+            <div style={{ display: 'grid', placeItems: 'center', gap: 12, textAlign: 'center', padding: '20px 0' }}>
+              <LockKeyhole size={28} />
+              <h1 className="ca-pixel-title" style={{ margin: 0 }}>Auction completed</h1>
+              <p style={{ margin: 0, color: 'var(--ca-text-secondary)' }}>This room has finished and is no longer accepting new franchise managers.</p>
+              <a className="ca-btn ca-btn--primary" href="/">Return to simulator</a>
+            </div>
+          </GlassCard>
+        </main>
+      </PageBackground>
+    );
+  }
 
   return (
-    <main className="lobby-entry">
-      {topNav}
-      <div className="lobby-entry-orbit orbit-one" /><div className="lobby-entry-orbit orbit-two" />
-      <section className="lobby-entry-card">
-        <div className="entry-eyebrow"><span className="entry-brand-mark">IPL</span> IPL ARENA <span className="entry-eyebrow-divider">/</span> <Radio size={15} /> LIVE ROOM ACCESS</div>
-        <div className="entry-title-row"><div><span className="entry-kicker">INVITATION / {lobby.room.roomId}</span><h1>{lobby.room.roomName || 'IPL Auction Lobby'}</h1><p>Hosted by <strong>{lobby.room.host || 'Auction host'}</strong> · {lobby.room.auctionType?.toUpperCase()} format</p></div><div className="entry-host-mark"><Crown size={22} /></div></div>
-        <div className="entry-room-summary"><span><Users size={16} /> {lobby.room.participantCount ?? (10 - availableCount)}/{lobby.room.participantCapacity || 10} people joined</span><span>Choose an available franchise to join</span></div>
-        <form onSubmit={joinRoom}>
-          <label className="entry-label">MANAGER NAME<input value={managerName} maxLength={32} onChange={event => setManagerName(event.target.value)} placeholder="Enter your name" autoComplete="name" /></label>
-          <fieldset className="entry-team-grid"><legend>SELECT AN AVAILABLE FRANCHISE</legend>
-            {lobby.teams.map(team => (
-              <button type="button" key={team.code} disabled={!team.available} onClick={() => setTeamCode(team.code)} className={`entry-team ${teamCode === team.code ? 'is-selected' : ''} ${!team.available ? 'is-taken' : ''}`} style={{ '--team-accent': team.accent }}>
-                <img src={team.logo} alt="" /><span><strong>{team.code}</strong><small>{team.name}</small></span><i>{team.available ? teamCode === team.code ? 'SELECTED' : 'AVAILABLE' : team.managerName || 'TAKEN'}</i>
-              </button>
-            ))}
-          </fieldset>
-          {selectedTeam && <p className="entry-selected-confirm" role="status">Selected: <strong>{selectedTeam.name} ({selectedTeam.code})</strong></p>}
-          {availableCount === 0 && <p className="entry-error" role="status">All franchises are occupied. Ask the host to open a slot or share another room code.</p>}
-          <p className="entry-recovery">Returning from another device? Use the original browser where you joined. If its storage was cleared, ask the host to release the franchise before joining again.</p>
-          {error && <p className="entry-error" role="alert">{error}</p>}
-          <button className="entry-join" type="submit" disabled={joining || !teamCode || availableCount === 0}>{joining ? <LoaderCircle className="spin" size={18} /> : <ArrowRight size={18} />} {joining ? 'CONNECTING' : 'JOIN AUCTION ROOM'}</button>
-        </form>
-      </section>
-    </main>
+    <PageBackground>
+      <main className="lobby-entry">
+        {topNav}
+        <GlassCard className="lobby-entry-card">
+          <div className="entry-eyebrow">
+            <span className="entry-brand-mark">CA</span>
+            <span>CRICKAUCTION</span>
+            <span>/</span>
+            <StatusBadge variant="live" dot><Radio size={12} /> LIVE ROOM ACCESS</StatusBadge>
+          </div>
+          <div className="entry-title-row">
+            <div>
+              <span className="entry-kicker">INVITATION / {lobby.room.roomId}</span>
+              <h1>{lobby.room.roomName || 'IPL Auction Lobby'}</h1>
+              <p>Hosted by <strong>{lobby.room.host || 'Auction host'}</strong> · {lobby.room.auctionType?.toUpperCase()} format</p>
+            </div>
+            <div className="entry-host-mark"><Crown size={20} /></div>
+          </div>
+          <div className="entry-room-summary">
+            <span><Users size={16} /> {lobby.room.participantCount ?? (10 - availableCount)}/{lobby.room.participantCapacity || 10} people joined</span>
+            <span>Choose an available franchise to join</span>
+          </div>
+          <form onSubmit={joinRoom}>
+            <label className="entry-label">
+              MANAGER NAME
+              <input value={managerName} maxLength={32} onChange={event => setManagerName(event.target.value)} placeholder="Enter your name" autoComplete="name" />
+            </label>
+            <fieldset className="entry-team-grid">
+              <legend>SELECT AN AVAILABLE FRANCHISE</legend>
+              {lobby.teams.map(team => (
+                <button
+                  type="button"
+                  key={team.code}
+                  disabled={!team.available}
+                  onClick={() => setTeamCode(team.code)}
+                  className={`entry-team ${teamCode === team.code ? 'is-selected' : ''} ${!team.available ? 'is-taken' : ''}`}
+                >
+                  <img src={team.logo} alt="" />
+                  <span><strong>{team.code}</strong><small>{team.name}</small></span>
+                  <i>{team.available ? (teamCode === team.code ? 'SELECTED' : 'AVAILABLE') : (team.managerName || 'TAKEN')}</i>
+                </button>
+              ))}
+            </fieldset>
+            {selectedTeam && <p className="entry-selected-confirm" role="status">Selected: <strong>{selectedTeam.name} ({selectedTeam.code})</strong></p>}
+            {availableCount === 0 && <p className="entry-error" role="status">All franchises are occupied. Ask the host to open a slot or share another room code.</p>}
+            <p className="entry-recovery">Returning from another device? Use the original browser where you joined. If its storage was cleared, ask the host to release the franchise before joining again.</p>
+            {error && <p className="entry-error" role="alert">{error}</p>}
+            <PrimaryButton className="entry-join" type="submit" disabled={joining || !teamCode || availableCount === 0}>
+              {joining ? <LoaderCircle className="spin" size={18} /> : <ArrowRight size={18} />}
+              {joining ? 'CONNECTING' : 'JOIN AUCTION ROOM'}
+            </PrimaryButton>
+          </form>
+        </GlassCard>
+      </main>
+    </PageBackground>
   );
 }

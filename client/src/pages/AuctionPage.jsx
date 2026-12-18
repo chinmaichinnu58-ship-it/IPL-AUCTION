@@ -11,6 +11,7 @@ import GlobalRatingSummary from "../components/GlobalRatingSummary";
 import FranchiseRankingsPanel from "../components/FranchiseRankingsPanel";
 import usePlayerRatings from "../hooks/usePlayerRatings";
 import { publishAuctionTimer } from "../services/auctionTimerStore";
+import { shouldApplyAuctionSnapshot } from "../services/auctionSnapshotOrder";
 import { getPlayerRichStats } from "../auction/playerStats";
 import { resolvePlayerPhoto } from "../auction/playerPhoto";
 import { getConfirmedSaleInfo, getSaleEventKey, getTeamAnthemSource, markSaleEventSeen } from "../auction/saleSound.js";
@@ -165,19 +166,19 @@ const TEAM_SLOGANS = {
 };
 
 const TEAM_CONFETTI_COLORS = {
-  RCB: ["#E31837"],
-  MI:  ["#005DAA", "#FFFFFF"],
-  CSK: ["#FFCC00"],
-  KKR: ["#5B2C83", "#B3A369"],
-  GT:  ["#0B1F3A", "#4FC3F7"],
-  RR:  ["#E83E8C", "#254AA5"],
-  SRH: ["#F26522", "#111111"],
-  LSG: ["#00AEEF", "#F15A29"],
-  PBKS:["#D71920", "#F4B323"],
-  DC:  ["#17479E", "#E31837"]
+  RCB: ["#FFFFFF", "#CBD5E1"],
+  MI:  ["#FFFFFF", "#CBD5E1"],
+  CSK: ["#FFFFFF", "#CBD5E1"],
+  KKR: ["#FFFFFF", "#CBD5E1"],
+  GT:  ["#FFFFFF", "#CBD5E1"],
+  RR:  ["#FFFFFF", "#CBD5E1"],
+  SRH: ["#FFFFFF", "#CBD5E1"],
+  LSG: ["#FFFFFF", "#CBD5E1"],
+  PBKS:["#FFFFFF", "#CBD5E1"],
+  DC:  ["#FFFFFF", "#CBD5E1"]
 };
 
-const CONFETTI_COLORS = ["#d9ac53", "#f2cf86", "#ffffff", "#e8922f", "#f7e3b0", "#c98a2e"];
+const CONFETTI_COLORS = ["#ffffff", "#e2e8f0", "#cbd5e1", "#94a3b8"];
 
 const getFullscreenConfetti = (teamCode) => {
   const colors = (teamCode && TEAM_CONFETTI_COLORS[teamCode]) || CONFETTI_COLORS;
@@ -412,6 +413,20 @@ function AmbientBackdrop() {
 
 function AuctionPage({ userTeam, roomCode, isHost, edition }) {
   const navigate = useNavigate();
+  const [connectionStatus, setConnectionStatus] = useState(socket.connected ? "connected" : "connecting");
+  useEffect(() => {
+    const connected = () => setConnectionStatus("connected");
+    const disconnected = () => setConnectionStatus("disconnected");
+    const reconnecting = () => setConnectionStatus("connecting");
+    socket.on("connect", connected);
+    socket.on("disconnect", disconnected);
+    socket.io.on("reconnect_attempt", reconnecting);
+    return () => {
+      socket.off("connect", connected);
+      socket.off("disconnect", disconnected);
+      socket.io.off("reconnect_attempt", reconnecting);
+    };
+  }, []);
   const renderPerfRef = useRef({
     windowStartedAt: performance.now(),
     renderCount: 0,
@@ -534,6 +549,7 @@ function AuctionPage({ userTeam, roomCode, isHost, edition }) {
   const lastLoggedBidRef = useRef("");
   const feedEndRef = useRef(null);
   const initialArenaReadyRef = useRef("");
+  const auctionSnapshotRef = useRef({ roomId: "", revision: -1 });
   const unsoldTimeoutRef = useRef(null);
   const playerRecordsRef = useRef({});
   playerRecordsRef.current = playerRecordsByName;
@@ -1089,16 +1105,19 @@ function AuctionPage({ userTeam, roomCode, isHost, edition }) {
   };
 
   useEffect(() => {
+    let identityTimer;
     const joinRoomAgain = () => {
-      if (roomCode) {
+      if (roomCode && socket.connected) {
         socket.emit("joinRoom", { roomId: roomCode, teamName: userTeam, isHost, managerName: myManagerName, sessionToken: sessionStorage.getItem("ipl_session_token") || "" });
-        setTimeout(broadcastMyIdentity, 250);
+        clearTimeout(identityTimer);
+        identityTimer = setTimeout(broadcastMyIdentity, 250);
       }
     };
     joinRoomAgain();
     socket.on("connect", joinRoomAgain);
     return () => {
       socket.off("connect", joinRoomAgain);
+      clearTimeout(identityTimer);
       if (animationRef.current) cancelAnimationFrame(animationRef.current);
     };
   }, [roomCode, userTeam, isHost, myManagerName, broadcastMyIdentity]);
@@ -1163,7 +1182,7 @@ function AuctionPage({ userTeam, roomCode, isHost, edition }) {
       const res = await api.get(`/current/${roomCode}`);
       setAuctionComplete(false);
       setArenaError("");
-      initializeNewPlayer(res.data);
+      if (auctionSnapshotRef.current.roomId !== roomCode || auctionSnapshotRef.current.revision < 0) initializeNewPlayer(res.data);
       const preparedPlayerId = String(res.data?._id || res.data?.id || "");
       // The initial server clock is held until an Arena client has received
       // and rendered the prepared first player.  Later fetches are harmless
@@ -1172,12 +1191,14 @@ function AuctionPage({ userTeam, roomCode, isHost, edition }) {
         initialArenaReadyRef.current = preparedPlayerId;
         socket.emit("arenaReady", { roomId: roomCode, playerId: preparedPlayerId });
       }
+      if (auctionSnapshotRef.current.roomId === roomCode && auctionSnapshotRef.current.revision >= 0) return;
       if (res.data?.rtmState?.active) {
         setRtmOpportunity(res.data.rtmState);
       } else {
         setRtmOpportunity(null);
       }
     } catch (error) {
+      if (auctionSnapshotRef.current.roomId === roomCode && auctionSnapshotRef.current.revision >= 0) return;
       const message = error.response?.data?.message || error.message || "";
       if (error.response?.status === 404 && /auction completed/i.test(message)) {
         setAuctionComplete(true);
@@ -1450,12 +1471,51 @@ const handleTeamBid = (teamName) => {
   };
 
   useEffect(() => {
+    auctionSnapshotRef.current = { roomId: roomCode, revision: -1 };
+    let lastRefreshedResult = null;
+    const snapshotActive = () => auctionSnapshotRef.current.roomId === roomCode && auctionSnapshotRef.current.revision >= 0;
+    const applySnapshot = (data = {}) => {
+      if (!shouldApplyAuctionSnapshot(auctionSnapshotRef.current, roomCode, data)) return;
+      auctionSnapshotRef.current = { roomId: roomCode, revision: data.revision };
+      if (data.player && String(stateRef.current.currentPlayer?._id || stateRef.current.currentPlayer?.id || "") !== String(data.activePlayerId)) {
+        initializeNewPlayer(data.player);
+      }
+      setCurrentBid(data.currentBid);
+      setLeadingTeam(data.leadingTeam);
+      stateRef.current.currentBid = data.currentBid;
+      stateRef.current.leadingTeam = data.leadingTeam;
+      setIsPaused(data.isPaused);
+      setSoldCount(data.soldCount);
+      setUnsoldCount(data.unsoldCount);
+      if (data.lastResult?.playerId) {
+        const result = data.lastResult;
+        if (lastRefreshedResult !== result.playerId) {
+          lastRefreshedResult = result.playerId;
+          Promise.all([fetchCurrentSet(), fetchAllTeams(), fetchRoomPlayersPool()]);
+        }
+        setCompletedLogs(prev => {
+          if (prev.some(log => log.playerId === result.playerId)) return prev;
+          const updated = [...prev, { ...result, set: result.set || "Uncategorized" }];
+          try { localStorage.setItem(`completedLogs_${roomCode}`, JSON.stringify(updated)); } catch {}
+          return updated;
+        });
+      }
+      setRtmOpportunity(data.rtmState?.active ? data.rtmState : null);
+      setThinkTimeUsedTeams(data.thinkTimeUses || []);
+      const remaining = data.deadlineAt && !data.isPaused
+        ? Math.max(0, Math.ceil((new Date(data.deadlineAt).getTime() - data.serverNow) / 1000)) : data.timeLeft;
+      updateAuctionTimer({ timeLeft: remaining, timerLimit: data.timerLimit, isPaused: data.isPaused,
+        deadlineAt: data.deadlineAt, serverNow: data.serverNow });
+      if (!data.player && data.timerStatus === "RESOLVED") setAuctionComplete(true);
+    };
+    socket.on("auctionStateSnapshot", applySnapshot);
     const monitoredAuctionEvents = [
       "timerConfig", "auctionCounts", "timerTick", "pauseStateChanged", "activeManagersUpdate",
       "acceleratedModeActivated", "updateAuction", "rtmEligibilityCheckFailed", "rtmOpportunity", "rtmPhaseChange",
-      "rtmTimerTick", "rtmDecisionResult", "thinkTimeExtended", "aiBotBidUpdate", "triggerBanner", "showBanner", "bannerTriggered", "auctionAdvanced"
+      "rtmTimerTick", "rtmDecisionResult", "thinkTimeExtended", "aiBotBidUpdate", "triggerBanner", "showBanner", "bannerTriggered", "auctionAdvanced",
+      "auctionAdjudicationError"
     ];
-    const listenerBaseline = new Map(monitoredAuctionEvents.map(eventName => [eventName, socket.listeners(eventName).length]));
+    const listenerBaseline = new Map(monitoredAuctionEvents.map(eventName => [eventName, [...socket.listeners(eventName)]]));
 
     fetchCurrentPlayer();
     fetchCurrentSet();
@@ -1472,6 +1532,7 @@ const handleTeamBid = (teamName) => {
     socket.on('timerConfig', (d = {}) => {
       const limit = [5, 6, 10].includes(Number(d.timerLimit)) ? Number(d.timerLimit) : 6;
       setBidTimerLimit(limit);
+      if (snapshotActive()) return;
       const activeLimit = [5, 6, 10].includes(Number(d.activeTimerLimit)) ? Number(d.activeTimerLimit) : limit;
 
       // timerConfig changes the configured duration. It must not restart the
@@ -1496,11 +1557,13 @@ const handleTeamBid = (teamName) => {
     });
 
     socket.on('auctionCounts', (d = {}) => {
+      if (snapshotActive()) return;
       setSoldCount(Number(d.soldCount || 0));
       setUnsoldCount(Number(d.unsoldCount || 0));
     });
 
     socket.on('timerTick', (d) => {
+      if (snapshotActive()) return;
       setAuctionComplete(false);
       const tickSeconds = Number(d?.timeLeft);
       if (import.meta.env.DEV && Number.isFinite(tickSeconds)) {
@@ -1549,7 +1612,7 @@ const handleTeamBid = (teamName) => {
     socket.on('thinkTimeExtended', (d = {}) => {
       if (String(d.playerId || '') !== String(stateRef.current.currentPlayer?._id || stateRef.current.currentPlayer?.id || '')) return;
       if (Array.isArray(d.thinkTimeUsedTeams)) setThinkTimeUsedTeams(d.thinkTimeUsedTeams.map(team => String(team).toUpperCase()));
-      if (d.deadlineAt) updateAuctionTimer({ deadlineAt: d.deadlineAt, timeLeft: d.timeLeft });
+      if (!snapshotActive() && d.deadlineAt) updateAuctionTimer({ deadlineAt: d.deadlineAt, timeLeft: d.timeLeft });
       setThinkTimeMessage(d.teamName === userTeam ? "+4 sec added" : `${d.teamName} added 4 sec`);
     });
 
@@ -1559,6 +1622,7 @@ const handleTeamBid = (teamName) => {
     });
 
     socket.on('pauseStateChanged', (d) => {
+      if (snapshotActive()) return;
       setIsPaused(d.isPaused);
       updateAuctionTimer({
         isPaused: Boolean(d.isPaused),
@@ -1596,6 +1660,7 @@ const handleTeamBid = (teamName) => {
     });
 
     socket.on('updateAuction', (d = {}) => {
+      if (snapshotActive()) return;
       const renderNeeded =
         Number(d.newBid) !== Number(stateRef.current.currentBid) ||
         d.teamName !== stateRef.current.leadingTeam;
@@ -1845,10 +1910,10 @@ const handleTeamBid = (teamName) => {
     socket.on("bannerTriggered", handleBannerRelay);
 
     socket.on("auctionAdvanced", async (d = {}) => {
-      setRtmOpportunity(null);
+      if (!snapshotActive()) setRtmOpportunity(null);
       setIsSubmittingRTM(false);
-      if (d.soldCount !== undefined) setSoldCount(d.soldCount);
-      if (d.unsoldCount !== undefined) setUnsoldCount(d.unsoldCount);
+      if (!snapshotActive() && d.soldCount !== undefined) setSoldCount(d.soldCount);
+      if (!snapshotActive() && d.unsoldCount !== undefined) setUnsoldCount(d.unsoldCount);
 
       if (d.result) {
         const result = d.result;
@@ -1881,6 +1946,8 @@ const handleTeamBid = (teamName) => {
       }
       if (!d.isSold) setSoldBanner(null);
 
+      if (snapshotActive()) return;
+
       if (d.nextPlayer) {
         const nextPlayerName = d.nextPlayer.name || d.nextPlayer.playerName || "Next player";
         setLiveFeed(prev => [...prev.slice(-60), {
@@ -1910,10 +1977,12 @@ const handleTeamBid = (teamName) => {
       }
     });
 
+    const ownedListeners = monitoredAuctionEvents.flatMap(eventName =>
+      socket.listeners(eventName).filter(listener => !listenerBaseline.get(eventName).includes(listener)).map(listener => [eventName, listener]));
     if (import.meta.env.DEV) {
       const listenerSnapshot = monitoredAuctionEvents.map(eventName => ({
         event: eventName,
-        beforePageMount: listenerBaseline.get(eventName),
+        beforePageMount: listenerBaseline.get(eventName).length,
         afterPageMount: socket.listeners(eventName).length
       }));
       const duplicated = listenerSnapshot.filter(item => item.afterPageMount > 1);
@@ -1922,25 +1991,8 @@ const handleTeamBid = (teamName) => {
     }
 
     return () => {
-      socket.off('auctionCounts');
-      socket.off('timerConfig');
-      socket.off('timerTick');
-      socket.off('thinkTimeExtended');
-      socket.off('aiBotBidUpdate');
-      socket.off('pauseStateChanged');
-      socket.off('activeManagersUpdate');
-      socket.off('updateAuction');
-      socket.off('auctionAdvanced');
-      socket.off('acceleratedModeActivated');
-      socket.off("auctionAdjudicationError", handleAuctionAdjudicationError);
-      socket.off("rtmEligibilityCheckFailed", handleRtmEligibilityFailure);
-      socket.off("rtmOpportunity", handleRTMOpp);
-      socket.off("rtmPhaseChange", handleRTMPhaseChange);
-      socket.off("rtmTimerTick", handleRTMTick);
-      socket.off("rtmDecisionResult", handleRTMRes);
-      socket.off("triggerBanner", handleBannerRelay);
-      socket.off("showBanner", handleBannerRelay);
-      socket.off("bannerTriggered", handleBannerRelay);
+      socket.off("auctionStateSnapshot", applySnapshot);
+      for (const [eventName, listener] of ownedListeners) socket.off(eventName, listener);
       if (transitionTimeoutRef.current) clearTimeout(transitionTimeoutRef.current);
       if (unsoldTimeoutRef.current) clearTimeout(unsoldTimeoutRef.current);
     };
@@ -2086,24 +2138,26 @@ const handleTeamBid = (teamName) => {
 
   if (arenaError) {
     return (
-      <div className="aww-container" style={{ justifyContent: 'center', textAlign: 'center', padding: 30, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-        <h1 className="aww-headline" style={{ color: '#EF4444' }}>RETENTION FINALIZATION REQUIRED</h1>
-        <p style={{ color: '#94A3B8', marginTop: 12, maxWidth: 520, marginInline: 'auto', fontSize: 15, lineHeight: 1.6 }}>{arenaError}</p>
-        <button
-          type="button"
-          style={{ marginTop: 24, padding: "12px 28px", cursor: "pointer", background: "linear-gradient(135deg, #f59e0b, #d97706)", border: "none", borderRadius: 8, color: "#000", fontWeight: 800, fontSize: 14 }}
-          onClick={() => {
-            sessionStorage.setItem("ipl_screen", "retention");
-            window.location.reload();
-          }}
-        >
-          Open Retention Centre →
-        </button>
+      <div className="ax-screen" style={{ justifyContent: 'center', alignItems: 'center', padding: 24 }}>
+        <div className="ca-card" style={{ maxWidth: 520, textAlign: 'center', display: 'grid', gap: 14 }}>
+          <h1 className="ca-pixel-title" style={{ margin: 0, color: 'var(--ca-status-danger)' }}>RETENTION FINALIZATION REQUIRED</h1>
+          <p style={{ color: 'var(--ca-text-secondary)', margin: 0, fontSize: 15, lineHeight: 1.6 }}>{arenaError}</p>
+          <button
+            type="button"
+            className="ca-btn ca-btn--primary"
+            onClick={() => {
+              sessionStorage.setItem("ipl_screen", "retention");
+              window.location.reload();
+            }}
+          >
+            Open Retention Centre →
+          </button>
+        </div>
       </div>
     );
   }
 
-  if (!currentPlayer) return <div className="aww-container" style={{ justifyContent: 'center' }}><h1 className="aww-headline">PREPARING ARENA...</h1></div>;
+  if (!currentPlayer) return <div className="v2-loading" role="status">PREPARING ARENA...</div>;
 
   const userTeamInfo = allTeamsData.find(t => t.teamName === userTeam);
   const fallbackStartingPurse = edition === "2026-mini" ? 1250000000 : 1200000000;
@@ -2501,8 +2555,11 @@ const handleTeamBid = (teamName) => {
   };
 
   return (
-    <div className={`ax-screen ${activeView === "live" ? "is-live-auction" : ""}`} ref={containerRef} style={{ "--franchise": myTheme.primary, "--franchise-ink": userTeam === "CSK" ? "#17130a" : "#ffffff", "--franchise-glow": `color-mix(in srgb, ${myTheme.primary} 24%, transparent)` }}>
+    <div className={`ax-screen ${activeView === "live" ? "is-live-auction" : ""}`} ref={containerRef}>
       <AmbientBackdrop />
+      {connectionStatus !== "connected" && <div className="ax-conn-banner" role="status">
+        {connectionStatus === "connecting" ? "Reconnecting to auction…" : "Connection lost. Reconnecting…"}
+      </div>}
       <TopThreePressConference roomCode={roomCode} userTeam={userTeam} />
 
       {/* RIGHT TO MATCH (RTM) OVERLAY */}
@@ -2840,6 +2897,10 @@ const handleTeamBid = (teamName) => {
       {/* HEADER */}
       <header className="ax-header ax-header-minimal">
         <div className="ax-room" aria-label={`Room ID ${roomCode || "LIVE"}`}><span>Room ID</span><strong>{roomCode || "LIVE"}</strong></div>
+        <span className={`ax-conn-pill ${connectionStatus === "connected" ? "is-online" : ""}`} aria-live="polite">
+          <i aria-hidden="true" />
+          {connectionStatus === "connected" ? "LIVE SYNC" : "RECONNECTING"}
+        </span>
         {isHost && (
           <button
             type="button"
@@ -2957,7 +3018,9 @@ const handleTeamBid = (teamName) => {
       </div>
 
 
-        <div className="ax-pop-anchor" hidden>
+        <div className="ax-header-spacer" />
+
+        <div className="ax-pop-anchor">
           <button type="button" className="ax-chip" onClick={() => setIsSettingsOpen(v => !v)} aria-expanded={isSettingsOpen}>Settings</button>
           {isSettingsOpen && (
             <>
@@ -2984,9 +3047,9 @@ const handleTeamBid = (teamName) => {
           )}
         </div>
 
-        <div className="ax-pop-anchor" hidden>
-          <button type="button" className="ax-chip ax-chip-team-btn" style={{ "--team": myTheme.primary }} onClick={() => setIsFranchiseOpen(v => !v)} aria-expanded={isFranchiseOpen} aria-haspopup="dialog" title="Open your franchise overview">
-            <TeamLogo code={userTeam} logo={myTheme.logo} color={myTheme.primary} size={22} /><span>{userTeam}</span><span aria-hidden="true">▾</span>
+        <div className="ax-pop-anchor">
+          <button type="button" className="ax-chip ax-chip-team-btn" onClick={() => setIsFranchiseOpen(v => !v)} aria-expanded={isFranchiseOpen} aria-haspopup="dialog" title="Open your franchise overview">
+            <TeamLogo code={userTeam} logo={myTheme.logo} color={myTheme.primary} size={22} /><span>{userTeam} · ₹{userPurseCr} Cr</span><span aria-hidden="true">▾</span>
           </button>
           {isFranchiseOpen && <>
             <div className="ax-pop-scrim" onClick={() => setIsFranchiseOpen(false)} />
@@ -3016,7 +3079,7 @@ const handleTeamBid = (teamName) => {
           </>}
         </div>
 
-        <div className="ax-pop-anchor" hidden>
+        <div className="ax-pop-anchor">
           <button type="button" className="ax-chip" aria-expanded={isBoardOpen} onClick={() => setIsBoardOpen(v => !v)}>Teams</button>
           {isBoardOpen && <>
             <div className="ax-pop-scrim" onClick={() => setIsBoardOpen(false)} />
@@ -3169,6 +3232,44 @@ const handleTeamBid = (teamName) => {
                 </section>
               </div>
             </section>
+
+            <aside className="ax-live-sidebar" aria-label="Franchise purses and live bid history">
+              <section className="ax-side-card">
+                <div className="ax-side-card-head">
+                  <h2>Franchise Purses</h2>
+                  <span>{teamsBoard.length} TEAMS</span>
+                </div>
+                <div className="ax-purse-grid">
+                  {teamsBoard.map(t => (
+                    <div key={t.code} className={`ax-purse-tile ${t.code === userTeam ? "is-mine" : ""} ${t.code === leadingTeam ? "is-leading" : ""}`}>
+                      <TeamLogo code={t.code} logo={t.theme.logo} color={t.theme.primary} size={26} />
+                      <div className="ax-purse-tile-copy">
+                        <strong>{t.code}{t.code === leadingTeam ? " · LEAD" : ""}</strong>
+                        <small>{t.record ? toCr(t.record.purse) : "—"} · {t.squad.length}/25</small>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+
+              <section className="ax-side-card">
+                <div className="ax-side-card-head">
+                  <h2>Bid History &amp; Feed</h2>
+                  <span>{activityItems.length} EVENTS</span>
+                </div>
+                <ul className="ax-feed">
+                  {activityItems.length === 0 ? (
+                    <li className="ax-empty">Bids, sales and unsold events will appear here live.</li>
+                  ) : (
+                    activityItems.slice(-18).map(renderFeedItem)
+                  )}
+                </ul>
+                <form className="ax-chatbox" onSubmit={handleSendChat}>
+                  <input type="text" placeholder={`Message as ${myManagerName}…`} value={chatMessage} onChange={(e) => setChatMessage(e.target.value)} aria-label="Live room chat message" />
+                  <button type="submit">Send</button>
+                </form>
+              </section>
+            </aside>
 
           </div>
         )}
@@ -3355,7 +3456,7 @@ const handleTeamBid = (teamName) => {
                 <tbody>
                   {allTeamsData.map(t => (
                     <tr key={t.teamName}>
-                      <td style={{ color: teamThemes[t.teamName]?.primary || 'white', fontWeight: 'bold' }}>
+                      <td style={{ color: '#ffffff', fontWeight: 'bold' }}>
                         <span className="franchise-cell">
                           <span className="franchise-logo-wrap" style={{ "--team-color": teamThemes[t.teamName]?.primary || "#00e5ff" }}>
                             {teamThemes[t.teamName]?.logo && <img src={teamThemes[t.teamName].logo} alt="" className="table-logo" width="22" height="22" onError={e => { e.currentTarget.style.display = "none"; }} />}
