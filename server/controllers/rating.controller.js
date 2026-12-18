@@ -1,6 +1,7 @@
 const Team = require("../models/Team");
 const ratings = require("../services/ratingRepository");
 const { rateFranchise } = require("../services/franchiseRating");
+const { canonicalName } = require("../services/globalPlayerIdentity");
 
 exports.getAuctionPlayerRating = (req, res) => {
   const rating = ratings.byAuctionNumber(req.params.auctionNumber);
@@ -12,6 +13,29 @@ exports.getRatingByName = (req, res) => {
   const rating = ratings.byName(req.query.name);
   if (!rating) return res.status(404).json({ message: "No manual overall rating is available for this player." });
   return res.json(rating);
+};
+
+exports.getRatingsBatch = (req, res) => {
+  const bodyPlayers = Array.isArray(req.body?.players) ? req.body.players : [];
+  const rawNames = Array.isArray(req.body?.names)
+    ? req.body.names
+    : String(req.query?.names || "").split(",").map(v => v.trim()).filter(Boolean);
+
+  const items = bodyPlayers.length
+    ? bodyPlayers
+    : rawNames.map(name => ({ name }));
+
+  const result = {};
+  for (const entry of items) {
+    const playerObj = typeof entry === "string" ? { name: entry } : (entry || {});
+    const rawName = String(playerObj.playerName || playerObj.name || "").trim();
+    if (!rawName && playerObj.auctionNumber == null && playerObj.catalogId == null) continue;
+    const lookupKey = canonicalName(rawName || String(playerObj.catalogId || playerObj.auctionNumber));
+    const found = ratings.lookupPlayer(playerObj) || (rawName ? ratings.byName(rawName) : null);
+    result[lookupKey] = found || null;
+  }
+
+  return res.status(200).json({ ratings: result });
 };
 
 exports.getRankings = (_req, res) => {

@@ -38,7 +38,11 @@ const playersOf = t => Array.isArray(t?.offeredPlayers) ? t.offeredPlayers : (t?
 const playersRequested = t => Array.isArray(t?.requestedPlayers) ? t.requestedPlayers : (t?.requestedPlayer ? [t.requestedPlayer] : []);
 const formatCash = rupees => `₹${(Number(rupees || 0) / 10000000).toLocaleString('en-IN', { maximumFractionDigits: 2 })} Cr`;
 
-export default function TradeCentre({ open, onClose, roomId, teamName, teams = [], playerRecordsByName = {}, allowCashTrades = false }) {
+export default function TradeCentre(props) {
+  return props.open ? <TradeCentreContent key={`${props.roomId}:${props.teamName}`} {...props} /> : null;
+}
+
+function TradeCentreContent({ open, onClose, roomId, teamName, teams = [], playerRecordsByName = {}, allowCashTrades = false }) {
   const [targetTeam, setTargetTeam] = useState('');
   const [offeredPlayers, setOfferedPlayers] = useState([]);
   const [requestedPlayers, setRequestedPlayers] = useState([]);
@@ -73,11 +77,7 @@ export default function TradeCentre({ open, onClose, roomId, teamName, teams = [
   }, [roomId, teamName]);
 
   useEffect(() => {
-    if (open) {
-      setError('');
-      setNotice('');
-      loadTrades();
-    }
+    if (open) loadTrades();
   }, [open, loadTrades]);
 
   useEffect(() => {
@@ -357,7 +357,6 @@ export default function TradeCentre({ open, onClose, roomId, teamName, teams = [
                 ) : (
                   <div className="tc-interactive-player-grid">
                     {filteredOwnSquad.map(pObj => {
-                      const pName = playerName(pObj);
                       const isSel = offeredPlayers.includes(playerId(pObj));
                       const isDis = !isSel && offeredPlayers.length >= 3;
                       return renderInteractivePlayerCard(
@@ -409,7 +408,6 @@ export default function TradeCentre({ open, onClose, roomId, teamName, teams = [
                 ) : (
                   <div className="tc-interactive-player-grid">
                     {filteredTargetSquad.map(pObj => {
-                      const pName = playerName(pObj);
                       const isSel = requestedPlayers.includes(playerId(pObj));
                       const isDis = !isSel && requestedPlayers.length >= 3;
                       return renderInteractivePlayerCard(

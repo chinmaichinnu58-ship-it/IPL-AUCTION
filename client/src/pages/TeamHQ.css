@@ -153,8 +153,8 @@
 
 .teamhq-stat-card span {
   font-family: var(--ca-font-label);
-  font-size: 9px;
-  letter-spacing: 0.09em;
+  font-size: 11px;
+  letter-spacing: 0.04em;
   color: var(--ca-text-muted);
 }
 
@@ -192,7 +192,7 @@
 
 .teamhq-captain-select span {
   font-family: var(--ca-font-label);
-  font-size: 9px;
+  font-size: 11px;
   letter-spacing: 0.1em;
   color: var(--ca-text-muted);
 }
@@ -265,7 +265,7 @@
 
 .teamhq-panel-heading span {
   font-family: var(--ca-font-label);
-  font-size: 9px;
+  font-size: 11px;
   letter-spacing: 0.1em;
   color: var(--ca-text-muted);
 }
@@ -425,7 +425,7 @@
 
 .teamhq-rating small {
   font-family: var(--ca-font-label);
-  font-size: 7px;
+  font-size: 10.5px;
   color: var(--ca-text-muted);
 }
 
@@ -536,7 +536,7 @@
 .teamhq-impact-heading span {
   display: block;
   font-family: var(--ca-font-label);
-  font-size: 9px;
+  font-size: 11px;
   color: var(--ca-text-muted);
 }
 
@@ -566,7 +566,7 @@
   min-width: 0;
   flex: 1;
   font-family: var(--ca-font-label);
-  font-size: 9px;
+  font-size: 11px;
   color: var(--ca-text-muted);
 }
 

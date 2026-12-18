@@ -40,7 +40,7 @@
   box-shadow: var(--ca-shadow);
   font-family: var(--ca-font-label);
   font-size: 10px;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
   color: var(--ca-text-secondary);
 }
 
@@ -141,8 +141,8 @@
 .xi-stage-brand small {
   display: block;
   font-family: var(--ca-font-label);
-  font-size: 9px;
-  letter-spacing: 0.09em;
+  font-size: 11px;
+  letter-spacing: 0.04em;
   color: var(--ca-text-muted);
 }
 
@@ -159,8 +159,8 @@
 
 .xi-team-select span {
   font-family: var(--ca-font-label);
-  font-size: 9px;
-  letter-spacing: 0.09em;
+  font-size: 11px;
+  letter-spacing: 0.04em;
   color: var(--ca-text-muted);
 }
 
@@ -373,7 +373,7 @@
 
 .xi-status span {
   font-family: var(--ca-font-label);
-  font-size: 9px;
+  font-size: 11px;
   color: var(--ca-text-muted);
 }
 

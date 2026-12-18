@@ -70,7 +70,7 @@
   border: 1px solid var(--ca-border);
   background: rgba(255, 255, 255, 0.05);
   font-family: var(--ca-font-label);
-  font-size: 9px;
+  font-size: 11px;
   color: var(--ca-text-secondary);
 }
 
@@ -111,7 +111,7 @@
 
 .trade-metric-chip small {
   font-family: var(--ca-font-label);
-  font-size: 8px;
+  font-size: 10.5px;
   color: var(--ca-text-muted);
 }
 
@@ -224,7 +224,7 @@
 .tc-label {
   font-family: var(--ca-font-label);
   font-size: 10px;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
   color: var(--ca-text-muted);
 }
 
@@ -319,7 +319,7 @@
   border-radius: 9999px;
   border: 1px solid var(--ca-border);
   font-family: var(--ca-font-label);
-  font-size: 9px;
+  font-size: 11px;
   color: var(--ca-text-secondary);
 }
 
@@ -547,7 +547,7 @@
 
 .tc-preview-tag {
   font-family: var(--ca-font-label);
-  font-size: 9px;
+  font-size: 11px;
   color: var(--ca-text-muted) !important;
 }
 
@@ -629,8 +629,8 @@
 
 .trade-subheading {
   font-family: var(--ca-font-label);
-  font-size: 9px;
-  letter-spacing: 0.08em;
+  font-size: 11px;
+  letter-spacing: 0.04em;
   color: var(--ca-text-muted);
 }
 
@@ -681,7 +681,7 @@
   background: #ffffff;
   color: #000000;
   font-family: var(--ca-font-label);
-  font-size: 9px;
+  font-size: 11px;
 }
 
 .trade-swap {
@@ -703,7 +703,7 @@
 
 .tc-swap-box small {
   font-family: var(--ca-font-label);
-  font-size: 8px;
+  font-size: 10.5px;
   color: var(--ca-text-muted);
 }
 
@@ -796,7 +796,7 @@
   border-radius: 9999px;
   border: 1px solid var(--ca-border);
   font-family: var(--ca-font-label);
-  font-size: 9px;
+  font-size: 11px;
 }
 
 .trade-footer {

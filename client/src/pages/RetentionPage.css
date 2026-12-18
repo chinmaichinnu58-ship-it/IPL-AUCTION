@@ -156,14 +156,14 @@
 
 .rp-room__label {
   font-family: var(--ca-font-label);
-  font-size: 9px;
+  font-size: 11px;
   color: var(--ca-text-muted);
 }
 
 .rp-room__code {
   font-family: var(--ca-font-label);
   font-size: 12px;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
 }
 
 .rp-room__copy {
@@ -375,7 +375,7 @@
   border: 1px solid var(--ca-border);
   background: rgba(255, 255, 255, 0.05);
   font-family: var(--ca-font-label);
-  font-size: 9px;
+  font-size: 11px;
   letter-spacing: 0.06em;
   color: var(--ca-text-secondary);
 }
@@ -427,8 +427,8 @@
 
 .rp-metric dt {
   font-family: var(--ca-font-label);
-  font-size: 9px;
-  letter-spacing: 0.08em;
+  font-size: 11px;
+  letter-spacing: 0.04em;
   color: var(--ca-text-muted);
 }
 
@@ -606,8 +606,8 @@
   padding: 0 12px 8px;
   border-bottom: 1px solid var(--ca-border);
   font-family: var(--ca-font-label);
-  font-size: 9px;
-  letter-spacing: 0.08em;
+  font-size: 11px;
+  letter-spacing: 0.04em;
   color: var(--ca-text-muted);
 }
 
@@ -712,7 +712,7 @@
   border: 1px solid var(--ca-border);
   background: rgba(255, 255, 255, 0.04);
   font-family: var(--ca-font-label);
-  font-size: 9px;
+  font-size: 11px;
   color: var(--ca-text-secondary);
 }
 
@@ -757,7 +757,7 @@
 
 .rp-rating small {
   font-family: var(--ca-font-label);
-  font-size: 8px;
+  font-size: 10.5px;
   color: var(--ca-text-muted);
 }
 
@@ -773,7 +773,7 @@
   border: 1px solid var(--ca-border);
   background: rgba(255, 255, 255, 0.06);
   font-family: var(--ca-font-label);
-  font-size: 9px;
+  font-size: 11px;
   color: var(--ca-text-secondary);
 }
 
@@ -825,7 +825,7 @@
   border: 1px solid var(--ca-border);
   background: rgba(255, 255, 255, 0.05);
   font-family: var(--ca-font-label);
-  font-size: 9px;
+  font-size: 11px;
 }
 
 .rp-slot__body {
@@ -837,7 +837,7 @@
 
 .rp-slot__label {
   font-family: var(--ca-font-label);
-  font-size: 9px;
+  font-size: 11px;
   color: var(--ca-text-muted);
 }
 
@@ -941,7 +941,7 @@
 
 .rp-captain-select > span {
   font-family: var(--ca-font-label);
-  font-size: 9px;
+  font-size: 11px;
   letter-spacing: 0.1em;
   color: var(--ca-text-muted);
 }

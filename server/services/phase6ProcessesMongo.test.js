@@ -12,7 +12,7 @@ const uri = process.env.AUCTION_TEST_MONGO_URI;
 const dbName = 'auction_phase6_test_' + randomUUID().replaceAll('-', '');
 
 describe.skipIf(!uri)('two isolated service processes with MongoDB', () => {
-  const workers = [], clients = [];
+  const workers = [], clients = [], ports = [];
   let connection;
   function waitMessage(worker, predicate, timeoutMs = 15000) {
     return new Promise((resolve, reject) => {
@@ -56,6 +56,7 @@ describe.skipIf(!uri)('two isolated service processes with MongoDB', () => {
       });
       workers.push(worker);
       const ready = await waitMessage(worker, m => m.ready);
+      ports.push(ready.port);
       const client = connect('http://127.0.0.1:' + ready.port, { transports: ['websocket'], forceNew: true, reconnection: false });
       clients.push(client);
       await new Promise((resolve, reject) => {
@@ -97,5 +98,35 @@ describe.skipIf(!uri)('two isolated service processes with MongoDB', () => {
     expect(await received).toEqual(['result', 'result']);
     await command(workers[1], 'fence');
     expect((await connection.model('AuctionState').findOne({ roomId: 'ROOM01' }).lean()).soldCount).toBe(1);
+  }, 30000);
+  it('rejects a superseded coordinator after another process takes over', async () => {
+    await command(workers[0], 'hold');
+    await connection.db.collection('roomresolutionleases').updateOne({ _id: 'ROOM01' }, { $set: { expiresAt: new Date(0) } });
+    await command(workers[1], 'fence');
+    const stale = waitMessage(workers[0], m => m.event === 'holdResult');
+    await command(workers[0], 'resume');
+    expect(await stale).toMatchObject({ committed: false, errorName: 'ExpiredResolutionLeaseError' });
+    expect((await connection.model('AuctionState').findOne({ roomId: 'ROOM01' }).lean()).soldCount).toBe(2);
+  }, 30000);
+  it('takes over after a coordinator exits and reconnects a client to the surviving process', async () => {
+    await command(workers[0], 'hold');
+    const exited = new Promise(resolve => workers[0].once('exit', resolve));
+    workers[0].kill();
+    await exited;
+    await connection.db.collection('roomresolutionleases').updateOne({ _id: 'ROOM01' }, { $set: { expiresAt: new Date(0) } });
+    await command(workers[1], 'fence');
+    const state = await connection.model('AuctionState').findOne({ roomId: 'ROOM01' }).lean();
+    expect(state.soldCount).toBe(3);
+    expect((await connection.db.collection('roomresolutionleases').findOne({ _id: 'ROOM01' })).token).toBeGreaterThan(1);
+    clients[0].close();
+    const reconnected = connect('http://127.0.0.1:' + ports[1], { transports: ['websocket'], forceNew: true, reconnection: false });
+    clients.push(reconnected);
+    await new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error('Reconnect timeout')), 10000);
+      reconnected.once('ready', () => { clearTimeout(timer); resolve(); });
+      reconnected.once('connect_error', error => { clearTimeout(timer); reject(error); });
+    });
+    const snapshot = await reconnected.timeout(10000).emitWithAck('readState');
+    expect(snapshot).toEqual({ revision: state.stateRevision, currentBid: state.currentBid, soldCount: 3 });
   }, 30000);
 });

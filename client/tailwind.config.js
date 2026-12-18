@@ -22,9 +22,11 @@ export default {
         accentWarn: '#F59E0B',
       },
       fontFamily: {
-        pixel: ['"Pixelify Sans"', '"Silkscreen"', 'monospace'],
-        pixelLabel: ['"Silkscreen"', '"Pixelify Sans"', 'monospace'],
-        sans: ['"Geist"', '"Inter"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        display: ['"Inter"', '"Geist"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        pixel: ['"Inter"', '"Geist"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        pixelLabel: ['"Inter"', '"Geist"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        sans: ['"Inter"', '"Geist"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        mono: ['"Geist Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
       boxShadow: {
         glass: '0 18px 44px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.06)',

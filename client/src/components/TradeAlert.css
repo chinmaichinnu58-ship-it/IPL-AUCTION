@@ -38,7 +38,7 @@
   background: #ffffff;
   color: #000000;
   font-family: var(--ca-font-label);
-  font-size: 9px;
+  font-size: 11px;
   display: inline-grid;
   place-items: center;
 }
@@ -176,9 +176,13 @@
   color: #000000;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 959px) {
   .trade-alert-root {
     left: 10px;
-    bottom: 72px;
+    bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+  }
+
+  body:has(.ax-sticky-bid) .trade-alert-root {
+    bottom: calc(138px + env(safe-area-inset-bottom, 0px));
   }
 }

@@ -1,11 +1,11 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 
 function getInitials(name = "") {
   return String(name).trim().split(/\s+/).slice(0, 2).map(part => part[0] || "").join("").toUpperCase() || "P";
 }
 
 function PlayerCard({ player }) {
-  const [imageFailed, setImageFailed] = useState(false);
+  const [failedPhoto, setFailedPhoto] = useState(null);
   const name = player?.name || player?.playerName || "Unknown Player";
   const role = player?.role || "Player";
   const country = player?.country || player?.nationality || "—";
@@ -14,9 +14,7 @@ function PlayerCard({ player }) {
   const basePriceCr = Number.isFinite(basePriceLakhs) ? basePriceLakhs / 100 : null;
   const photo = player?.photoUrl || player?.imageUrl || player?.photo || player?.image;
 
-  useEffect(() => {
-    setImageFailed(false);
-  }, [name, photo]);
+  const imageFailed = failedPhoto === photo;
 
   if (!player) return null;
 
@@ -38,7 +36,7 @@ function PlayerCard({ player }) {
         <div style={{ display: "flex", alignItems: "center", gap: 16, marginTop: 22 }}>
           <div style={{ width: 100, height: 100, flex: "0 0 100px", position: "relative", overflow: "hidden", borderRadius: "50%", background: "linear-gradient(145deg,#334155,#0f172a)", border: "2px solid rgba(255,255,255,.14)", display: "grid", placeItems: "center", boxShadow: "0 4px 14px rgba(0,0,0,.35)" }}>
             {photo && !imageFailed ? (
-              <img src={photo} alt={name} onError={() => setImageFailed(true)} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "top center" }} />
+              <img src={photo} alt={name} onError={() => setFailedPhoto(photo)} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "top center" }} />
             ) : (
               <span aria-label={`${name} photo unavailable`} style={{ color: "#f8fafc", fontSize: 30, fontWeight: 900, letterSpacing: "-.02em" }}>{getInitials(name)}</span>
             )}

@@ -55,6 +55,7 @@ const { nextBidAmount, isValidBidAmount } = require("./services/bidRules");
 const { auctionRecordFilter, catalogIdFor } = require("./services/auctionPlayerIdentity");
 const { RoomConnectionTracker } = require("./services/roomConnectionTracker");
 const { officialProfile } = require("./services/playerProfile");
+const { parseDateOfBirth } = require("./services/dateOfBirth");
 const { QUESTION_SECONDS: PRESS_QUESTION_SECONDS, normalizeSet, createSession: createPressConferenceSession, publicSnapshot: pressConferenceSnapshot } = require("./services/pressConference");
 
 const devPerfEnabled = process.env.NODE_ENV !== "production" && (
@@ -411,7 +412,9 @@ async function startRTMOpportunity(roomId, eligibility, player) {
       auctionNumber: player.auctionNumber,
       serialNumber: player.serialNumber,
       edition: room.edition || player.edition,
-      dateOfBirth: player.dateOfBirth,
+      dateOfBirth: parseDateOfBirth(player.dateOfBirth, {
+        sourceFormat: (room.edition || player.edition) === "2026-mini" ? "DMY" : "auto"
+      }),
       cappedStatus: player.cappedStatus,
       name: player.name || player.playerName,
       role: player.role,

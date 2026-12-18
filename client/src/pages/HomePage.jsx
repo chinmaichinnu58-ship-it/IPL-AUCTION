@@ -253,16 +253,13 @@ function useCleanLogo(src) {
   const [result, setResult] = useState(() => ({ src, ready: logoCache.has(src), url: logoCache.get(src) || null }));
   useEffect(() => {
     let alive = true;
-    if (logoCache.has(src)) {
-      setResult({ src, ready: true, url: logoCache.get(src) || null });
-      return undefined;
-    }
+    if (logoCache.has(src)) return undefined;
     processLogo(src).then((url) => {
       if (alive) setResult({ src, ready: true, url: url || null });
     });
     return () => { alive = false; };
   }, [src]);
-  if (result.src !== src) return { ready: logoCache.has(src), url: logoCache.get(src) || null };
+  if (logoCache.has(src) || result.src !== src) return { ready: logoCache.has(src), url: logoCache.get(src) || null };
   return result;
 }
 
@@ -345,9 +342,10 @@ function HomePage({
   const [step, setStep] = useState(hasInviteCodeInUrl ? 3 : 1);
   const [maxStep, setMaxStep] = useState(hasInviteCodeInUrl ? 3 : 1);
 
-  useEffect(() => {
-    setMaxStep((m) => Math.max(m, step));
-  }, [step]);
+  const moveToStep = next => {
+    setStep(next);
+    setMaxStep(previous => Math.max(previous, next));
+  };
 
   const saveManagerIdentity = (roomId, teamCode) => {
     const cleanName = managerName.trim() || "Manager";
@@ -463,42 +461,42 @@ function HomePage({
       nameInputRef.current?.focus();
       return;
     }
-    setStep(4);
+    moveToStep(4);
   };
 
   const goToStep = (n) => {
     if (n === step || n > maxStep) return;
     if (n === 4 && !managerName.trim()) {
-      setStep(3);
+      moveToStep(3);
       setNameError(true);
       return;
     }
-    setStep(n);
+    moveToStep(n);
   };
 
-  const useRoomFromList = (roomId) => {
+  const selectRoomFromList = (roomId) => {
     setJoinCodeInput(String(roomId).toUpperCase());
     if (step < 4) {
-      setStep(3);
+      moveToStep(3);
     } else {
       joinInputRef.current?.focus();
     }
   };
 
   const jumpToHost = () => {
-    setStep(1);
+    moveToStep(1);
     stageRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   };
 
   const jumpToJoin = () => {
     if (!managerName.trim()) {
-      setStep(3);
+      moveToStep(3);
       setMaxStep((m) => Math.max(m, 3));
       stageRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
       setTimeout(() => nameInputRef.current?.focus(), 200);
     } else {
       setMaxStep(4);
-      setStep(4);
+      moveToStep(4);
       stageRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
       setTimeout(() => joinInputRef.current?.focus(), 200);
     }
@@ -630,12 +628,12 @@ function HomePage({
               <p className="hp-stage-sub">{STEP_SUBTITLES[step]}</p>
 
               {step === 1 && (
-                <PrimaryButton onClick={() => setStep(2)}>
+                <PrimaryButton onClick={() => moveToStep(2)}>
                   Continue
                 </PrimaryButton>
               )}
               {step === 2 && (
-                <PrimaryButton onClick={() => setStep(3)}>
+                <PrimaryButton onClick={() => moveToStep(3)}>
                   Continue to Franchise
                 </PrimaryButton>
               )}
@@ -645,7 +643,7 @@ function HomePage({
                 </PrimaryButton>
               )}
               {step === 4 && (
-                <SecondaryButton size="sm" onClick={() => setStep(3)}>
+                <SecondaryButton size="sm" onClick={() => moveToStep(3)}>
                   ← Change franchise
                 </SecondaryButton>
               )}
@@ -809,24 +807,24 @@ function HomePage({
                           {selectedTeamMeta.code}{selectedTeamMeta.chant ? ` · ${selectedTeamMeta.chant}` : ""}
                         </span>
                       </span>
-                      <button type="button" className="hp-link-btn" onClick={() => setStep(3)}>Edit</button>
+                      <button type="button" className="hp-link-btn" onClick={() => moveToStep(3)}>Edit</button>
                     </div>
 
                     <dl className="hp-summary-rows">
                       <div className="hp-summary-row">
                         <span className="hp-summary-icon"><RuleIcon name="format" size={16} /></span>
                         <span className="hp-summary-text"><dt>Auction format</dt><dd>{selectedAuction.title}</dd></span>
-                        <button type="button" className="hp-link-btn" onClick={() => setStep(1)}>Edit</button>
+                        <button type="button" className="hp-link-btn" onClick={() => moveToStep(1)}>Edit</button>
                       </div>
                       <div className="hp-summary-row">
                         <span className="hp-summary-icon"><RuleIcon name="rtm" size={16} /></span>
                         <span className="hp-summary-text"><dt>Retention</dt><dd>{retentionLabel}</dd></span>
-                        <button type="button" className="hp-link-btn" onClick={() => setStep(2)}>Edit</button>
+                        <button type="button" className="hp-link-btn" onClick={() => moveToStep(2)}>Edit</button>
                       </div>
                       <div className="hp-summary-row">
                         <span className="hp-summary-icon"><RuleIcon name="manager" size={16} /></span>
                         <span className="hp-summary-text"><dt>Manager</dt><dd>{displayName}</dd></span>
-                        <button type="button" className="hp-link-btn" onClick={() => setStep(3)}>Edit</button>
+                        <button type="button" className="hp-link-btn" onClick={() => moveToStep(3)}>Edit</button>
                       </div>
                     </dl>
 
@@ -920,7 +918,7 @@ function HomePage({
                     <span className="hp-room-status">{room.status}</span>
                     <span className="hp-room-count">{room.participants} joined</span>
                   </span>
-                  <SecondaryButton size="sm" onClick={() => useRoomFromList(room.roomId)}>
+                  <SecondaryButton size="sm" onClick={() => selectRoomFromList(room.roomId)}>
                     Join
                   </SecondaryButton>
                 </li>

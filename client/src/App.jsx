@@ -50,25 +50,24 @@ function RoomRoute({ type, userTeam, isHost, setRoomCode, setUserTeam, setIsHost
   const sameSession = Boolean(persistedSession) || (safeRead('ipl_room_code').toUpperCase() === roomCode && Boolean(safeRead('ipl_session_token')) && Boolean(safeRead('ipl_user_team')));
   const team = persistedSession?.teamCode || safeRead('ipl_user_team', userTeam);
   const host = Boolean(persistedSession?.isHost) || safeRead('ipl_is_host') === 'true' || isHost;
-  const [inviteRoomMode, setInviteRoomMode] = useState('checking');
-  const [roomConfig, setRoomConfig] = useState(null);
+  const [roomResponse, setRoomResponse] = useState(null);
+  const currentResponse = roomResponse?.roomCode === roomCode ? roomResponse : null;
+  const inviteRoomMode = currentResponse?.mode || 'checking';
+  const roomConfig = currentResponse?.config || null;
 
   useEffect(() => { setRoomCode(roomCode); }, [roomCode, setRoomCode]);
   useEffect(() => { if (persistedSession) applyRoomSession(persistedSession); }, [persistedSession]);
 
   useEffect(() => {
     let live = true;
-    setRoomConfig(null);
-    if (type === 'lobby') setInviteRoomMode('checking');
     api.get(`/lobby/${encodeURIComponent(roomCode)}`)
       .then(({ data }) => {
         if (live) {
-          setRoomConfig(data?.room || null);
-          try { sessionStorage.setItem('ipl_auction_type', data?.room?.auctionType || 'mega'); } catch {}
-          if (type === 'lobby') setInviteRoomMode(getInviteDestination(data?.room));
+          setRoomResponse({ roomCode, config: data?.room || null, mode: getInviteDestination(data?.room) });
+          try { sessionStorage.setItem('ipl_auction_type', data?.room?.auctionType || 'mega'); } catch { /* Storage may be unavailable. */ }
         }
       })
-      .catch(() => { if (live && type === 'lobby') setInviteRoomMode('unavailable'); });
+      .catch(() => { if (live) setRoomResponse({ roomCode, config: null, mode: 'unavailable' }); });
     return () => { live = false; };
   }, [roomCode, type]);
 

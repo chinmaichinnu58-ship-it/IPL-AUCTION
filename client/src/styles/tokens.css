@@ -63,9 +63,12 @@
   --ca-blur: blur(18px);
 
   /* Typography */
-  --ca-font-pixel: 'Pixelify Sans', 'Silkscreen', ui-monospace, monospace;
-  --ca-font-label: 'Silkscreen', 'Pixelify Sans', ui-monospace, monospace;
-  --ca-font-sans: 'Geist', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --ca-font-display: 'Inter', 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --ca-font-sans: 'Inter', 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --ca-font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* Legacy token compatibility mapped to modern sports-tech typography */
+  --ca-font-pixel: var(--ca-font-display);
+  --ca-font-label: var(--ca-font-sans);
 
   /* Radii */
   --ca-radius-sm: 10px;

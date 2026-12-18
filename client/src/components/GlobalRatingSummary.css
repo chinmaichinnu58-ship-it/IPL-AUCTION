@@ -22,8 +22,8 @@
 .grs span,
 .grs header span {
   font-family: var(--ca-font-label);
-  font-size: 9px;
-  letter-spacing: 0.08em;
+  font-size: 11px;
+  letter-spacing: 0.04em;
   color: var(--ca-text-muted);
 }
 

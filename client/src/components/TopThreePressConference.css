@@ -71,7 +71,7 @@
 .pc-brand small {
   display: block;
   font-family: var(--ca-font-label);
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
 }
 
 .pc-brand b {
@@ -81,7 +81,7 @@
 .pc-brand small {
   margin-top: 3px;
   color: var(--ca-text-muted);
-  font-size: 9px;
+  font-size: 11px;
 }
 
 .pc-live {
@@ -92,7 +92,7 @@
   background: rgba(255, 255, 255, 0.05);
   color: var(--ca-text-primary);
   font-family: var(--ca-font-label);
-  font-size: 9px;
+  font-size: 11px;
 }
 
 .pc-live i {
@@ -110,7 +110,7 @@
   color: var(--ca-text-primary);
   padding: 0 14px;
   font-family: var(--ca-font-label);
-  font-size: 9px;
+  font-size: 11px;
 }
 
 .pc-heading {
@@ -124,8 +124,8 @@
 .pc-answer-label,
 .pc-spectator-label {
   font-family: var(--ca-font-label);
-  font-size: 9px;
-  letter-spacing: 0.12em;
+  font-size: 11px;
+  letter-spacing: 0.04em;
   color: var(--ca-text-muted);
 }
 
@@ -155,7 +155,7 @@
   margin-bottom: 6px;
   color: var(--ca-text-muted);
   font-family: var(--ca-font-label);
-  font-size: 9px;
+  font-size: 11px;
 }
 
 .pc-progress > i {
@@ -223,7 +223,7 @@
   margin: 4px 0 16px;
   color: var(--ca-text-muted);
   font-family: var(--ca-font-label);
-  font-size: 9px;
+  font-size: 11px;
 }
 
 .pc-purchase-list {
@@ -245,7 +245,7 @@
   padding-top: 14px;
   color: var(--ca-text-muted);
   font-family: var(--ca-font-label);
-  font-size: 8px;
+  font-size: 10.5px;
 }
 
 .pc-interview-card {
@@ -281,7 +281,7 @@
 
 .pc-clock small {
   font-family: var(--ca-font-label);
-  font-size: 7px;
+  font-size: 10.5px;
   color: var(--ca-text-muted);
 }
 
@@ -301,7 +301,7 @@
 
 .pc-last-answer span {
   font-family: var(--ca-font-label);
-  font-size: 8px;
+  font-size: 10.5px;
   color: var(--ca-text-muted);
 }
 
@@ -369,7 +369,7 @@
   border-radius: 7px;
   background: rgba(255, 255, 255, 0.08);
   font-family: var(--ca-font-label);
-  font-size: 9px;
+  font-size: 11px;
 }
 
 .pc-other-toggle {
@@ -456,7 +456,7 @@
   border-top: 1px solid var(--ca-border);
   color: var(--ca-text-muted);
   font-family: var(--ca-font-label);
-  font-size: 9px;
+  font-size: 11px;
 }
 
 .pc-finale {

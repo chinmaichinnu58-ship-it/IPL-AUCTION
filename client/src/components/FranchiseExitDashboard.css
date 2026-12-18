@@ -27,7 +27,7 @@
   align-items: center;
   gap: 6px;
   font-family: var(--ca-font-label);
-  font-size: 9px;
+  font-size: 11px;
   letter-spacing: 0.1em;
   color: var(--ca-text-muted);
 }
@@ -94,7 +94,7 @@
 
 .fx-section-heading span {
   font-family: var(--ca-font-label);
-  font-size: 9px;
+  font-size: 11px;
   color: var(--ca-text-muted);
 }
 
@@ -113,7 +113,7 @@
   border: 1px solid var(--ca-border);
   background: rgba(255, 255, 255, 0.05);
   font-family: var(--ca-font-label);
-  font-size: 9px;
+  font-size: 11px;
 }
 
 .fx-xi-list {
@@ -151,7 +151,7 @@
   background: #ffffff;
   color: #000000;
   font-family: var(--ca-font-label);
-  font-size: 8px;
+  font-size: 10.5px;
 }
 
 .fx-team-status-grid {
@@ -265,7 +265,7 @@
 .fx-player-picker button em {
   font-style: normal;
   font-family: var(--ca-font-label);
-  font-size: 9px;
+  font-size: 11px;
   color: var(--ca-text-muted);
 }
 
@@ -303,7 +303,7 @@
   flex-direction: column;
   gap: 5px;
   font-family: var(--ca-font-label);
-  font-size: 9px;
+  font-size: 11px;
   color: var(--ca-text-muted);
 }
 

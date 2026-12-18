@@ -16,7 +16,7 @@ describe.skipIf(!uri)('Phase 2 MongoDB transactions on an isolated replica set',
   const player = (id, country = 'India') => ({ playerId: id, playerName: id, country });
   const seed = async () => {
     const roomId = randomUUID();
-    await AuctionRoom.create({ roomCode: roomId, auctionType: 'mega', retentionMode: 'CUSTOM_2024', tradeWindowOpen: true });
+    await AuctionRoom.create({ roomCode: roomId, auctionType: 'mega', retentionMode: 'CUSTOM_2024', tradeWindowOpen: true, allowCashTrades: true });
     await Team.create([
       { roomId, teamName: 'A', purse: 100, squad: [player('a')] },
       { roomId, teamName: 'B', purse: 100, squad: [player('b', 'England')] }

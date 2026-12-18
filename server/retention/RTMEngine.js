@@ -11,6 +11,7 @@ const retainedPlayers = require("../retainedPlayers.json");
 const { officialProfile } = require("../services/playerProfile");
 const { nationality } = require("../services/squadIdentity");
 const { auctionRecordFilter, catalogIdFor } = require("../services/auctionPlayerIdentity");
+const { parseDateOfBirth } = require("../services/dateOfBirth");
 
 // -----------------------------------------------------------------------------
 // 1. NAME NORMALIZATION & 2024 SQUAD LOOKUP
@@ -319,7 +320,9 @@ async function executeRTMMatch(roomId, player, rtmTeamName, highestBidder, amoun
         battingStyle: profile.battingStyle || player.battingStyle,
         bowlingStyle: profile.bowlingStyle || player.bowlingStyle,
         classificationSource: profile.classificationSource || null,
-        dateOfBirth: player.dateOfBirth,
+        dateOfBirth: parseDateOfBirth(player.dateOfBirth, {
+          sourceFormat: player.edition === "2026-mini" ? "DMY" : "auto"
+        }),
         age: player.age,
         cappedStatus: player.cappedStatus || player.classification,
         testCaps: player.testCaps,

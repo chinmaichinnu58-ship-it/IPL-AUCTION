@@ -100,9 +100,10 @@
 .ca-section-head__eyebrow {
   display: inline-block;
   margin-bottom: 4px;
-  font-family: var(--ca-font-label);
-  font-size: 10px;
-  letter-spacing: 0.14em;
+  font-family: var(--ca-font-sans);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--ca-text-muted);
 }
@@ -213,10 +214,11 @@
   border: 1px solid var(--ca-border);
   background: rgba(255, 255, 255, 0.05);
   color: var(--ca-text-secondary);
-  font-family: var(--ca-font-label);
-  font-size: 10px;
-  letter-spacing: 0.06em;
-  line-height: 1.2;
+  font-family: var(--ca-font-sans);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.25;
   white-space: nowrap;
 }
 
@@ -277,9 +279,10 @@
 }
 
 .ca-input-label {
-  font-family: var(--ca-font-label);
-  font-size: 10px;
-  letter-spacing: 0.1em;
+  font-family: var(--ca-font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
   color: var(--ca-text-secondary);
 }
 

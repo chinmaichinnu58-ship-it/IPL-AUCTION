@@ -6,6 +6,11 @@ import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
   globalIgnores(['dist']),
+  // Historical CommonJS modules are retained for reference and are not bundled.
+  {
+    files: ['src/retention/*.js'],
+    languageOptions: { sourceType: 'commonjs', globals: globals.node },
+  },
   {
     files: ['**/*.{js,jsx}'],
     extends: [

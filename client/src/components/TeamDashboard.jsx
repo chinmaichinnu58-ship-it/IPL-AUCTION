@@ -1,4 +1,3 @@
-import React from "react";
 import "./TeamDashboard.css";
 
 const REMOTE_LOGOS = {

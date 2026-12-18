@@ -18,9 +18,17 @@ async function main() {
   const server = http.createServer();
   const io = new Server(server);
   await configureSocketDistribution(io, mongoose.connection, 'mongo');
-  io.on('connection', socket => { socket.join('ROOM01'); socket.emit('ready'); });
+  io.on('connection', socket => {
+    socket.join('ROOM01');
+    socket.on('readState', async reply => {
+      const state = await AuctionState.findOne({ roomId: 'ROOM01' }).lean();
+      reply({ revision: state.stateRevision, currentBid: state.currentBid, soldCount: state.soldCount });
+    });
+    socket.emit('ready');
+  });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   process.send({ ready: true, port: server.address().port });
+  let resumeHold;
   process.on('message', async ({ id, command, team }) => {
     try {
       let result;
@@ -38,6 +46,25 @@ async function main() {
         result = await withRoomResolutionLease('ROOM01', () =>
           fencedResolutionWrite(session => AuctionState.updateOne({ roomId: 'ROOM01' },
             { $inc: { soldCount: 1 } }, { session })));
+      } else if (command === 'hold') {
+        let holdResult;
+        await withRoomResolutionLease('ROOM01', async () => {
+          const waiting = new Promise(resolve => { resumeHold = resolve; });
+          process.send({ id, result: true });
+          await waiting;
+          try {
+            await fencedResolutionWrite(session => AuctionState.updateOne({ roomId: 'ROOM01' },
+              { $inc: { soldCount: 1 } }, { session }));
+            holdResult = { committed: true };
+          } catch (error) {
+            holdResult = { committed: false, errorName: error.name };
+          }
+        });
+        if (holdResult) process.send({ event: 'holdResult', ...holdResult });
+        return;
+      } else if (command === 'resume') {
+        resumeHold?.();
+        result = true;
       } else if (command === 'close') {
         await new Promise(resolve => io.close(resolve));
         await mongoose.disconnect();

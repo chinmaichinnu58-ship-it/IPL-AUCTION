@@ -54,4 +54,21 @@ describe('read-only retention reconciliation', () => {
     expect(reconcileRetention({ room, teams: [{ ...team, retentionSelection: [], retainedPlayers: ['Legacy'] }] })
       .discrepancies[0].reason).toBe('LEGACY_RETENTION_SELECTION_MISSING');
   });
+  it('reports an incorrect refund and missing refund from complete ledger evidence', () => {
+    const removed = { ...team, retentionSelection: [], retainedPlayers: [], retentionCost: 0 };
+    const missing = reconcileRetention({ room, teams: [removed], ledger: ledger([debit]) });
+    const incorrect = reconcileRetention({ room, teams: [removed], ledger: ledger([
+      debit, { ...debit, id: 'r1', kind: 'RETENTION_REFUND', delta: 100000000 }
+    ]) });
+    expect(missing.discrepancies.find(d => d.reason === 'RETENTION_LEDGER_TOTAL_DIFFERENCE').difference).toBe(-180000000);
+    expect(incorrect.discrepancies.find(d => d.reason === 'RETENTION_LEDGER_TOTAL_DIFFERENCE').difference).toBe(-80000000);
+  });
+  it('repeats identical results without mutating ledger or historical inputs', () => {
+    const input = { room, teams: [{ ...team, squad: [] }], ledger: ledger([debit]) };
+    const before = JSON.stringify(input);
+    const first = reconcileRetention(input);
+    expect(first.discrepancies.some(d => d.reason === 'RETAINED_PLAYER_NOT_IN_CURRENT_SQUAD')).toBe(true);
+    expect(reconcileRetention(input)).toEqual(first);
+    expect(JSON.stringify(input)).toBe(before);
+  });
 });

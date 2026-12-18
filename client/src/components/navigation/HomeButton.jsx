@@ -1,4 +1,3 @@
-import React from 'react';
 import './HomeButton.css';
 
 /**
@@ -13,7 +12,7 @@ import './HomeButton.css';
  *
  * Room/session storage is never touched, so the room can be rejoined as before.
  */
-export function navigateHome(onHome) {
+function navigateHome(onHome) {
   if (typeof onHome === 'function') {
     onHome();
     return;

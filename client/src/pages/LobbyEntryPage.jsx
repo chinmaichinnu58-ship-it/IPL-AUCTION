@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Crown, LoaderCircle, LockKeyhole, Radio, Users } from 'lucide-react';
 import api from '../services/api';
 import HomeButton from '../components/navigation/HomeButton';

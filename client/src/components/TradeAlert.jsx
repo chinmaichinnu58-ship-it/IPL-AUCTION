@@ -17,7 +17,11 @@ function readSeen(key) {
   }
 }
 
-export default function TradeAlert({ roomCode, teamName }) {
+export default function TradeAlert(props) {
+  return <TradeAlertForRoom key={storageKey(props.roomCode, props.teamName)} {...props} />;
+}
+
+function TradeAlertForRoom({ roomCode, teamName }) {
   const navigate = useNavigate();
   const roomId = upper(roomCode);
   const team = upper(teamName);
@@ -32,26 +36,20 @@ export default function TradeAlert({ roomCode, teamName }) {
     try { localStorage.setItem(key, JSON.stringify([...next].slice(-500))); } catch { /* Storage may be unavailable. */ }
   }, [key]);
 
-  const loadIncoming = useCallback(async () => {
+  const loadIncoming = useCallback(() => {
     if (!roomId || !team) return;
-    try {
-      const { data } = await api.get(`/trades/${encodeURIComponent(roomId)}/${encodeURIComponent(team)}`);
+    return api.get(`/trades/${encodeURIComponent(roomId)}/${encodeURIComponent(team)}`).then(({ data }) => {
       const pending = (Array.isArray(data) ? data : []).filter(trade =>
         upper(trade?.toTeam) === team && String(trade?.status).toLowerCase() === 'pending'
       );
       setIncoming(pending);
-    } catch (error) {
+    }).catch(error => {
       // The Trade Centre remains available; a temporary alert-fetch failure is non-blocking.
       if (import.meta.env.DEV) console.warn('[TradeAlert] Could not refresh incoming requests:', error?.message);
-    }
+    });
   }, [roomId, team]);
 
-  useEffect(() => {
-    setSeenIds(readSeen(key));
-    setIncoming([]);
-    setToastTrade(null);
-    loadIncoming();
-  }, [key, loadIncoming]);
+  useEffect(() => { loadIncoming(); }, [loadIncoming]);
 
   useEffect(() => {
     if (!roomId || !team) return undefined;

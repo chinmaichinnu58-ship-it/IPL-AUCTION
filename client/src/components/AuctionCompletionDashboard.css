@@ -98,7 +98,7 @@
 
 .ac-stats small {
   font-family: var(--ca-font-label);
-  font-size: 9px;
+  font-size: 11px;
   color: var(--ca-text-muted);
 }
 
@@ -126,7 +126,7 @@
 .ac-readiness span {
   display: block;
   font-family: var(--ca-font-label);
-  font-size: 9px;
+  font-size: 11px;
   color: var(--ca-text-muted);
 }
 
@@ -165,7 +165,7 @@
 
 .ac-section-title span {
   font-family: var(--ca-font-label);
-  font-size: 9px;
+  font-size: 11px;
   color: var(--ca-text-muted);
 }
 

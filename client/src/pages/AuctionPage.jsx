@@ -12,10 +12,11 @@ import FranchiseRankingsPanel from "../components/FranchiseRankingsPanel";
 import usePlayerRatings from "../hooks/usePlayerRatings";
 import { publishAuctionTimer } from "../services/auctionTimerStore";
 import { shouldApplyAuctionSnapshot } from "../services/auctionSnapshotOrder";
+import { extractTeamsSummaryPayload, isExpectedNetworkDisconnect } from "../services/networkErrors";
 import { getPlayerRichStats } from "../auction/playerStats";
 import { resolvePlayerPhoto } from "../auction/playerPhoto";
 import { getConfirmedSaleInfo, getSaleEventKey, getTeamAnthemSource, markSaleEventSeen } from "../auction/saleSound.js";
-import { IPL_FRANCHISES, FRANCHISE_BY_CODE, REMOTE_FRANCHISE_LOGOS, dedupeTeamsByCode } from "../constants/franchises";
+import { IPL_FRANCHISES, REMOTE_FRANCHISE_LOGOS, dedupeTeamsByCode } from "../constants/franchises";
 import { formatCrores, basePriceToRupees, basePriceToCroresNumber, formatBasePriceCr } from "../utils/currency";
 import completeSquads from "../retention/ipl2024/completeSquads.json";
 import "./AuctionPage.css";
@@ -127,7 +128,7 @@ let lastRtmDebugKey = "";
 function reportRtmGate(snapshot) {
   if (typeof window === "undefined") return;
   window.__RTM_DEBUG__ = snapshot;
-  let on = false;
+  let on;
   try {
     on = window.location.search.includes("rtmdebug=1") || window.localStorage.getItem("rtmDebug") === "1";
   } catch { on = false; }
@@ -136,6 +137,11 @@ function reportRtmGate(snapshot) {
   if (key === lastRtmDebugKey) return;
   lastRtmDebugKey = key;
   console.info("[RTM debug]", snapshot);
+}
+
+function RtmGateDiagnostics({ snapshot }) {
+  useEffect(() => { reportRtmGate(snapshot); }, [snapshot]);
+  return null;
 }
 
 const REMOTE_LOGOS = REMOTE_FRANCHISE_LOGOS;
@@ -200,10 +206,6 @@ const getFullscreenConfetti = (teamCode) => {
   });
 };
 
-const getTeamConfetti = getFullscreenConfetti;
-
-// Deterministic confetti layout fallback
-const CONFETTI_PIECES = getTeamConfetti("None");
 
 // Player.basePrice is stored in LAKHS in MongoDB (200 = ₹2.00 Cr, 30 = ₹0.30 Cr).
 // Live bids and team purses are stored in RUPEES.
@@ -316,7 +318,7 @@ function PlayerPhoto({ src, name, className = "" }) {
     ...updates
   }));
   const activePhoto = photoSources[currentImageState.index];
-  const handleImageError = (event) => {
+  const handleImageError = () => {
     if (currentImageState.index + 1 < photoSources.length) {
       updateImageState({ index: currentImageState.index + 1, loaded: false });
       return;
@@ -340,8 +342,8 @@ function PlayerPhoto({ src, name, className = "" }) {
 }
 
 function TeamLogo({ code, logo, color, size = 32 }) {
-  const [failed, setFailed] = useState(false);
-  useEffect(() => { setFailed(false); }, [logo]);
+  const [failedLogo, setFailedLogo] = useState(null);
+  const failed = failedLogo === logo;
   return (
     <span className="ax-logo" style={{ width: size, height: size, minWidth: size, maxWidth: size, maxHeight: size, "--team": color }}>
       {logo && !failed ? (
@@ -356,7 +358,7 @@ function TeamLogo({ code, logo, color, size = 32 }) {
             if (REMOTE_LOGOS[c] && e.currentTarget.src !== REMOTE_LOGOS[c]) {
               e.currentTarget.src = REMOTE_LOGOS[c];
             } else {
-              setFailed(true);
+              setFailedLogo(logo);
             }
           }}
         />
@@ -411,14 +413,18 @@ function AuctionPage({ userTeam, roomCode, isHost, edition }) {
     };
   }, []);
   const renderPerfRef = useRef({
-    windowStartedAt: performance.now(),
+    windowStartedAt: 0,
     renderCount: 0,
     totalRenderCount: 0,
     countdownCommits: [],
     countdownRenderDeltas: []
   });
-  renderPerfRef.current.renderCount += 1;
-  renderPerfRef.current.totalRenderCount += 1;
+  useLayoutEffect(() => {
+    const perf = renderPerfRef.current;
+    if (!perf.windowStartedAt) perf.windowStartedAt = performance.now();
+    perf.renderCount += 1;
+    perf.totalRenderCount += 1;
+  });
 
   const [currentPlayer, setCurrentPlayer] = useState(null);
   const [auctionComplete, setAuctionComplete] = useState(false);
@@ -432,7 +438,7 @@ function AuctionPage({ userTeam, roomCode, isHost, edition }) {
     return [5, 6, 10].includes(saved) ? saved : 6;
   });
   const [isPaused, setIsPaused] = useState(false);
-  const [activeManagersCount, setActiveManagersCount] = useState(1);
+  const [, setActiveManagersCount] = useState(1);
   const [isAllTeamsOpen, setIsAllTeamsOpen] = useState(false);
   const [isSetDropdownOpen, setIsSetDropdownOpen] = useState(false);
   const [expandedSetCode, setExpandedSetCode] = useState(null);
@@ -444,11 +450,13 @@ function AuctionPage({ userTeam, roomCode, isHost, edition }) {
   const [playerRecordsByName, setPlayerRecordsByName] = useState({});
   const [soldBanner, setSoldBanner] = useState(null);
   const [currentSet, setCurrentSet] = useState("");
-  const [highestBid, setHighestBid] = useState(0);
-  const [highestPlayer, setHighestPlayer] = useState("");
   const [acceleratedMode, setAcceleratedMode] = useState(false);
-  const [bidAnimKey, setBidAnimKey] = useState(0);
-  const [playingXI, setPlayingXI] = useState([]);
+  const [playingXI, setPlayingXI] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(`playingXI_${roomCode}_${userTeam}`) || "[]");
+      return Array.isArray(saved) ? saved : [];
+    } catch { return []; }
+  });
   const [connectedManagersList, setConnectedManagersList] = useState([]);
   const [isHostOnline, setIsHostOnline] = useState(true);
   const [unsoldCount, setUnsoldCount] = useState(0);
@@ -460,7 +468,7 @@ function AuctionPage({ userTeam, roomCode, isHost, edition }) {
   const [isSideCollapsed, setIsSideCollapsed] = useState(false);
   const [isIntelOpen, setIsIntelOpen] = useState(false);
   const [selectedSquadTeam, setSelectedSquadTeam] = useState("");
-  const [poolLoading, setPoolLoading] = useState(false);
+  const [poolLoading, setPoolLoading] = useState(true);
   const [poolError, setPoolError] = useState("");
   const [isSubmittingBid, setIsSubmittingBid] = useState(false);
   const [arenaError, setArenaError] = useState("");
@@ -479,23 +487,27 @@ function AuctionPage({ userTeam, roomCode, isHost, edition }) {
   const { ratingFor: ratingForSquad } = usePlayerRatings(squadForRatings);
   const { ratingFor: ratingForSold } = usePlayerRatings(soldBanner?.player ? [soldBanner.player] : []);
 
-  useEffect(() => {
-    setThinkTimeUsedTeams([]);
-    setThinkTimeMessage("");
-    setIsRequestingThinkTime(false);
-    setThinkTimeSeconds(6);
-  }, [currentPlayer?._id, currentPlayer?.id]);
-
   const [activeBottomTab, setActiveBottomTab] = useState("feed");
   const [liveFeed, setLiveFeed] = useState([]);
   const [chatMessage, setChatMessage] = useState("");
   const [isSoundMuted, setIsSoundMuted] = useState(() => readRoomPreference(roomCode, "auctionMuted", "false") === "true");
-  const [audioVolume, setAudioVolume] = useState(() => Math.max(0, Math.min(1, Number(readRoomPreference(roomCode, "auctionVolume", 1)) || 0)));
+  const [audioVolume] = useState(() => Math.max(0, Math.min(1, Number(readRoomPreference(roomCode, "auctionVolume", 1)) || 0)));
   const [countdownSoundEnabled, setCountdownSoundEnabled] = useState(() => readRoomPreference(roomCode, "countdownSoundEnabled", "true") !== "false");
   const [celebrationSoundEnabled, setCelebrationSoundEnabled] = useState(() => readRoomPreference(roomCode, "celebrationSoundEnabled", "true") !== "false");
   const [audioUnlocked, setAudioUnlocked] = useState(false);
   const soldAnthemRef = useRef(null);
   const playedSoldAnthemRef = useRef(null);
+  const teamsRefreshInFlightRef = useRef(null);
+  const teamsRefreshQueuedRef = useRef(false);
+  const pendingTeamsRefreshRef = useRef(false);
+  const isMountedRef = useRef(true);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
 
   const myManagerName = (() => {
     try {
@@ -524,6 +536,11 @@ function AuctionPage({ userTeam, roomCode, isHost, edition }) {
     }
   });
 
+  useEffect(() => {
+    try { localStorage.setItem(`completedLogs_${roomCode}`, JSON.stringify(completedLogs)); }
+    catch { /* Storage may be unavailable. */ }
+  }, [roomCode, completedLogs]);
+
   const animationRef = useRef(null);
   const containerRef = useRef(null);
   const transitionLockRef = useRef(false);
@@ -535,14 +552,16 @@ function AuctionPage({ userTeam, roomCode, isHost, edition }) {
   const auctionSnapshotRef = useRef({ roomId: "", revision: -1 });
   const bidSectionRef = useRef(null);
   const playerRecordsRef = useRef({});
-  playerRecordsRef.current = playerRecordsByName;
   const rtmResolutionRef = useRef(null);
 
   const rtmOpportunityRef = useRef(null);
-  rtmOpportunityRef.current = rtmOpportunity;
   const loggedRtmPhasesRef = useRef(new Set());
   const soundSettingsRef = useRef({ volume: audioVolume, isMuted: isSoundMuted, countdownSoundEnabled, celebrationSoundEnabled });
-  soundSettingsRef.current = { volume: audioVolume, isMuted: isSoundMuted, countdownSoundEnabled, celebrationSoundEnabled };
+  useLayoutEffect(() => {
+    playerRecordsRef.current = playerRecordsByName;
+    rtmOpportunityRef.current = rtmOpportunity;
+    soundSettingsRef.current = { volume: audioVolume, isMuted: isSoundMuted, countdownSoundEnabled, celebrationSoundEnabled };
+  }, [playerRecordsByName, rtmOpportunity, audioVolume, isSoundMuted, countdownSoundEnabled, celebrationSoundEnabled]);
   const processedCelebrationsRef = useRef(new Set());
   const playedCountdownChimesRef = useRef(new Set());
   const pendingBidRenderRef = useRef([]);
@@ -639,7 +658,7 @@ function AuctionPage({ userTeam, roomCode, isHost, edition }) {
       const merged = { ...prev, ...newEntries, [userTeam]: myManagerName };
       try {
         localStorage.setItem(`roomManagers_${roomCode}`, JSON.stringify(merged));
-      } catch {}
+      } catch { /* Optional browser storage or media reset may fail. */ }
       return merged;
     });
   }, [roomCode, userTeam, myManagerName]);
@@ -687,7 +706,7 @@ function AuctionPage({ userTeam, roomCode, isHost, edition }) {
     const stop = () => {
       if (soldAnthemRef.current === audio) soldAnthemRef.current = null;
       audio.pause();
-      try { audio.currentTime = 0; } catch {}
+      try { audio.currentTime = 0; } catch { /* Optional browser storage or media reset may fail. */ }
       audio.removeAttribute("src");
       audio.load();
     };
@@ -705,7 +724,7 @@ function AuctionPage({ userTeam, roomCode, isHost, edition }) {
       window.clearTimeout(startTimer);
       stop();
     };
-  }, [soldBanner?.anthemEventKey, soldBanner?.team, roomCode, isSoundMuted, celebrationSoundEnabled, audioUnlocked]);
+  }, [soldBanner?.anthemEventKey, soldBanner?.team, roomCode, isSoundMuted, celebrationSoundEnabled, audioUnlocked, audioVolume]);
 
   useEffect(() => {
     if (soldAnthemRef.current) {
@@ -730,7 +749,7 @@ function AuctionPage({ userTeam, roomCode, isHost, edition }) {
         return;
       }
       setBidTimerLimit(val);
-      try { localStorage.setItem(`timerLimit_${roomCode}`, String(val)); } catch {}
+      try { localStorage.setItem(`timerLimit_${roomCode}`, String(val)); } catch { /* Optional browser storage or media reset may fail. */ }
       setLiveFeed(prev => [...prev.slice(-60), { id: `${Date.now()}-timer`, type: "system", text: `⚡ ${myManagerName} set the next bid timer to ${val}s` }]);
     });
   };
@@ -739,14 +758,7 @@ function AuctionPage({ userTeam, roomCode, isHost, edition }) {
   // global /players catalogue because it can contain retained players and
   // omit custom-released players that belong to this room.
   const fetchRoomPlayersPool = useCallback(async () => {
-    if (!roomCode) {
-      setBackendPlayersPool([]);
-      setPoolError("");
-      return;
-    }
-
-    setPoolLoading(true);
-    setPoolError("");
+    if (!roomCode) return;
     try {
       const res = await api.get(`/pool/${encodeURIComponent(roomCode)}`);
       const list = Array.isArray(res.data)
@@ -754,6 +766,7 @@ function AuctionPage({ userTeam, roomCode, isHost, edition }) {
         : (Array.isArray(res.data?.players) ? res.data.players : []);
 
       setBackendPlayersPool(list);
+      setPoolError("");
     } catch (error) {
       console.error(
         `[Auction Roadmap] Could not load the player queue for room ${roomCode}:`,
@@ -1034,23 +1047,6 @@ function AuctionPage({ userTeam, roomCode, isHost, edition }) {
     stateRef.current = { leadingTeam, isHost, currentBid, currentPlayer, connectedManagersList, isHostOnline, userTeam, acceleratedMode, currentSet, bidTimerLimit };
   }, [leadingTeam, isHost, currentBid, currentPlayer, connectedManagersList, isHostOnline, userTeam, acceleratedMode, currentSet, bidTimerLimit]);
 
-  useEffect(() => {
-    setBidAnimKey(prev => prev + 1);
-  }, [currentBid]);
-
-  useEffect(() => {
-    try {
-      const savedXI = localStorage.getItem(`playingXI_${roomCode}_${userTeam}`);
-      if (savedXI) {
-        setPlayingXI(Array.isArray(JSON.parse(savedXI)) ? JSON.parse(savedXI) : []);
-      } else {
-        setPlayingXI([]);
-      }
-    } catch {
-      setPlayingXI([]);
-    }
-  }, [userTeam, roomCode]);
-
   const togglePlayingXI = (player) => {
     const normalizedPlayer = {
       ...player,
@@ -1091,6 +1087,7 @@ function AuctionPage({ userTeam, roomCode, isHost, edition }) {
   };
 
   useEffect(() => {
+    const animationOwner = animationRef;
     let identityTimer;
     const joinRoomAgain = () => {
       if (roomCode && socket.connected) {
@@ -1104,29 +1101,68 @@ function AuctionPage({ userTeam, roomCode, isHost, edition }) {
     return () => {
       socket.off("connect", joinRoomAgain);
       clearTimeout(identityTimer);
-      if (animationRef.current) cancelAnimationFrame(animationRef.current);
+      if (animationOwner.current) cancelAnimationFrame(animationOwner.current);
     };
   }, [roomCode, userTeam, isHost, myManagerName, broadcastMyIdentity]);
 
   const fetchAllTeams = useCallback(async () => {
-    try {
-      const res = await api.get(`/teams/${encodeURIComponent(roomCode)}/auction-summary`);
-      const payload = res.data;
-      const teams = Array.isArray(payload) ? payload : (Array.isArray(payload?.teams) ? payload.teams : (Array.isArray(payload?.data) ? payload.data : []));
-      const uniqueTeams = dedupeTeamsByCode(teams);
-      if (uniqueTeams.length > 0) setAllTeamsData(uniqueTeams);
-    } catch (error) {
-      console.error("Could not refresh room teams:", error.response?.data || error.message);
+    if (!roomCode) return;
+    if (typeof navigator !== "undefined" && navigator.onLine === false) {
+      pendingTeamsRefreshRef.current = true;
+      return;
     }
+    if (teamsRefreshInFlightRef.current) {
+      teamsRefreshQueuedRef.current = true;
+      return teamsRefreshInFlightRef.current;
+    }
+
+    const requestPromise = (async () => {
+      try {
+        const res = await api.get(`/teams/${encodeURIComponent(roomCode)}/auction-summary`);
+        const teams = extractTeamsSummaryPayload(res.data);
+        const uniqueTeams = dedupeTeamsByCode(teams);
+        if (isMountedRef.current && uniqueTeams.length > 0) {
+          setAllTeamsData(uniqueTeams);
+        }
+        pendingTeamsRefreshRef.current = false;
+      } catch (error) {
+        if (isExpectedNetworkDisconnect(error)) {
+          pendingTeamsRefreshRef.current = true;
+          console.debug("[Auction] Room team refresh deferred while disconnected:", error.message || error.code);
+        } else {
+          console.error("Could not refresh room teams:", error.response?.data || error.message);
+        }
+      } finally {
+        teamsRefreshInFlightRef.current = null;
+        if (teamsRefreshQueuedRef.current && isMountedRef.current) {
+          teamsRefreshQueuedRef.current = false;
+          if (typeof navigator === "undefined" || navigator.onLine !== false) {
+            fetchAllTeams();
+          } else {
+            pendingTeamsRefreshRef.current = true;
+          }
+        }
+      }
+    })();
+
+    teamsRefreshInFlightRef.current = requestPromise;
+    return requestPromise;
   }, [roomCode]);
 
   useEffect(() => {
     const refreshTeamSummary = () => fetchAllTeams();
-    socket.on('connect', refreshTeamSummary);
-    socket.on('tradeUpdated', refreshTeamSummary);
+    const handleOnline = () => {
+      if (pendingTeamsRefreshRef.current) {
+        fetchAllTeams();
+      }
+    };
+    socket.on("connect", refreshTeamSummary);
+    socket.on("tradeUpdated", refreshTeamSummary);
+    window.addEventListener("online", handleOnline);
     return () => {
-      socket.off('connect', refreshTeamSummary);
-      socket.off('tradeUpdated', refreshTeamSummary);
+      socket.off("connect", refreshTeamSummary);
+      socket.off("tradeUpdated", refreshTeamSummary);
+      window.removeEventListener("online", handleOnline);
     };
   }, [fetchAllTeams]);
 
@@ -1134,13 +1170,22 @@ function AuctionPage({ userTeam, roomCode, isHost, edition }) {
     try {
       const res = await api.get(`/current-set/${roomCode}`);
       setCurrentSet(res.data.setName);
-    } catch (e) {
-      console.error(e);
+    } catch (error) {
+      if (!isExpectedNetworkDisconnect(error)) {
+        console.error("Could not refresh current set:", error.response?.data || error.message);
+      }
     }
   }, [roomCode]);
 
   const initializeNewPlayer = useCallback((playerData) => {
     if (!playerData) return;
+    const previous = stateRef.current.currentPlayer;
+    if (String(previous?._id || previous?.id || "") !== String(playerData._id || playerData.id || "")) {
+      setThinkTimeUsedTeams([]);
+      setThinkTimeMessage("");
+      setIsRequestingThinkTime(false);
+      setThinkTimeSeconds(6);
+    }
     transitionLockRef.current = false;
     if (loggedRtmPhasesRef.current) {
       loggedRtmPhasesRef.current.clear();
@@ -1190,6 +1235,8 @@ function AuctionPage({ userTeam, roomCode, isHost, edition }) {
       } else if (/retention must be finalized/i.test(message)) {
         setArenaError("Mega auction retention is not finalized yet. All 10 franchises must complete retention and the host must finalize before entering the live bidding arena.");
         setAuctionComplete(false);
+      } else if (isExpectedNetworkDisconnect(error)) {
+        console.debug("[Auction] Current player fetch deferred while disconnected:", error.message || error.code);
       } else {
         console.error("Could not load current player:", error.response?.data || error.message);
         setAuctionComplete(false);
@@ -1201,8 +1248,10 @@ function AuctionPage({ userTeam, roomCode, isHost, edition }) {
     try {
       const res = await api.get(`/mode/${roomCode}`);
       setAcceleratedMode(res.data.acceleratedMode);
-    } catch (e) {
-      console.error(e);
+    } catch (error) {
+      if (!isExpectedNetworkDisconnect(error)) {
+        console.error("Could not load auction mode:", error.response?.data || error.message);
+      }
     }
   }, [roomCode]);
 
@@ -1256,11 +1305,11 @@ function AuctionPage({ userTeam, roomCode, isHost, edition }) {
       transitionLockRef.current = false;
       console.error("Failed to mark player unsold:", error.response?.data || error.message);
     }
-  }, [roomCode, initializeNewPlayer]);
+  }, [roomCode]);
 
   const bidPendingRef = useRef(false);
 
-const handleTeamBid = (teamName) => {
+const handleTeamBid = (teamName, eventTime) => {
   if (import.meta.env.DEV) {
     console.debug("[PERF][bid-click]", { roomId: roomCode, teamName, currentBid, timeLeft: timeLeftRef.current });
   }
@@ -1286,8 +1335,8 @@ const handleTeamBid = (teamName) => {
   setIsSubmittingBid(true);
 
   const nextAmt = getNextBidAmount(currentBid, currentPlayer?.basePrice);
-  const clientBidStartedAt = performance.now();
-  const clientBidRequestedAtEpochMs = Date.now();
+  const clientBidStartedAt = eventTime;
+  const clientBidRequestedAtEpochMs = performance.timeOrigin + eventTime;
 
   socket.emit(
     "bidMade",
@@ -1337,7 +1386,6 @@ const handleTeamBid = (teamName) => {
     });
   };
 
-  const handleRTMDecision = handleRTMInitialChoice;
 
   const handleTriggerRTM = () => {
     if (isSubmittingRTM) return;
@@ -1484,7 +1532,7 @@ const handleTeamBid = (teamName) => {
         setCompletedLogs(prev => {
           if (prev.some(log => log.playerId === result.playerId)) return prev;
           const updated = [...prev, { ...result, set: result.set || "Uncategorized" }];
-          try { localStorage.setItem(`completedLogs_${roomCode}`, JSON.stringify(updated)); } catch {}
+
           return updated;
         });
       }
@@ -1541,7 +1589,7 @@ const handleTeamBid = (teamName) => {
       }
       if (Array.isArray(d.thinkTimeUsedTeams)) setThinkTimeUsedTeams(d.thinkTimeUsedTeams.map(team => String(team).toUpperCase()));
 
-      try { localStorage.setItem(`timerLimit_${roomCode}`, String(limit)); } catch {}
+      try { localStorage.setItem(`timerLimit_${roomCode}`, String(limit)); } catch { /* Optional browser storage or media reset may fail. */ }
     });
 
     socket.on('auctionCounts', (d = {}) => {
@@ -1682,7 +1730,7 @@ const handleTeamBid = (teamName) => {
       if (info?.syncTimerLimit) {
         const lim = [5, 6, 10].includes(Number(info.syncTimerLimit.limit)) ? Number(info.syncTimerLimit.limit) : 6;
         setBidTimerLimit(lim);
-        try { localStorage.setItem(`timerLimit_${roomCode}`, String(lim)); } catch {}
+        try { localStorage.setItem(`timerLimit_${roomCode}`, String(lim)); } catch { /* Optional browser storage or media reset may fail. */ }
       }
       if (info?.syncChat) {
         const msg = info.syncChat;
@@ -1724,7 +1772,7 @@ const handleTeamBid = (teamName) => {
           anthemEventKey: celebrationKey,
           playerId: sInfo.playerId || '',
           teamId: sInfo.teamId || '',
-          edition: sInfo.edition || edition || (auctionType === 'mini' ? '2026-mini' : '2025-mega'),
+          edition: sInfo.edition || edition || '2025-mega',
           player: sInfo.player,
           team: sInfo.team,
           amount: Number(sInfo.amount),
@@ -1906,15 +1954,13 @@ const handleTeamBid = (teamName) => {
         setCompletedLogs(prev => {
           if (prev.some(log => result.playerId && log.playerId === result.playerId)) return prev;
           const updated = [...prev, entry];
-          try { localStorage.setItem(`completedLogs_${roomCode}`, JSON.stringify(updated)); } catch {}
+
           return updated;
         });
         if (result.status === "UNSOLD") {
           setUnsoldCount(prev => Math.max(prev, Number(d.unsoldCount ?? 0) || prev));
         } else if (Number(result.amount) > highestBidRef.current) {
           highestBidRef.current = Number(result.amount);
-          setHighestBid(Number(result.amount));
-          setHighestPlayer(result.player);
         }
       }
       if (!d.isSold) setSoldBanner(null);
@@ -1984,16 +2030,6 @@ const handleTeamBid = (teamName) => {
       alert("Invite link copied to clipboard!");
     } catch {
       window.prompt("Copy room invite link:", url);
-    }
-  };
-
-  const handleCopyRoomCode = async () => {
-    const code = String(roomCode || "").trim();
-    if (!code) return;
-    try {
-      await navigator.clipboard.writeText(code);
-    } catch {
-      window.prompt("Copy room code:", code);
     }
   };
 
@@ -2148,11 +2184,6 @@ const handleTeamBid = (teamName) => {
     ? Number(rtmOpportunity.rtmCardsRemaining)
     : Number(userTeamInfo?.rtmCardsRemaining);
   const rtmCardsRemaining = Number.isFinite(liveRtmRemaining) ? Math.max(0, liveRtmRemaining) : retentionBasedRtmAllocation;
-  const rtmCardsAllocated = Math.max(retentionBasedRtmAllocation, rtmCardsRemaining);
-  const rtmCardSlots = Array.from({ length: 4 }, (_, index) => ({
-    number: index + 1,
-    status: index < rtmCardsRemaining ? "available" : index < rtmCardsAllocated ? "used" : "unallocated"
-  }));
   const isOverseasPlayer = currentPlayer.country && currentPlayer.country.toLowerCase() !== "india";
   const displayBidCr = currentBid === 0
     ? basePriceLakhsToCrores(currentPlayer.basePrice).toFixed(2)
@@ -2334,9 +2365,13 @@ const handleTeamBid = (teamName) => {
                 <span>{p?.role || "Player"} · {getFlagEmoji(country)} {country}{isOverseasCountry(country) ? " · Overseas" : ""}</span>
               </div>
               <b className="ax-squad-price">{toCr(p?.price)}</b>
-              {overallRating != null && (
+              {overallRating != null ? (
                 <span className="ax-squad-rating" aria-label={`Player rating ${Math.round(overallRating)} out of 100`}>
                   {Math.round(overallRating)}<small>OVR</small>
+                </span>
+              ) : (
+                <span className="ax-squad-rating is-unrated" title="No manual rating available" aria-label="Rating unavailable">
+                  —<small>N/R</small>
                 </span>
               )}
             </li>
@@ -2359,7 +2394,7 @@ const handleTeamBid = (teamName) => {
     <button
       type="button"
       className={`ax-raise ${small ? "is-small" : ""} ${leadingTeam === userTeam ? "is-leading" : ""} ${isSubmittingBid ? "is-submitting" : ""}`}
-      onClick={() => handleTeamBid(userTeam)}
+      onClick={event => handleTeamBid(userTeam, event.timeStamp)}
       disabled={bidDisabled || isSubmittingBid}
     >
       <span className="ax-raise-main">
@@ -2474,19 +2509,6 @@ const handleTeamBid = (teamName) => {
       disabled = true;
     }
 
-    reportRtmGate({
-      gate: disabled ? `DISABLED: (${title})` : `READY: RTM (${cleanPrev}, ${rtmCardsLeft} cards)`,
-      player: currentPlayer.name || currentPlayer.playerName,
-      previousFranchise: cleanPrev || null,
-      rtmCardsLeft,
-      userTeam,
-      isHost,
-      currentBid,
-      leadingTeam,
-      isPaused,
-      timeLeft: timeLeftRef.current,
-      soldBanner: Boolean(soldBanner)
-    });
 
     return (
       <button
@@ -2500,6 +2522,12 @@ const handleTeamBid = (teamName) => {
         <span className="ax-rtm-btn-main">
           {isSubmittingRTM ? <span className="ax-rtm-spinner" /> : "RTM"}
         </span>
+        <RtmGateDiagnostics snapshot={{
+          gate: disabled ? `DISABLED: (${title})` : `READY: RTM (${cleanPrev}, ${rtmCardsLeft} cards)`,
+          player: currentPlayer.name || currentPlayer.playerName, previousFranchise: cleanPrev || null,
+          rtmCardsRaw: rtmCardsLeft, allTeamsCount: allTeamsData.length, userTeam, isHost,
+          currentBid, leadingTeam, isPaused, timeLeft: timerBoundary, soldBanner: Boolean(soldBanner)
+        }} />
       </button>
     );
   };
@@ -3075,14 +3103,6 @@ const handleTeamBid = (teamName) => {
             {item.label}
           </button>
         ))}
-        <button
-          type="button"
-          className="ax-nav-bid-jump"
-          onClick={scrollToBidControls}
-          title="Jump directly to bidding controls"
-        >
-          Live Bid {leadingTeam === userTeam ? "✓" : `· ${toCr(nextBidAmount)}`}
-        </button>
       </nav>
 
       <main className="ax-main">
@@ -3103,66 +3123,68 @@ const handleTeamBid = (teamName) => {
 
         {/* ================= LIVE AUCTION ================= */}
         {activeView === "live" && (
-          <div className="ax-live-grid">
-            {/* CENTRE: PLAYER SPOTLIGHT */}
-            <section className="ax-stage">
-              <div className="ax-spotlight" style={{ "--lead": myTheme.primary }}>
+          <>
+            <div className="ax-live-grid">
+              {/* TOP-LEFT: PLAYER SPOTLIGHT & STATS */}
+              <section className="ax-stage ax-area-player">
+                <div className="ax-spotlight" style={{ "--lead": myTheme.primary }}>
+                  <div className="ax-player">
+                    <PlayerPhoto src={playerPhotoUrl} name={pFullName} className="is-spotlight" />
+                    <div className="ax-player-info">
+                      <div className="ax-badges">
+                        <span className="ax-badge is-role">{currentPlayer.role || "Cricketer"}</span>
+                        <span className="ax-badge">{getFlagEmoji(currentPlayer.country)} {getShortCountry(currentPlayer.country)}</span>
+                        {isOverseasPlayer && <span className="ax-badge is-os">Overseas</span>}
+                        {typeof cappedFlag === "boolean" && <span className="ax-badge">{cappedFlag ? "Capped" : "Uncapped"}</span>}
+                      </div>
+                      <h1 className={`ax-player-name ${pFullName.length > 22 ? "is-long" : ""}`}>{pFullName}</h1>
+                      <dl className="ax-meta">
+                        {Number(currentPlayer.age) > 0 && <div><dt>Age</dt><dd className="ca-tabular">{currentPlayer.age}</dd></div>}
+                        <div><dt>Auction set</dt><dd>{setCode || "—"}{setLabelText ? ` · ${setLabelText}` : ""}</dd></div>
+                        <div><dt>Base price</dt><dd className="ca-tabular">{formatBasePriceCr(currentPlayer.basePrice) || "—"}</dd></div>
+                      </dl>
+                    </div>
+                  </div>
+
+                  <section className="ax-stats ax-stats-compact" aria-label="Player career statistics">
+                    <header><h2>IPL Career</h2><span>{currentRoleBucket === "Bowlers" ? "Bowling record" : currentRoleBucket === "All-rounders" ? "All-round record" : "Batting record"}</span></header>
+                    {compactStatEntries.length > 0 ? (
+                      <dl className="ax-stat-grid ax-stat-grid-compact">
+                        {compactStatEntries.slice(0, 4).map(([label, value]) => (
+                          <div key={label}><dt>{label}</dt><dd className="ca-tabular">{value}</dd></div>
+                        ))}
+                      </dl>
+                    ) : (
+                      <p className="ax-empty">Career statistics are not available for this player.</p>
+                    )}
+                  </section>
+
+                  <details className="ax-full-stats">
+                    <summary>View full player stats</summary>
+                    {richStats.some(section => section.stats.some(([, value]) => value !== "N/A")) ? richStats.map(section => <div className="ax-full-stats-section" key={section.title}>
+                      <h3>{section.title}</h3>
+                      <dl>{section.stats.filter(([, value]) => value !== "N/A").map(([label, value]) => <div key={label}><dt>{label}</dt><dd className="ca-tabular">{value}</dd></div>)}</dl>
+                    </div>) : <p className="ax-empty">No additional statistics are available for this player.</p>}
+                  </details>
+                </div>
+              </section>
+
+              {/* TOP-RIGHT: LIVE BIDDING COCKPIT */}
+              <section className="ax-cockpit ax-area-bidding" aria-label="Bidding cockpit">
                 <AuctionTimerProgress roomId={roomCode} />
 
                 <div className={`ax-statusline ${isPaused ? "is-paused" : ""}`}>
                   {isPaused && !soldBanner ? (
-                    <>
-                      <span><b>AUCTION PAUSED</b> {isHost ? "Resume when everyone is ready." : "Waiting for the host to resume."}</span>
-                      {isHost && <button type="button" onClick={() => socket.emit("togglePauseRoom", { roomId: roomCode, pauseState: false })}>Resume</button>}
-                    </>
+                    <span><b>Auction paused</b> {isHost ? "Use Pause/Resume in header when ready." : "Waiting for host to resume."}</span>
                   ) : currentBid === 0 ? (
-                    <span><b>Bidding open</b> Opening bid is the base price · Sold {soldCount} · Unsold {unsoldCount}</span>
+                    <span><b>Bidding open</b> Opening bid at base · Sold {soldCount} · Unsold {unsoldCount}</span>
                   ) : (
-                    <span><b>{leadingTeam === userTeam ? "YOU HOLD THE BID" : "HIGHEST BIDDER"}</b> {setCode && `${setCode} · `}{teamThemes[leadingTeam]?.name || leadingTeam} at {toCr(currentBid)} · Sold {soldCount} · Unsold {unsoldCount}</span>
+                    <span><b>{leadingTeam === userTeam ? "You hold the bid" : "Highest bidder"}</b> {setCode && `${setCode} · `}{teamThemes[leadingTeam]?.name || leadingTeam} at {toCr(currentBid)} · Sold {soldCount} · Unsold {unsoldCount}</span>
                   )}
                 </div>
-
-                <div className="ax-player">
-                  <PlayerPhoto src={playerPhotoUrl} name={pFullName} className="is-spotlight" />
-                  <div className="ax-player-info">
-                    <div className="ax-badges">
-                      <span className="ax-badge is-role">{currentPlayer.role || "Cricketer"}</span>
-                      <span className="ax-badge">{getFlagEmoji(currentPlayer.country)} {getShortCountry(currentPlayer.country)}</span>
-                      {isOverseasPlayer && <span className="ax-badge is-os">Overseas</span>}
-                      {typeof cappedFlag === "boolean" && <span className="ax-badge">{cappedFlag ? "Capped" : "Uncapped"}</span>}
-                    </div>
-                    <h1 className={`ax-player-name ${pFullName.length > 22 ? "is-long" : ""}`}>{pFullName}</h1>
-                    <dl className="ax-meta">
-                      {Number(currentPlayer.age) > 0 && <div><dt>Age</dt><dd className="ca-tabular">{currentPlayer.age}</dd></div>}
-                      <div><dt>Auction set</dt><dd>{setCode || "—"}{setLabelText ? ` · ${setLabelText}` : ""}</dd></div>
-                      <div><dt>Base price</dt><dd className="ca-tabular">{formatBasePriceCr(currentPlayer.basePrice) || "—"}</dd></div>
-                    </dl>
-                  </div>
-                </div>
-
-                <section className="ax-stats ax-stats-compact" aria-label="Player career statistics">
-                  <header><h2>IPL CAREER</h2><span>{currentRoleBucket === "Bowlers" ? "BOWLING RECORD" : currentRoleBucket === "All-rounders" ? "ALL-ROUND RECORD" : "BATTING RECORD"}</span></header>
-                  {compactStatEntries.length > 0 ? (
-                    <dl className="ax-stat-grid ax-stat-grid-compact">
-                      {compactStatEntries.slice(0, 4).map(([label, value]) => (
-                        <div key={label}><dt>{label}</dt><dd className="ca-tabular">{value}</dd></div>
-                      ))}
-                    </dl>
-                  ) : (
-                    <p className="ax-empty">Career statistics are not available for this player.</p>
-                  )}
-                </section>
-
-                <details className="ax-full-stats">
-                  <summary>View full player stats</summary>
-                  {richStats.some(section => section.stats.some(([, value]) => value !== "N/A")) ? richStats.map(section => <div className="ax-full-stats-section" key={section.title}>
-                    <h3>{section.title}</h3>
-                    <dl>{section.stats.filter(([, value]) => value !== "N/A").map(([label, value]) => <div key={label}><dt>{label}</dt><dd className="ca-tabular">{value}</dd></div>)}</dl>
-                  </div>) : <p className="ax-empty">No additional statistics are available for this player.</p>}
-                </details>
 
                 <section id="live-bid-controls" ref={bidSectionRef} className={`ax-bid ${isPaused ? "is-paused" : ""}`} aria-label="Live bidding">
-                  <div className="ax-bid-now" key={bidAnimKey}>
+                  <div className="ax-bid-now" key={currentBid}>
                     <span className="ax-bid-label">{currentBid === 0 ? "Base price" : "Current bid"}</span>
                     <span className="ax-bid-amount ca-tabular">₹{displayBidCr}<small>Cr</small></span>
                   </div>
@@ -3170,7 +3192,7 @@ const handleTeamBid = (teamName) => {
                   <div className="ax-leader">
                     {leadingTeam !== "None" ? (
                       <>
-                        <TeamLogo code={leadingTeam} logo={leadTheme.logo} color={leadTheme.primary} size={44} />
+                        <TeamLogo code={leadingTeam} logo={leadTheme.logo} color={leadTheme.primary} size={40} />
                         <div>
                           <span className="ax-leader-cap">Highest bidder</span>
                           <strong>{leadTheme.name}</strong>
@@ -3202,41 +3224,43 @@ const handleTeamBid = (teamName) => {
                     </div>
                   </div>
                 </section>
-              </div>
-            </section>
-
-            <aside className="ax-live-sidebar" aria-label="Franchise purses and live bid history">
-              <section className="ax-side-card">
-                <div className="ax-side-card-head">
-                  <h2>Franchise Purses</h2>
-                  <span>{teamsBoard.length} TEAMS</span>
-                </div>
-                <div className="ax-purse-grid">
-                  {teamsBoard.map(t => (
-                    <button
-                      type="button"
-                      key={t.code}
-                      className={`ax-purse-tile ${t.code === userTeam ? "is-mine" : ""} ${t.code === leadingTeam ? "is-leading" : ""}`}
-                      onClick={() => {
-                        setSelectedSquadTeam(t.code);
-                        setActiveView("allsquads");
-                      }}
-                      title={`Inspect ${t.theme.name} squad`}
-                    >
-                      <TeamLogo code={t.code} logo={t.theme.logo} color={t.theme.primary} size={26} />
-                      <div className="ax-purse-tile-copy">
-                        <strong>{t.code}{t.code === leadingTeam ? " · LEAD" : t.code === userTeam ? " · YOU" : ""}</strong>
-                        <small className="ca-tabular">{t.record ? toCr(t.record.purse) : "—"} · {t.squad.length}/{FRANCHISE_SQUAD_LIMIT}</small>
-                      </div>
-                    </button>
-                  ))}
-                </div>
               </section>
 
-              <section className="ax-side-card">
+              {/* BOTTOM-RIGHT: FRANCHISE PURSES (COLLAPSIBLE ON MOBILE) */}
+              <section className="ax-side-card ax-area-purses">
+                <details open className="ax-purses-details">
+                  <summary className="ax-side-card-head ax-purses-summary">
+                    <h2>Franchise Purses</h2>
+                    <span>{teamsBoard.length} teams</span>
+                  </summary>
+                  <div className="ax-purse-grid">
+                    {teamsBoard.map(t => (
+                      <button
+                        type="button"
+                        key={t.code}
+                        className={`ax-purse-tile ${t.code === userTeam ? "is-mine" : ""} ${t.code === leadingTeam ? "is-leading" : ""}`}
+                        onClick={() => {
+                          setSelectedSquadTeam(t.code);
+                          setActiveView("allsquads");
+                        }}
+                        title={`Inspect ${t.theme.name} squad`}
+                      >
+                        <TeamLogo code={t.code} logo={t.theme.logo} color={t.theme.primary} size={24} />
+                        <div className="ax-purse-tile-copy">
+                          <strong>{t.code}{t.code === leadingTeam ? " · LEAD" : t.code === userTeam ? " · YOU" : ""}</strong>
+                          <small className="ca-tabular">{t.record ? toCr(t.record.purse) : "—"} · {t.squad.length}/{FRANCHISE_SQUAD_LIMIT}</small>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                </details>
+              </section>
+
+              {/* BOTTOM-LEFT: BID HISTORY & ROOM FEED */}
+              <section className="ax-side-card ax-area-history">
                 <div className="ax-side-card-head">
                   <h2>Bid History &amp; Feed</h2>
-                  <span>{activityItems.length} EVENTS</span>
+                  <span>{activityItems.length} events</span>
                 </div>
                 <ul className="ax-feed">
                   {activityItems.length === 0 ? (
@@ -3250,9 +3274,18 @@ const handleTeamBid = (teamName) => {
                   <button type="submit">Send</button>
                 </form>
               </section>
-            </aside>
+            </div>
 
-          </div>
+            {/* MOBILE / TABLET STICKY BIDDING BAR (uses same bid handler & state) */}
+            <div className="ax-sticky-bid" role="region" aria-label="Quick live bidding bar">
+              <div className="ax-sticky-bid-info ca-tabular">
+                <span className="ax-sticky-bid-label">{currentBid === 0 ? "Base" : "Bid"} · {leadingTeam !== "None" ? leadingTeam : "Open"}</span>
+                <strong>₹{displayBidCr} Cr</strong>
+              </div>
+              <AuctionTimer roomId={roomCode} onCommit={reportCountdownCommit} className="is-mini" />
+              {renderRaiseButton(true)}
+            </div>
+          </>
         )}
 
         {activeView === "rankings" && (
@@ -3553,4 +3586,6 @@ const handleTeamBid = (teamName) => {
   );
 }
 
-export default AuctionPage;
+export default function AuctionPageForRoom(props) {
+  return <AuctionPage key={`${props.roomCode}:${props.userTeam}`} {...props} />;
+}

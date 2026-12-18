@@ -1,10 +1,7 @@
-const path = require("path");
 const Team = require("../models/Team");
 const AuctionRoom = require("../models/AuctionRoom");
 const SoldPlayer = require("../models/SoldPlayer");
-const AuctionState = require("../models/AuctionState");
 const completeSquads = require("./ipl2024/completeSquads.json");
-const retainedPlayers = require("../retainedPlayers.json");
 
 // -----------------------------------------------------------------------------
 // 1. NAME NORMALIZATION & 2024 SQUAD LOOKUP

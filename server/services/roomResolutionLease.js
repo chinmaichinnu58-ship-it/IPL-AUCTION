@@ -58,7 +58,7 @@ async function acquireAndRun(roomId, work) {
   try {
     lease = await Lease.findOneAndUpdate({
       _id: roomId, $or: [{ expiresAt: { $lte: now } }, { expiresAt: { $exists: false } }]
-    }, { $set: { owner, expiresAt: new Date(+now + LEASE_MS) }, $inc: { token: 1 } },
+    }, { $set: { owner, expiresAt: new Date(+now + LEASE_MS) }, $inc: { token: 1 }, $setOnInsert: { writeSerial: 0 } },
     { upsert: true, new: true, setDefaultsOnInsert: false });
   } catch (error) {
     if (error.code === 11000) return null;

@@ -115,7 +115,7 @@
   border: 1px solid var(--ca-border);
   background: rgba(255, 255, 255, 0.04);
   font-family: var(--ca-font-label);
-  font-size: 9px;
+  font-size: 11px;
   color: var(--ca-text-secondary);
 }
 
@@ -142,7 +142,7 @@
 
 .trade-open-state small {
   font-family: var(--ca-font-label);
-  font-size: 9px;
+  font-size: 11px;
   color: var(--ca-text-muted);
 }
 
@@ -275,7 +275,7 @@
   gap: 8px;
   font-family: var(--ca-font-label);
   font-size: 10px;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
   color: var(--ca-text-muted);
 }
 

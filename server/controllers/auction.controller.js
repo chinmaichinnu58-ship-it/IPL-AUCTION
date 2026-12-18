@@ -26,6 +26,7 @@ const { canonicalName } = require("../services/globalPlayerIdentity");
 const { chooseBotRetentions } = require("../services/aiBotRetention");
 const { assessFranchise } = require("../services/aiAuctionManager");
 const { officialProfile } = require("../services/playerProfile");
+const { parseDateOfBirth } = require("../services/dateOfBirth");
 const {
   EDITIONS,
   MINI_STARTING_PURSE_CRORES,
@@ -603,7 +604,12 @@ async function activateUnsoldRound(roomId) {
 
   room.players = room.edition === EDITIONS.IPL_2026_MINI
     ? unsoldPlayers.map(player => player.catalogSnapshot
-      ? { ...player.catalogSnapshot, _id: player._id, recalled: player.recalled }
+      ? {
+          ...player.catalogSnapshot,
+          _id: player._id,
+          recalled: player.recalled,
+          dateOfBirth: parseDateOfBirth(player.catalogSnapshot.dateOfBirth, { sourceFormat: "DMY" })
+        }
       : player)
     : unsoldPlayers;
   room.acceleratedMode = true;
@@ -1246,7 +1252,9 @@ exports.markSold = async (req, res) => {
           battingStyle: playerProfile.battingStyle || currentPlayer.battingStyle,
           bowlingStyle: playerProfile.bowlingStyle || currentPlayer.bowlingStyle,
           classificationSource: playerProfile.classificationSource || null,
-          dateOfBirth: currentPlayer.dateOfBirth,
+          dateOfBirth: parseDateOfBirth(currentPlayer.dateOfBirth, {
+            sourceFormat: room.edition === EDITIONS.IPL_2026_MINI ? "DMY" : "auto"
+          }),
           age: currentPlayer.age,
           cappedStatus: currentPlayer.cappedStatus || currentPlayer.classification,
           testCaps: currentPlayer.testCaps,
@@ -1446,7 +1454,12 @@ exports.markUnsold = async (req, res) => {
           setNumber: currentPlayer.setNumber,
           ...(room.edition === EDITIONS.IPL_2026_MINI || room.edition === EDITIONS.IPL_2025_MEGA ? {
             edition: room.edition,
-            ...(room.edition === EDITIONS.IPL_2026_MINI ? { catalogSnapshot: currentPlayer } : {})
+            ...(room.edition === EDITIONS.IPL_2026_MINI ? {
+              catalogSnapshot: {
+                ...currentPlayer,
+                dateOfBirth: parseDateOfBirth(currentPlayer.dateOfBirth, { sourceFormat: "DMY" })
+              }
+            } : {})
           } : {}),
           ...(catalogIdFor(currentPlayer) != null ? { catalogId: catalogIdFor(currentPlayer) } : {}),
           recalled: false

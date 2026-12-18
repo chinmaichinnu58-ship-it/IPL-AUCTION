@@ -181,7 +181,7 @@
 
 .hp-hero-stat span {
   font-family: var(--ca-font-label);
-  font-size: 9px;
+  font-size: 11px;
   letter-spacing: 0.1em;
   color: var(--ca-text-muted);
 }
@@ -326,7 +326,7 @@
 .hp-stage-count {
   font-family: var(--ca-font-label);
   font-size: 11px;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.04em;
   color: var(--ca-text-muted);
 }
 
@@ -405,7 +405,7 @@
 .hp-option-index {
   font-family: var(--ca-font-label);
   font-size: 10px;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
   color: var(--ca-text-muted);
 }
 
@@ -414,7 +414,7 @@
   border-radius: var(--ca-radius-pill);
   border: 1px solid var(--ca-border);
   font-family: var(--ca-font-label);
-  font-size: 9px;
+  font-size: 11px;
   letter-spacing: 0.06em;
   color: var(--ca-text-secondary);
 }
@@ -508,8 +508,8 @@
 
 .hp-ruleline-item dt {
   font-family: var(--ca-font-label);
-  font-size: 9px;
-  letter-spacing: 0.08em;
+  font-size: 11px;
+  letter-spacing: 0.04em;
   color: var(--ca-text-muted);
 }
 
@@ -782,8 +782,8 @@
 
 .hp-summary-text dt {
   font-family: var(--ca-font-label);
-  font-size: 9px;
-  letter-spacing: 0.08em;
+  font-size: 11px;
+  letter-spacing: 0.04em;
   color: var(--ca-text-muted);
 }
 
@@ -840,7 +840,7 @@
 
 .hp-input-code {
   font-family: var(--ca-font-label);
-  letter-spacing: 0.18em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 

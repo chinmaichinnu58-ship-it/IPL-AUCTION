@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Activity, Check, ChevronDown, LockKeyhole, RotateCcw, ShieldCheck, Sparkles } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Activity, Check, LockKeyhole, RotateCcw, ShieldCheck, Sparkles } from 'lucide-react';
 import api from '../services/api';
 import './FranchiseExitDashboard.css';
 
@@ -27,9 +27,8 @@ export default function FranchiseExitDashboard({ roomCode, userTeam, socket, isH
   const [verify, setVerify] = useState({});
   const initialized = useRef(false);
 
-  const load = useCallback(async () => {
-    try {
-      const { data } = await api.get(`/franchise-exits/${encodeURIComponent(roomCode)}/dashboard`);
+  const load = useCallback(() => {
+    return api.get(`/franchise-exits/${encodeURIComponent(roomCode)}/dashboard`).then(({ data }) => {
       setDashboard(data);
       setError('');
       if (!initialized.current) {
@@ -42,9 +41,9 @@ export default function FranchiseExitDashboard({ roomCode, userTeam, socket, isH
         });
         initialized.current = true;
       }
-    } catch (requestError) {
+    }).catch(requestError => {
       setError(requestError.response?.data?.message || 'Could not load the franchise dashboard.');
-    }
+    });
   }, [roomCode, userTeam]);
 
   useEffect(() => { load(); }, [load]);
@@ -61,8 +60,8 @@ export default function FranchiseExitDashboard({ roomCode, userTeam, socket, isH
   }, [socket, load, onRefreshTeam]);
 
   const teams = dashboard?.teams || [];
-  const record = useMemo(() => teams.find(team => team.teamName === selectedTeam) || null, [teams, selectedTeam]);
-  const own = useMemo(() => teams.find(team => team.teamName === userTeam) || null, [teams, userTeam]);
+  const record = teams.find(team => team.teamName === selectedTeam) || null;
+  const own = teams.find(team => team.teamName === userTeam) || null;
   const isOwner = selectedTeam === userTeam;
   const locked = Boolean(record?.locked);
   const ownLocked = Boolean(own?.locked);

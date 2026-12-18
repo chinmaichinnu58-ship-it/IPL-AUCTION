@@ -19,16 +19,15 @@ export default function AuctionCompletionDashboard({ roomCode, isHost, onClose, 
   const [error, setError] = useState("");
   const [confirmAction, setConfirmAction] = useState("");
 
-  const refresh = useCallback(async () => {
-    try {
-      const response = await api.get(`/completion/${encodeURIComponent(roomCode)}`);
+  const refresh = useCallback(() => {
+    return api.get(`/completion/${encodeURIComponent(roomCode)}`).then(response => {
       setSummary(response.data);
       setError("");
-    } catch (err) {
+    }).catch(err => {
       setError(err.response?.data?.message || "Could not load auction completion status.");
-    } finally {
+    }).finally(() => {
       setLoading(false);
-    }
+    });
   }, [roomCode]);
 
   useEffect(() => {

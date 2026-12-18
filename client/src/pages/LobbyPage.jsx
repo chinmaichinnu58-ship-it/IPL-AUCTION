@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef, useCallback } from 'react';
+import { useEffect, useState, useRef, useCallback } from 'react';
 import api from '../services/api';
 import socket from '../services/socket';
 import { getRoomInviteUrl } from '../services/roomInvite';

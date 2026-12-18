@@ -19,7 +19,7 @@
   justify-content: space-between;
   font-family: var(--ca-font-label);
   font-size: 10px;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
 }
 
 .sqi-live {
@@ -27,7 +27,7 @@
   border-radius: 9999px;
   border: 1px solid var(--ca-border);
   background: rgba(255, 255, 255, 0.06);
-  font-size: 9px;
+  font-size: 11px;
 }
 
 .sqi-score-row {
@@ -40,7 +40,7 @@
 .sqi-score-row small {
   display: block;
   font-family: var(--ca-font-label);
-  font-size: 9px;
+  font-size: 11px;
   color: var(--ca-text-muted);
 }
 
@@ -101,7 +101,7 @@
 .sqi-global small,
 .sqi-metrics small {
   font-family: var(--ca-font-label);
-  font-size: 8px;
+  font-size: 10.5px;
   color: var(--ca-text-muted);
 }
 
@@ -142,7 +142,7 @@
 .sqi-list h4 {
   margin: 0 0 6px;
   font-family: var(--ca-font-label);
-  font-size: 9px;
+  font-size: 11px;
   color: var(--ca-text-muted);
 }
 

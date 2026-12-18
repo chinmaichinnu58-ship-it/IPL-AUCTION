@@ -20,7 +20,7 @@
 .team-command-kicker {
   display: block;
   font-family: var(--ca-font-label);
-  font-size: 9px;
+  font-size: 11px;
   letter-spacing: 0.1em;
   color: var(--ca-text-muted);
 }
@@ -46,7 +46,7 @@
   border: 1px solid var(--ca-border);
   background: rgba(255, 255, 255, 0.05);
   font-family: var(--ca-font-label);
-  font-size: 9px;
+  font-size: 11px;
 }
 
 .team-command-live i {
@@ -101,7 +101,7 @@
 .team-command-squad-count {
   margin-left: auto;
   font-family: var(--ca-font-label);
-  font-size: 9px;
+  font-size: 11px;
   color: var(--ca-text-muted);
 }
 
@@ -119,7 +119,7 @@
 
 .team-command-purse span {
   font-family: var(--ca-font-label);
-  font-size: 8px;
+  font-size: 10.5px;
   color: var(--ca-text-muted);
 }
 

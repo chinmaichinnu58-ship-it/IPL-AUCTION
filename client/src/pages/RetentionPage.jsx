@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import api from "../services/api";
 import socket from "../services/socket";
 import { getRoomInviteUrl } from "../services/roomInvite";
@@ -62,8 +62,9 @@ function TeamLogo({ code, size = 48, className = "" }) {
 const AVATAR_TONES = ["#14171f", "#181b24", "#1b1f29"];
 
 function PlayerAvatar({ name, photoUrl, size = 44, className = "" }) {
-  const [failed, setFailed] = useState(false);
-  useEffect(() => { setFailed(false); }, [photoUrl, name]);
+  const [failedKey, setFailedKey] = useState(null);
+  const imageKey = JSON.stringify([photoUrl, name]);
+  const failed = failedKey === imageKey;
   const slug = String(name || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const localSrc = `/player-headshots/${slug}.jpg`;
   const initial = String(name || "P")
@@ -89,7 +90,7 @@ function PlayerAvatar({ name, photoUrl, size = 44, className = "" }) {
       style={{ "--rp-avatar-size": `${size}px`, "--rp-avatar-tone": tone }}
     >
       {showImage ? (
-        <img src={srcToTry} alt={name} loading="lazy" onError={() => setFailed(true)} />
+        <img src={srcToTry} alt={name} loading="lazy" onError={() => setFailedKey(imageKey)} />
       ) : (
         <span>{initial}</span>
       )}
@@ -102,9 +103,13 @@ function RatingBadge({ value }) {
   const n = value == null ? null : Math.round(value);
   const tier = n == null ? "is-none" : n >= 85 ? "is-elite" : n >= 75 ? "is-strong" : "is-standard";
   return (
-    <span className={`rp-rating ${tier}`} title="Player rating">
+    <span
+      className={`rp-rating ${tier}`}
+      title={n == null ? "No manual rating available" : `Player rating ${n}/100`}
+      aria-label={n == null ? "Rating unavailable" : `Player rating ${n} out of 100`}
+    >
       <strong>{n == null ? "—" : n}</strong>
-      <small>OVR</small>
+      <small>{n == null ? "N/R" : "OVR"}</small>
     </span>
   );
 }

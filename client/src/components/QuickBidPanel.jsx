@@ -23,17 +23,11 @@ function QuickBidPanel({
   const [teams, setTeams] = useState([]);
 
   useEffect(() => {
-    fetchTeams();
+    let active = true;
+    api.get("/teams").then(res => { if (active) setTeams(res.data); })
+      .catch(error => { if (active) console.error(error); });
+    return () => { active = false; };
   }, []);
-
-  const fetchTeams = async () => {
-    try {
-      const res = await api.get("/teams");
-      setTeams(res.data);
-    } catch (error) {
-      console.error(error);
-    }
-  };
 
   const placeQuickBid = async (teamName) => {
     try {

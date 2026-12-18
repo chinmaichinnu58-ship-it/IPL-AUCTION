@@ -1,5 +1,6 @@
 const auction2026 = require("../data/auctions/2026-mini/data/auctionPlayers.json");
 const retained2026 = require("../data/auctions/2026-mini/data/retainedPlayers.json");
+const { parseDateOfBirth } = require("./dateOfBirth");
 
 const EDITIONS = Object.freeze({
   IPL_2025_MEGA: "2025-mega",
@@ -26,7 +27,8 @@ function get2026AuctionPlayers() {
     setName: player.setCode,
     setNumber: player.setNumber,
     auctionNumber: player.serialNumber,
-    cappedStatus: player.classification
+    cappedStatus: player.classification,
+    dateOfBirth: parseDateOfBirth(player.dateOfBirth, { sourceFormat: "DMY" })
   }));
 }
 
