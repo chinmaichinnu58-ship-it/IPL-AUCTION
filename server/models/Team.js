@@ -2,6 +2,7 @@ const mongoose = require("mongoose");
 
 const RetentionPlayerSchema = new mongoose.Schema(
   {
+    playerId: String,
     playerName: { type: String, required: true },
     country: String,
     role: String,
@@ -117,6 +118,7 @@ const TeamSchema = new mongoose.Schema({
     default: 0
   },
   playingXI: { type: [String], default: [] },
+  lineupPlayerIds: { type: mongoose.Schema.Types.Mixed, default: null },
   wicketKeeper: { type: String, default: "" },
   captain: { type: String, default: "" },
   viceCaptain: { type: String, default: "" },

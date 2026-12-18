@@ -3,11 +3,10 @@ const Trade = require('../models/Trade');
 const Team = require('../models/Team');
 const AuctionRoom = require('../models/AuctionRoom');
 const { cancelPendingTrades } = require('../services/tradeLifecycle');
+const { squadPlayerId, resolveTradePlayers, prepareTrade } = require('../services/squadIdentity');
 
 const clean = value => typeof value === 'string' ? value.trim() : '';
-const cleanPlayers = value => Array.isArray(value) ? [...new Set(value.map(clean).filter(Boolean))] : [];
-const sameName = (a, b) => clean(a).toLowerCase() === clean(b).toLowerCase();
-const playerIndex = (squad, name) => (squad || []).findIndex(p => sameName(p?.playerName || p?.name, name));
+const cleanPlayers = value => Array.isArray(value) ? value.map(clean).filter(Boolean) : [];
 const toNumber = value => Number.isFinite(Number(value)) ? Number(value) : 0;
 const emitTrade = (req, roomId, trade, message) => {
   const io = req.app.get('io');
@@ -33,7 +32,7 @@ exports.proposeTrade = async (req, res) => {
     const roomId = clean(req.body.roomId), fromTeam = clean(req.body.fromTeam), toTeam = clean(req.body.toTeam);
     const offeredPlayers = cleanPlayers(req.body.offeredPlayers ?? (req.body.offeredPlayer ? [req.body.offeredPlayer] : []));
     const requestedPlayers = cleanPlayers(req.body.requestedPlayers ?? (req.body.requestedPlayer ? [req.body.requestedPlayer] : []));
-    const cashFromSender = toNumber(req.body.cashFromSender);
+    const cashFromSender = Number(req.body.cashFromSender ?? 0);
     if (!roomId || !fromTeam || !toTeam) return res.status(400).json({ message: 'Room and both teams are required.' });
     if (req.roomMembership?.teamName !== fromTeam) return res.status(403).json({ message: 'You can only propose a trade for your selected team.' });
     const room = await AuctionRoom.findOne({ roomCode: roomId }).lean();
@@ -44,7 +43,7 @@ exports.proposeTrade = async (req, res) => {
     if (offeredPlayers.length > 3 || requestedPlayers.length > 3) return res.status(400).json({ message: 'You can include up to 3 players from each team in one deal.' });
     if (cashFromSender < 0 || !Number.isSafeInteger(cashFromSender)) return res.status(400).json({ message: 'Cash must be a whole number of rupees.' });
     if (!offeredPlayers.length && !requestedPlayers.length && cashFromSender === 0) return res.status(400).json({ message: 'Include at least one player or a cash amount.' });
-    if (offeredPlayers.some(p => requestedPlayers.some(q => sameName(p, q)))) return res.status(400).json({ message: 'The same player cannot be included on both sides.' });
+    if (offeredPlayers.some(p => requestedPlayers.includes(p))) return res.status(400).json({ message: 'The same player cannot be included on both sides.' });
 
     const [sender, receiver] = await Promise.all([
       Team.findOne({ roomId, teamName: fromTeam }), Team.findOne({ roomId, teamName: toTeam })
@@ -52,12 +51,15 @@ exports.proposeTrade = async (req, res) => {
     if (!sender || !receiver) return res.status(404).json({ message: 'One or both teams were not found in this room.' });
     if ((sender.exitStatus && sender.exitStatus !== 'ACTIVE') || (receiver.exitStatus && receiver.exitStatus !== 'ACTIVE')) return res.status(409).json({ message: 'Trades involving a franchise in exit are frozen.' });
     if (toNumber(sender.purse) < cashFromSender) return res.status(400).json({ message: 'Your team does not have enough purse for this cash offer.' });
-    if (offeredPlayers.some(p => playerIndex(sender.squad, p) < 0) || requestedPlayers.some(p => playerIndex(receiver.squad, p) < 0)) {
-      return res.status(400).json({ message: 'Every selected player must currently belong to the correct team.' });
-    }
+    let prepared;
+    try { prepared = prepareTrade(sender, receiver, offeredPlayers, requestedPlayers, cashFromSender); }
+    catch (error) { return res.status(400).json({ message: error.message }); }
+    const offeredPlayerNames = resolveTradePlayers(sender.squad, offeredPlayers).map(p => p.playerName);
+    const requestedPlayerNames = resolveTradePlayers(receiver.squad, requestedPlayers).map(p => p.playerName);
 
     // Every click creates its own proposal. Identical offers can be sent again after review.
-    const trade = await Trade.create({ roomId, fromTeam, toTeam, offeredPlayers, requestedPlayers, cashFromSender });
+    const trade = await Trade.create({ roomId, fromTeam, toTeam, offeredPlayers: prepared.offeredIds, requestedPlayers: prepared.requestedIds,
+      offeredPlayerNames, requestedPlayerNames, identityVersion: 1, cashFromSender });
     emitTrade(req, roomId, trade.toObject(), `Trade proposal sent by ${fromTeam} to ${toTeam}.`);
     return res.status(201).json({ message: 'Trade proposal sent.', trade });
   } catch (error) { return res.status(500).json({ message: 'Could not create trade proposal.', error: error.message }); }
@@ -80,31 +82,41 @@ exports.respondToTrade = async (req, res) => {
       if (action === 'reject') {
         trade.status = 'rejected'; trade.respondedAt = new Date(); await trade.save({ session }); updatedTrade = trade.toObject(); return;
       }
-      const [from, to] = await Promise.all([
-        Team.findOne({ roomId, teamName: trade.fromTeam }).session(session),
-        Team.findOne({ roomId, teamName: trade.toTeam }).session(session)
-      ]);
+      const from = await Team.findOne({ roomId, teamName: trade.fromTeam }).session(session);
+      const to = await Team.findOne({ roomId, teamName: trade.toTeam }).session(session);
       if (!from || !to) throw Object.assign(new Error('Team data not found.'), { statusCode: 404 });
       if ((from.exitStatus && from.exitStatus !== 'ACTIVE') || (to.exitStatus && to.exitStatus !== 'ACTIVE')) throw Object.assign(new Error('Trades involving a franchise in exit are frozen.'), { statusCode: 409 });
-      const offeredPlayers = Array.isArray(trade.offeredPlayers) ? trade.offeredPlayers : (trade.offeredPlayer ? [trade.offeredPlayer] : []);
-      const requestedPlayers = Array.isArray(trade.requestedPlayers) ? trade.requestedPlayers : (trade.requestedPlayer ? [trade.requestedPlayer] : []);
-      const cash = toNumber(trade.cashFromSender);
-      if (toNumber(from.purse) < cash) throw Object.assign(new Error('The proposing team no longer has enough purse for this offer.'), { statusCode: 409 });
-      const offeredIndices = offeredPlayers.map(p => playerIndex(from.squad, p));
-      const requestedIndices = requestedPlayers.map(p => playerIndex(to.squad, p));
-      if (offeredIndices.some(i => i < 0) || requestedIndices.some(i => i < 0)) throw Object.assign(new Error('A selected player has moved teams since this proposal. The trade cannot be completed.'), { statusCode: 409 });
-      const senderFinalCount = (from.squad || []).length - offeredPlayers.length + requestedPlayers.length;
-      const receiverFinalCount = (to.squad || []).length - requestedPlayers.length + offeredPlayers.length;
-      if (senderFinalCount > (from.maxSquadSize || 25) || receiverFinalCount > (to.maxSquadSize || 25)) throw Object.assign(new Error('This trade would exceed a team squad limit.'), { statusCode: 409 });
-
-      const offered = offeredIndices.map(i => from.squad[i].toObject ? from.squad[i].toObject() : { ...from.squad[i] });
-      const requested = requestedIndices.map(i => to.squad[i].toObject ? to.squad[i].toObject() : { ...to.squad[i] });
-      const offeredSet = new Set(offeredIndices), requestedSet = new Set(requestedIndices);
-      from.squad = (from.squad || []).filter((_, i) => !offeredSet.has(i)).concat(requested);
-      to.squad = (to.squad || []).filter((_, i) => !requestedSet.has(i)).concat(offered);
-      from.purse = toNumber(from.purse) - cash;
-      to.purse = toNumber(to.purse) + cash;
-      await from.save({ session }); await to.save({ session });
+      const offered = trade.offeredPlayers?.length ? trade.offeredPlayers : (trade.offeredPlayer ? [trade.offeredPlayer] : []);
+      const requested = trade.requestedPlayers?.length ? trade.requestedPlayers : (trade.requestedPlayer ? [trade.requestedPlayer] : []);
+      let prepared;
+      try {
+        prepared = prepareTrade(from, to, offered, requested, Number(trade.cashFromSender || 0), !trade.identityVersion);
+      } catch (error) { throw Object.assign(error, { statusCode: 409 }); }
+      from.squad = prepared.fromSquad;
+      to.squad = prepared.toSquad;
+      from.purse = prepared.fromPurse;
+      to.purse = prepared.toPurse;
+      from.indianCount = prepared.fromCounts.indianCount;
+      from.overseasCount = prepared.fromCounts.overseasCount;
+      to.indianCount = prepared.toCounts.indianCount;
+      to.overseasCount = prepared.toCounts.overseasCount;
+      for (const [team, removed] of [[from, prepared.offeredIds], [to, prepared.requestedIds]]) {
+        const ids = team.lineupPlayerIds;
+        const selected = ids ? [...(ids.playingXI || []), ids.impactPlayer] : [];
+        const oldNames = [...(team.playingXI || []), team.impactPlayer];
+        const removedNames = team === from ? (trade.offeredPlayerNames || offered) : (trade.requestedPlayerNames || requested);
+        if (removed.some(id => selected.includes(id)) || (!ids && removedNames.some(name => oldNames.includes(name)))) {
+          team.lineupPlayerIds = null;
+          team.playingXI = []; team.battingOrder = []; team.bowlingOptions = [];
+          team.captain = ''; team.viceCaptain = ''; team.wicketKeeper = '';
+          team.impactPlayer = ''; team.impactReplaces = '';
+        }
+      }
+      await from.save({ session });
+      await to.save({ session });
+      trade.offeredPlayers = prepared.offeredIds;
+      trade.requestedPlayers = prepared.requestedIds;
+      trade.identityVersion = 1;
       trade.status = 'accepted'; trade.respondedAt = new Date(); await trade.save({ session });
       updatedTrade = trade.toObject();
     });

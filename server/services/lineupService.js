@@ -1,54 +1,44 @@
 const { normalizeName } = require('./playerReconciliation');
+const { squadPlayerId, nationality } = require('./squadIdentity');
+const { withRetainedProfiles } = require('./retainedPlayerProfile');
 
 function validateLineup(team, payload = {}) {
-  const squad = Array.isArray(team?.squad) ? team.squad : [];
-  const playerFor = new Map(squad.map(player => [normalizeName(player.playerName || player.name), player]));
-  const playingXI = (Array.isArray(payload.playingXI) ? payload.playingXI : []).map(normalizeName).filter(Boolean);
-  const battingOrder = (Array.isArray(payload.battingOrder) ? payload.battingOrder : playingXI).map(normalizeName).filter(Boolean);
-  const bowlingOptions = (Array.isArray(payload.bowlingOptions) ? payload.bowlingOptions : []).map(normalizeName).filter(Boolean);
-  const impactPlayer = normalizeName(payload.impactPlayer);
-  const impactReplaces = normalizeName(payload.impactReplaces);
-  const wicketKeeper = normalizeName(payload.wicketKeeper);
-  const captain = normalizeName(payload.captain);
-  const viceCaptain = normalizeName(payload.viceCaptain);
-
-  if (playingXI.length !== 11 || new Set(playingXI).size !== 11) return { valid: false, message: 'Select exactly 11 different players for the Playing XI.' };
-  if (playingXI.some(name => !playerFor.has(name))) return { valid: false, message: 'Every Playing XI player must belong to this team.' };
-  if (battingOrder.length !== 11 || new Set(battingOrder).size !== 11 || battingOrder.some(name => !playingXI.includes(name))) return { valid: false, message: 'Batting order must contain each Playing XI player exactly once.' };
-  if (!captain || !viceCaptain || captain === viceCaptain || !playingXI.includes(captain) || !playingXI.includes(viceCaptain)) return { valid: false, message: 'Choose different captain and vice-captain from the Playing XI.' };
-  const seasonCaptain = team?.seasonCaptain;
-  const seasonCaptainIsOfficial = seasonCaptain && seasonCaptain.announcementStatus !== 'PENDING';
-  const officialCaptain = normalizeName(seasonCaptain?.playerName);
-  if (seasonCaptainIsOfficial && (!playingXI.includes(officialCaptain) || captain !== officialCaptain)) {
-    return { valid: false, message: 'The announced season captain must be in the Playing XI and selected as its match-day captain.' };
-  }
-  const keeper = playerFor.get(wicketKeeper);
-  if (!keeper || !playingXI.includes(wicketKeeper) || !/keeper|wicket/i.test(String(keeper.role || ''))) return { valid: false, message: 'Choose a wicketkeeper from the Playing XI.' };
-  if (bowlingOptions.some(name => !playingXI.includes(name)) || new Set(bowlingOptions).size !== bowlingOptions.length) return { valid: false, message: 'Bowling options must be unique members of the Playing XI.' };
-  if (!impactPlayer || !playerFor.has(impactPlayer) || playingXI.includes(impactPlayer)) return { valid: false, message: 'Select one Impact Player from the squad, outside the Playing XI.' };
-  if (!impactReplaces || !playingXI.includes(impactReplaces)) return { valid: false, message: 'Choose which Playing XI player the Impact Player replaces.' };
-
-  const maxOverseas = Math.max(0, Math.min(4, Number(payload.impactRules?.maxOverseasPlayers ?? 4)));
-  const isOverseas = player => String(player?.country || '').toLowerCase() !== 'india';
-  const xiOverseas = playingXI.filter(name => isOverseas(playerFor.get(name))).length;
-  const finalOverseas = xiOverseas - (isOverseas(playerFor.get(impactReplaces)) ? 1 : 0) + (isOverseas(playerFor.get(impactPlayer)) ? 1 : 0);
-  if (xiOverseas > maxOverseas || finalOverseas > maxOverseas) return { valid: false, message: `Playing XI and Impact Player cannot exceed ${maxOverseas} overseas players.` };
-
-  const displayName = key => playerFor.get(key)?.playerName || playerFor.get(key)?.name || key;
-  return {
-    valid: true,
-    lineup: {
-      playingXI: playingXI.map(displayName),
-      wicketKeeper: displayName(wicketKeeper),
-      captain: displayName(captain),
-      viceCaptain: displayName(viceCaptain),
-      battingOrder: battingOrder.map(displayName),
-      bowlingOptions: bowlingOptions.map(displayName),
-      impactPlayer: displayName(impactPlayer),
-      impactReplaces: displayName(impactReplaces),
-      impactRules: { maxOverseasPlayers: maxOverseas }
-    }
+  const squad = withRetainedProfiles(team || {});
+  const resolve = value => {
+    const key = String(value || '');
+    const exact = squad.filter(p => squadPlayerId(p) === key && key);
+    const matches = exact.length ? exact : squad.filter(p => normalizeName(p.playerName || p.name) === normalizeName(key) && key);
+    return matches.length === 1 ? matches[0] : null;
   };
+  const list = values => Array.isArray(values) ? values.map(resolve) : [];
+  const xi = list(payload.playingXI);
+  const id = p => squadPlayerId(p) || normalizeName(p?.playerName || p?.name);
+  const name = p => p?.playerName || p?.name || '';
+  const ids = players => players.map(id);
+  if (xi.length !== 11 || xi.some(p => !p) || new Set(ids(xi)).size !== 11) return { valid: false, message: 'Select exactly 11 different players belonging to this team.' };
+  const order = list(payload.battingOrder ?? payload.playingXI);
+  const bowling = list(payload.bowlingOptions || []);
+  const captain = resolve(payload.captain), vice = resolve(payload.viceCaptain);
+  const keeper = resolve(payload.wicketKeeper), impact = resolve(payload.impactPlayer), replaces = resolve(payload.impactReplaces);
+  const xiIds = new Set(ids(xi));
+  if (order.length !== 11 || order.some(p => !p || !xiIds.has(id(p))) || new Set(ids(order)).size !== 11) return { valid: false, message: 'Batting order must contain each Playing XI player exactly once.' };
+  if (!captain || !vice || id(captain) === id(vice) || !xiIds.has(id(captain)) || !xiIds.has(id(vice))) return { valid: false, message: 'Choose different captain and vice-captain from the Playing XI.' };
+  if (team?.seasonCaptain && team.seasonCaptain.announcementStatus !== 'PENDING') {
+    const official = team.seasonCaptain.playerId ? resolve(team.seasonCaptain.playerId) : resolve(team.seasonCaptain.playerName);
+    if (!official || id(captain) !== id(official)) return { valid: false, message: 'The announced season captain must lead the Playing XI.' };
+  }
+  if (!keeper || !xiIds.has(id(keeper)) || !(keeper.isWicketkeeper === true || (keeper.isWicketkeeper == null && /keeper|wicket/i.test(keeper.role || '')))) return { valid: false, message: 'Choose a wicketkeeper from the Playing XI.' };
+  if (bowling.some(p => !p || !xiIds.has(id(p))) || new Set(ids(bowling)).size !== bowling.length) return { valid: false, message: 'Bowling options must be unique members of the Playing XI.' };
+  if (!impact || xiIds.has(id(impact)) || !replaces || !xiIds.has(id(replaces))) return { valid: false, message: 'Choose a bench Impact Player and a Playing XI replacement.' };
+  if ([...xi, impact].some(p => nationality(p) === null)) return { valid: false, message: 'Nationality is missing or inconsistent for a selected player.' };
+  const max = Math.max(0, Math.min(4, Number(team?.impactRules?.maxOverseasPlayers ?? 4)));
+  const overseas = xi.filter(p => nationality(p) === true).length;
+  const final = overseas - Number(nationality(replaces)) + Number(nationality(impact));
+  if (overseas > max || final > max) return { valid: false, message: 'Playing XI and Impact Player cannot exceed 4 overseas players.' };
+  const make = map => ({ playingXI: xi.map(map), battingOrder: order.map(map), bowlingOptions: bowling.map(map),
+    captain: map(captain), viceCaptain: map(vice), wicketKeeper: map(keeper), impactPlayer: map(impact),
+    impactReplaces: map(replaces), impactRules: { maxOverseasPlayers: max } });
+  return { valid: true, lineup: make(name), playerIds: make(id) };
 }
 
 module.exports = { validateLineup };

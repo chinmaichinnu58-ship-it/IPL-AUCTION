@@ -8,6 +8,8 @@ import usePlayerRatings from '../hooks/usePlayerRatings';
 import './TeamHQ.css';
 
 const playerName = player => player?.playerName || player?.name || '';
+const playerId = player => String(player?.playerId || player?._id || '');
+const nationality = player => { const country = String(player?.country || '').trim().toLowerCase(); const derived = country && !['unknown', 'unverified', 'n/a', 'null'].includes(country) ? country !== 'india' : null; const explicit = typeof player?.isOverseas === 'boolean' ? player.isOverseas : null; return derived !== null && explicit !== null && derived !== explicit ? null : explicit ?? derived; };
 const keyName = value => String(value || '').normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 
 export default function TeamHQ({ roomCode, userTeam, playingXIOnly = false }) {
@@ -31,7 +33,11 @@ export default function TeamHQ({ roomCode, userTeam, playingXIOnly = false }) {
         api.get(`/teams/${encodeURIComponent(roomCode)}/${encodeURIComponent(userTeam)}/lineup`)
       ]);
       setTeam(teamResult.data);
-      setLineup({ ...lineupResult.data, playingXI: lineupResult.data.playingXI || [], battingOrder: lineupResult.data.battingOrder || [], bowlingOptions: lineupResult.data.bowlingOptions || [] });
+      const roster = teamResult.data.squad || [];
+      const toId = value => { const matches = roster.filter(p => playerId(p) === value || playerName(p) === value); return matches.length === 1 ? playerId(matches[0]) : ''; };
+      const data = lineupResult.data;
+      setLineup({ ...data, playingXI: (data.playingXI || []).map(toId).filter(Boolean), battingOrder: (data.battingOrder || []).map(toId).filter(Boolean), bowlingOptions: (data.bowlingOptions || []).map(toId).filter(Boolean),
+        ...Object.fromEntries(['captain','viceCaptain','wicketKeeper','impactPlayer','impactReplaces'].map(key => [key, toId(data[key])])) });
     } catch (error) {
       setMessage(error.response?.data?.message || 'Could not load team data. Rejoin the room to refresh your session.');
     } finally { setLoading(false); }
@@ -51,6 +57,7 @@ export default function TeamHQ({ roomCode, userTeam, playingXIOnly = false }) {
     socket.on('auctionAdvanced', refreshIfTeamChanged);
     socket.on('playerSold', refreshIfTeamChanged);
     socket.on('tradeUpdated', refreshIfTeamChanged);
+    socket.on('teamLineupUpdated', refreshIfTeamChanged);
     socket.on('franchiseAnalysisCompleted', refreshIfTeamChanged);
     socket.on('xiLocked', refreshIfTeamChanged);
     socket.on('xiReopened', refreshIfTeamChanged);
@@ -60,6 +67,7 @@ export default function TeamHQ({ roomCode, userTeam, playingXIOnly = false }) {
       socket.off('auctionAdvanced', refreshIfTeamChanged);
       socket.off('playerSold', refreshIfTeamChanged);
       socket.off('tradeUpdated', refreshIfTeamChanged);
+      socket.off('teamLineupUpdated', refreshIfTeamChanged);
       socket.off('franchiseAnalysisCompleted', refreshIfTeamChanged);
       socket.off('xiLocked', refreshIfTeamChanged);
       socket.off('xiReopened', refreshIfTeamChanged);
@@ -67,16 +75,17 @@ export default function TeamHQ({ roomCode, userTeam, playingXIOnly = false }) {
   }, [load, roomCode, socket, userTeam]);
 
   const squad = useMemo(() => team?.squad || [], [team]);
-  const byName = useMemo(() => new Map(squad.map(player => [keyName(playerName(player)), player])), [squad]);
+  const byName = useMemo(() => new Map(squad.map(player => [keyName(playerId(player)), player])), [squad]);
   const selected = lineup.playingXI || [];
   const selectedKeys = new Set(selected.map(keyName));
   const officialSeasonCaptain = team?.seasonCaptain?.announcementStatus !== 'PENDING' ? team?.seasonCaptain?.playerName : '';
-  const officialSeasonCaptainKey = keyName(officialSeasonCaptain);
+  const officialSeasonCaptainId = playerId(squad.find(p => playerName(p) === officialSeasonCaptain));
+  const officialSeasonCaptainKey = keyName(officialSeasonCaptainId);
   useEffect(() => {
     if (!officialSeasonCaptainKey || !selectedKeys.has(officialSeasonCaptainKey)) return;
-    setLineup(current => keyName(current.captain) === officialSeasonCaptainKey ? current : { ...current, captain: officialSeasonCaptain });
-  }, [officialSeasonCaptain, officialSeasonCaptainKey, selectedKeys]);
-  const availableBench = squad.filter(player => !selectedKeys.has(keyName(playerName(player))));
+    setLineup(current => keyName(current.captain) === officialSeasonCaptainKey ? current : { ...current, captain: officialSeasonCaptainId });
+  }, [officialSeasonCaptainId, officialSeasonCaptainKey, selectedKeys]);
+  const availableBench = squad.filter(player => !selectedKeys.has(keyName(playerId(player))));
   const impact = lineup.impactPlayer || '';
   const roleMatches = (player, filter) => {
     if (filter === 'ALL') return true;
@@ -93,7 +102,7 @@ export default function TeamHQ({ roomCode, userTeam, playingXIOnly = false }) {
   });
 
   const toggleXI = player => {
-    const name = playerName(player);
+    const name = playerId(player);
     const exists = selectedKeys.has(keyName(name));
     if (!exists && selected.length >= 11) return setMessage('Playing XI is full. Remove a player before adding another.');
     setMessage('');
@@ -105,7 +114,7 @@ export default function TeamHQ({ roomCode, userTeam, playingXIOnly = false }) {
       bowlingOptions: (current.bowlingOptions || []).filter(item => next.some(nameItem => keyName(nameItem) === keyName(item))),
       ...(next.some(item => keyName(item) === keyName(current.wicketKeeper)) ? {} : { wicketKeeper: '' }),
       ...(officialSeasonCaptainKey && next.some(item => keyName(item) === officialSeasonCaptainKey)
-        ? { captain: officialSeasonCaptain }
+        ? { captain: officialSeasonCaptainId }
         : (next.some(item => keyName(item) === keyName(current.captain)) ? {} : { captain: '' })),
       ...(next.some(item => keyName(item) === keyName(current.viceCaptain)) ? {} : { viceCaptain: '' })
     }));
@@ -156,7 +165,7 @@ export default function TeamHQ({ roomCode, userTeam, playingXIOnly = false }) {
   if (loading) return <main className="teamhq-page"><div className="teamhq-state"><LoaderCircle className="animate-spin" /> Loading Team HQ…</div></main>;
   if (!team) return <main className="teamhq-page"><div className="teamhq-state">{message || 'Team data is not available.'}<Link to={`/lobby/${roomCode}`}>Return to lobby</Link></div></main>;
 
-  const xiOverseas = selected.filter(name => String(byName.get(keyName(name))?.country || '').toLowerCase() !== 'india').length;
+  const xiOverseas = selected.filter(name => nationality(byName.get(keyName(name))) === true).length;
   const squadCaptainCandidates = squad;
 
   return (
@@ -175,7 +184,7 @@ export default function TeamHQ({ roomCode, userTeam, playingXIOnly = false }) {
         <span className="teamhq-pill">{selected.length}/11 SELECTED</span>
       </header>
       {team.retentionConfirmed && team.seasonCaptain?.announcementStatus === 'PENDING' && <section className="teamhq-captain-select"><div><span>CAPTAIN PENDING</span><strong>{team.seasonCaptain.playerName} is ready to be announced</strong><small>Only your franchise manager can make the global announcement.</small></div><button type="button" disabled={captainSaving} onClick={confirmSeasonCaptain}>{captainSaving ? 'ANNOUNCING…' : 'ANNOUNCE CAPTAIN'}</button></section>}
-      {team.retentionConfirmed && !team.seasonCaptain && squadCaptainCandidates.length > 0 && <section className="teamhq-captain-select"><div><span>UPCOMING SEASON</span><strong>Select season captain</strong><small>Every player currently in your franchise squad is eligible.</small></div><select value={captainChoice} onChange={event => setCaptainChoice(event.target.value)}><option value="">Choose squad player</option>{squadCaptainCandidates.map(player => <option key={keyName(playerName(player))} value={playerName(player)}>{playerName(player)} · {player.role || 'Player'} · {player.country || 'N/A'}</option>)}</select>{captainChoice && (() => { const player = squadCaptainCandidates.find(item => playerName(item) === captainChoice); return player ? <span className="teamhq-captain-preview"><PlayerPortrait name={captainChoice} player={player}/><b>{captainChoice}</b></span> : null; })()}<button type="button" disabled={!captainChoice || captainSaving} onClick={confirmSeasonCaptain}>{captainSaving ? 'CONFIRMING…' : 'CONFIRM & ANNOUNCE CAPTAIN'}</button></section>}
+      {team.retentionConfirmed && !team.seasonCaptain && squadCaptainCandidates.length > 0 && <section className="teamhq-captain-select"><div><span>UPCOMING SEASON</span><strong>Select season captain</strong><small>Every player currently in your franchise squad is eligible.</small></div><select value={captainChoice} onChange={event => setCaptainChoice(event.target.value)}><option value="">Choose squad player</option>{squadCaptainCandidates.map(player => <option key={playerId(player)} value={playerId(player)}>{playerName(player)} · {player.role || 'Player'} · {player.country || 'N/A'}</option>)}</select>{captainChoice && (() => { const player = squadCaptainCandidates.find(item => playerName(item) === captainChoice); return player ? <span className="teamhq-captain-preview"><PlayerPortrait name={captainChoice} player={player}/><b>{captainChoice}</b></span> : null; })()}<button type="button" disabled={!captainChoice || captainSaving} onClick={confirmSeasonCaptain}>{captainSaving ? 'CONFIRMING…' : 'CONFIRM & ANNOUNCE CAPTAIN'}</button></section>}
       <div className="teamhq-layout">
         <section className="teamhq-panel teamhq-squad-panel">
           <div className="teamhq-panel-heading">
@@ -186,11 +195,11 @@ export default function TeamHQ({ roomCode, userTeam, playingXIOnly = false }) {
             <div>{[['ALL','All'],['BATTER','Bat'],['BOWLER','Bowl'],['ALL-ROUNDER','All-round'],['KEEPER','WK']].map(([value,label])=><button type="button" key={value} className={roleFilter===value?'is-active':''} onClick={()=>setRoleFilter(value)}>{label}</button>)}</div>
           </div>
           <div className="teamhq-player-list">{visibleSquad.map((player, index) => {
-            const name = playerName(player); const active = selectedKeys.has(keyName(name)); const rating = ratingFor(player);
+            const name = playerName(player); const active = selectedKeys.has(keyName(playerId(player))); const rating = ratingFor(player);
             return <button key={`${keyName(name)}-${index}`} className={`teamhq-player ${active ? 'is-active' : ''}`} type="button" onClick={() => toggleXI(player)}>
-              <PlayerPortrait name={name} player={player} className="teamhq-player-photo"/>
+              <PlayerPortrait name={playerName(player)} player={player} className="teamhq-player-photo"/>
               <span className="teamhq-player-copy">
-                <strong>{name}</strong>
+                <strong>{playerName(player)}</strong>
                 <small>{player.role || 'Player'} · {player.country || 'N/A'}</small>
                 <small className="teamhq-statline">IPL {player.stats?.matches ?? 'N/A'} M · {player.stats?.runs ?? 'N/A'} R · Avg {player.stats?.average ?? 'N/A'} · SR {player.stats?.strikeRate ?? 'N/A'} · {player.stats?.wickets ?? 'N/A'} W · Econ {player.stats?.economy ?? 'N/A'}</small>
               </span>
@@ -212,9 +221,9 @@ export default function TeamHQ({ roomCode, userTeam, playingXIOnly = false }) {
               const isViceCaptain = keyName(name) === keyName(lineup.viceCaptain);
               return <div className="teamhq-lineup-row" key={keyName(name)}>
                 <span className="teamhq-xi-number">{String(index + 1).padStart(2, '0')}</span>
-                <PlayerPortrait name={name} player={player} className="teamhq-xi-photo"/>
+                <PlayerPortrait name={playerName(player)} player={player} className="teamhq-xi-photo"/>
                 <div className="teamhq-xi-player">
-                  <strong>{name}</strong>
+                  <strong>{playerName(player)}</strong>
                   <small>{player?.role || 'Player'} · {player?.country || 'N/A'} · Rating {ratingFor(player)?.ratings?.overall == null ? '—' : Math.round(ratingFor(player).ratings.overall)}</small>
                 </div>
                 <div className="teamhq-xi-tags">
@@ -233,14 +242,14 @@ export default function TeamHQ({ roomCode, userTeam, playingXIOnly = false }) {
           <div className="teamhq-impact-block">
             <div className="teamhq-impact-heading"><div><span>TACTICAL CHANGE</span><strong>Impact Player</strong></div><small>Choose the bench player and the XI player they replace.</small></div>
             <div className="teamhq-impact-selectors">
-              <div className="teamhq-impact-choice"><PlayerPortrait name={impact} player={availableBench.find(p=>keyName(playerName(p))===keyName(impact))} className="teamhq-impact-photo"/><label>IMPACT PLAYER<select value={impact} onChange={e => setLineup({...lineup,impactPlayer:e.target.value})}><option value="">Select bench player</option>{availableBench.map(player=><option key={keyName(playerName(player))} value={playerName(player)}>{playerName(player)} · {player.country || 'N/A'}</option>)}</select></label></div>
+              <div className="teamhq-impact-choice"><PlayerPortrait name={playerName(byName.get(keyName(impact)))} player={availableBench.find(p=>keyName(playerId(p))===keyName(impact))} className="teamhq-impact-photo"/><label>IMPACT PLAYER<select value={impact} onChange={e => setLineup({...lineup,impactPlayer:e.target.value})}><option value="">Select bench player</option>{availableBench.map(player=><option key={playerId(player)} value={playerId(player)}>{playerName(player)} · {player.country || 'N/A'}</option>)}</select></label></div>
               <span className="teamhq-impact-arrow">→</span>
-              <div className="teamhq-impact-choice"><PlayerPortrait name={lineup.impactReplaces || ''} player={byName.get(keyName(lineup.impactReplaces))} className="teamhq-impact-photo"/><label>REPLACES<select value={lineup.impactReplaces || ''} onChange={e=>setLineup({...lineup,impactReplaces:e.target.value})}><option value="">Select XI player</option>{selected.map(name=><option key={keyName(name)} value={name}>{name}</option>)}</select></label></div>
+              <div className="teamhq-impact-choice"><PlayerPortrait name={playerName(byName.get(keyName(lineup.impactReplaces)))} player={byName.get(keyName(lineup.impactReplaces))} className="teamhq-impact-photo"/><label>REPLACES<select value={lineup.impactReplaces || ''} onChange={e=>setLineup({...lineup,impactReplaces:e.target.value})}><option value="">Select XI player</option>{selected.map(name=><option key={keyName(name)} value={name}>{playerName(byName.get(keyName(name)))}</option>)}</select></label></div>
             </div>
           </div>
-          <div className="teamhq-bowling"><div><Volleyball size={16}/><span><strong>Bowling options</strong><small>Choose players available to bowl</small></span></div><div className="bowling-chips">{selected.map(name=><button key={keyName(name)} type="button" className={(lineup.bowlingOptions||[]).some(item=>keyName(item)===keyName(name))?'is-on':''} onClick={()=>{const has=(lineup.bowlingOptions||[]).some(item=>keyName(item)===keyName(name));setLineup({...lineup,bowlingOptions:has?lineup.bowlingOptions.filter(item=>keyName(item)!==keyName(name)):[...(lineup.bowlingOptions||[]),name]})}}>{name.split(' ').slice(-1)[0]}</button>)}</div></div>
+          <div className="teamhq-bowling"><div><Volleyball size={16}/><span><strong>Bowling options</strong><small>Choose players available to bowl</small></span></div><div className="bowling-chips">{selected.map(name=><button key={keyName(name)} type="button" className={(lineup.bowlingOptions||[]).some(item=>keyName(item)===keyName(name))?'is-on':''} onClick={()=>{const has=(lineup.bowlingOptions||[]).some(item=>keyName(item)===keyName(name));setLineup({...lineup,bowlingOptions:has?lineup.bowlingOptions.filter(item=>keyName(item)!==keyName(name)):[...(lineup.bowlingOptions||[]),name]})}}>{playerName(byName.get(keyName(name))).split(' ').slice(-1)[0]}</button>)}</div></div>
           <div className="teamhq-summary">
-            <div className="teamhq-summary-chips"><span>{selected.length}/11 selected</span><span>{xiOverseas}/{lineup.impactRules?.maxOverseasPlayers ?? 4} overseas</span><span>C: {lineup.captain || '—'}</span><span>VC: {lineup.viceCaptain || '—'}</span><span>WK: {lineup.wicketKeeper || '—'}</span><span>Impact: {impact || '—'}</span></div>
+            <div className="teamhq-summary-chips"><span>{selected.length}/11 selected</span><span>{xiOverseas}/{lineup.impactRules?.maxOverseasPlayers ?? 4} overseas</span><span>C: {playerName(byName.get(keyName(lineup.captain))) || '—'}</span><span>VC: {playerName(byName.get(keyName(lineup.viceCaptain))) || '—'}</span><span>WK: {playerName(byName.get(keyName(lineup.wicketKeeper))) || '—'}</span><span>Impact: {playerName(byName.get(keyName(impact))) || '—'}</span></div>
             <div className="teamhq-validation" aria-live="polite">{selected.length!==11 && <span><Shield size={13}/> Playing XI requires 11 players.</span>}{xiOverseas>(lineup.impactRules?.maxOverseasPlayers ?? 4)&&<span><Shield size={13}/> Overseas player limit exceeded.</span>}{!lineup.captain&&<span><Shield size={13}/> Select a captain.</span>}{!lineup.viceCaptain&&<span><Shield size={13}/> Select a vice-captain.</span>}{!lineup.wicketKeeper&&<span><Shield size={13}/> Select a wicketkeeper.</span>}{(!impact||!lineup.impactReplaces)&&<span><Shield size={13}/> Complete the Impact Player selection.</span>}</div>
             <small><Shield size={13}/> Existing server validation remains authoritative for overseas and substitution rules.</small>
           </div>

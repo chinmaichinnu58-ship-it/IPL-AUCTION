@@ -8,6 +8,7 @@ const { isValidCounterBid } = require("../services/bidRules");
 const completeSquads = require("./ipl2024/completeSquads.json");
 const retainedPlayers = require("../retainedPlayers.json");
 const { officialProfile } = require("../services/playerProfile");
+const { nationality } = require("../services/squadIdentity");
 const { auctionRecordFilter, catalogIdFor } = require("../services/auctionPlayerIdentity");
 
 // -----------------------------------------------------------------------------
@@ -193,7 +194,9 @@ async function checkRTMEligibility(roomId, player, leadingTeam, currentBid) {
     }
 
     // 7. Overseas limit (max 8)
-    const isIndian = String(player.country || previous.country || "india").trim().toLowerCase() === "india";
+    const overseas = nationality({ country: player.country || previous.country, isOverseas: player.isOverseas });
+    if (overseas === null) return { eligible: false, reason: "PLAYER_NATIONALITY_UNVERIFIED", previousFranchise: prevTeamName };
+    const isIndian = !overseas;
     if (!isIndian && (team.overseasCount || 0) >= 8) {
       return { eligible: false, reason: "OVERSEAS_LIMIT_REACHED", previousFranchise: prevTeamName };
     }
@@ -270,7 +273,9 @@ async function executeRTMMatch(roomId, player, rtmTeamName, highestBidder, amoun
   const bidValue = Number(amount);
   if (!Number.isSafeInteger(bidValue) || bidValue <= 0) throw new Error("RTM sale price is invalid.");
   const profile = officialProfile(player, player.edition || "2025-mega") || player;
-  const isIndian = profile.isOverseas != null ? !profile.isOverseas : String(profile.country || "").trim().toLowerCase() === "india";
+  const overseas = nationality(profile);
+  if (overseas === null) throw new Error("Player nationality must be verified before RTM settlement.");
+  const isIndian = !overseas;
   const session = await mongoose.startSession();
   let rtmCardsRemaining = 0;
   let remainingPurse = 0;
@@ -307,7 +312,7 @@ async function executeRTMMatch(roomId, player, rtmTeamName, highestBidder, amoun
         secondaryRole: profile.secondaryRole || null,
         country: profile.country || player.country,
         countryCode: profile.countryCode || null,
-        isOverseas: profile.isOverseas ?? null,
+        isOverseas: overseas,
         isWicketkeeper: profile.isWicketkeeper ?? false,
         battingStyle: profile.battingStyle || player.battingStyle,
         bowlingStyle: profile.bowlingStyle || player.bowlingStyle,
@@ -358,7 +363,9 @@ async function executeRTMDecline(roomId, player, arg3, arg4, arg5, consumeRtmCar
   const bidValue = Number(amount);
   if (!Number.isSafeInteger(bidValue) || bidValue <= 0) throw new Error("Final sale price is invalid.");
   const profile = officialProfile(player, player.edition || "2025-mega") || player;
-  const isIndian = profile.isOverseas != null ? !profile.isOverseas : String(profile.country || "").trim().toLowerCase() === "india";
+  const overseas = nationality(profile);
+  if (overseas === null) throw new Error("Player nationality must be verified before RTM settlement.");
+  const isIndian = !overseas;
   const session = await mongoose.startSession();
   let remainingPurse = 0;
   let rtmCardsRemaining;
@@ -398,7 +405,7 @@ async function executeRTMDecline(roomId, player, arg3, arg4, arg5, consumeRtmCar
         secondaryRole: profile.secondaryRole || null,
         country: profile.country || player.country,
         countryCode: profile.countryCode || null,
-        isOverseas: profile.isOverseas ?? null,
+        isOverseas: overseas,
         isWicketkeeper: profile.isWicketkeeper ?? false,
         battingStyle: profile.battingStyle || player.battingStyle,
         bowlingStyle: profile.bowlingStyle || player.bowlingStyle,

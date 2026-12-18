@@ -3,6 +3,8 @@ const PlayerStats = require("../models/PlayerStats");
 const CareerStats = require("../models/CareerStats");
 const { officialProfile } = require("../services/playerProfile");
 const { validateLineup } = require('../services/lineupService');
+const { nationality } = require('../services/squadIdentity');
+const { withRetainedProfiles } = require('../services/retainedPlayerProfile');
 const { AUCTION_TEAM_SUMMARY_SELECT, toAuctionTeamSummary } = require('../services/auctionTeamSummary');
 
 exports.createTeam = async (req, res) => {
@@ -108,11 +110,13 @@ exports.getTeamByName = async (req, res) => {
     const statsByName = new Map();
     for (const row of legacy) statsByName.set(normalize(row.playerName), { ...(statsByName.get(normalize(row.playerName)) || {}), ...row });
     for (const row of career) statsByName.set(normalize(row.playerName), { ...(statsByName.get(normalize(row.playerName)) || {}), ...row });
-    team.squad = (team.squad || []).map(player => {
+    team.squad = withRetainedProfiles(team).map(player => {
       const profile = officialProfile(player, team.edition || "2025-mega");
       return {
         ...player,
         ...(profile || {}),
+        country: player.country || profile?.country,
+        isOverseas: nationality({ country: player.country || profile?.country, isOverseas: player.isOverseas }),
         role: profile?.role || player.role,
         stats: statsByName.get(normalize(player.playerName || player.name)) || null
       };
@@ -131,6 +135,7 @@ exports.getLineup = async (req, res) => {
     const teamName = String(req.params.teamName || '').trim().toUpperCase();
     const team = await Team.findOne({ roomId, teamName }).lean();
     if (!team) return res.status(404).json({ success: false, message: 'Team not found in this room.' });
+    if (team.lineupPlayerIds) return res.json(team.lineupPlayerIds);
     return res.json({
       playingXI: team.playingXI || [], wicketKeeper: team.wicketKeeper || '', captain: team.captain || '',
       viceCaptain: team.viceCaptain || '', battingOrder: team.battingOrder || [],
@@ -154,10 +159,14 @@ exports.saveLineup = async (req, res) => {
     if (['EXITED', 'AUTO_COMPLETED', 'HOST_COMPLETED', 'EXIT_PENDING'].includes(team.exitStatus)) return res.status(409).json({ success: false, message: 'Use the franchise analyst to edit this team selection.' });
     const result = validateLineup(team, req.body);
     if (!result.valid) return res.status(400).json({ success: false, message: result.message });
-    Object.assign(team, result.lineup);
-    await team.save();
-    req.app.get('io')?.to(roomId).emit('teamLineupUpdated', { roomId, teamName, lineup: result.lineup });
-    return res.json({ success: true, lineup: result.lineup });
+    const squad = team.squad.map(player => player.toObject());
+    const saved = await Team.findOneAndUpdate(
+      { _id: team._id, squad, lockedLineupVersion: team.lockedLineupVersion, exitStatus: team.exitStatus },
+      { $set: { ...result.lineup, lineupPlayerIds: result.playerIds } }, { new: true }
+    );
+    if (!saved) return res.status(409).json({ success: false, message: 'The squad changed. Refresh and select the lineup again.' });
+    req.app.get('io')?.to(roomId).emit('teamLineupUpdated', { roomId, teamName, lineup: result.playerIds });
+    return res.json({ success: true, lineup: result.playerIds });
   } catch (_error) {
     return res.status(500).json({ success: false, message: 'Could not save the Playing XI.' });
   }

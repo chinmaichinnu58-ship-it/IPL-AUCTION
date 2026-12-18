@@ -1,4 +1,5 @@
 const { nextBidAmount } = require("./bidRules");
+const { nationality } = require("./squadIdentity");
 
 const PROFILES = Object.freeze({
   CSK_BALANCED: { bidMultiplier: 5.4, urgency: 1, waitMs: 1120, label: "Value builder" },
@@ -36,7 +37,7 @@ function squadCounts(squad = []) {
   const counts = { batting: 0, wicketkeeper: 0, allrounder: 0, spin: 0, pace: 0, other: 0, overseas: 0 };
   for (const player of squad) {
     counts[category(player)]++;
-    if (String(player.country || "").trim().toLowerCase() !== "india") counts.overseas++;
+    if (nationality(player) === true) counts.overseas++;
   }
   return counts;
 }
@@ -59,11 +60,16 @@ function playerQuality(player = {}, deficits = {}, focus = "") {
 function decideBid({ team, player, currentBid = 0, leadingTeam = "None", minimumBid, profileName, edition }) {
   const profile = PROFILES[profileName] || PROFILES.CSK_BALANCED;
   const squad = Array.isArray(team?.squad) ? team.squad : [];
+  if (squad.some(member => nationality(member) === null)) {
+    return { shouldBid: false, reason: "SQUAD_NATIONALITY_UNVERIFIED", maximumBid: 0 };
+  }
   const purse = Math.max(0, Number(team?.purse) || 0);
   const maxSize = Math.min(25, Number(team?.maxSquadSize) || 25);
   const slots = Math.max(0, maxSize - squad.length);
   const overseasCount = Number(team?.overseasCount ?? squadCounts(squad).overseas);
-  const playerIsIndian = String(player?.country || "").trim().toLowerCase() === "india";
+  const overseas = nationality(player);
+  if (overseas === null) return { shouldBid: false, reason: "PLAYER_NATIONALITY_UNVERIFIED", maximumBid: 0 };
+  const playerIsIndian = !overseas;
   if (leadingTeam === team?.teamName || slots <= 0 || purse <= 0 || (!playerIsIndian && overseasCount >= MAX_OVERSEAS)) {
     return { shouldBid: false, reason: "ROSTER_OR_LEADER_LIMIT", maximumBid: 0 };
   }

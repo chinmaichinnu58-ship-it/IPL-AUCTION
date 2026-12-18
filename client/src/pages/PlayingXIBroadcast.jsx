@@ -76,6 +76,7 @@ export default function PlayingXIBroadcast({ roomCode, userTeam }) {
   const selectedIds = (locked && active?.finalXI?.playingXI?.length ? active.finalXI.playingXI.map(player => player.playerId) : draft.playingXI).slice(0, 11);
   const selectedPlayers = selectedIds.map(id => playerById.get(String(id))).filter(Boolean).slice(0, 11);
   const selectedOverseas = selectedPlayers.filter(player => player.isOverseas === true).length;
+  const unverifiedNationality = selectedPlayers.some(player => player.isOverseas == null);
   const canRunAnalysis = canAnalyse && draft.playingXI.length === 11 && Boolean(draft.impactPlayerId && draft.impactReplacesPlayerId);
 
   const updateDraft = update => setDrafts(current => {
@@ -137,7 +138,7 @@ export default function PlayingXIBroadcast({ roomCode, userTeam }) {
           })}
           {!squad.length && <p className="xi-empty-roster">No purchased players are available for this franchise yet.</p>}
         </div>
-        {own && canEdit && <div className="xi-edit-controls"><div className="xi-edit-summary"><span>{selectedOverseas}/4 overseas players</span><span>{draft.playingXI.length === 11 ? 'Complete XI' : `${11 - draft.playingXI.length} places open`}</span></div><div className="xi-edit-buttons"><button type="button" className="xi-save" disabled={Boolean(busy)} onClick={runSave}>{busy === 'save' ? 'Saving…' : 'Save lineup'}</button><button type="button" className="xi-analyse" disabled={Boolean(busy) || !canRunAnalysis} title={canRunAnalysis ? 'Analyse this complete XI' : 'Analysis needs 11 players and an Impact Player after franchise analysis'} onClick={analyseDraft}><Sparkles size={14}/>{busy === 'analyse' ? 'Analysing…' : 'Analyse complete XI'}</button></div></div>}
+        {own && canEdit && <div className="xi-edit-controls"><div className="xi-edit-summary"><span>{selectedOverseas}/4 overseas players</span><span>{draft.playingXI.length === 11 ? 'Complete XI' : `${11 - draft.playingXI.length} places open`}</span></div><div className="xi-edit-buttons">{unverifiedNationality && <span>Nationality needs verification.</span>}{selectedOverseas > 4 && <span>Overseas limit exceeded.</span>}<button type="button" className="xi-save" disabled={Boolean(busy)} onClick={runSave}>{busy === 'save' ? 'Saving…' : 'Save lineup'}</button><button type="button" className="xi-analyse" disabled={Boolean(busy) || !canRunAnalysis} title={canRunAnalysis ? 'Analyse this complete XI' : 'Analysis needs 11 players and an Impact Player after franchise analysis'} onClick={analyseDraft}><Sparkles size={14}/>{busy === 'analyse' ? 'Analysing…' : 'Analyse complete XI'}</button></div></div>}
       </aside>
       <section className="xi-stage">
         <header className="xi-stage-head"><div className="xi-stage-brand"><img src={`/logos/${active.teamName.toLowerCase()}.png`} alt=""/><div><small>{active.teamName} · team management</small><h1>Playing XI</h1></div></div><div className={`xi-status ${selectedPlayers.length === 11 ? 'is-complete' : ''}`}><span>{selectedPlayers.length}/11 selected</span><strong>{selectedPlayers.length === 11 ? 'Lineup ready' : 'Lineup incomplete'}</strong></div></header>

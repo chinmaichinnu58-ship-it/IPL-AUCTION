@@ -7,8 +7,10 @@ const PlayerStats = require("../models/PlayerStats");
 const CareerStats = require("../models/CareerStats");
 const { roomStates, getActivePlayer } = require("./auction.controller");
 const { resolveEdition } = require("../services/auctionEdition");
-const { createSquadSnapshot, requestAnalysis, validateCombination, stablePlayerId, exitTriggerFor } = require("../services/franchiseAnalysis");
+const { createSquadSnapshot, requestAnalysis, validateCombination, stablePlayerId, legacyPlayerId, exitTriggerFor } = require("../services/franchiseAnalysis");
 const { officialProfile } = require("../services/playerProfile");
+const { nationality } = require("../services/squadIdentity");
+const { withRetainedProfiles } = require("../services/retainedPlayerProfile");
 
 const MAX_RETRIES = 8;
 const retryDelayMs = attempt => Math.min(6 * 60 * 60 * 1000, 10_000 * (2 ** Math.max(0, attempt - 1)));
@@ -22,21 +24,22 @@ function emit(io, roomId, event, payload) {
 }
 
 function infoFor(team, edition) {
-  return (team.squad || []).map(raw => {
+  return withRetainedProfiles(team).map(raw => {
     const player = raw.toObject ? raw.toObject() : raw;
     const profile = officialProfile(player, edition) || player;
     const role = profile.primaryRole || profile.role || player.role || null;
     return {
       playerId: stablePlayerId(player, edition, team.roomId),
+      legacyPlayerId: legacyPlayerId(player, edition, team.roomId),
       name: player.playerName || player.name,
       photoUrl: player.photoUrl || null,
       role,
       primaryRole: role,
       secondaryRole: profile.secondaryRole || null,
-      country: profile.country || player.country || null,
+      country: player.country || profile.country || null,
       countryCode: profile.countryCode || null,
       isWicketkeeper: typeof profile.isWicketkeeper === "boolean" ? profile.isWicketkeeper : /keeper|wicket|\bWK\b/i.test(String(role || "")),
-      isOverseas: typeof profile.isOverseas === "boolean" ? profile.isOverseas : (profile.country || player.country) ? String(profile.country || player.country).toLowerCase() !== "india" : null,
+      isOverseas: nationality({ country: player.country || profile.country, isOverseas: player.isOverseas ?? profile.isOverseas }),
       battingStyle: profile.battingStyle || null,
       bowlingStyle: profile.bowlingStyle || null,
       classificationSource: profile.classificationSource || player.classificationSource || null,
@@ -372,9 +375,17 @@ exports.saveCustomLineup = async (req, res) => {
     const roster = infoFor(team, team.edition || "2025-mega");
     const xi = Array.isArray(req.body.playingXI) ? req.body.playingXI.map(String) : [];
     if (xi.length > 11 || new Set(xi).size !== xi.length || xi.some(id => !roster.some(player => player.playerId === id))) return res.status(400).json({ success: false, message: "Draft must contain up to 11 unique players from this franchise." });
+    if (xi.some(id => roster.find(player => player.playerId === id)?.isOverseas == null)) return res.status(400).json({ success: false, message: "Nationality must be verified for each selected player." });
+    if (xi.filter(id => roster.find(player => player.playerId === id)?.isOverseas === true).length > 4) return res.status(400).json({ success: false, message: "Playing XI cannot exceed four overseas players." });
     const impactPlayerId = String(req.body.impactPlayerId || "");
     const impactReplacesPlayerId = String(req.body.impactReplacesPlayerId || "");
     if (impactPlayerId && !roster.some(player => player.playerId === impactPlayerId && !xi.includes(player.playerId))) return res.status(400).json({ success: false, message: "Impact Player must be a separate player from this squad." });
+    if (impactReplacesPlayerId && !xi.includes(impactReplacesPlayerId)) return res.status(400).json({ success: false, message: "Choose a replacement from the Playing XI." });
+    if (impactPlayerId && roster.find(player => player.playerId === impactPlayerId)?.isOverseas == null) return res.status(400).json({ success: false, message: "Impact Player nationality must be verified." });
+    if (impactPlayerId && impactReplacesPlayerId) {
+      const overseas = id => Number(roster.find(player => player.playerId === id)?.isOverseas === true);
+      if (xi.reduce((n, id) => n + overseas(id), 0) - overseas(impactReplacesPlayerId) + overseas(impactPlayerId) > 4) return res.status(400).json({ success: false, message: "Impact substitution would exceed four overseas players." });
+    }
     const customLineup = { playingXI: xi, impactPlayerId: impactPlayerId || null, impactReplacesPlayerId: impactReplacesPlayerId || null, draftUpdatedAt: new Date(), draftUpdatedBy: req.roomMembership.managerName };
     team.customLineup = customLineup;
     await team.save();

@@ -1,4 +1,5 @@
 const { RETENTION_RULES, calculateSimulatorRtmCards } = require('../retention/RetentionRules');
+const { nationality } = require('./squadIdentity');
 
 const normalizeName = value => String(value || '')
   .normalize('NFKD')
@@ -25,9 +26,10 @@ function validateAndPriceCustomRetentions(players = [], options = {}) {
   const pricedPlayers = [];
 
   for (const player of players) {
-    const capped = String(player?.cappedStatus || '').toLowerCase() === 'capped';
+    const classification = String(player?.cappedStatus || '').trim().toLowerCase();
+    const capped = classification === 'capped';
     const country = String(player?.country || '').trim();
-    if (!country || !player?.cappedStatus) return { valid: false, message: 'Player information is incomplete.' };
+    if (nationality(player) === null || !['capped', 'uncapped'].includes(classification)) return { valid: false, message: 'Player classification is missing or inconsistent.' };
 
     let price;
     if (capped) {
@@ -39,19 +41,21 @@ function validateAndPriceCustomRetentions(players = [], options = {}) {
     } else {
       uncappedCount += 1;
       if (uncappedCount > maxUncapped) return { valid: false, message: `Maximum ${maxUncapped} uncapped players are allowed.` };
-      if (country !== 'India' && options.allowOverseasUncapped !== true) {
+      if (nationality(player) && options.allowOverseasUncapped !== true) {
         return { valid: false, message: 'Uncapped overseas retention is disabled by the current auction configuration.' };
       }
-      price = country === 'India'
+      price = !nationality(player)
         ? RETENTION_RULES.UNCAPPED_INDIAN_PRICE
         : Number(options.overseasUncappedPrice ?? RETENTION_RULES.UNCAPPED_INDIAN_PRICE);
       if (!Number.isSafeInteger(price) || price < 0) return { valid: false, message: 'Uncapped retention price is not configured.' };
       uncappedCost += price;
     }
+    if (player.simulatorRetentionPrice != null && Number(player.simulatorRetentionPrice) !== price) return { valid: false, message: 'Retention price does not match the configured slab.' };
     pricedPlayers.push({ ...player, simulatorRetentionPrice: price });
   }
 
   const totalDeduction = cappedCost + uncappedCost;
+  if (totalDeduction > RETENTION_RULES.STARTING_PURSE) return { valid: false, message: 'Retention cost exceeds the starting purse.' };
   return {
     valid: true,
     players: pricedPlayers,

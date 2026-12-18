@@ -33,6 +33,7 @@ const {
 } = require("./retention/RTMEngine");
 const AuctionState = require("./models/AuctionState");
 const { captureBidState, acceptValidatedBid, clearCompletedBidOperation } = require("./services/bidAcceptance");
+const { nationality } = require("./services/squadIdentity");
 const { extendThinkTime } = require("./services/thinkTime");
 const AIBotManager = require("./models/AIBotManager");
 const Team = require("./models/Team");
@@ -2089,7 +2090,9 @@ io.on("connection", (socket) => {
       return reject(`Next valid bid is ₹${(nextBidAmount(room.currentBid, player.basePrice) / 10000000).toFixed(2)} Cr.`);
     }
     const expected = captureBidState(roomId, room, playerId);
-    const playerIsIndian = String(player.country || '').trim().toLowerCase() === 'india';
+    const overseas = nationality(player);
+    if (overseas === null) return reject("Player nationality must be verified before bidding.");
+    const playerIsIndian = !overseas;
     const mongoTeamReadStartedAt = performance.now();
     let team;
     try {

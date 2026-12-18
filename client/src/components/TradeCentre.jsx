@@ -31,6 +31,7 @@ const REMOTE_LOGOS = {
 };
 
 const playerName = p => p?.playerName || p?.name || '';
+const playerId = p => String(p?.playerId || p?._id || '');
 const listPlayers = t => Array.isArray(t?.squad) ? t.squad.map(playerName).filter(Boolean) : [];
 const getSquadObjects = t => Array.isArray(t?.squad) ? t.squad.filter(p => playerName(p)) : [];
 const playersOf = t => Array.isArray(t?.offeredPlayers) ? t.offeredPlayers : (t?.offeredPlayer ? [t.offeredPlayer] : []);
@@ -59,6 +60,8 @@ export default function TradeCentre({ open, onClose, roomId, teamName, teams = [
   const ownSquadObjects = useMemo(() => getSquadObjects(ownTeam), [ownTeam]);
   const targetSquadObjects = useMemo(() => getSquadObjects(otherTeam), [otherTeam]);
 
+  const labels = useMemo(() => new Map(teams.flatMap(team => (team.squad || []).map(player => [playerId(player), playerName(player)]))), [teams]);
+  const label = id => labels.get(id) || id;
   const loadTrades = useCallback(async () => {
     if (!roomId || !teamName) return;
     try {
@@ -113,7 +116,7 @@ export default function TradeCentre({ open, onClose, roomId, teamName, teams = [
       if (!offeredPlayers.length && !requestedPlayers.length && cashNumber === 0) {
         throw new Error('Add at least one player or enter a cash amount.');
       }
-      const dealSummary = `${teamName} sends ${offeredPlayers.length ? offeredPlayers.join(', ') : 'no players'}${cashNumber > 0 ? ` plus ₹${cashNumber} Cr` : ''}; ${targetTeam || 'the partner franchise'} sends ${requestedPlayers.length ? requestedPlayers.join(', ') : 'no players'}.`;
+      const dealSummary = `${teamName} sends ${offeredPlayers.length ? offeredPlayers.map(label).join(', ') : 'no players'}${cashNumber > 0 ? ` plus ₹${cashNumber} Cr` : ''}; ${targetTeam || 'the partner franchise'} sends ${requestedPlayers.length ? requestedPlayers.map(label).join(', ') : 'no players'}.`;
       if (!window.confirm(`Send this trade proposal?\n\n${dealSummary}\n\nThe other manager must accept, and the server will validate the trade before applying it.`)) return;
       const { data } = await api.post('/trades/propose', {
         roomId,
@@ -191,11 +194,11 @@ export default function TradeCentre({ open, onClose, roomId, teamName, teams = [
     const enriched = playerRecordsByName[String(pName).trim().toLowerCase()] || playerObj;
     const priceCr = playerObj?.price ? (Number(playerObj.price) / 10000000).toFixed(2) : null;
     const role = playerObj?.role || enriched?.role || "Player";
-    const isOS = (playerObj?.country || enriched?.country || "India").toLowerCase() !== "india";
+    const isOS = typeof playerObj?.isOverseas === "boolean" ? playerObj.isOverseas : Boolean(playerObj?.country && playerObj.country.toLowerCase() !== "india");
 
     return (
       <div
-        key={`${keyPrefix}-${pName}`}
+        key={`${keyPrefix}-${playerId(playerObj)}`}
         role="button"
         tabIndex={0}
         onClick={() => !isDisabled && onToggle()}
@@ -221,7 +224,7 @@ export default function TradeCentre({ open, onClose, roomId, teamName, teams = [
     );
   };
 
-  const renderOfferPlayers = names => names.length ? <div className="tc-offer-players">{names.map((name, index) => <span className="tc-offer-player" key={`${name}-${index}`}><PlayerPortrait name={name}/>{name}</span>)}</div> : <strong>No players</strong>;
+  const renderOfferPlayers = names => names.length ? <div className="tc-offer-players">{names.map((name, index) => <span className="tc-offer-player" key={`${name}-${index}`}><PlayerPortrait name={name}/>{label(name)}</span>)}</div> : <strong>No players</strong>;
 
   return (
     <div className="trade-backdrop trade-fullscreen-backdrop" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
@@ -355,13 +358,13 @@ export default function TradeCentre({ open, onClose, roomId, teamName, teams = [
                   <div className="tc-interactive-player-grid">
                     {filteredOwnSquad.map(pObj => {
                       const pName = playerName(pObj);
-                      const isSel = offeredPlayers.includes(pName);
+                      const isSel = offeredPlayers.includes(playerId(pObj));
                       const isDis = !isSel && offeredPlayers.length >= 3;
                       return renderInteractivePlayerCard(
                         pObj,
                         isSel,
                         isDis,
-                        () => togglePlayer(pName, offeredPlayers, setOfferedPlayers),
+                        () => togglePlayer(playerId(pObj), offeredPlayers, setOfferedPlayers),
                         ownTheme.primary,
                         'own'
                       );
@@ -407,13 +410,13 @@ export default function TradeCentre({ open, onClose, roomId, teamName, teams = [
                   <div className="tc-interactive-player-grid">
                     {filteredTargetSquad.map(pObj => {
                       const pName = playerName(pObj);
-                      const isSel = requestedPlayers.includes(pName);
+                      const isSel = requestedPlayers.includes(playerId(pObj));
                       const isDis = !isSel && requestedPlayers.length >= 3;
                       return renderInteractivePlayerCard(
                         pObj,
                         isSel,
                         isDis,
-                        () => togglePlayer(pName, requestedPlayers, setRequestedPlayers),
+                        () => togglePlayer(playerId(pObj), requestedPlayers, setRequestedPlayers),
                         targetTheme.primary,
                         'target'
                       );
@@ -477,14 +480,14 @@ export default function TradeCentre({ open, onClose, roomId, teamName, teams = [
               <div className="tc-preview-side" style={{ borderColor: ownTheme.primary }}>
                 <span className="tc-preview-tag" style={{ color: ownTheme.primary }}>{teamName} SENDS</span>
                 <strong>
-                  {offeredPlayers.length ? offeredPlayers.join(' + ') : 'No players'}
+                  {offeredPlayers.length ? offeredPlayers.map(label).join(' + ') : 'No players'}
                   {Number(cashCrore) > 0 ? ` + ${formatCash(Number(cashCrore) * 10000000)}` : ''}
                 </strong>
               </div>
               <div className="tc-preview-swap-icon">⇄</div>
               <div className="tc-preview-side" style={{ borderColor: targetTheme.primary }}>
                 <span className="tc-preview-tag" style={{ color: targetTheme.primary }}>{targetTeam || 'PARTNER'} SENDS</span>
-                <strong>{requestedPlayers.length ? requestedPlayers.join(' + ') : 'No players'}</strong>
+                <strong>{requestedPlayers.length ? requestedPlayers.map(label).join(' + ') : 'No players'}</strong>
               </div>
             </div>
             <div className="tc-purse-preview"><span>Estimated purse after deal</span><strong>{teamName} ₹{Math.max(0, Number(ownPurseCr) - (Number(cashCrore) || 0)).toFixed(2)} Cr</strong><strong>{targetTeam || 'Partner'} ₹{(Number(targetPurseCr || 0) + (Number(cashCrore) || 0)).toFixed(2)} Cr</strong></div>

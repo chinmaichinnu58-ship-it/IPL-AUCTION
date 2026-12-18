@@ -2,6 +2,8 @@ const AUCTION_TEAM_SUMMARY_SELECT = [
   "edition",
   "teamName",
   "purse",
+  "squad.playerId",
+  "squad.isOverseas",
   "squad.playerName",
   "squad.role",
   "squad.country",

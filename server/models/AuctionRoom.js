@@ -58,6 +58,7 @@ const AuctionRoomSchema = new mongoose.Schema({
     type: Date,
     default: null
   },
+  retentionRevision: { type: Number, default: 0 },
 
   currentSet: Number,
 

@@ -18,6 +18,9 @@ const { createSessionToken, hashSessionToken, isValidRoomSession, findRoomSessio
 const { auctionRecordFilter, catalogIdFor } = require("../services/auctionPlayerIdentity");
 const { countHumanParticipants } = require("../services/roomParticipants");
 const { validateAndPriceCustomRetentions } = require("../services/customRetention");
+const { settleCustomRetention } = require("../services/retentionSettlement");
+const { retentionPlayerId, nationality } = require("../services/squadIdentity");
+const { retainedPlayerProfile } = require("../services/retainedPlayerProfile");
 const { canonicalName } = require("../services/globalPlayerIdentity");
 const { chooseBotRetentions } = require("../services/aiBotRetention");
 const { assessFranchise } = require("../services/aiAuctionManager");
@@ -886,26 +889,33 @@ exports.startNewAuction = async (req, res) => {
         const startingPurse = MINI_STARTING_PURSE_RUPEES;
         const purse = startingPurse - retainedCost;
         const retainedNames = officialRetained.map(player => player.name);
+        const classified = officialRetained.map(retainedPlayerProfile);
         await Team.create({
           roomId,
           teamName,
           edition,
           purse,
           squad: officialRetained.map(player => ({
+            playerId: retentionPlayerId(player.name),
             playerName: player.name,
             role: player.type,
+            ...retainedPlayerProfile(player),
             price: salaryCroresToRupees(player.salaryCrores)
           })),
           retainedPlayers: retainedNames,
           retentionSelection: officialRetained.map((player, index) => ({
+            playerId: retentionPlayerId(player.name),
             playerName: player.name,
             role: player.type,
+            country: classified[index].country,
             salaryCrores: player.salaryCrores,
             retentionOrder: index + 1
           })),
           retentionConfirmed: true,
           retentionConfirmedAt: new Date(),
           retentionCost: retainedCost,
+          indianCount: classified.filter(p => nationality(p) === false).length,
+          overseasCount: classified.filter(p => nationality(p) === true).length,
           rtmCardsRemaining: 0
         });
         continue;
@@ -944,6 +954,7 @@ exports.startNewAuction = async (req, res) => {
         const photoUrl = getPlayerPhoto(player.playerName);
 
         return {
+          playerId: retentionPlayerId(player.playerName),
           playerName: player.playerName,
           country: player.country,
           role: player.role,
@@ -969,6 +980,7 @@ exports.startNewAuction = async (req, res) => {
         ...(edition !== "legacy-mini" ? { edition } : {}),
         purse: result.budget.remainingPurse,
         squad: officialPlayers.map((player, idx) => ({
+          playerId: retentionPlayerId(player.playerName),
           playerName: player.playerName,
           role: player.role,
           country: player.country,
@@ -1153,9 +1165,9 @@ exports.markSold = async (req, res) => {
       });
     }
 
-    const isIndian = playerProfile.isOverseas != null
-      ? !playerProfile.isOverseas
-      : String(playerProfile.country || "").toLowerCase() === "india";
+    const overseas = nationality(playerProfile);
+    if (overseas === null) return res.status(409).json({ message: "Player nationality must be verified before sale." });
+    const isIndian = !overseas;
 
     if (!isIndian && (team.overseasCount || 0) >= 8) {
       return res.status(400).json({
@@ -1227,7 +1239,7 @@ exports.markSold = async (req, res) => {
           secondaryRole: playerProfile.secondaryRole || null,
           country: playerProfile.country || currentPlayer.country,
           countryCode: playerProfile.countryCode || null,
-          isOverseas: playerProfile.isOverseas ?? null,
+          isOverseas: overseas,
           isWicketkeeper: playerProfile.isWicketkeeper ?? false,
           battingStyle: playerProfile.battingStyle || currentPlayer.battingStyle,
           bowlingStyle: playerProfile.bowlingStyle || currentPlayer.bowlingStyle,
@@ -1842,7 +1854,7 @@ exports.autoBotRetention = async (req, res) => {
     for (const membership of botTeams) {
       const teamName = String(membership.teamName || '').toUpperCase();
       const state = await AIBotManager.findOneAndUpdate(
-        { roomId, teamName, retentionStatus: { $in: ['PENDING', 'FAILED'] } },
+        { roomId, teamName, retentionStatus: { $in: ['PENDING', 'FAILED', 'PROCESSING'] } },
         { $set: { retentionStatus: 'PROCESSING', retentionErrorCode: null } },
         { new: true }
       );
@@ -1862,30 +1874,11 @@ exports.autoBotRetention = async (req, res) => {
           completed.push(teamName);
           continue;
         }
-        const retentionSelection = players.map((player, index) => ({
-          playerName: player.name, country: player.country, role: player.role,
-          cappedStatus: player.cappedStatus, photoUrl: player.photoUrl || getPlayerPhoto(player.name),
-          historicalRetentionPrice: player.historicalRetentionPrice || 0,
-          simulatorRetentionPrice: validation.players[index].simulatorRetentionPrice,
-          retentionOrder: index + 1
-        }));
-        team.retentionSelection = retentionSelection;
-        team.retainedPlayers = retentionSelection.map(player => player.playerName);
-        team.squad = retentionSelection.map(player => ({
-          playerName: player.playerName, role: player.role, country: player.country,
-          price: player.simulatorRetentionPrice
-        }));
-        team.retentionCost = validation.budget.totalDeduction;
-        team.purse = validation.budget.remainingPurse;
-        team.rtmCardsRemaining = validation.budget.remainingRtmCards;
-        team.overseasCount = retentionSelection.filter(player => player.country !== 'India').length;
-        team.indianCount = retentionSelection.length - team.overseasCount;
-        team.retentionConfirmed = true;
-        team.retentionConfirmedAt = new Date();
-        await team.save();
+        await settleCustomRetention(roomId, teamName, players, {}, true);
+        const settledTeam = await Team.findOne({ roomId, teamName });
         await AIBotManager.updateOne({ roomId, teamName }, { $set: {
-          retentionStatus: 'COMPLETED', retentionCompletedAt: team.retentionConfirmedAt,
-          assessment: assessFranchise({ team: team.toObject(), edition: resolveEdition(room), strategy: state.strategy })
+          retentionStatus: 'COMPLETED', retentionCompletedAt: settledTeam.retentionConfirmedAt,
+          assessment: assessFranchise({ team: settledTeam.toObject(), edition: resolveEdition(room), strategy: state.strategy })
         } });
         completed.push(teamName);
       } catch (error) {
@@ -2041,73 +2034,19 @@ exports.saveCustomRetention = async (req, res) => {
       });
     }
 
-    const retentionSelection = selectedPlayers.map((player, index) => ({
-      playerName: player.name,
-      country: player.country,
-      role: player.role,
-      cappedStatus: player.cappedStatus,
-      photoUrl: player.photoUrl || "",
-      historicalRetentionPrice: player.historicalRetentionPrice || 0,
-      simulatorRetentionPrice: customResult.players[index].simulatorRetentionPrice,
-      retentionOrder: index + 1
-    }));
-
-    const selectedNames = retentionSelection.map(
-      player => player.playerName
-    );
-
-    const totalOverseas = retentionSelection.filter(
-      player => player.country !== "India"
-    ).length;
-
-    const totalIndian = retentionSelection.length - totalOverseas;
-
-    team.retentionSelection = retentionSelection;
-    team.retainedPlayers = selectedNames;
-    team.squad = retentionSelection.map(player => ({
-      playerName: player.playerName,
-      role: player.role,
-      country: player.country,
-      price: player.simulatorRetentionPrice
-    }));
-    team.retentionCost = customResult.budget.totalDeduction;
-    team.purse = customResult.budget.remainingPurse;
-    team.rtmCardsRemaining = customResult.budget.remainingRtmCards;
-    team.overseasCount = totalOverseas;
-    team.indianCount = totalIndian;
-    team.retentionConfirmed = false;
-    team.retentionConfirmedAt = null;
-
-    await team.save();
-
-    auctionRoom.retentionStatus = "IN_PROGRESS";
-    await auctionRoom.save();
-
-    const io = req.app?.get("io");
-    if (io) {
-      io.to(roomId).emit("retentionUpdated", {
-        roomId,
-        teamName,
-        retentionCost: customResult.budget.totalDeduction,
-        remainingPurse: customResult.budget.remainingPurse,
-        rtmCardsRemaining: customResult.budget.remainingRtmCards
-      });
-    }
-
-    return res.json({
-      success: true,
-      message: "Custom retention saved successfully.",
-      teamName,
-      retentionSelection,
-      retentionCost: customResult.budget.totalDeduction,
-      remainingPurse: customResult.budget.remainingPurse,
-      rtmCardsRemaining: customResult.budget.remainingRtmCards
+    const settled = await settleCustomRetention(roomId, teamName, selectedPlayers, {
+      allowOverseasUncapped: process.env.ALLOW_UNCAPPED_OVERSEAS_RETENTION === "true",
+      overseasUncappedPrice: Number(process.env.UNCAPPED_RETENTION_PRICE || RETENTION_RULES.UNCAPPED_INDIAN_PRICE)
     });
-
+    req.app?.get("io")?.to(roomId).emit("retentionUpdated", {
+      roomId, teamName, retentionCost: settled.totalDeduction, remainingPurse: settled.remainingPurse,
+      rtmCardsRemaining: settled.remainingRtmCards
+    });
+    return res.json({ success: true, message: "Custom retention saved successfully.", teamName,
+      retentionSelection: settled.retentionSelection, retentionCost: settled.totalDeduction,
+      remainingPurse: settled.remainingPurse, rtmCardsRemaining: settled.remainingRtmCards });
   } catch (error) {
-    console.error("SAVE CUSTOM RETENTION ERROR:", error);
-
-    return res.status(500).json({
+    return res.status(error.statusCode || 500).json({
       success: false,
       message: error.message
     });
@@ -2166,11 +2105,8 @@ exports.confirmRetention = async (req, res) => {
         teams.length === 10 &&
         teams.every(item => item.retentionConfirmed);
 
-      room.retentionStatus = allConfirmed
-        ? "ALL_CONFIRMED"
-        : "IN_PROGRESS";
-
-      await room.save();
+      await AuctionRoom.updateOne({ _id: room._id, retentionFinalized: { $ne: true } },
+        { $set: { retentionStatus: allConfirmed ? "ALL_CONFIRMED" : "IN_PROGRESS" } });
 
       const io = req.app?.get("io");
       if (io) {
@@ -2220,9 +2156,11 @@ exports.confirmRetention = async (req, res) => {
       });
     }
 
-    team.retentionConfirmed = true;
-    team.retentionConfirmedAt = new Date();
-    await team.save();
+    const confirmed = await Team.findOneAndUpdate(
+      { _id: team._id, squad: team.squad.map(player => player.toObject()), retentionCost: team.retentionCost },
+      { $set: { retentionConfirmed: true, retentionConfirmedAt: new Date() } }, { new: true }
+    );
+    if (!confirmed) return res.status(409).json({ success: false, message: "Retention changed. Refresh before confirming." });
 
     const teams = await Team.find({ roomId });
 
@@ -2230,11 +2168,8 @@ exports.confirmRetention = async (req, res) => {
       teams.length === 10 &&
       teams.every(item => item.retentionConfirmed);
 
-    room.retentionStatus = allConfirmed
-      ? "ALL_CONFIRMED"
-      : "IN_PROGRESS";
-
-    await room.save();
+    await AuctionRoom.updateOne({ _id: room._id, retentionFinalized: { $ne: true } },
+      { $set: { retentionStatus: allConfirmed ? "ALL_CONFIRMED" : "IN_PROGRESS" } });
 
     const io = req.app?.get("io");
     if (io) {
@@ -2341,11 +2276,11 @@ exports.finalizeRetention = async (req, res) => {
       });
     }
 
-    room.retentionStatus = "FINALIZED";
-    room.retentionFinalized = true;
-    room.retentionFinalizedAt = new Date();
-
-    await room.save();
+    const finalized = await AuctionRoom.findOneAndUpdate({
+      _id: room._id, retentionFinalized: { $ne: true },
+      $expr: { $eq: [{ $ifNull: ["$retentionRevision", 0] }, Number(room.retentionRevision || 0)] }
+    }, { $set: { retentionStatus: "FINALIZED", retentionFinalized: true, retentionFinalizedAt: new Date() } }, { new: true });
+    if (!finalized) return res.status(409).json({ success: false, message: "Retention changed. Refresh and confirm again." });
 
     const io = req.app?.get("io");
     if (io) {

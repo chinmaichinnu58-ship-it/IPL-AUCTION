@@ -1,5 +1,7 @@
 const crypto = require("crypto");
 const { officialProfile } = require("./playerProfile");
+const { nationality } = require("./squadIdentity");
+const { withRetainedProfiles } = require("./retainedPlayerProfile");
 
 const SCORE_WEIGHTS = Object.freeze({
   batting: 25,
@@ -31,14 +33,21 @@ const normalize = value => String(value || "").normalize("NFKD").replace(/[\u030
 
 function stablePlayerId(player, edition, roomId) {
   if (player.playerId) return String(player.playerId);
+  if (player._id) return String(player._id);
   if (player.catalogId != null) return `${edition || "auction"}-${player.catalogId}`;
+  const identity = `${edition || "legacy"}|${roomId || "room"}|${normalize(player.playerName || player.name)}`;
+  return `legacy-${crypto.createHash("sha256").update(identity).digest("hex").slice(0, 24)}`;
+}
+
+function legacyPlayerId(player, edition, roomId) {
+  if (player.playerId) return null;
   const identity = `${edition || "legacy"}|${roomId || "room"}|${normalize(player.playerName || player.name)}`;
   return `legacy-${crypto.createHash("sha256").update(identity).digest("hex").slice(0, 24)}`;
 }
 
 function verifiedPlayer(player, edition, teamName) {
   const source = officialProfile(player, edition) || player;
-  const country = String(source.country || "").trim();
+  const country = String(player.country || source.country || "").trim();
   const role = String(source.primaryRole || source.role || "").trim();
   const wicketkeeper = typeof source.isWicketkeeper === "boolean"
     ? source.isWicketkeeper
@@ -49,7 +58,7 @@ function verifiedPlayer(player, edition, teamName) {
     role: role || null,
     country: country || null,
     isWicketkeeper: wicketkeeper,
-    isOverseas: typeof source.isOverseas === "boolean" ? source.isOverseas : country ? country.toLowerCase() !== "india" : null,
+    isOverseas: nationality({ country, isOverseas: player.isOverseas ?? (!player.country ? source.isOverseas : undefined) }),
     battingStyle: source.battingStyle || null,
     bowlingStyle: source.bowlingStyle || null,
     experience: optionalNumber(player.experience),
@@ -66,7 +75,7 @@ function verifiedPlayer(player, edition, teamName) {
 }
 
 function createSquadSnapshot(team, squadVersion = 1) {
-  const players = (team.squad || []).map(player => verifiedPlayer(player.toObject ? player.toObject() : player, team.edition, team.roomId));
+  const players = withRetainedProfiles(team).map(player => verifiedPlayer(player, team.edition, team.roomId));
   if (players.length < 11) throw Object.assign(new Error("A squad needs at least 11 players before it can be analysed."), { code: "SQUAD_TOO_SMALL" });
   if (players.some(player => !player.name)) throw Object.assign(new Error("Every squad player needs a verified name."), { code: "PLAYER_NAME_MISSING" });
   const counts = new Map();
@@ -99,15 +108,20 @@ function exitTriggerFor(squadSize, isHost = false) {
 function validateCombination(squad, selection = {}) {
   const players = Array.isArray(squad) ? squad : [];
   const byId = new Map(players.map(player => [String(player.playerId), player]));
-  const xi = Array.isArray(selection.playingXI) ? selection.playingXI.map(String) : [];
+  const aliases = new Map();
+  for (const player of players) {
+    if (player.legacyPlayerId) aliases.set(player.legacyPlayerId, aliases.has(player.legacyPlayerId) ? null : player.playerId);
+  }
+  const resolve = value => String(aliases.get(String(value)) || value || "");
+  const xi = Array.isArray(selection.playingXI) ? selection.playingXI.map(resolve) : [];
   if (xi.length !== 11 || new Set(xi).size !== 11) throw Object.assign(new Error("Playing XI must contain exactly 11 unique players."), { code: "INVALID_XI_SIZE" });
   if (xi.some(id => !byId.has(id))) throw Object.assign(new Error("Playing XI contains a player outside this squad."), { code: "PLAYER_OUTSIDE_SQUAD" });
   if (xi.some(id => byId.get(id).isOverseas == null)) throw Object.assign(new Error("Nationality is unverified for a selected player."), { code: "PLAYER_COUNTRY_MISSING" });
   if (!xi.some(id => byId.get(id).isWicketkeeper === true)) throw Object.assign(new Error("Playing XI needs at least one verified wicketkeeper."), { code: "WICKETKEEPER_REQUIRED" });
   const overseas = xi.filter(id => byId.get(id).isOverseas).length;
   if (overseas > 4) throw Object.assign(new Error("Playing XI cannot include more than four overseas players."), { code: "OVERSEAS_LIMIT" });
-  const impactId = String(selection.impactPlayerId || "");
-  const replacesId = String(selection.impactReplacesPlayerId || "");
+  const impactId = resolve(selection.impactPlayerId);
+  const replacesId = resolve(selection.impactReplacesPlayerId);
   if (!impactId || !byId.has(impactId) || xi.includes(impactId)) throw Object.assign(new Error("Choose one Impact Player from the squad, outside the Playing XI."), { code: "INVALID_IMPACT_PLAYER" });
   if (!replacesId || !xi.includes(replacesId)) throw Object.assign(new Error("Choose a Playing XI player for the Impact Player to replace."), { code: "INVALID_IMPACT_REPLACEMENT" });
   if (byId.get(impactId).isOverseas == null || byId.get(replacesId).isOverseas == null) throw Object.assign(new Error("Nationality is unverified for the Impact Player combination."), { code: "PLAYER_COUNTRY_MISSING" });
@@ -252,6 +266,7 @@ module.exports = {
   SCORE_WEIGHTS,
   SCORE_KEYS,
   stablePlayerId,
+  legacyPlayerId,
   verifiedPlayer,
   createSquadSnapshot,
   calculateWeightedScore,
