@@ -7,6 +7,8 @@ const BidSchema = new mongoose.Schema({
     required: true
   },
   playerName: String,
+  playerId: String,
+  operationId: String,
   teamName: String,
   amount: Number,
   timestamp: {

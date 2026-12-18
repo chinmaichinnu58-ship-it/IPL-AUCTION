@@ -38,7 +38,7 @@ const {
   getPreviousFranchise
 } = require("./retention/RTMEngine");
 const AuctionState = require("./models/AuctionState");
-const { captureBidState, acceptValidatedBid, clearCompletedBidOperation } = require("./services/bidAcceptance");
+const { captureBidState, acceptBidWithHistory, clearCompletedBidOperation } = require("./services/bidAcceptance");
 const { nationality } = require("./services/squadIdentity");
 const { extendThinkTime } = require("./services/thinkTime");
 const AIBotManager = require("./models/AIBotManager");
@@ -2193,13 +2193,13 @@ io.on("connection", (socket) => {
     const deadlineAt = new Date(Date.now() + timerLimit * 1000);
     const operationId = require("crypto").randomUUID();
     const mongoUpdateStartedAt = performance.now();
-    const result = await acceptValidatedBid(AuctionState, expected, {
+    const result = await acceptBidWithHistory(AuctionState, Bid, expected, {
       newBid,
       teamName,
       timerLimit,
       deadlineAt,
       operationId
-    }, player.basePrice);
+    }, player.basePrice, player.name || player.playerName, () => mongoose.startSession());
     perf.mongoAuctionStateUpdateMs = Number((performance.now() - mongoUpdateStartedAt).toFixed(2));
     if (!result.accepted) {
       return reject(result.nextBid == null ? "The auction state changed. Please sync and retry." :
@@ -2557,15 +2557,16 @@ async function shutdown(signal) {
   if (shuttingDown) return;
   shuttingDown = true;
   stopAcceptingResolutions();
+  franchiseExitController.stopBackgroundJobs();
   logEvent("shutdown.started", { signal });
   stopLocalJobs();
   const deadline = setTimeout(() => {
     logEvent("shutdown.timeout");
     process.exit(1);
-  }, 20000);
+  }, 35000);
   try {
     const closed = new Promise(resolve => io.close(resolve));
-    await Promise.all([closed, drainResolutions()]);
+    await Promise.all([closed, drainResolutions(), franchiseExitController.drainBackgroundJobs()]);
     stopLocalJobs();
     await mongoose.disconnect();
     clearTimeout(deadline);

@@ -47,8 +47,9 @@ repository does not establish whether the hosting platform provides either.
    after testing the shared deployment. Verify cross-instance event delivery
    and recovery before routing production auctions to multiple instances.
 
-The `/health` endpoint reports process HTTP health. It does not verify
-MongoDB transaction health, event delivery or recovery. Recovery sweeps run
-periodically. No explicit graceful shutdown handler was verified in the
-server entry point. Monitor database connectivity, event delivery and
-settlement failures during deployment testing.
+The `/health` endpoint reports process HTTP health. The `/ready` endpoint
+pings MongoDB with a bounded wait. Neither verifies transaction health,
+event delivery or recovery. Recovery sweeps run periodically. The server
+handles SIGTERM and SIGINT by stopping local jobs, draining tracked work,
+closing connections and disconnecting MongoDB. The shutdown deadline is
+35 seconds. Live shutdown and restart behavior remains unverified.

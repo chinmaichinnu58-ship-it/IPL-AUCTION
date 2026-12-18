@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
 
 const require = createRequire(import.meta.url);
-const { captureBidState, acceptValidatedBid, clearCompletedBidOperation } = require("./bidAcceptance");
+const { captureBidState, acceptValidatedBid, acceptBidWithHistory, clearCompletedBidOperation } = require("./bidAcceptance");
 const { settleExpiredAuction } = require("./expiredAuctionSettlement");
 const AuctionState = require("../models/AuctionState");
 const { safeToClose } = require("../controllers/auctionLifecycle.controller");
@@ -112,6 +112,31 @@ describe("auction completion and expiry dispatch", () => {
 
 // Explicit opt-in only. Each run uses a unique database, never the application database.
 describe.skipIf(!process.env.AUCTION_TEST_MONGO_URI)("isolated Mongo bid integration", () => {
+  it("rolls back bid state when history fails and commits both on success", async () => {
+    const mongoose = require("mongoose");
+    const Bid = require("../models/Bid");
+    const connection = await mongoose.createConnection(process.env.AUCTION_TEST_MONGO_URI, {
+      dbName: `auction_history_test_${randomUUID().replaceAll("-", "")}`
+    }).asPromise();
+    try {
+      const State = connection.model("AuctionState", AuctionState.schema);
+      const History = connection.model("Bid", Bid.schema);
+      await State.create({ roomId: "TEST", activePlayerId: "p1", auctionStarted: true,
+        timerStatus: "ACTIVE", deadlineAt: new Date(Date.now() + 60000) });
+      const expected = captureBidState("TEST", {}, "p1");
+      const accepted = { newBid: 2000000, teamName: "A", timerLimit: 6,
+        deadlineAt: new Date(Date.now() + 60000), operationId: "op1" };
+      const start = () => connection.startSession();
+      await expect(acceptBidWithHistory(State, { create: async () => { throw new Error("interrupted"); } },
+        expected, accepted, 20, "Player", start)).rejects.toThrow("interrupted");
+      expect((await State.findOne({ roomId: "TEST" }).lean()).currentBid).toBe(0);
+      expect((await acceptBidWithHistory(State, History, expected, accepted, 20, "Player", start)).accepted).toBe(true);
+      expect(await History.countDocuments({ roomId: "TEST", operationId: "op1" })).toBe(1);
+    } finally {
+      await connection.dropDatabase();
+      await connection.close();
+    }
+  });
   it("arbitrates concurrent updates and rejects the deadline", async () => {
     const mongoose = require("mongoose");
     const connection = await mongoose.createConnection(process.env.AUCTION_TEST_MONGO_URI, {

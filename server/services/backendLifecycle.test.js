@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const require = createRequire(import.meta.url);
 const { databaseReady, requestLog } = require('./backendLifecycle');
+const { createBackgroundJobs } = require('./backgroundJobs');
 const mongoose = require('mongoose');
 const { withRoomResolutionLease, stopAcceptingResolutions, drainResolutions } = require('./roomResolutionLease');
 
@@ -32,6 +33,23 @@ describe('backend lifecycle', () => {
     expect(JSON.parse(write.mock.calls[0][0])).toMatchObject({
       event: 'http.request', method: 'GET', route: '/players/:id', status: 200
     });
+  });
+  it('cancels scheduled jobs and waits for work already running', async () => {
+    vi.useFakeTimers();
+    const jobs = createBackgroundJobs();
+    const scheduled = vi.fn();
+    let finish;
+    const running = jobs.run(() => new Promise(resolve => { finish = resolve; }));
+    await Promise.resolve();
+    jobs.schedule(scheduled, 100);
+    jobs.stop();
+    const drained = jobs.drain();
+    await vi.advanceTimersByTimeAsync(200);
+    expect(scheduled).not.toHaveBeenCalled();
+    finish('done');
+    await drained;
+    expect(await running).toBe('done');
+    expect(await jobs.run(scheduled)).toBeUndefined();
   });
   it('drains an active resolution and declines new work', async () => {
     const Lease = mongoose.model('RoomResolutionLease');

@@ -43,6 +43,21 @@ describe('trade rules', () => {
 
 describe('retention rules', () => {
   const capped = id => ({ name: id, country: 'India', cappedStatus: 'Capped' });
+  it('deducts the new cost and refunds the previous cost when a selection changes', async () => {
+    const team = { teamName: 'A', purse: RETENTION_RULES.STARTING_PURSE, retentionCost: 0, squad: [], save: vi.fn() };
+    const session = { withTransaction: async fn => fn(), endSession: async () => {} };
+    const start = vi.spyOn(mongoose, 'startSession').mockResolvedValue(session);
+    const room = vi.spyOn(AuctionRoom, 'findOneAndUpdate').mockResolvedValue({});
+    const teams = vi.spyOn(Team, 'find').mockReturnValue({ session: async () => [team] });
+    try {
+      await settleCustomRetention('TEST', 'A', [capped('a')]);
+      expect(team.purse).toBe(RETENTION_RULES.STARTING_PURSE - RETENTION_RULES.CAPPED_SLABS[0]);
+      await settleCustomRetention('TEST', 'A', [capped('a'), capped('b')]);
+      expect(team.purse).toBe(RETENTION_RULES.STARTING_PURSE - RETENTION_RULES.CAPPED_SLABS[0] - RETENTION_RULES.CAPPED_SLABS[1]);
+      await settleCustomRetention('TEST', 'A', []);
+      expect(team.purse).toBe(RETENTION_RULES.STARTING_PURSE);
+    } finally { start.mockRestore(); room.mockRestore(); teams.mockRestore(); }
+  });
   it('uses configured slabs and rejects duplicate or excessive selections', () => {
     const result = validateAndPriceCustomRetentions([capped('a'), capped('b')]);
     expect(result.budget.totalDeduction).toBe(RETENTION_RULES.CAPPED_SLABS[0] + RETENTION_RULES.CAPPED_SLABS[1]);

@@ -42,11 +42,11 @@ async function settleCustomRetention(roomId, teamName, players, options = {}, co
       const squad = selection.map(p => ({ playerId: p.playerId, playerName: p.playerName, country: p.country,
         role: p.role, cappedStatus: p.cappedStatus, isOverseas: nationality(p), photoUrl: p.photoUrl, price: p.simulatorRetentionPrice }));
       const counts = squadCounts(squad);
+      const available = Number(team.purse || 0) + Number(team.retentionCost || 0);
       team.retentionSelection = selection;
       team.retainedPlayers = selection.map(p => p.playerName);
       team.squad = squad;
       team.retentionCost = validation.budget.totalDeduction;
-      const available = Number(team.purse || 0) + Number(team.retentionCost || 0);
       if (available < validation.budget.totalDeduction) throw Object.assign(new Error('Insufficient purse for this retention.'), { statusCode: 409 });
       team.purse = available - validation.budget.totalDeduction;
       team.rtmCardsRemaining = validation.budget.remainingRtmCards;

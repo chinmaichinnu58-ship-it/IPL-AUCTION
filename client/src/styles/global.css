@@ -176,6 +176,10 @@ img {
 }
 
 /* Global Shared Utility Classes */
+.ca-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
 .ca-pixel-title {
   font-family: var(--ca-font-pixel);
   letter-spacing: -0.02em;

@@ -3,7 +3,7 @@ const router = express.Router();
 
 const {
   getSoldPlayers
-} = require("../controllers/soldPlayer.controller");
+} = require("../controllers/soldplayer.controller");
 
 router.get("/", getSoldPlayers);
 

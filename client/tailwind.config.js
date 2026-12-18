@@ -10,13 +10,16 @@ export default {
     extend: {
       colors: {
         void: '#000000',
-        surface: '#0c0d10',
-        surfaceAlt: '#0e1015',
-        modal: '#0c0c0c',
-        ink: '#ffffff',
-        inkSecondary: '#cbd5e1',
-        inkMuted: '#6b7280',
+        surface: '#0C0D10',
+        surfaceAlt: '#111318',
+        surfaceInner: '#16181E',
+        modal: '#0C0C0C',
+        ink: '#FFFFFF',
+        inkSecondary: '#CBD5E1',
+        inkMuted: '#8992A3',
         hairline: 'rgba(255, 255, 255, 0.10)',
+        accentSuccess: '#22C55E',
+        accentWarn: '#F59E0B',
       },
       fontFamily: {
         pixel: ['"Pixelify Sans"', '"Silkscreen"', 'monospace'],
@@ -24,8 +27,8 @@ export default {
         sans: ['"Geist"', '"Inter"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
       },
       boxShadow: {
-        glass: '0 20px 50px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.06)',
-        glassHover: '0 24px 60px rgba(0, 0, 0, 0.92), inset 0 1px 0 rgba(255, 255, 255, 0.12)',
+        glass: '0 18px 44px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.06)',
+        glassHover: '0 24px 56px rgba(0, 0, 0, 0.92), inset 0 1px 0 rgba(255, 255, 255, 0.12)',
       },
     },
   },

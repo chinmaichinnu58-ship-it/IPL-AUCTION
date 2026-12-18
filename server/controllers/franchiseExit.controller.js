@@ -1,4 +1,6 @@
 const crypto = require("crypto");
+const { createBackgroundJobs } = require("../services/backgroundJobs");
+const exitJobs = createBackgroundJobs();
 const AuctionRoom = require("../models/AuctionRoom");
 const FranchiseExit = require("../models/FranchiseExit");
 const Team = require("../models/Team");
@@ -96,8 +98,7 @@ async function processAttempt(roomId, teamName, attemptId, io) {
   }
   const delay = exit.nextRetryAt ? new Date(exit.nextRetryAt).getTime() - Date.now() : 0;
   if (delay > 0) {
-    const timer = setTimeout(() => processAttempt(roomId, teamName, attemptId, io).catch(() => {}), delay);
-    timer.unref?.();
+    exitJobs.schedule(() => processAttempt(roomId, teamName, attemptId, io), delay);
     return;
   }
   if (exit.attemptCount >= MAX_RETRIES) return;
@@ -164,8 +165,7 @@ async function processAttempt(roomId, teamName, attemptId, io) {
     );
     emit(io, roomId, "aiAnalysisRetrying", { teamName, attemptId, attempt: claimed.attemptCount, retryAt });
     if (retryAt) {
-      const timer = setTimeout(() => processAttempt(roomId, teamName, attemptId, io).catch(() => {}), retryAt.getTime() - Date.now());
-      timer.unref?.();
+      exitJobs.schedule(() => processAttempt(roomId, teamName, attemptId, io), retryAt.getTime() - Date.now());
     }
   }
 }
@@ -186,7 +186,7 @@ async function beginExit({ roomId, teamName, trigger, actor, io }) {
         } },
         { upsert: true, new: true }
       ).lean();
-      processAttempt(roomId, teamName, team.exitAttemptId, io).catch(() => {});
+      exitJobs.run(() => processAttempt(roomId, teamName, team.exitAttemptId, io)).catch(() => {});
     }
     if (current) return { exit: current, alreadyStarted: true };
     throw Object.assign(new Error("This franchise has already started its exit process."), { statusCode: 409 });
@@ -234,7 +234,7 @@ async function beginExit({ roomId, teamName, trigger, actor, io }) {
   );
   emit(io, roomId, "franchiseExitStarted", { teamName, status: "EXIT_PENDING", trigger, attemptId, playerCount: count });
   emit(io, roomId, "aiAnalysisPending", { teamName, attemptId, attempt: 0 });
-  processAttempt(roomId, teamName, attemptId, io).catch(() => {});
+  exitJobs.run(() => processAttempt(roomId, teamName, attemptId, io)).catch(() => {});
   return { exit, alreadyStarted: false };
 }
 
@@ -266,7 +266,7 @@ exports.retryExit = async (req, res) => {
     if (!exit) return res.status(409).json({ success: false, message: "There is no pending exit to retry." });
     if (exit.nextRetryAt && exit.nextRetryAt > new Date()) return res.status(429).json({ success: false, message: "The controlled retry delay has not elapsed.", retryAt: exit.nextRetryAt });
     if (exit.attemptCount >= MAX_RETRIES) await FranchiseExit.updateOne({ _id: exit._id }, { $set: { attemptCount: 0, nextRetryAt: null } });
-    processAttempt(roomId, teamName, exit.attemptId, socketIO(req)).catch(() => {});
+    exitJobs.run(() => processAttempt(roomId, teamName, exit.attemptId, socketIO(req))).catch(() => {});
     return res.status(202).json({ success: true, status: "EXIT_PENDING", attemptId: exit.attemptId });
   } catch (error) { return handleError(res, error); }
 };
@@ -575,7 +575,7 @@ exports.verifyPlayerClassification = async (req, res) => {
       team.exitAttemptId = nextAttemptId;
       team.exitAudit.push({ action: "VERIFIED_SNAPSHOT_CREATED", actor: req.roomMembership.managerName, at, squadVersion: nextSnapshot.version, sourceNote: String(sourceNote).trim().slice(0, 300) });
       await team.save();
-      processAttempt(roomId, teamName, nextAttemptId, socketIO(req)).catch(() => {});
+      exitJobs.run(() => processAttempt(roomId, teamName, nextAttemptId, socketIO(req))).catch(() => {});
     }
     emit(socketIO(req), roomId, "playerClassificationVerified", { teamName, playerId: verifiedId, refreshedPendingSnapshot: Boolean(exit) });
     return res.json({ success: true, playerId: verifiedId, refreshedPendingSnapshot: Boolean(exit) });
@@ -606,8 +606,10 @@ exports.recoverPendingExits = async io => {
     );
   }
   const pending = await FranchiseExit.find({ status: "EXIT_PENDING" }).select("roomId teamName attemptId").lean();
-  for (const item of pending) processAttempt(item.roomId, item.teamName, item.attemptId, io).catch(() => {});
+  for (const item of pending) exitJobs.run(() => processAttempt(item.roomId, item.teamName, item.attemptId, io)).catch(() => {});
 };
 
+exports.stopBackgroundJobs = exitJobs.stop;
+exports.drainBackgroundJobs = exitJobs.drain;
 exports.beginExitInternal = beginExit;
 exports.finishRoomIfReady = finishRoomIfReady;

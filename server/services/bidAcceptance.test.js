@@ -2,7 +2,7 @@ import { createRequire } from "node:module";
 import { describe, expect, it, vi } from "vitest";
 
 const require = createRequire(import.meta.url);
-const { acceptBidState, buildBidStateFilter, buildBidStateUpdate } = require("./bidAcceptance.js");
+const { acceptBidState, acceptBidWithHistory, buildBidStateFilter, buildBidStateUpdate } = require("./bidAcceptance.js");
 
 describe("atomic bid state acceptance", () => {
   it("matches the live player and all versioned auction state before accepting", () => {
@@ -30,5 +30,21 @@ describe("atomic bid state acceptance", () => {
     }, new Date("2026-11-10T10:00:00Z"))).resolves.toEqual({ currentBid: 2.2 });
     expect(findOneAndUpdate).toHaveBeenCalledTimes(1);
     expect(findOneAndUpdate.mock.calls[0][2]).toEqual({ new: true });
+  });
+
+  it("records accepted bids in the same transaction and closes the session on failure", async () => {
+    const session = { withTransaction: async work => work(), endSession: vi.fn() };
+    const state = { findOneAndUpdate: vi.fn().mockResolvedValue({ currentBid: 2000000 }) };
+    const history = { create: vi.fn().mockRejectedValue(new Error("history unavailable")) };
+    await expect(acceptBidWithHistory(state, history, {
+      roomId: "r1", playerId: "p1", currentBid: 0, leadingTeam: "None"
+    }, {
+      newBid: 2000000, teamName: "A", timerLimit: 6, deadlineAt: new Date(), operationId: "op1"
+    }, 20, "Player", async () => session)).rejects.toThrow("history unavailable");
+    expect(state.findOneAndUpdate.mock.calls[0][2].session).toBe(session);
+    expect(history.create).toHaveBeenCalledWith([expect.objectContaining({
+      roomId: "r1", playerId: "p1", playerName: "Player", amount: 2000000, operationId: "op1"
+    })], { session });
+    expect(session.endSession).toHaveBeenCalledOnce();
   });
 });

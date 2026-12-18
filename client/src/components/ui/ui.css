@@ -229,13 +229,20 @@
 }
 
 .ca-badge--live {
-  background: rgba(255, 255, 255, 0.12);
-  border-color: rgba(255, 255, 255, 0.28);
-  color: var(--ca-text-primary);
+  background: var(--ca-accent-success-soft);
+  border-color: var(--ca-accent-success-border);
+  color: #bbf7d0;
 }
 
 .ca-badge--live .ca-badge__dot {
+  background: var(--ca-accent-success);
   animation: ca-pulse 1.8s ease-in-out infinite;
+}
+
+.ca-badge--warn {
+  background: var(--ca-accent-warn-soft);
+  border-color: var(--ca-accent-warn-border);
+  color: #fde68a;
 }
 
 .ca-badge--solid {
