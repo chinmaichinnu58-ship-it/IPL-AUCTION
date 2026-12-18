@@ -1,10 +1,15 @@
-async function databaseReady(connection, timeoutMs = 1500) {
+async function databaseReady(connection, timeoutMs = 1500, requireTransactions = false) {
   if (connection.readyState !== 1 || !connection.db) return false;
   let timer;
   try {
     const timeout = new Promise(resolve => { timer = setTimeout(() => resolve(false), timeoutMs); });
-    const ping = connection.db.command({ ping: 1 }, { maxTimeMS: timeoutMs })
-      .then(() => true, () => false);
+    const ping = (async () => {
+      await connection.db.command({ ping: 1 }, { maxTimeMS: timeoutMs });
+      if (!requireTransactions) return true;
+      const topology = await connection.db.command({ hello: 1 }, { maxTimeMS: timeoutMs });
+      return Boolean((topology.setName || topology.msg === 'isdbgrid') &&
+        topology.logicalSessionTimeoutMinutes != null);
+    })().catch(() => false);
     return await Promise.race([ping, timeout]);
   } catch (_error) {
     return false;

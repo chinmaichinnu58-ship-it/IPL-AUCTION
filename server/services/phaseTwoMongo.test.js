@@ -80,4 +80,21 @@ describe.skipIf(!uri)('Phase 2 MongoDB transactions on an isolated replica set',
     expect(a.squad).toHaveLength(1);
     await expect(settleCustomRetention(roomId, 'B', players)).rejects.toThrow(/already owned/i);
   });
+  it('rolls back retention revision and purse when the team save fails', async () => {
+    const roomId = randomUUID();
+    await AuctionRoom.create({ roomCode: roomId, auctionType: 'mega', retentionMode: 'CUSTOM_2024' });
+    await Team.create({ roomId, teamName: 'A', purse: 1200000000 });
+    const before = await AuctionRoom.findOne({ roomCode: roomId }).lean();
+    const save = vi.spyOn(Team.prototype, 'save').mockRejectedValue(new Error('simulated retention failure'));
+    try {
+      await expect(settleCustomRetention(roomId, 'A', [
+        { name: 'Retained Player', country: 'India', cappedStatus: 'Capped' }
+      ])).rejects.toThrow('simulated retention failure');
+    } finally { save.mockRestore(); }
+    const after = await AuctionRoom.findOne({ roomCode: roomId }).lean();
+    const team = await Team.findOne({ roomId, teamName: 'A' }).lean();
+    expect(after.retentionRevision).toBe(before.retentionRevision);
+    expect(team.purse).toBe(1200000000);
+    expect(team.squad).toHaveLength(0);
+  });
 });

@@ -1910,7 +1910,7 @@ const handleTeamBid = (teamName) => {
           return updated;
         });
         if (result.status === "UNSOLD") {
-          setUnsoldCount(prev => Math.max(prev, Number(counts?.unsold ?? 0) || prev));
+          setUnsoldCount(prev => Math.max(prev, Number(d.unsoldCount ?? 0) || prev));
         } else if (Number(result.amount) > highestBidRef.current) {
           highestBidRef.current = Number(result.amount);
           setHighestBid(Number(result.amount));

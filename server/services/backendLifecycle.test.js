@@ -22,6 +22,12 @@ describe('backend lifecycle', () => {
     await vi.advanceTimersByTimeAsync(100);
     expect(await ready).toBe(false);
   });
+  it('requires a transaction-capable topology when requested', async () => {
+    const connection = topology => ({ readyState: 1, db: { command: async command => command.hello ? topology : { ok: 1 } } });
+    expect(await databaseReady(connection({}), 1500, true)).toBe(false);
+    expect(await databaseReady(connection({ setName: 'rs0', logicalSessionTimeoutMinutes: 30 }), 1500, true)).toBe(true);
+    expect(await databaseReady(connection({ msg: 'isdbgrid', logicalSessionTimeoutMinutes: 30 }), 1500, true)).toBe(true);
+  });
   it('logs completed requests without query strings', () => {
     const write = vi.spyOn(console, 'info').mockImplementation(() => {});
     const res = new EventEmitter();

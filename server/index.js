@@ -142,6 +142,7 @@ app.set("canActAsAuctionFallback", (roomId, teamName) => {
   );
 });
 
+const { remainingRTMSeconds, legacyRTMDeadline } = require("./services/rtmDeadline");
 const activeIntervals = {};
 const activeRtmIntervals = {};
 const transitionedPlayers = {};
@@ -427,6 +428,7 @@ async function startRTMOpportunity(roomId, eligibility, player) {
     currentBid: Number(room.currentBid),
     counterBid: null,
     timeLeft: RTM_TIMER_SECONDS,
+    deadlineAt: Date.now() + RTM_TIMER_SECONDS * 1000,
     rtmCardsRemaining: eligibility.rtmCardsRemaining,
     startedAt: Date.now()
   };
@@ -512,41 +514,66 @@ function runRTMTimer(roomId, expectedSessionId = null) {
   const sessionId = state.sessionId;
   stopRTMTimer(roomId);
 
+  let ticking = false;
   const timer = setInterval(async () => {
-    const liveState = roomStates[roomId]?.rtmState;
-    // A stale interval must never inspect, resolve, or clear a newer session.
-    if (!liveState?.active || liveState.sessionId !== sessionId) {
-      stopRTMTimer(roomId, sessionId);
-      return;
-    }
-    if (liveState.timeLeft > 1) {
-      liveState.timeLeft--;
-      AuctionState.updateOne({ roomId, "rtmState.sessionId": sessionId }, {
-        $set: { "rtmState.timeLeft": liveState.timeLeft }
-      }).catch(error => console.error("[RTM] Could not persist timer tick:", error.message));
-      io.to(roomId).emit("rtmTimerTick", { roomId, sessionId, phase: liveState.phase, timeLeft: liveState.timeLeft });
-      return;
-    }
-
-    stopRTMTimer(roomId, sessionId);
-    liveState.timeLeft = 0;
-    const { phase, rtmTeam, highestBidder } = liveState;
-    io.to(roomId).emit("rtmTimerTick", { roomId, sessionId, phase, timeLeft: 0 });
-    if (phase === "RTM_PENDING") {
-      console.log(`[RTM] Initial ${RTM_TIMER_SECONDS}s timer expired for ${rtmTeam} in ${roomId}. Auto-declining.`);
-      await resolveRTMDecision(roomId, "DECLINE", "TIMEOUT", "System", sessionId);
-    } else if (phase === "RTM_COUNTER_BID_PENDING") {
-      console.log(`[RTM] Counter-bid ${RTM_TIMER_SECONDS}s timer expired for ${highestBidder} in ${roomId}. Advancing with No Increase.`);
-      await handleRTMCounterBidSubmission(roomId, null, true, highestBidder, true, sessionId);
-    } else if (phase === "RTM_FINAL_DECISION_PENDING") {
-      console.log(`[RTM] Final ${RTM_TIMER_SECONDS}s timer expired for ${rtmTeam} in ${roomId}. Auto-declining.`);
-      await resolveRTMDecision(roomId, "DECLINE", "TIMEOUT", "System", sessionId);
+    if (ticking) return;
+    ticking = true;
+    try {
+      let liveState = (await AuctionState.findOne({ roomId }).select("rtmState").lean())?.rtmState;
+      if (!liveState?.active || liveState.sessionId !== sessionId) {
+        stopRTMTimer(roomId, sessionId);
+        return;
+      }
+      if (!Number.isFinite(liveState.deadlineAt)) {
+        const deadlineAt = legacyRTMDeadline(liveState.timeLeft);
+        const migrated = await AuctionState.findOneAndUpdate({
+          roomId, "rtmState.sessionId": sessionId, "rtmState.phase": liveState.phase,
+          "rtmState.deadlineAt": null
+        }, { $set: { "rtmState.deadlineAt": deadlineAt } }, { new: true }).lean();
+        if (!migrated) return;
+        liveState = migrated.rtmState;
+      }
+      const timeLeft = remainingRTMSeconds(liveState.deadlineAt);
+      const localRoom = roomStates[roomId];
+      if (!localRoom) return;
+      localRoom.rtmState = { ...liveState, timeLeft };
+      const { phase, highestBidder } = liveState;
+      io.local.to(roomId).emit("rtmTimerTick", { roomId, sessionId, phase, timeLeft });
+      if (timeLeft > 0) return;
+      if (phase === "RTM_PENDING" || phase === "RTM_FINAL_DECISION_PENDING") {
+        await resolveRTMDecision(roomId, "DECLINE", "TIMEOUT", "System", sessionId, phase);
+      } else if (phase === "RTM_COUNTER_BID_PENDING") {
+        await handleRTMCounterBidSubmission(roomId, null, true, highestBidder, true, sessionId);
+      }
+    } catch (error) {
+      console.error("[RTM] Timer recovery failed:", error.message);
+    } finally {
+      ticking = false;
     }
   }, 1000);
   activeRtmIntervals[roomId] = { timer, sessionId };
 }
 
+async function withCurrentRTMPhase(roomId, sessionId, phase, work) {
+  const result = await withRoomResolutionLease(roomId, async () => {
+    const persisted = await AuctionState.findOne({ roomId }).select("rtmState").lean();
+    const state = persisted?.rtmState;
+    if (!roomStates[roomId] || !state?.active || state.phase !== phase ||
+      (sessionId && state.sessionId !== sessionId)) {
+      return { success: false, message: "The RTM phase has changed. Please synchronize." };
+    }
+    roomStates[roomId].rtmState = state;
+    return work();
+  });
+  return result || { success: false, message: "Room resolution is already in progress." };
+}
+
 async function handleRTMInitialDecision(roomId, decision, teamName = "", isHost = false, expectedSessionId = null) {
+  return withCurrentRTMPhase(roomId, expectedSessionId, "RTM_PENDING", () =>
+    handleLeasedRTMInitialDecision(roomId, decision, teamName, isHost, expectedSessionId));
+}
+
+async function handleLeasedRTMInitialDecision(roomId, decision, teamName, isHost, expectedSessionId) {
   const room = roomStates[roomId];
   if (!room || !room.rtmState || !room.rtmState.active || room.rtmState.phase !== "RTM_PENDING" || (expectedSessionId && room.rtmState.sessionId !== expectedSessionId)) {
     return { success: false, message: "No active initial RTM offer in this room." };
@@ -557,7 +584,7 @@ async function handleRTMInitialDecision(roomId, decision, teamName = "", isHost 
 
   // If previous franchise declines, player goes to highest bidder at original bid
   if (decision === "DECLINE") {
-    return await resolveRTMDecision(roomId, "DECLINE", "MANUAL", teamName, room.rtmState.sessionId);
+    return await resolveRTMDecision(roomId, "DECLINE", "MANUAL", teamName, room.rtmState.sessionId, "RTM_PENDING");
   }
 
   // If previous franchise selects USE RTM / ACCEPT: Transition to Counter-Bid phase!
@@ -567,12 +594,16 @@ async function handleRTMInitialDecision(roomId, decision, teamName = "", isHost 
   room.rtmState.timeLeft = RTM_TIMER_SECONDS;
 
   try {
-    await AuctionState.updateOne({ roomId }, {
+    const deadlineAt = Date.now() + RTM_TIMER_SECONDS * 1000;
+    const updated = await updateResolutionState({ roomId, "rtmState.sessionId": sessionId, "rtmState.phase": "RTM_PENDING" }, {
       $set: {
         "rtmState.phase": "RTM_COUNTER_BID_PENDING",
-        "rtmState.timeLeft": RTM_TIMER_SECONDS
+        "rtmState.timeLeft": RTM_TIMER_SECONDS,
+        "rtmState.deadlineAt": deadlineAt
       }
     });
+    if (!updated.matchedCount) throw new Error("RTM phase changed.");
+    room.rtmState.deadlineAt = deadlineAt;
   } catch (error) {
     room.rtmState.phase = "RTM_PENDING";
     room.rtmState.timeLeft = RTM_TIMER_SECONDS;
@@ -600,6 +631,11 @@ async function handleRTMInitialDecision(roomId, decision, teamName = "", isHost 
 }
 
 async function handleRTMCounterBidSubmission(roomId, counterBidAmount, noIncrease = false, teamName = "", isHost = false, expectedSessionId = null) {
+  return withCurrentRTMPhase(roomId, expectedSessionId, "RTM_COUNTER_BID_PENDING", () =>
+    handleLeasedRTMCounterBidSubmission(roomId, counterBidAmount, noIncrease, teamName, isHost, expectedSessionId));
+}
+
+async function handleLeasedRTMCounterBidSubmission(roomId, counterBidAmount, noIncrease, teamName, isHost, expectedSessionId) {
   const room = roomStates[roomId];
   if (!room || !room.rtmState || !room.rtmState.active || room.rtmState.phase !== "RTM_COUNTER_BID_PENDING" || (expectedSessionId && room.rtmState.sessionId !== expectedSessionId)) {
     return { success: false, message: "No active counter-bid window in this room." };
@@ -607,7 +643,6 @@ async function handleRTMCounterBidSubmission(roomId, counterBidAmount, noIncreas
   if (room.rtmState.resolving) return { success: false, message: "RTM decision is already being resolved." };
 
   const sessionId = room.rtmState.sessionId;
-  stopRTMTimer(roomId, sessionId);
 
   if (noIncrease) {
     room.rtmState.counterBid = null;
@@ -630,18 +665,23 @@ async function handleRTMCounterBidSubmission(roomId, counterBidAmount, noIncreas
   }
 
   // Transition to Final Decision Phase for previous franchise
+  stopRTMTimer(roomId, sessionId);
   room.rtmState.phase = "RTM_FINAL_DECISION_PENDING";
   room.rtmState.timeLeft = RTM_TIMER_SECONDS;
 
   try {
-    await AuctionState.updateOne({ roomId }, {
+    const deadlineAt = Date.now() + RTM_TIMER_SECONDS * 1000;
+    const updated = await updateResolutionState({ roomId, "rtmState.sessionId": sessionId, "rtmState.phase": "RTM_COUNTER_BID_PENDING" }, {
       $set: {
         "rtmState.phase": "RTM_FINAL_DECISION_PENDING",
         "rtmState.currentBid": room.rtmState.currentBid,
         "rtmState.counterBid": room.rtmState.counterBid,
-        "rtmState.timeLeft": RTM_TIMER_SECONDS
+        "rtmState.timeLeft": RTM_TIMER_SECONDS,
+        "rtmState.deadlineAt": deadlineAt
       }
     });
+    if (!updated.matchedCount) throw new Error("RTM phase changed.");
+    room.rtmState.deadlineAt = deadlineAt;
   } catch (error) {
     room.rtmState.phase = "RTM_COUNTER_BID_PENDING";
     room.rtmState.currentBid = room.rtmState.originalHighestBid;
@@ -680,21 +720,23 @@ function updateResolutionState(filter, update) {
   return fencedResolutionWrite(session => AuctionState.updateOne(filter, update, session ? { session } : {}));
 }
 
-async function resolveRTMDecision(roomId, decision, triggerReason = "MANUAL", managerName = "", expectedSessionId = null) {
+async function resolveRTMDecision(roomId, decision, triggerReason = "MANUAL", managerName = "", expectedSessionId = null, expectedPhase = null) {
   const result = await withRoomResolutionLease(roomId, () =>
-    resolveLeasedRTMDecision(roomId, decision, triggerReason, managerName, expectedSessionId));
+    resolveLeasedRTMDecision(roomId, decision, triggerReason, managerName, expectedSessionId, expectedPhase));
   return result || { success: false, message: "Room resolution is already in progress." };
 }
 
-async function resolveLeasedRTMDecision(roomId, decision, triggerReason, managerName, expectedSessionId) {
+async function resolveLeasedRTMDecision(roomId, decision, triggerReason, managerName, expectedSessionId, expectedPhase) {
   const room = roomStates[roomId];
   if (!room || !room.rtmState || !room.rtmState.active || (expectedSessionId && room.rtmState.sessionId !== expectedSessionId)) {
     return { success: false, message: "No active RTM opportunity in this room." };
   }
   const persisted = await AuctionState.findOne({ roomId }).select("rtmState").lean();
-  if (!persisted?.rtmState?.active || persisted.rtmState.sessionId !== room.rtmState.sessionId) {
+  if (!persisted?.rtmState?.active || persisted.rtmState.sessionId !== room.rtmState.sessionId ||
+    persisted.rtmState.phase !== room.rtmState.phase || (expectedPhase && persisted.rtmState.phase !== expectedPhase)) {
     return { success: false, message: "The RTM opportunity has changed. Please synchronize." };
   }
+  room.rtmState = persisted.rtmState;
   let resolvingPlayer = null;
   const sessionId = room.rtmState.sessionId;
   stopRTMTimer(roomId, sessionId);
@@ -913,11 +955,13 @@ async function resolveLeasedRTMDecision(roomId, decision, triggerReason, manager
     } else if (room.rtmState && room.rtmState.sessionId === sessionId) {
       room.rtmState.resolving = false;
       room.rtmState.timeLeft = RTM_TIMER_SECONDS;
+      room.rtmState.deadlineAt = Date.now() + RTM_TIMER_SECONDS * 1000;
       room.timerStatus = "RTM";
       await updateResolutionState({ roomId }, {
         $set: {
           "rtmState.resolving": false,
           "rtmState.timeLeft": RTM_TIMER_SECONDS,
+          "rtmState.deadlineAt": room.rtmState.deadlineAt,
           timerStatus: "RTM",
           isPaused: true
         }
@@ -2441,7 +2485,7 @@ app.get("/health", (_req, res) => {
   res.status(200).json({ status: "ok" });
 });
 app.get("/ready", async (_req, res) => {
-  const ready = !shuttingDown && await databaseReady(mongoose.connection);
+  const ready = !shuttingDown && await databaseReady(mongoose.connection, 1500, true);
   res.status(ready ? 200 : 503).json({ status: ready ? "ready" : "unavailable" });
 });
 
@@ -2512,7 +2556,11 @@ async function restoreAuctionRuntimes(filter = { auctionStarted: true }) {
           if (room.rtmState.resolving) {
             room.rtmState.resolving = false;
             room.rtmState.timeLeft = RTM_TIMER_SECONDS;
-            await AuctionState.updateOne({ roomId }, { $set: { "rtmState.resolving": false, "rtmState.timeLeft": RTM_TIMER_SECONDS } });
+            room.rtmState.deadlineAt = Date.now() + RTM_TIMER_SECONDS * 1000;
+            await AuctionState.updateOne({ roomId }, { $set: {
+              "rtmState.resolving": false, "rtmState.timeLeft": RTM_TIMER_SECONDS,
+              "rtmState.deadlineAt": room.rtmState.deadlineAt
+            } });
           }
           runRTMTimer(roomId, room.rtmState.sessionId);
         }
