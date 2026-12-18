@@ -529,12 +529,10 @@ function AuctionPage({ userTeam, roomCode, isHost, edition }) {
   const animationRef = useRef(null);
   const containerRef = useRef(null);
   const transitionLockRef = useRef(false);
-  const processedPlayerRef = useRef("");
   const highestBidRef = useRef(0);
   const transitionTimeoutRef = useRef(null);
   const lastLoggedBidRef = useRef("");
   const feedEndRef = useRef(null);
-  const executeExpiryRef = useRef(null);
   const initialArenaReadyRef = useRef("");
   const unsoldTimeoutRef = useRef(null);
   const playerRecordsRef = useRef({});
@@ -1140,7 +1138,6 @@ function AuctionPage({ userTeam, roomCode, isHost, edition }) {
   const initializeNewPlayer = useCallback((playerData) => {
     if (!playerData) return;
     transitionLockRef.current = false;
-    processedPlayerRef.current = "";
     if (loggedRtmPhasesRef.current) {
       loggedRtmPhasesRef.current.clear();
     }
@@ -1236,28 +1233,6 @@ function AuctionPage({ userTeam, roomCode, isHost, edition }) {
     }
   };
 
-  const handleSold = useCallback(async (isFallback = false) => {
-    const { isHost, leadingTeam, currentBid, currentPlayer } = stateRef.current;
-    if (!isHost && !isFallback) return;
-    if (transitionLockRef.current) return;
-    if (!leadingTeam || leadingTeam === "None" || !Number.isFinite(Number(currentBid)) || Number(currentBid) <= 0) return;
-
-    transitionLockRef.current = true;
-    try {
-      const res = await api.post("/sold", {
-        teamName: leadingTeam,
-        amount: Number(currentBid),
-        roomId: roomCode,
-        playerId: currentPlayer?._id || currentPlayer?.id
-      });
-      if (res.data?.soldCount !== undefined) setSoldCount(Number(res.data.soldCount));
-      if (res.data?.unsoldCount !== undefined) setUnsoldCount(Number(res.data.unsoldCount));
-    } catch (error) {
-      transitionLockRef.current = false;
-      console.error("Failed to complete player sale:", error.response?.data || error.message);
-    }
-  }, [roomCode, initializeNewPlayer]);
-
   const handleUnsold = useCallback(async (isFallback = false) => {
     const { isHost, currentPlayer } = stateRef.current;
     if (!isHost && !isFallback) return;
@@ -1269,10 +1244,6 @@ function AuctionPage({ userTeam, roomCode, isHost, edition }) {
         roomId: roomCode,
         playerId: currentPlayer?._id || currentPlayer?.id
       });
-      socket.emit("triggerBanner", {
-        roomId: roomCode,
-        unsoldInfo: { player: currentPlayer?.name }
-      });
       if (res.data?.soldCount !== undefined) setSoldCount(Number(res.data.soldCount));
       if (res.data?.unsoldCount !== undefined) setUnsoldCount(Number(res.data.unsoldCount));
     } catch (error) {
@@ -1280,91 +1251,6 @@ function AuctionPage({ userTeam, roomCode, isHost, edition }) {
       console.error("Failed to mark player unsold:", error.response?.data || error.message);
     }
   }, [roomCode, initializeNewPlayer]);
-
-  const triggerRoundExpiry = useCallback(() => {
-    const state = stateRef.current;
-    const playerName = state.currentPlayer?.name || "Unknown player";
-    if (!playerName || processedPlayerRef.current === playerName) return;
-    processedPlayerRef.current = playerName;
-
-    const isPlayerSold = state.leadingTeam !== "None" && Number(state.currentBid) > 0;
-    const newLogEntry = {
-      set: state.currentPlayer?.setName || state.currentSet || "Uncategorized",
-      player: playerName,
-      status: isPlayerSold ? "SOLD" : "UNSOLD",
-      team: isPlayerSold ? state.leadingTeam : "None",
-      amount: isPlayerSold ? Number(state.currentBid) : 0
-    };
-    setCompletedLogs(prev => {
-      if (prev.some(log => log.player === newLogEntry.player && log.set === newLogEntry.set)) return prev;
-      const updated = [...prev, newLogEntry];
-      try {
-        localStorage.setItem(`completedLogs_${roomCode}`, JSON.stringify(updated));
-      } catch {}
-      return updated;
-    });
-
-    const soldTheme = teamThemes[state.leadingTeam] || teamThemes.None;
-    const winnerMgr = state.leadingTeam === state.userTeam
-      ? myManagerName
-      : (managerNamesByTeam[state.leadingTeam] || soldTheme.short || state.leadingTeam);
-
-    setLiveFeed(prev => [
-      ...prev.slice(-60),
-      {
-        id: `${Date.now()}-result`,
-        type: isPlayerSold ? "sold" : "unsold",
-        team: state.leadingTeam,
-        teamShort: winnerMgr,
-        color: soldTheme.primary,
-        amountCr: (Number(state.currentBid) / 10000000).toFixed(2),
-        player: playerName
-      }
-    ]);
-
-    if (isPlayerSold) {
-      setSoldBanner({
-        player: playerName,
-        team: state.leadingTeam,
-        amount: Number(state.currentBid),
-        role: state.currentPlayer?.role,
-        country: state.currentPlayer?.country,
-        photo: resolveArenaPlayerPhoto(state.currentPlayer, playerRecordsRef.current)
-      });
-      if (transitionTimeoutRef.current) clearTimeout(transitionTimeoutRef.current);
-      transitionTimeoutRef.current = setTimeout(() => {
-        setSoldBanner(null);
-      }, SOLD_CELEBRATION_MS);
-
-      if (Number(state.currentBid) > highestBidRef.current) {
-        highestBidRef.current = Number(state.currentBid);
-        setHighestBid(Number(state.currentBid));
-        setHighestPlayer(playerName);
-      }
-    }
-    if (!isPlayerSold) {
-      setUnsoldBanner({
-        player: playerName,
-        role: state.currentPlayer?.role,
-        country: state.currentPlayer?.country,
-        basePrice: state.currentPlayer?.basePrice,
-        photo: resolvePlayerPhoto(state.currentPlayer, playerRecordsRef.current[normalizePlayerName(playerName)])
-      });
-      if (unsoldTimeoutRef.current) clearTimeout(unsoldTimeoutRef.current);
-      unsoldTimeoutRef.current = setTimeout(() => setUnsoldBanner(null), 3200);
-    }
-    const effectiveCanAct = Boolean(
-      state.isHost ||
-      (!state.isHostOnline && state.connectedManagersList?.[0] === state.userTeam)
-    );
-    if (effectiveCanAct) {
-      if (isPlayerSold) handleSold(state.isHost ? false : true);
-      else handleUnsold(state.isHost ? false : true);
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [roomCode, myManagerName, managerNamesByTeam, handleSold, handleUnsold]);
-
-  executeExpiryRef.current = triggerRoundExpiry;
 
   const bidPendingRef = useRef(false);
 
@@ -1566,7 +1452,7 @@ const handleTeamBid = (teamName) => {
   useEffect(() => {
     const monitoredAuctionEvents = [
       "timerConfig", "auctionCounts", "timerTick", "pauseStateChanged", "activeManagersUpdate",
-      "acceleratedModeActivated", "updateAuction", "timerExpired", "rtmEligibilityCheckFailed", "rtmOpportunity", "rtmPhaseChange",
+      "acceleratedModeActivated", "updateAuction", "rtmEligibilityCheckFailed", "rtmOpportunity", "rtmPhaseChange",
       "rtmTimerTick", "rtmDecisionResult", "thinkTimeExtended", "aiBotBidUpdate", "triggerBanner", "showBanner", "bannerTriggered", "auctionAdvanced"
     ];
     const listenerBaseline = new Map(monitoredAuctionEvents.map(eventName => [eventName, socket.listeners(eventName).length]));
@@ -1730,11 +1616,6 @@ const handleTeamBid = (teamName) => {
       }
       stateRef.current.currentBid = d.newBid;
       stateRef.current.leadingTeam = d.teamName;
-    });
-
-    socket.on('timerExpired', (expiry = {}) => {
-      if (expiry.retry) processedPlayerRef.current = "";
-      if (executeExpiryRef.current) executeExpiryRef.current();
     });
 
     const handleBannerRelay = (payload = {}) => {
@@ -1969,9 +1850,36 @@ const handleTeamBid = (teamName) => {
       if (d.soldCount !== undefined) setSoldCount(d.soldCount);
       if (d.unsoldCount !== undefined) setUnsoldCount(d.unsoldCount);
 
-      if (!d.isSold) {
-        setSoldBanner(null);
+      if (d.result) {
+        const result = d.result;
+        const previous = stateRef.current.currentPlayer;
+        const entry = {
+          playerId: result.playerId,
+          set: previous?.setName || stateRef.current.currentSet || "Uncategorized",
+          player: result.player, status: result.status, team: result.team,
+          amount: Number(result.amount || 0)
+        };
+        setCompletedLogs(prev => {
+          if (prev.some(log => result.playerId && log.playerId === result.playerId)) return prev;
+          const updated = [...prev, entry];
+          try { localStorage.setItem(`completedLogs_${roomCode}`, JSON.stringify(updated)); } catch {}
+          return updated;
+        });
+        if (result.status === "UNSOLD") {
+          setUnsoldBanner({
+            player: result.player, role: previous?.role, country: previous?.country,
+            basePrice: previous?.basePrice,
+            photo: resolvePlayerPhoto(previous, playerRecordsRef.current[normalizePlayerName(result.player)])
+          });
+          if (unsoldTimeoutRef.current) clearTimeout(unsoldTimeoutRef.current);
+          unsoldTimeoutRef.current = setTimeout(() => setUnsoldBanner(null), 3200);
+        } else if (Number(result.amount) > highestBidRef.current) {
+          highestBidRef.current = Number(result.amount);
+          setHighestBid(Number(result.amount));
+          setHighestPlayer(result.player);
+        }
       }
+      if (!d.isSold) setSoldBanner(null);
 
       if (d.nextPlayer) {
         const nextPlayerName = d.nextPlayer.name || d.nextPlayer.playerName || "Next player";
@@ -2022,7 +1930,6 @@ const handleTeamBid = (teamName) => {
       socket.off('pauseStateChanged');
       socket.off('activeManagersUpdate');
       socket.off('updateAuction');
-      socket.off('timerExpired');
       socket.off('auctionAdvanced');
       socket.off('acceleratedModeActivated');
       socket.off("auctionAdjudicationError", handleAuctionAdjudicationError);

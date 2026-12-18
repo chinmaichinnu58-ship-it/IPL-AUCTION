@@ -16,6 +16,8 @@ const reportRoutes = require("./routes/report.routes");
 const tradeRoutes = require("./routes/trade.routes");
 const franchiseExitRoutes = require("./routes/franchiseExit.routes");
 const franchiseExitController = require("./controllers/franchiseExit.controller");
+const auctionController = require("./controllers/auction.controller");
+const { settleExpiredAuction } = require("./services/expiredAuctionSettlement");
 const {
   roomStates,
   getActivePlayer,
@@ -30,7 +32,7 @@ const {
   getPreviousFranchise
 } = require("./retention/RTMEngine");
 const AuctionState = require("./models/AuctionState");
-const { acceptBidState } = require("./services/bidAcceptance");
+const { captureBidState, acceptValidatedBid, clearCompletedBidOperation } = require("./services/bidAcceptance");
 const { extendThinkTime } = require("./services/thinkTime");
 const AIBotManager = require("./models/AIBotManager");
 const Team = require("./models/Team");
@@ -195,7 +197,29 @@ async function validateCounterBid(roomId, teamName, currentBid, counterBidAmount
   return { valid: true };
 }
 
-async function handleAuctionTimerExpiry(roomId) {
+const expiryRetryTimers = new Map();
+function scheduleExpiryRecovery(roomId, playerId, attempt = 1) {
+  if (attempt > 5 || expiryRetryTimers.has(roomId)) return;
+  const timer = setTimeout(async () => {
+    expiryRetryTimers.delete(roomId);
+    const room = roomStates[roomId];
+    if (!room) return;
+    const player = getActivePlayer(room);
+    try {
+      const state = await AuctionState.findOne({ roomId }).select("timerStatus activePlayerId").lean();
+      if (String(state?.activePlayerId || "") !== playerId) return;
+      if (state.timerStatus === "RESOLVING") await recoverAuctionResolution(roomId);
+      else if (state.timerStatus === "EXPIRING" && String(player?._id || player?.id || "") === playerId) await handleAuctionTimerExpiry(roomId, attempt + 1);
+    } catch (error) {
+      console.error(`[Auction] Recovery retry failed for ${roomId}:`, error.message);
+      scheduleExpiryRecovery(roomId, playerId, attempt + 1);
+    }
+  }, Math.min(1000 * attempt, 5000));
+  timer.unref?.();
+  expiryRetryTimers.set(roomId, timer);
+}
+
+async function handleAuctionTimerExpiry(roomId, attempt = 1) {
   const room = roomStates[roomId];
   const activePlayer = getActivePlayer(room);
   const activePlayerId = String(activePlayer?._id || activePlayer?.id || "");
@@ -206,6 +230,7 @@ async function handleAuctionTimerExpiry(roomId) {
   try {
     return await resolveAuctionTimerExpiry(roomId);
   } catch (error) {
+    scheduleExpiryRecovery(roomId, activePlayerId, attempt);
     console.error(`[Auction] Timer-expiry resolution failed for ${roomId}/${activePlayerId}:`, error.message);
     io.to(roomId).emit("auctionAdjudicationError", {
       roomId,
@@ -270,88 +295,9 @@ async function resolveAuctionTimerExpiry(roomId) {
   room.deadlineAt = null;
   room.timerStatus = "EXPIRING";
 
-  // If no valid bid was placed, transition to unsold
+  // Both outcomes are settled by the server, even with no connected clients.
   if (!room.currentBid || room.currentBid <= 0 || !room.leadingTeam || room.leadingTeam === "None") {
-    io.to(roomId).emit("timerExpired", { roomId });
-    const expiredPlayer = getActivePlayer(room);
-    const expiredPlayerId = String(expiredPlayer?._id || expiredPlayer?.id || "");
-
-    // Authoritative fallback: if client hasn't completed unsold within 2.5s, advance server-side
-    setTimeout(async () => {
-      const r = roomStates[roomId];
-      if (r && r.auctionStarted && !r.isPaused && (r.currentBid === 0 || r.leadingTeam === "None")) {
-        const p = getActivePlayer(r);
-        // A participant may already have committed this expiry through the API.
-        // Never let the delayed fallback unsell the newly active player.
-        if (!p || String(p._id || p.id || "") !== expiredPlayerId) return;
-        if (p && (!r.lastUnsoldPlayerId || r.lastUnsoldPlayerId !== String(p._id || p.id))) {
-          const fallbackClaim = await AuctionState.findOneAndUpdate({
-            roomId,
-            activePlayerId: expiredPlayerId,
-            currentBid: 0,
-            leadingTeam: "None",
-            timerStatus: "EXPIRING",
-            isPaused: { $ne: true },
-            rtmState: null
-          }, {
-            $set: { timerStatus: "RESOLVING" }
-          }, { new: true });
-          if (!fallbackClaim) return;
-
-          r.timerStatus = "RESOLVING";
-          r.lastUnsoldPlayerId = String(p._id || p.id);
-          try {
-            const unsoldFilter = auctionRecordFilter({ roomId, player: p });
-            await UnsoldPlayer.findOneAndUpdate(
-              unsoldFilter,
-              { $set: {
-                roomId,
-                name: p.name,
-                role: p.role,
-                country: p.country,
-                basePrice: p.basePrice,
-                setName: p.setName,
-                setNumber: p.setNumber,
-                recalled: false,
-                ...(r.edition ? { edition: r.edition } : {}),
-                ...(catalogIdFor(p) != null ? { catalogId: catalogIdFor(p) } : {}),
-                ...(r.edition === "2026-mini" ? { catalogSnapshot: p } : {})
-              } },
-              { upsert: true, new: true, setDefaultsOnInsert: true }
-            );
-            await advancePlayer(roomId);
-            r.currentBid = 0;
-            r.leadingTeam = "None";
-            r.rtmState = null;
-            r.unsoldCount = await UnsoldPlayer.distinct("name", { roomId, recalled: { $ne: true } }).then(names => names.filter(Boolean).length);
-            const nextP = formatActivePlayer(getActivePlayer(r));
-            await publishAuctionAdvance(roomId, {
-              playerId: p._id || p.id,
-              nextPlayer: nextP,
-              isSold: false,
-              soldCount: r.soldCount,
-              unsoldCount: r.unsoldCount
-            });
-          } catch (e) {
-            console.error(`[handleAuctionTimerExpiry] Server fallback unsold error:`, e.message);
-            const activeNow = getActivePlayer(r);
-            const stillSamePlayer = String(activeNow?._id || activeNow?.id || "") === expiredPlayerId;
-            if (stillSamePlayer) {
-              await AuctionState.updateOne(
-                { roomId, activePlayerId: expiredPlayerId, timerStatus: "RESOLVING" },
-                { $set: { timerStatus: "EXPIRING" } }
-              ).catch(restoreError => console.error("Could not restore expired unsold state:", restoreError.message));
-              r.timerStatus = "EXPIRING";
-            }
-            io.to(roomId).emit("auctionAdjudicationError", {
-              roomId,
-              playerId: expiredPlayerId,
-              message: "Automatic unsold processing failed. The host can use Pass or Force Unsold Recovery."
-            });
-          }
-        }
-      }
-    }, 2500);
+    await settleExpiredAuction(auctionController, app, { roomId, playerId: expiringPlayerId, amount: 0 });
     return;
   }
 
@@ -400,8 +346,10 @@ async function resolveAuctionTimerExpiry(roomId) {
     return;
   }
 
-  // Not eligible for RTM, normal sale proceed
-  io.to(roomId).emit("timerExpired", { roomId });
+  // The persisted expiry claim owns this sale. No browser action is required.
+  await settleExpiredAuction(auctionController, app, {
+    roomId, playerId: expiringPlayerId, teamName: room.leadingTeam, amount: room.currentBid
+  });
 }
 
 async function startRTMOpportunity(roomId, eligibility, player) {
@@ -830,6 +778,7 @@ async function resolveRTMDecision(roomId, decision, triggerReason = "MANUAL", ma
       playerId: player._id || player.id,
       isSold: true,
       winningTeam: result.winningTeam,
+      result: { playerId: String(player._id || player.id || ""), player: player.name, status: "SOLD", team: result.winningTeam, amount: Number(result.amount) },
       isRtm: result.isRtm,
       soldCount,
       unsoldCount
@@ -1318,7 +1267,6 @@ async function publishAuctionAdvance(roomId, transition) {
   const playerId = String(transition.playerId);
   if (transitionedPlayers[roomId].has(playerId)) return false;
   cancelAIBotDecisions(roomId);
-  transitionedPlayers[roomId].add(playerId);
 
   stopServerTimer(roomId);
   stopRTMTimer(roomId);
@@ -1353,7 +1301,9 @@ async function publishAuctionAdvance(roomId, transition) {
     } }, { upsert: true });
   } catch (error) {
     console.error("Could not persist auction transition:", error.message);
+    throw error;
   }
+  transitionedPlayers[roomId].add(playerId);
 
   const pressConferenceStarted = await maybeStartPressConference(roomId, transition).catch(error => {
     console.error("Could not start Top 3 Franchise Spotlight:", error.message);
@@ -1382,27 +1332,27 @@ app.set("publishAuctionAdvance", publishAuctionAdvance);
 
 async function recoverAuctionResolution(roomId) {
   const room = roomStates[roomId];
-  const current = getActivePlayer(room);
-  const activePlayerId = String(current?._id || current?.id || "");
-  if (!room || !activePlayerId) return false;
+  if (!room) return false;
 
   const state = await AuctionState.findOne({ roomId })
     .select("activePlayerId timerStatus currentBid leadingTeam")
     .lean();
-  if (
-    state?.timerStatus !== "RESOLVING" ||
-    String(state.activePlayerId || "") !== activePlayerId
-  ) return false;
+  if (state?.timerStatus !== "RESOLVING") return false;
+  const activePlayerId = String(state.activePlayerId || "");
+  const current = (room.players || []).find(player => String(player._id || player.id || "") === activePlayerId);
+  if (!current) return false;
+  const livePlayer = getActivePlayer(room);
+  const alreadyAdvanced = String(livePlayer?._id || livePlayer?.id || "") !== activePlayerId;
 
   const [sale, unsold] = await Promise.all([
     SoldPlayer.findOne(auctionRecordFilter({ roomId, player: current, nameField: "playerName" })).lean(),
-    UnsoldPlayer.findOne(auctionRecordFilter({ roomId, player: current })).lean()
+    UnsoldPlayer.findOne({ ...auctionRecordFilter({ roomId, player: current }), ...(room.acceleratedMode ? { recalled: true } : {}) }).lean()
   ]);
 
   if (sale || unsold) {
     // The database adjudication committed, but the process stopped before
     // advancing the player queue. Finish that transition exactly once.
-    await advancePlayer(roomId);
+    if (!alreadyAdvanced) await advancePlayer(roomId);
     room.currentBid = 0;
     room.leadingTeam = "None";
     room.rtmState = null;
@@ -1416,6 +1366,7 @@ async function recoverAuctionResolution(roomId) {
       nextPlayer,
       isSold: Boolean(sale),
       winningTeam: sale?.teamName || null,
+      result: { playerId: activePlayerId, player: current.name, status: sale ? "SOLD" : "UNSOLD", team: sale?.teamName || "None", amount: Number(sale?.soldPrice || 0) },
       soldCount: room.soldCount,
       unsoldCount: room.unsoldCount
     });
@@ -1423,6 +1374,7 @@ async function recoverAuctionResolution(roomId) {
   }
 
   // No sale/unsold record exists, so the transaction never committed.
+  if (alreadyAdvanced) throw new Error("Auction queue advanced without a recorded result.");
   // Re-enter the normal expiry path rather than leaving the room locked.
   await AuctionState.updateOne(
     { roomId, activePlayerId, timerStatus: "RESOLVING" },
@@ -1505,6 +1457,7 @@ app.set("forceUnsoldRecovery", async (roomId, playerId) => {
     playerId: activePlayerId,
     nextPlayer,
     isSold: false,
+    result: { playerId: activePlayerId, player: current.name, status: "UNSOLD", team: "None", amount: 0 },
     forced: true,
     soldCount: room.soldCount,
     unsoldCount: room.unsoldCount
@@ -1690,7 +1643,7 @@ io.on("connection", (socket) => {
         const activePlayerId = activePlayer ? String(activePlayer._id || activePlayer.id || "") : null;
         roomStates[roomId].timerStatus = auctionState.timerStatus || "RESOLVED";
         const storedActivePlayerId = String(auctionState.activePlayerId || "");
-        if (activePlayerId && storedActivePlayerId !== activePlayerId) {
+        if (activePlayerId && storedActivePlayerId !== activePlayerId && auctionState.timerStatus !== "RESOLVING") {
           const recoveringIncompleteTransition = Boolean(
             storedActivePlayerId &&
             !roomStates[roomId].rtmState?.active &&
@@ -1831,7 +1784,9 @@ io.on("connection", (socket) => {
       }
     }
 
-    if (
+    if (roomStates[roomId]?.timerStatus === "RESOLVING" && !roomStates[roomId]?.rtmState?.active) {
+      await recoverAuctionResolution(roomId).catch(error => console.error(`[joinRoom] Resolution recovery failed for ${roomId}:`, error.message));
+    } else if (
       roomStates[roomId].players.length > 0 &&
       getActivePlayer(roomStates[roomId]) &&
       roomStates[roomId].auctionStarted &&
@@ -2133,6 +2088,7 @@ io.on("connection", (socket) => {
     if (!isValidBidAmount(newBid, room.currentBid, player.basePrice)) {
       return reject(`Next valid bid is ₹${(nextBidAmount(room.currentBid, player.basePrice) / 10000000).toFixed(2)} Cr.`);
     }
+    const expected = captureBidState(roomId, room, playerId);
     const playerIsIndian = String(player.country || '').trim().toLowerCase() === 'india';
     const mongoTeamReadStartedAt = performance.now();
     let team;
@@ -2151,30 +2107,20 @@ io.on("connection", (socket) => {
     }
     if (!team) return reject("This franchise is frozen, full, out of overseas places, or the bid exceeds its remaining purse.");
     if (newBid > Number(team.purse || 0)) return reject("Bid exceeds this team's remaining purse.");
-    const expectedBid = Number(room.currentBid || 0);
-    const expectedLeader = String(room.leadingTeam || "None");
-    const expectedMainIndex = Number(room.currentIndex || 0);
-    const expectedUnsoldIndex = Number(room.unsoldCurrentIndex || 0);
     const deadlineAt = new Date(Date.now() + normalizeTimerLimit(room.nextTimerLimit, normalizeTimerLimit(room.timerLimit, AUCTION_TIMER_SECONDS)) * 1000);
     const operationId = require("crypto").randomUUID();
     const mongoUpdateStartedAt = performance.now();
-    const stateUpdate = await acceptBidState(AuctionState, {
-      roomId,
-      currentBid: expectedBid,
-      leadingTeam: expectedLeader,
-      currentIndex: expectedMainIndex,
-      unsoldCurrentIndex: expectedUnsoldIndex,
-      playerId
-    }, {
+    const result = await acceptValidatedBid(AuctionState, expected, {
       newBid,
       teamName,
       timerLimit: normalizeTimerLimit(room.nextTimerLimit, normalizeTimerLimit(room.timerLimit, AUCTION_TIMER_SECONDS)),
       deadlineAt,
       operationId
-    });
+    }, player.basePrice);
     perf.mongoAuctionStateUpdateMs = Number((performance.now() - mongoUpdateStartedAt).toFixed(2));
-    if (!stateUpdate) {
-      return reject("Another auction action was accepted first. The room state is syncing; try again.");
+    if (!result.accepted) {
+      return reject(result.nextBid == null ? "The auction state changed. Please sync and retry." :
+        `The auction state changed. Next valid bid is ₹${(result.nextBid / 10000000).toFixed(2)} Cr.`);
     }
     room.currentBid = newBid;
     room.leadingTeam = teamName;
@@ -2197,6 +2143,9 @@ io.on("connection", (socket) => {
     // normal subsequent ticks and only emits here if its computed value differs.
     const timerBroadcasts = startServerTimer(roomId, false) || 0;
     scheduleAIBotDecisions(roomId);
+    await clearCompletedBidOperation(AuctionState, roomId, operationId).catch(error => {
+      console.error("Could not clear committed bid marker:", error.message);
+    });
     if (devPerfEnabled) {
       console.info("[PERF][bid-broadcast]", {
         bidPerfId,
@@ -2417,10 +2366,61 @@ app.use((req, res, next) => {
   res.sendFile(path.join(distPath, "index.html"));
 });
 
+async function restoreAuctionRuntimes() {
+  const states = await AuctionState.find({ auctionStarted: true }).lean();
+  for (const state of states) {
+    const roomId = state.roomId;
+    try {
+      await loadPlayers(roomId);
+      const room = roomStates[roomId];
+      Object.assign(room, {
+        currentBid: Number(state.currentBid || 0), leadingTeam: state.leadingTeam || "None",
+        deadlineAt: state.deadlineAt ? new Date(state.deadlineAt).getTime() : null,
+        timeLeft: Number(state.timeLeft || 0), timerStatus: state.timerStatus || "RESOLVED",
+        thinkTimeUses: state.thinkTimeUses || [], rtmState: state.rtmState || null,
+        pressConference: state.pressConference || null
+      });
+      if (state.bidOperationId) await clearCompletedBidOperation(AuctionState, roomId, state.bidOperationId);
+      if (room.pressConference?.phase === "ACTIVE") startPressConferenceClock(roomId);
+      else if (room.pressConference?.phase === "COMPLETED") schedulePressConferenceResume(roomId, room.pressConference.sessionId);
+      else if (room.pressConference?.phase === "PREPARING") {
+        room.pressConference.phase = "ACTIVE";
+        room.pressConference.questionStartedAt = Date.now();
+        room.pressConference.deadlineAt = Date.now() + PRESS_QUESTION_SECONDS * 1000;
+        await persistPressConference(roomId);
+        startPressConferenceClock(roomId);
+      } else if (room.rtmState?.active) {
+        const sale = await SoldPlayer.findOne(auctionRecordFilter({ roomId, player: room.rtmState.player, nameField: "playerName" })).lean();
+        if (sale) {
+          room.rtmState = null;
+          room.isPaused = false;
+          room.timerStatus = "RESOLVING";
+          await AuctionState.updateOne({ roomId }, { $set: { rtmState: null, isPaused: false, timerStatus: "RESOLVING" } });
+          await recoverAuctionResolution(roomId);
+        } else {
+          if (room.rtmState.resolving) {
+            room.rtmState.resolving = false;
+            room.rtmState.timeLeft = RTM_TIMER_SECONDS;
+            await AuctionState.updateOne({ roomId }, { $set: { "rtmState.resolving": false, "rtmState.timeLeft": RTM_TIMER_SECONDS } });
+          }
+          runRTMTimer(roomId, room.rtmState.sessionId);
+        }
+      } else if (room.timerStatus === "RESOLVING") await recoverAuctionResolution(roomId);
+      else if (!room.isPaused && getActivePlayer(room)) {
+        if (room.timerStatus === "EXPIRING") await handleAuctionTimerExpiry(roomId);
+        else if (room.deadlineAt) startServerTimer(roomId, true);
+        else await startPlayerAuctionRound(roomId);
+      }
+    } catch (error) {
+      console.error(`[Auction] Could not restore room ${roomId}:`, error.message);
+    }
+  }
+}
+
 console.log("Connecting to MongoDB...");
 mongoose
   .connect(process.env.MONGO_URI, { serverSelectionTimeoutMS: 15000, monitorCommands: devPerfEnabled })
-  .then(() => {
+  .then(async () => {
     console.log("✅ MongoDB connected successfully.");
     franchiseExitController.recoverPendingExits(io).catch(() => {});
     if (devPerfEnabled) {
@@ -2444,6 +2444,7 @@ mongoose
         });
       });
     }
+    await restoreAuctionRuntimes();
     server.listen(process.env.PORT || 5000, "0.0.0.0", () => {
       console.log(`🚀 Master Authoritative Server active on port ${process.env.PORT || 5000}`);
     });

@@ -1125,6 +1125,7 @@ exports.markSold = async (req, res) => {
           playerId: activeId,
           isSold: true,
           winningTeam: teamName,
+          result: { playerId: activeId, player: currentPlayer.name, status: "SOLD", team: existingSale.teamName, amount: Number(existingSale.soldPrice) },
           soldCount: room.soldCount,
           unsoldCount: room.unsoldCount
         });
@@ -1269,6 +1270,7 @@ exports.markSold = async (req, res) => {
       playerId: currentPlayer._id || currentPlayer.id,
       isSold: true,
       winningTeam: teamName,
+      result: { playerId: activeId, player: currentPlayer.name, status: "SOLD", team: teamName, amount: bidValue },
       soldCount: room.soldCount,
       unsoldCount: room.unsoldCount
     });
@@ -1315,7 +1317,7 @@ exports.markSold = async (req, res) => {
       unsoldCount: room.unsoldCount
     });
   } catch (error) {
-    if (claimContext) {
+    if (claimContext && String(getActivePlayer(roomStates[req.body?.roomId] || { players: [] })?._id || getActivePlayer(roomStates[req.body?.roomId] || { players: [] })?.id || "") === claimContext.activeId) {
       await AuctionState.updateOne(
         { roomId: req.body?.roomId, activePlayerId: claimContext.activeId, timerStatus: "RESOLVING" },
         { $set: { timerStatus: claimContext.previousStatus || "EXPIRING" } }
@@ -1456,6 +1458,7 @@ exports.markUnsold = async (req, res) => {
         nextPlayer,
         playerId: activeId,
         isSold: false,
+        result: { playerId: activeId, player: currentPlayer.name, status: "UNSOLD", team: "None", amount: 0 },
         soldCount: room.soldCount,
         unsoldCount: room.unsoldCount
       });
@@ -1471,6 +1474,7 @@ exports.markUnsold = async (req, res) => {
       });
       req.app.get("io")?.to(roomId).emit("auctionAdvanced", {
         roomId, playerId: activeId, isSold: false, nextPlayer,
+        result: { playerId: activeId, player: currentPlayer.name, status: "UNSOLD", team: "None", amount: 0 },
         soldCount: room.soldCount, unsoldCount: room.unsoldCount
       });
     }
@@ -1483,7 +1487,7 @@ exports.markUnsold = async (req, res) => {
       unsoldCount: room.unsoldCount
     });
   } catch (error) {
-    if (claimContext) {
+    if (claimContext && String(getActivePlayer(roomStates[req.body?.roomId] || { players: [] })?._id || getActivePlayer(roomStates[req.body?.roomId] || { players: [] })?.id || "") === claimContext.activeId) {
       const { activeId, previousStatus, previousDeadlineAt, previousTimeLeft } = claimContext;
       await AuctionState.updateOne(
         { roomId: req.body?.roomId, activePlayerId: activeId, timerStatus: "RESOLVING" },

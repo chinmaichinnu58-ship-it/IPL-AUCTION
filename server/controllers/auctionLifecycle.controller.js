@@ -5,6 +5,7 @@ const SoldPlayer = require("../models/SoldPlayer");
 const UnsoldPlayer = require("../models/UnsoldPlayer");
 const { roomStates, getActivePlayer, loadPlayers, activateUnsoldRound } = require("./auction.controller");
 const exitController = require("./franchiseExit.controller");
+const { clearCompletedBidOperation } = require("../services/bidAcceptance");
 
 const normalizeRoom = value => String(value || "").trim().toUpperCase();
 const normalizeTeam = value => String(value || "").trim().toUpperCase();
@@ -57,14 +58,23 @@ async function loadSummary(roomId) {
   };
 }
 
-function safeToClose(roomId, live, state) {
-  const hasActiveBid = Number(live?.currentBid ?? state?.currentBid ?? 0) > 0
-    || normalizeTeam(live?.leadingTeam ?? state?.leadingTeam) !== "NONE";
+async function safeToClose(roomId, live, state) {
+  const hasActiveBid = Number(live?.currentBid || 0) > 0 || Number(state?.currentBid || 0) > 0
+    || [live?.leadingTeam, state?.leadingTeam].some(team => team && normalizeTeam(team) !== "NONE");
   const hasRtm = Boolean(live?.rtmState?.active || state?.rtmState?.active);
   const deadline = state?.deadlineAt ? new Date(state.deadlineAt).getTime() : 0;
   const timerActive = !state?.isPaused && (state?.timerStatus === "ACTIVE" || state?.timerStatus === "EXPIRING" || deadline > Date.now());
-  return !hasActiveBid && !hasRtm && !timerActive && !state?.bidOperationId;
+  if (hasActiveBid || hasRtm || timerActive || state?.timerStatus === "RESOLVING") return false;
+  // Older rooms may retain a receipt for an already committed bid. Clear only
+  // the observed receipt, so a concurrent bid's marker cannot be removed.
+  if (state?.bidOperationId) {
+    if (!await clearCompletedBidOperation(AuctionState, roomId, state.bidOperationId)) return false;
+    state.bidOperationId = null;
+  }
+  return true;
 }
+
+exports.safeToClose = safeToClose;
 
 exports.getCompletion = async (req, res) => {
   const roomId = normalizeRoom(req.params.roomId);
@@ -75,7 +85,7 @@ exports.getCompletion = async (req, res) => {
     Promise.resolve(roomStates[roomId])
   ]);
   summary.isPaused = Boolean(state?.isPaused);
-  summary.transactionPending = Boolean(state?.bidOperationId || (!state?.isPaused && ["ACTIVE", "EXPIRING", "RTM"].includes(state?.timerStatus)));
+  summary.transactionPending = Boolean(!state?.isPaused && ["ACTIVE", "EXPIRING", "RESOLVING", "RTM"].includes(state?.timerStatus));
   summary.hasActivePlayer = Boolean(liveState && getActivePlayer(liveState));
   summary.currentBid = Number(liveState?.currentBid || 0);
   summary.canOpenUnsold = summary.remainingOriginal === 0 && summary.unsoldCount > 0;
@@ -110,7 +120,7 @@ exports.openUnsoldCompletion = async (req, res) => {
     const room = roomStates[roomId];
     const state = await AuctionState.findOne({ roomId });
     if (!room || !state) return res.status(404).json({ success: false, message: "Auction room was not found." });
-    if (!safeToClose(roomId, room, state)) return res.status(409).json({ success: false, message: "Resolve the current bid, RTM decision or timer before opening completion." });
+    if (!await safeToClose(roomId, room, state)) return res.status(409).json({ success: false, message: "Resolve the current bid, RTM decision or timer before opening completion." });
     const mainQueueExhausted = !room.acceleratedMode && Number(room.currentIndex || 0) >= room.players.length;
     const currentCompletionExhausted = room.acceleratedMode && Number(room.unsoldCurrentIndex || 0) >= room.players.length;
     if (!mainQueueExhausted && !currentCompletionExhausted && state.completionStage !== "UNSOLD_FINISHED") {
@@ -136,7 +146,7 @@ exports.finishUnsoldCompletion = async (req, res) => {
     const state = await AuctionState.findOne({ roomId });
     if (!room || !state) return res.status(404).json({ success: false, message: "Auction room was not found." });
     if (state.completionStage !== "UNSOLD_OPEN" && state.completionStage !== "UNSOLD_PAUSED") return res.status(409).json({ success: false, message: "There is no open completion round." });
-    if (!safeToClose(roomId, room, state)) return res.status(409).json({ success: false, message: "Pause the round and resolve any active bid or RTM decision before closing it." });
+    if (!await safeToClose(roomId, room, state)) return res.status(409).json({ success: false, message: "Pause the round and resolve any active bid or RTM decision before closing it." });
     room.acceleratedMode = false;
     room.isPaused = true;
     room.unsoldCurrentIndex = room.players.length;
@@ -163,7 +173,7 @@ exports.finishAuction = async (req, res) => {
       incompleteTeams: incomplete.map(team => team.teamName),
       franchises: summary.franchises
     });
-    if (!safeToClose(roomId, room, state)) return res.status(409).json({ success: false, code: "AUCTION_OPERATION_ACTIVE", message: "Resolve the active timer, bid, RTM decision or sale before final closure." });
+    if (!await safeToClose(roomId, room, state)) return res.status(409).json({ success: false, code: "AUCTION_OPERATION_ACTIVE", message: "Resolve the active timer, bid, RTM decision or sale before final closure." });
     const close = req.app.get("closeAuctionForFinalAnalysis");
     if (!close) return res.status(503).json({ success: false, message: "Auction closure service is unavailable." });
     await close(roomId);
