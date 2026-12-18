@@ -14,11 +14,11 @@ function normalizePlayerName(value) {
 
 exports.getPlayers = async (req, res) => {
   try {
-    const players = await Player.find().lean();
-
-    const stats = await PlayerStats.find().lean();
-
-    const careerRecords = await CareerStats.find().lean();
+    const [players, stats, careerRecords] = await Promise.all([
+      Player.find().lean(),
+      PlayerStats.find().lean(),
+      CareerStats.find().lean()
+    ]);
 
     // Map existing season-based player statistics
     const statsMap = new Map();
