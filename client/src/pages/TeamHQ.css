@@ -369,8 +369,8 @@
 }
 
 .teamhq-player.is-active {
-  border-color: #ffffff;
-  background: rgba(255, 255, 255, 0.09);
+  border-color: var(--ca-accent-success-border);
+  background: var(--ca-accent-success-soft);
 }
 
 .teamhq-player-photo,

@@ -387,8 +387,8 @@
 }
 
 .lb-tile.is-mine {
-  border-color: #ffffff;
-  background: rgba(255, 255, 255, 0.09);
+  border-color: var(--ca-accent-success-border);
+  background: var(--ca-accent-success-soft);
 }
 
 .lb-tile.is-open {
@@ -404,7 +404,7 @@
   width: 20px;
   height: 20px;
   border-radius: 9999px;
-  background: #ffffff;
+  background: var(--ca-accent-success);
   color: #000000;
 }
 

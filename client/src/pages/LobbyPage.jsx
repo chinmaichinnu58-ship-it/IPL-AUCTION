@@ -3,6 +3,7 @@ import api from '../services/api';
 import socket from '../services/socket';
 import { getRoomInviteUrl } from '../services/roomInvite';
 import HomeButton from '../components/navigation/HomeButton';
+import { IPL_FRANCHISES as ALL_IPL_TEAMS, REMOTE_FRANCHISE_LOGOS as REMOTE_LOGOS } from '../constants/franchises';
 import {
   DarkModal,
   EmptyState,
@@ -13,32 +14,6 @@ import {
   StatusBadge
 } from '../components/ui';
 import './LobbyPage.css';
-
-const ALL_IPL_TEAMS = [
-  { code: "MI", name: "Mumbai", full: "Mumbai Indians", color: "#005DA0", logo: "/logos/mi.png" },
-  { code: "CSK", name: "Chennai", full: "Chennai Super Kings", color: "#F59E0B", logo: "/logos/csk.png" },
-  { code: "RCB", name: "Bangalore", full: "Royal Challengers Bengaluru", color: "#E11D48", logo: "/logos/rcb.png" },
-  { code: "KKR", name: "Kolkata", full: "Kolkata Knight Riders", color: "#6D28D9", logo: "/logos/kkr.png" },
-  { code: "DC", name: "Delhi", full: "Delhi Capitals", color: "#2563EB", logo: "/logos/dc.png" },
-  { code: "PBKS", name: "Punjab", full: "Punjab Kings", color: "#DC2626", logo: "/logos/pbks.png" },
-  { code: "RR", name: "Rajasthan", full: "Rajasthan Royals", color: "#DB2777", logo: "/logos/rr.png" },
-  { code: "SRH", name: "Hyderabad", full: "Sunrisers Hyderabad", color: "#EA580C", logo: "/logos/srh.png" },
-  { code: "GT", name: "Gujarat", full: "Gujarat Titans", color: "#0284C7", logo: "/logos/gt.png" },
-  { code: "LSG", name: "Lucknow", full: "Lucknow Super Giants", color: "#06B6D4", logo: "/logos/lsg.png" }
-];
-
-const REMOTE_LOGOS = {
-  CSK: 'https://img1.hscicdn.com/image/upload/f_auto,t_ds_square_w_160,q_50/lsci/db/PICTURES/CMS/313400/313421.logo.png',
-  DC: 'https://img1.hscicdn.com/image/upload/f_auto,t_ds_square_w_160,q_50/lsci/db/PICTURES/CMS/313400/313422.logo.png',
-  GT: 'https://img1.hscicdn.com/image/upload/f_auto,t_ds_square_w_160,q_50/lsci/db/PICTURES/CMS/334700/334707.png',
-  KKR: 'https://img1.hscicdn.com/image/upload/f_auto,t_ds_square_w_160,q_50/lsci/db/PICTURES/CMS/313400/313419.logo.png',
-  LSG: 'https://images.seeklogo.com/logo-png/46/1/lucknow-super-giants-logo-png_seeklogo-465449.png',
-  MI: 'https://upload.wikimedia.org/wikipedia/en/thumb/c/cd/Mumbai_Indians_Logo.svg/500px-Mumbai_Indians_Logo.svg.png',
-  PBKS: 'https://img1.hscicdn.com/image/upload/f_auto,t_ds_square_w_160,q_50/lsci/db/PICTURES/CMS/317000/317003.png',
-  RCB: 'https://img1.hscicdn.com/image/upload/f_auto,t_ds_square_w_160,q_50/lsci/db/PICTURES/CMS/313400/313418.logo.png',
-  RR: 'https://img1.hscicdn.com/image/upload/f_auto,t_ds_square_w_160,q_50/lsci/db/PICTURES/CMS/313400/313423.logo.png',
-  SRH: 'https://upload.wikimedia.org/wikipedia/en/thumb/5/51/Sunrisers_Hyderabad_Logo.svg/500px-Sunrisers_Hyderabad_Logo.svg.png'
-};
 
 const ICON_PATHS = {
   copy: ["M11 9h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z", "M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"],

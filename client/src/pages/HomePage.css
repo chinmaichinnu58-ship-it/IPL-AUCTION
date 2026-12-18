@@ -190,6 +190,7 @@
   font-family: var(--ca-font-pixel);
   font-size: 1.35rem;
   color: var(--ca-text-primary);
+  font-variant-numeric: tabular-nums;
 }
 
 /* Stepper */
@@ -419,9 +420,9 @@
 }
 
 .hp-option.is-selected .hp-option-state {
-  background: #ffffff;
-  border-color: #ffffff;
-  color: #000000;
+  background: var(--ca-accent-success-soft);
+  border-color: var(--ca-accent-success-border);
+  color: var(--ca-accent-success);
 }
 
 .hp-option-icon {
@@ -680,8 +681,8 @@
 }
 
 .hp-team-option.is-selected {
-  border-color: #ffffff;
-  background: rgba(255, 255, 255, 0.1);
+  border-color: var(--ca-accent-success-border);
+  background: var(--ca-accent-success-soft);
 }
 
 .hp-team-option-copy {

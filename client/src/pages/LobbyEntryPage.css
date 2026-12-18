@@ -185,8 +185,8 @@
 }
 
 .entry-team.is-selected {
-  border-color: #ffffff;
-  background: rgba(255, 255, 255, 0.1);
+  border-color: var(--ca-accent-success-border);
+  background: var(--ca-accent-success-soft);
 }
 
 .entry-team.is-taken {

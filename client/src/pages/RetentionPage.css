@@ -380,11 +380,16 @@
   color: var(--ca-text-secondary);
 }
 
-.rp-chip--team,
-.rp-status.is-confirmed {
+.rp-chip--team {
   background: #ffffff;
   border-color: #ffffff;
   color: #000000;
+}
+
+.rp-status.is-confirmed {
+  background: var(--ca-accent-success-soft);
+  border-color: var(--ca-accent-success-border);
+  color: var(--ca-accent-success);
 }
 
 .rp-franchise__text h2 {

@@ -2461,9 +2461,21 @@ app.use((req, res, next) => {
 });
 
 async function restoreAuctionRuntimes(filter = { auctionStarted: true }) {
-  const states = await AuctionState.find(filter).select("roomId").lean();
+  const states = await AuctionState.find({
+    completionStage: { $ne: "COMPLETED" },
+    ...filter
+  }).select("roomId").lean();
+  if (!states.length) return;
+  const candidateIds = states.map(s => s.roomId).filter(Boolean);
+  const existingRooms = await AuctionRoom.find({ roomCode: { $in: candidateIds } })
+    .select("roomCode")
+    .lean();
+  const validRoomIds = new Set(existingRooms.map(r => r.roomCode));
+
   for (const candidate of states) {
+    if (shuttingDown) return;
     const roomId = candidate.roomId;
+    if (!validRoomIds.has(roomId)) continue;
     await withRoomResolutionLease(roomId, async () => {
     const state = await AuctionState.findOne({ ...filter, roomId }).lean();
     if (!state) return;
@@ -2610,12 +2622,14 @@ mongoose
         });
       });
     }
-    await restoreAuctionRuntimes();
     if (shuttingDown) return;
     stopRecoverySweep = startAuctionRecoverySweep();
     stopSnapshotPublisher = startAuctionSnapshotPublisher(io, formatActivePlayer);
     server.listen(process.env.PORT || 5000, "0.0.0.0", () => {
       console.log(`🚀 Master Authoritative Server active on port ${process.env.PORT || 5000}`);
+    });
+    restoreAuctionRuntimes().catch((err) => {
+      console.error("[Auction] Background runtime restore failed:", err?.message || err);
     });
   })
   .catch((err) => {

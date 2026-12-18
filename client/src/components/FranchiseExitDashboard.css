@@ -172,7 +172,8 @@
 }
 
 .fx-team-status.is-selected {
-  border-color: #ffffff;
+  border-color: var(--ca-accent-success-border);
+  background: var(--ca-accent-success-soft);
 }
 
 .fx-team-status img {

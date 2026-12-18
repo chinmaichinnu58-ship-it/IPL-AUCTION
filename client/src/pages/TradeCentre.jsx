@@ -3,40 +3,16 @@ import api from '../services/api';
 import socket from '../services/socket';
 import PlayerPortrait from './PlayerPortrait';
 import usePlayerRatings from '../hooks/usePlayerRatings';
+import { FRANCHISE_BY_CODE as TEAM_THEMES, REMOTE_FRANCHISE_LOGOS as REMOTE_LOGOS } from '../constants/franchises';
+import { formatCrores } from '../utils/currency';
 import './TradeCentre.css';
-
-const TEAM_THEMES = {
-  RCB: { primary: "#E11D48", short: "Bangalore", name: "Royal Challengers Bengaluru", logo: "/logos/rcb.png" },
-  MI: { primary: "#005DA0", short: "Mumbai", name: "Mumbai Indians", logo: "/logos/mi.png" },
-  CSK: { primary: "#F59E0B", short: "Chennai", name: "Chennai Super Kings", logo: "/logos/csk.png" },
-  KKR: { primary: "#6D28D9", short: "Kolkata", name: "Kolkata Knight Riders", logo: "/logos/kkr.png" },
-  GT: { primary: "#0284C7", short: "Gujarat", name: "Gujarat Titans", logo: "/logos/gt.png" },
-  RR: { primary: "#DB2777", short: "Rajasthan", name: "Rajasthan Royals", logo: "/logos/rr.png" },
-  SRH: { primary: "#EA580C", short: "Hyderabad", name: "Sunrisers Hyderabad", logo: "/logos/srh.png" },
-  LSG: { primary: "#06B6D4", short: "Lucknow", name: "Lucknow Super Giants", logo: "/logos/lsg.png" },
-  PBKS: { primary: "#DC2626", short: "Punjab", name: "Punjab Kings", logo: "/logos/pbks.png" },
-  DC: { primary: "#2563EB", short: "Delhi", name: "Delhi Capitals", logo: "/logos/dc.png" }
-};
-
-const REMOTE_LOGOS = {
-  CSK: 'https://img1.hscicdn.com/image/upload/f_auto,t_ds_square_w_160,q_50/lsci/db/PICTURES/CMS/313400/313421.logo.png',
-  DC: 'https://img1.hscicdn.com/image/upload/f_auto,t_ds_square_w_160,q_50/lsci/db/PICTURES/CMS/313400/313422.logo.png',
-  GT: 'https://img1.hscicdn.com/image/upload/f_auto,t_ds_square_w_160,q_50/lsci/db/PICTURES/CMS/334700/334707.png',
-  KKR: 'https://img1.hscicdn.com/image/upload/f_auto,t_ds_square_w_160,q_50/lsci/db/PICTURES/CMS/313400/313419.logo.png',
-  LSG: 'https://images.seeklogo.com/logo-png/46/1/lucknow-super-giants-logo-png_seeklogo-465449.png',
-  MI: 'https://upload.wikimedia.org/wikipedia/en/thumb/c/cd/Mumbai_Indians_Logo.svg/500px-Mumbai_Indians_Logo.svg.png',
-  PBKS: 'https://img1.hscicdn.com/image/upload/f_auto,t_ds_square_w_160,q_50/lsci/db/PICTURES/CMS/317000/317003.png',
-  RCB: 'https://img1.hscicdn.com/image/upload/f_auto,t_ds_square_w_160,q_50/lsci/db/PICTURES/CMS/313400/313418.logo.png',
-  RR: 'https://img1.hscicdn.com/image/upload/f_auto,t_ds_square_w_160,q_50/lsci/db/PICTURES/CMS/313400/313423.logo.png',
-  SRH: 'https://upload.wikimedia.org/wikipedia/en/thumb/5/51/Sunrisers_Hyderabad_Logo.svg/500px-Sunrisers_Hyderabad_Logo.svg.png'
-};
 
 const playerName = p => p?.playerName || p?.name || '';
 const listPlayers = t => Array.isArray(t?.squad) ? t.squad.map(playerName).filter(Boolean) : [];
 const getSquadObjects = t => Array.isArray(t?.squad) ? t.squad.filter(p => playerName(p)) : [];
 const playersOf = t => Array.isArray(t?.offeredPlayers) ? t.offeredPlayers : (t?.offeredPlayer ? [t.offeredPlayer] : []);
 const playersRequested = t => Array.isArray(t?.requestedPlayers) ? t.requestedPlayers : (t?.requestedPlayer ? [t.requestedPlayer] : []);
-const formatCash = rupees => `₹${(Number(rupees || 0) / 10000000).toLocaleString('en-IN', { maximumFractionDigits: 2 })} Cr`;
+const formatCash = formatCrores;
 
 export default function TradeCentre({ open, onClose, roomId, teamName, teams = [], playerRecordsByName = {}, allowCashTrades = false }) {
   const [targetTeam, setTargetTeam] = useState('');

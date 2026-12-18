@@ -72,19 +72,20 @@
 }
 
 .frp li.is-user {
-  border-color: #ffffff;
-  background: rgba(255, 255, 255, 0.09);
+  border-color: var(--ca-accent-success-border);
+  background: var(--ca-accent-success-soft);
 }
 
 .frp li strong {
   font-family: var(--ca-font-label);
   font-size: 11px;
   color: var(--ca-text-muted);
+  font-variant-numeric: tabular-nums;
   width: 22px;
 }
 
 .frp li.is-user strong {
-  color: #ffffff;
+  color: var(--ca-accent-success);
 }
 
 .frp-logo {
