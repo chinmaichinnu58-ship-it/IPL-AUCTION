@@ -66,14 +66,11 @@ function TradeCentreContent({ open, onClose, roomId, teamName, teams = [], playe
 
   const labels = useMemo(() => new Map(teams.flatMap(team => (team.squad || []).map(player => [playerId(player), playerName(player)]))), [teams]);
   const label = id => labels.get(id) || id;
-  const loadTrades = useCallback(async () => {
+  const loadTrades = useCallback(() => {
     if (!roomId || !teamName) return;
-    try {
-      const { data } = await api.get(`/trades/${encodeURIComponent(roomId)}/${encodeURIComponent(teamName)}`);
-      setTrades(Array.isArray(data) ? data : []);
-    } catch (e) {
-      setError(e.response?.data?.message || 'Could not load trade requests.');
-    }
+    return api.get(`/trades/${encodeURIComponent(roomId)}/${encodeURIComponent(teamName)}`)
+      .then(({ data }) => setTrades(Array.isArray(data) ? data : []))
+      .catch(e => setError(e.response?.data?.message || 'Could not load trade requests.'));
   }, [roomId, teamName]);
 
   useEffect(() => {

@@ -234,7 +234,7 @@ function processLogo(src) {
     img.crossOrigin = "anonymous";
     img.decoding = "async";
     img.onload = () => {
-      let value = null;
+      let value;
       try {
         value = cleanLogoImage(img);
       } catch {
@@ -357,7 +357,7 @@ function HomePage({
         existing[teamCode] = cleanName;
         localStorage.setItem(mapKey, JSON.stringify(existing));
       }
-    } catch {}
+    } catch { /* Optional browser storage may be unavailable. */ }
     return cleanName;
   };
 
@@ -746,7 +746,7 @@ function HomePage({
                           setNameError(false);
                           try {
                             localStorage.setItem("ipl_manager_name", e.target.value);
-                          } catch {}
+                          } catch { /* Optional browser storage may be unavailable. */ }
                         }}
                       />
                       {nameError && <span id="hp-name-error" className="hp-error">Enter a manager name to continue.</span>}

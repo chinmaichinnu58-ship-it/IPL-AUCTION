@@ -249,11 +249,9 @@ function RetentionPage({ roomCode, userTeam = "RCB", isHost = false, edition, on
   }, [ensureAuthenticatedRoomJoin]);
 
   // Fetch retention lobby from backend API
-  const fetchRetentionData = useCallback(async (isInitial = false) => {
+  const fetchRetentionData = useCallback((isInitial = false) => {
     if (!roomCode) return;
-    try {
-      if (isInitial) setLoading(true);
-      const res = await api.get(`/retention/${encodeURIComponent(roomCode)}`);
+    return api.get(`/retention/${encodeURIComponent(roomCode)}`).then(res => {
       const data = res.data;
       setLobbyData(data);
       setError("");
@@ -276,14 +274,14 @@ function RetentionPage({ roomCode, userTeam = "RCB", isHost = false, edition, on
           }));
         });
       }
-    } catch (err) {
+    }).catch(err => {
       if (isInitial) {
         setError(err.response?.data?.message || err.message || "Failed to connect to retention server.");
       }
-    } finally {
+    }).finally(() => {
       if (isInitial) setLoading(false);
-    }
-  }, [roomCode, userTeam, onStartAuction]);
+    });
+  }, [roomCode, userTeam]);
 
   useEffect(() => {
     fetchRetentionData(true);
@@ -385,10 +383,11 @@ function RetentionPage({ roomCode, userTeam = "RCB", isHost = false, edition, on
     let cappedCost = 0;
     let uncappedCost = 0;
 
-    const slots = customSelected.map((player, idx) => {
+    const slots = [];
+    for (const [idx, player] of customSelected.entries()) {
       const isCapped = player.cappedStatus === "Capped";
-      let price = 0;
-      let slotLabel = "";
+      let price;
+      let slotLabel;
 
       if (isCapped) {
         const slabIndex = Math.min(cappedCount, CAPPED_SLABS.length - 1);
@@ -404,13 +403,13 @@ function RetentionPage({ roomCode, userTeam = "RCB", isHost = false, edition, on
       if (isCapped) cappedCost += price;
       else uncappedCost += price;
 
-      return {
+      slots.push({
         ...player,
         slotNumber: idx + 1,
         slotLabel,
         price
-      };
-    });
+      });
+    }
 
     const totalCount = customSelected.length;
     const totalDeduction = cappedCost + uncappedCost;

@@ -60,10 +60,7 @@ export default function TopThreePressConference({ roomCode, userTeam }) {
 
   useEffect(() => {
     if (!question?.id || session?.phase !== "ACTIVE") return;
-    setChoice("");
-    setOtherText("");
-    setNotice("");
-    if (spokenQuestionRef.current === question.id) return;
+    if (!voiceEnabled || spokenQuestionRef.current === question.id) return;
     spokenQuestionRef.current = question.id;
     if (typeof window !== "undefined" && window.speechSynthesis && voiceEnabled) {
       window.speechSynthesis.cancel();
@@ -73,7 +70,7 @@ export default function TopThreePressConference({ roomCode, userTeam }) {
       utterance.volume = 0.9;
       window.speechSynthesis.speak(utterance);
     }
-  }, [question?.id, session?.phase, voiceEnabled]);
+  }, [question?.id, question?.text, session?.phase, voiceEnabled]);
 
   useEffect(() => {
     if (!session?.deadlineAt || session.phase !== "ACTIVE") return;

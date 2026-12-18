@@ -119,12 +119,11 @@ function LobbyPage({ roomCode, userTeam, isHost, onStartAuction, onGoToRetention
 
   const inviteUrl = getRoomInviteUrl(roomCode);
   const openFranchises = (lobbySnapshot.teams || []).filter(team => team.available);
-  const refreshLobbySnapshot = useCallback(async () => {
+  const refreshLobbySnapshot = useCallback(() => {
     if (!roomCode) return;
-    try {
-      const response = await api.get(`/lobby/${encodeURIComponent(roomCode)}`);
-      setLobbySnapshot(response.data || { teams: [] });
-    } catch {}
+    return api.get(`/lobby/${encodeURIComponent(roomCode)}`)
+      .then(response => setLobbySnapshot(response.data || { teams: [] }))
+      .catch(() => { /* Keep the previous lobby snapshot while disconnected. */ });
   }, [roomCode]);
 
   useEffect(() => {
@@ -161,7 +160,7 @@ function LobbyPage({ roomCode, userTeam, isHost, onStartAuction, onGoToRetention
       const merged = { ...prev, ...newEntries, [userTeam]: myManagerName };
       try {
         localStorage.setItem(`roomManagers_${roomCode}`, JSON.stringify(merged));
-      } catch {}
+      } catch { /* Optional browser storage or network refresh may be unavailable. */ }
       return merged;
     });
   }, [roomCode, userTeam, myManagerName]);
@@ -186,7 +185,7 @@ function LobbyPage({ roomCode, userTeam, isHost, onStartAuction, onGoToRetention
         if (t?.teamName && mgr) found[t.teamName] = mgr;
       });
       if (Object.keys(found).length > 0) updateTeamManagerMap(found);
-    } catch {}
+    } catch { /* Optional browser storage or network refresh may be unavailable. */ }
   }, [roomCode, updateTeamManagerMap]);
 
   useEffect(() => {
@@ -297,16 +296,7 @@ function LobbyPage({ roomCode, userTeam, isHost, onStartAuction, onGoToRetention
     prevConnectedRef.current = connectedTeams;
   }, [connectedTeams, userTeam, myManagerName, managerNamesByTeam]);
 
-  useEffect(() => {
-    setActivityLogs(curr =>
-      curr.map(item => {
-        if (item.type === "join" && managerNamesByTeam[item.teamCode]) {
-          return { ...item, managerName: managerNamesByTeam[item.teamCode] };
-        }
-        return item;
-      })
-    );
-  }, [managerNamesByTeam]);
+
 
   useEffect(() => {
     const el = chatListRef.current;
@@ -336,7 +326,7 @@ function LobbyPage({ roomCode, userTeam, isHost, onStartAuction, onGoToRetention
           text: `Join ${myManagerName}'s IPL Auction Room (${roomCode})!`,
           url: inviteUrl
         });
-      } catch {}
+      } catch { /* Optional browser storage or network refresh may be unavailable. */ }
     } else {
       handleCopyInvite();
     }
@@ -628,7 +618,7 @@ function LobbyPage({ roomCode, userTeam, isHost, onStartAuction, onGoToRetention
                           <div key={item.id} className="lb-feed-event">
                             <span className="lb-feed-dot" />
                             <span>
-                              <strong>{item.managerName}</strong> joined as <strong>{item.teamName}</strong>
+                              <strong>{(item.type === "join" && managerNamesByTeam[item.teamCode]) || item.managerName}</strong> joined as <strong>{item.teamName}</strong>
                             </span>
                           </div>
                         );
@@ -639,7 +629,7 @@ function LobbyPage({ roomCode, userTeam, isHost, onStartAuction, onGoToRetention
                           {meta && <TeamLogo team={meta} broken={brokenLogos[meta.code]} onBroken={markBroken(meta.code)} className="lb-logo-xs" />}
                           <div className="lb-msg-body">
                             <div className="lb-msg-meta">
-                              <strong>{item.managerName}</strong>
+                              <strong>{(item.type === "join" && managerNamesByTeam[item.teamCode]) || item.managerName}</strong>
                               <span>{item.teamCode}</span>
                               {item.ts && <time>{formatTime(item.ts)}</time>}
                             </div>

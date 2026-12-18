@@ -757,25 +757,22 @@ function AuctionPage({ userTeam, roomCode, isHost, edition }) {
   // Fetch only this room's actual auction queue. Do not fall back to the
   // global /players catalogue because it can contain retained players and
   // omit custom-released players that belong to this room.
-  const fetchRoomPlayersPool = useCallback(async () => {
+  const fetchRoomPlayersPool = useCallback(() => {
     if (!roomCode) return;
-    try {
-      const res = await api.get(`/pool/${encodeURIComponent(roomCode)}`);
+    return api.get(`/pool/${encodeURIComponent(roomCode)}`).then(res => {
       const list = Array.isArray(res.data)
         ? res.data
         : (Array.isArray(res.data?.players) ? res.data.players : []);
 
       setBackendPlayersPool(list);
       setPoolError("");
-    } catch (error) {
+    }).catch(error => {
       console.error(
         `[Auction Roadmap] Could not load the player queue for room ${roomCode}:`,
         error.response?.data || error.message
       );
       setPoolError(error.response?.data?.message || "Could not load upcoming sets and players.");
-    } finally {
-      setPoolLoading(false);
-    }
+    }).finally(() => setPoolLoading(false));
   }, [roomCode]);
 
   // Fetch the enriched player records separately so the live auction player
@@ -1105,7 +1102,7 @@ function AuctionPage({ userTeam, roomCode, isHost, edition }) {
     };
   }, [roomCode, userTeam, isHost, myManagerName, broadcastMyIdentity]);
 
-  const fetchAllTeams = useCallback(async () => {
+  const fetchAllTeams = useCallback(function refreshTeams() {
     if (!roomCode) return;
     if (typeof navigator !== "undefined" && navigator.onLine === false) {
       pendingTeamsRefreshRef.current = true;
@@ -1137,7 +1134,7 @@ function AuctionPage({ userTeam, roomCode, isHost, edition }) {
         if (teamsRefreshQueuedRef.current && isMountedRef.current) {
           teamsRefreshQueuedRef.current = false;
           if (typeof navigator === "undefined" || navigator.onLine !== false) {
-            fetchAllTeams();
+            refreshTeams();
           } else {
             pendingTeamsRefreshRef.current = true;
           }
@@ -1166,15 +1163,14 @@ function AuctionPage({ userTeam, roomCode, isHost, edition }) {
     };
   }, [fetchAllTeams]);
 
-  const fetchCurrentSet = useCallback(async () => {
-    try {
-      const res = await api.get(`/current-set/${roomCode}`);
+  const fetchCurrentSet = useCallback(() => {
+    return api.get(`/current-set/${roomCode}`).then(res => {
       setCurrentSet(res.data.setName);
-    } catch (error) {
+    }).catch(error => {
       if (!isExpectedNetworkDisconnect(error)) {
         console.error("Could not refresh current set:", error.response?.data || error.message);
       }
-    }
+    });
   }, [roomCode]);
 
   const initializeNewPlayer = useCallback((playerData) => {
@@ -1207,9 +1203,8 @@ function AuctionPage({ userTeam, roomCode, isHost, edition }) {
 
   }, [updateAuctionTimer]);
 
-  const fetchCurrentPlayer = useCallback(async () => {
-    try {
-      const res = await api.get(`/current/${roomCode}`);
+  const fetchCurrentPlayer = useCallback(() => {
+    return api.get(`/current/${roomCode}`).then(res => {
       setAuctionComplete(false);
       setArenaError("");
       if (auctionSnapshotRef.current.roomId !== roomCode || auctionSnapshotRef.current.revision < 0) initializeNewPlayer(res.data);
@@ -1227,7 +1222,7 @@ function AuctionPage({ userTeam, roomCode, isHost, edition }) {
       } else {
         setRtmOpportunity(null);
       }
-    } catch (error) {
+    }).catch(error => {
       if (auctionSnapshotRef.current.roomId === roomCode && auctionSnapshotRef.current.revision >= 0) return;
       const message = error.response?.data?.message || error.message || "";
       if (error.response?.status === 404 && /auction completed/i.test(message)) {
@@ -1241,18 +1236,17 @@ function AuctionPage({ userTeam, roomCode, isHost, edition }) {
         console.error("Could not load current player:", error.response?.data || error.message);
         setAuctionComplete(false);
       }
-    }
+    });
   }, [roomCode, initializeNewPlayer]);
 
-  const fetchAuctionMode = useCallback(async () => {
-    try {
-      const res = await api.get(`/mode/${roomCode}`);
+  const fetchAuctionMode = useCallback(() => {
+    return api.get(`/mode/${roomCode}`).then(res => {
       setAcceleratedMode(res.data.acceleratedMode);
-    } catch (error) {
+    }).catch(error => {
       if (!isExpectedNetworkDisconnect(error)) {
         console.error("Could not load auction mode:", error.response?.data || error.message);
       }
-    }
+    });
   }, [roomCode]);
 
   useEffect(() => {

@@ -14,7 +14,11 @@ const playersOf = t => Array.isArray(t?.offeredPlayers) ? t.offeredPlayers : (t?
 const playersRequested = t => Array.isArray(t?.requestedPlayers) ? t.requestedPlayers : (t?.requestedPlayer ? [t.requestedPlayer] : []);
 const formatCash = formatCrores;
 
-export default function TradeCentre({ open, onClose, roomId, teamName, teams = [], playerRecordsByName = {}, allowCashTrades = false }) {
+export default function TradeCentre(props) {
+  return props.open ? <TradeCentreContent key={`${props.roomId}:${props.teamName}`} {...props} /> : null;
+}
+
+function TradeCentreContent({ open, onClose, roomId, teamName, teams = [], playerRecordsByName = {}, allowCashTrades = false }) {
   const [targetTeam, setTargetTeam] = useState('');
   const [offeredPlayers, setOfferedPlayers] = useState([]);
   const [requestedPlayers, setRequestedPlayers] = useState([]);
@@ -37,20 +41,15 @@ export default function TradeCentre({ open, onClose, roomId, teamName, teams = [
   const ownSquadObjects = useMemo(() => getSquadObjects(ownTeam), [ownTeam]);
   const targetSquadObjects = useMemo(() => getSquadObjects(otherTeam), [otherTeam]);
 
-  const loadTrades = useCallback(async () => {
+  const loadTrades = useCallback(() => {
     if (!roomId || !teamName) return;
-    try {
-      const { data } = await api.get(`/trades/${encodeURIComponent(roomId)}/${encodeURIComponent(teamName)}`);
-      setTrades(Array.isArray(data) ? data : []);
-    } catch (e) {
-      setError(e.response?.data?.message || 'Could not load trade requests.');
-    }
+    return api.get(`/trades/${encodeURIComponent(roomId)}/${encodeURIComponent(teamName)}`)
+      .then(({ data }) => setTrades(Array.isArray(data) ? data : []))
+      .catch(e => setError(e.response?.data?.message || 'Could not load trade requests.'));
   }, [roomId, teamName]);
 
   useEffect(() => {
     if (open) {
-      setError('');
-      setNotice('');
       loadTrades();
     }
   }, [open, loadTrades]);

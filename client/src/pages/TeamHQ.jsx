@@ -13,7 +13,7 @@ const playerId = player => String(player?.playerId || player?._id || '');
 const nationality = player => { const country = String(player?.country || '').trim().toLowerCase(); const derived = country && !['unknown', 'unverified', 'n/a', 'null'].includes(country) ? country !== 'india' : null; const explicit = typeof player?.isOverseas === 'boolean' ? player.isOverseas : null; return derived !== null && explicit !== null && derived !== explicit ? null : explicit ?? derived; };
 const keyName = value => String(value || '').normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 
-export default function TeamHQ({ roomCode, userTeam, playingXIOnly = false }) {
+export default function TeamHQ({ roomCode, userTeam }) {
   const socket = useRoomSocket(roomCode, userTeam, sessionStorage.getItem('ipl_is_host') === 'true');
   const [team, setTeam] = useState(null);
   const [lineup, setLineup] = useState({ playingXI: [], battingOrder: [], bowlingOptions: [], impactRules: { maxOverseasPlayers: 4 } });
@@ -26,22 +26,21 @@ export default function TeamHQ({ roomCode, userTeam, playingXIOnly = false }) {
   const [captainSaving, setCaptainSaving] = useState(false);
   const { ratingFor } = usePlayerRatings(team?.squad || []);
 
-  const load = useCallback(async (silent = false) => {
-    if (!silent) setLoading(true);
-    try {
-      const [teamResult, lineupResult] = await Promise.all([
+  const load = useCallback(() => {
+
+    return Promise.all([
         api.get(`/teams/name/${encodeURIComponent(userTeam)}/${encodeURIComponent(roomCode)}`),
         api.get(`/teams/${encodeURIComponent(roomCode)}/${encodeURIComponent(userTeam)}/lineup`)
-      ]);
+      ]).then(([teamResult, lineupResult]) => {
       setTeam(teamResult.data);
       const roster = teamResult.data.squad || [];
       const toId = value => { const matches = roster.filter(p => playerId(p) === value || playerName(p) === value); return matches.length === 1 ? playerId(matches[0]) : ''; };
       const data = lineupResult.data;
       setLineup({ ...data, playingXI: (data.playingXI || []).map(toId).filter(Boolean), battingOrder: (data.battingOrder || []).map(toId).filter(Boolean), bowlingOptions: (data.bowlingOptions || []).map(toId).filter(Boolean),
         ...Object.fromEntries(['captain','viceCaptain','wicketKeeper','impactPlayer','impactReplaces'].map(key => [key, toId(data[key])])) });
-    } catch (error) {
+    }).catch(error => {
       setMessage(error.response?.data?.message || 'Could not load team data. Rejoin the room to refresh your session.');
-    } finally { setLoading(false); }
+    }).finally(() => setLoading(false));
   }, [roomCode, userTeam]);
 
   useEffect(() => { load(); }, [load]);
@@ -82,10 +81,8 @@ export default function TeamHQ({ roomCode, userTeam, playingXIOnly = false }) {
   const officialSeasonCaptain = team?.seasonCaptain?.announcementStatus !== 'PENDING' ? team?.seasonCaptain?.playerName : '';
   const officialSeasonCaptainId = playerId(squad.find(p => playerName(p) === officialSeasonCaptain));
   const officialSeasonCaptainKey = keyName(officialSeasonCaptainId);
-  useEffect(() => {
-    if (!officialSeasonCaptainKey || !selectedKeys.has(officialSeasonCaptainKey)) return;
-    setLineup(current => keyName(current.captain) === officialSeasonCaptainKey ? current : { ...current, captain: officialSeasonCaptainId });
-  }, [officialSeasonCaptainId, officialSeasonCaptainKey, selectedKeys]);
+  const effectiveCaptain = officialSeasonCaptainKey && selectedKeys.has(officialSeasonCaptainKey)
+    ? officialSeasonCaptainId : lineup.captain;
   const availableBench = squad.filter(player => !selectedKeys.has(keyName(playerId(player))));
   const impact = lineup.impactPlayer || '';
   const roleMatches = (player, filter) => {
@@ -142,7 +139,7 @@ export default function TeamHQ({ roomCode, userTeam, playingXIOnly = false }) {
   const save = async () => {
     setSaving(true); setMessage('');
     try {
-      const body = { ...lineup, battingOrder: lineup.battingOrder?.length ? lineup.battingOrder : selected };
+      const body = { ...lineup, captain: effectiveCaptain, battingOrder: lineup.battingOrder?.length ? lineup.battingOrder : selected };
       const { data } = await api.put(`/teams/${encodeURIComponent(roomCode)}/${encodeURIComponent(userTeam)}/lineup`, body);
       setLineup(data.lineup);
       setMessage('Playing XI and Impact Player saved to the room.');
@@ -232,7 +229,7 @@ export default function TeamHQ({ roomCode, userTeam, playingXIOnly = false }) {
             {selected.map((name, index) => {
               const player = byName.get(keyName(name));
               const isKeeper = keyName(name) === keyName(lineup.wicketKeeper);
-              const isCaptain = keyName(name) === keyName(lineup.captain);
+              const isCaptain = keyName(name) === keyName(effectiveCaptain);
               const isViceCaptain = keyName(name) === keyName(lineup.viceCaptain);
               return <div className="teamhq-lineup-row" key={keyName(name)}>
                 <span className="teamhq-xi-number">{String(index + 1).padStart(2, '0')}</span>
@@ -264,8 +261,8 @@ export default function TeamHQ({ roomCode, userTeam, playingXIOnly = false }) {
           </div>
           <div className="teamhq-bowling"><div><Volleyball size={16}/><span><strong>Bowling options</strong><small>Choose players available to bowl</small></span></div><div className="bowling-chips">{selected.map(name=><button key={keyName(name)} type="button" className={(lineup.bowlingOptions||[]).some(item=>keyName(item)===keyName(name))?'is-on':''} onClick={()=>{const has=(lineup.bowlingOptions||[]).some(item=>keyName(item)===keyName(name));setLineup({...lineup,bowlingOptions:has?lineup.bowlingOptions.filter(item=>keyName(item)!==keyName(name)):[...(lineup.bowlingOptions||[]),name]})}}>{playerName(byName.get(keyName(name))).split(' ').slice(-1)[0]}</button>)}</div></div>
           <div className="teamhq-summary">
-            <div className="teamhq-summary-chips"><span>{selected.length}/11 selected</span><span>{xiOverseas}/{lineup.impactRules?.maxOverseasPlayers ?? 4} overseas</span><span>C: {playerName(byName.get(keyName(lineup.captain))) || '—'}</span><span>VC: {playerName(byName.get(keyName(lineup.viceCaptain))) || '—'}</span><span>WK: {playerName(byName.get(keyName(lineup.wicketKeeper))) || '—'}</span><span>Impact: {playerName(byName.get(keyName(impact))) || '—'}</span></div>
-            <div className="teamhq-validation" aria-live="polite">{selected.length!==11 && <span><Shield size={13}/> Playing XI requires 11 players.</span>}{xiOverseas>(lineup.impactRules?.maxOverseasPlayers ?? 4)&&<span><Shield size={13}/> Overseas player limit exceeded.</span>}{!lineup.captain&&<span><Shield size={13}/> Select a captain.</span>}{!lineup.viceCaptain&&<span><Shield size={13}/> Select a vice-captain.</span>}{!lineup.wicketKeeper&&<span><Shield size={13}/> Select a wicketkeeper.</span>}{(!impact||!lineup.impactReplaces)&&<span><Shield size={13}/> Complete the Impact Player selection.</span>}</div>
+            <div className="teamhq-summary-chips"><span>{selected.length}/11 selected</span><span>{xiOverseas}/{lineup.impactRules?.maxOverseasPlayers ?? 4} overseas</span><span>C: {playerName(byName.get(keyName(effectiveCaptain))) || '—'}</span><span>VC: {playerName(byName.get(keyName(lineup.viceCaptain))) || '—'}</span><span>WK: {playerName(byName.get(keyName(lineup.wicketKeeper))) || '—'}</span><span>Impact: {playerName(byName.get(keyName(impact))) || '—'}</span></div>
+            <div className="teamhq-validation" aria-live="polite">{selected.length!==11 && <span><Shield size={13}/> Playing XI requires 11 players.</span>}{xiOverseas>(lineup.impactRules?.maxOverseasPlayers ?? 4)&&<span><Shield size={13}/> Overseas player limit exceeded.</span>}{!effectiveCaptain&&<span><Shield size={13}/> Select a captain.</span>}{!lineup.viceCaptain&&<span><Shield size={13}/> Select a vice-captain.</span>}{!lineup.wicketKeeper&&<span><Shield size={13}/> Select a wicketkeeper.</span>}{(!impact||!lineup.impactReplaces)&&<span><Shield size={13}/> Complete the Impact Player selection.</span>}</div>
             <small><Shield size={13}/> Existing server validation remains authoritative for overseas and substitution rules.</small>
           </div>
           <div className="teamhq-save-row">{message && <p role="status">{message}</p>}<button type="button" onClick={save} disabled={saving}><Save size={16}/>{saving ? 'SAVING…' : 'SAVE MATCH SQUAD'}</button></div>
